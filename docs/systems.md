@@ -1,0 +1,118 @@
+# Magic Boom — Systems
+
+Interface, crafting, world content, and technical rules that support the design.
+
+---
+
+## 1. Wand Crafting Table
+
+A dedicated block with **three input slots** separated by `+` signs and an `=>` arrow leading to
+the output slot. The player fills the slots and takes the finished wand from the output.
+
+```
+[ slot 1 ] + [ slot 2 ] + [ slot 3 ]  =>  [ output ]
+```
+
+| Slot | Meaning | Options |
+|---|---|---|
+| 1 | Size core | mini = stick, small = oak plank, medium = oak log, large = stripped oak log |
+| 2 | Texture material | thin = flint, thick = iron ingot, branchy = oak sapling, smooth = clay ball |
+| 3 | Color material | red = redstone, blue = lapis lazuli, green = emerald, yellow = gold ingot, white = bone meal, black = obsidian, purple = amethyst shard |
+
+- The output is a wand with the size, texture, and color of the three inputs.
+- The table does not consume extra fuel or experience.
+- Recipes are defined in JSON so materials can change without code changes.
+
+## 2. Wand Repair Table
+
+A second dedicated block. The player places the **wand** and its **main material (wood plank)**.
+
+- Each wood plank restores **1 durability point**.
+- A wand holds **3 durability points** maximum.
+- Repairing never changes the wand's size, texture, color, or spell set.
+- A broken wand (0 durability) can still be repaired; it just cannot cast.
+
+## 3. Mana HUD
+
+- A simple **blue bar**, the same visual language as the vanilla experience bar.
+- Hidden by default.
+- Appears when mana is spent and fades out **3 seconds** after the last spend.
+- Shows current mana as a filled portion of the bar.
+- Position is configurable: `top_left`, `top_center`, `bottom_left`, `bottom_center`,
+  `above_hotbar`.
+- The bar is client-side only; the server owns the actual mana value.
+
+## 4. Sound Palette
+
+Every spell uses a vanilla sound from this palette until custom sounds are added.
+
+| Key | Vanilla sound |
+|---|---|
+| `arcane_cast` | `entity.evoker.cast_spell` |
+| `fire_cast` | `item.firecharge.use` |
+| `ice_cast` | `block.powder_snow.place` |
+| `lightning_cast` | `entity.lightning_bolt.impact` |
+| `dark_cast` | `entity.wither.shoot` |
+| `heal_cast` | `block.beacon.activate` |
+| `shield_cast` | `item.shield.block` |
+| `teleport_cast` | `entity.enderman.teleport` |
+| `summon_cast` | `entity.evoker.prepare_summon` |
+| `light_cast` | `block.amethyst_block.chime` |
+| `wind_cast` | `entity.breeze.shoot` |
+| `earth_cast` | `block.deepslate.break` |
+| `fail` | `block.note_block.bass` |
+| `mistype` | `entity.player.hurt` |
+
+## 5. Special Areas
+
+Special areas raise the player's maximum mana permanently, once per area.
+
+| Area | Effect |
+|---|---|
+| Black shrine | +1 max mana on first activation; starts the story |
+| Schools of magic | +2 max mana per school, once discovered |
+| Special mob areas | +1 max mana per area, once cleared |
+
+All bonuses are stored per player and persist across death.
+
+## 6. The Black Shrine and the Story
+
+- A **small black shrine** generates in the world, **very rare**.
+- A single NPC, the **Keeper**, stands at the altar and explains magic, the schools, and the portal.
+- He asks the player to join; refusing destroys the shrine, so the player must find another.
+- Accepting means teaching him the first spell (`Lux`); he then asks for the portal materials and
+  **builds the portal** once they are delivered.
+- The player activates the portal by casting `Lux` into the frame.
+- Full details are in `docs/world.md`.
+
+## 7. The Schools of Magic
+
+- The schools do **not** exist in the overworld; they live in the **Regnum Arcanum** dimension.
+- The portal is built by the Keeper, not by the player.
+- There are six schools: Ignis, Terra, Ventus, Lumen, Arcanum, and Umbra.
+- Discovering a school grants +2 max mana.
+- Full details are in `docs/world.md`.
+
+## 8. Config
+
+Values that must be configurable:
+
+- Mana costs and cooldowns per spell.
+- Damage, range, and duration per spell.
+- Mana regeneration rate and potion restore ratios.
+- Wand durability and failed-cast threshold.
+- Wizard level XP values and the level cap.
+- Forbidden point values and daily fight tiers.
+- Spells that can be disabled entirely.
+- HUD position.
+- Cast keybind.
+
+Config is split into a **server** file (balance and gameplay) and a **client** file (HUD, input,
+visuals).
+
+## 9. Multiplayer Rules
+
+- Every cast is validated on the server; the client only sends the spell name or item use.
+- Mana, cooldowns, learned spells, wizard level, and forbidden points are per player and stored on
+  the server.
+- PvP spell rules and friendly fire are not decided yet.

@@ -1,0 +1,347 @@
+# Magic Boom — Game Design
+
+Detailed design decisions for the Magic Boom mod. Every rule here is a decision made with the
+project owner. Anything not decided is listed under "Open Questions".
+
+Numbers marked as v1 defaults are starting values; they live in config and can be tuned later.
+
+Related documents:
+
+- `docs/balance.md` — spell numbers, targeting, sounds, wizard levels, forbidden points, potions.
+- `docs/systems.md` — crafting tables, HUD, sound palette, special areas, shrine, portal, config.
+- `docs/world.md` — story, shrine, portal, the Regnum dimension, schools, NPCs, loot, PvP.
+
+---
+
+## 1. Mana
+
+Mana is the shared resource for every casting path.
+
+- **Base maximum mana:** 10.
+- **Regeneration:** 1 mana every 3 seconds, so a full bar refills in about 30 seconds.
+- **Sleep:** sleeping in a bed restores mana to full.
+- **Potions:** restore mana by a ratio that depends on the potion and its effect strength —
+  a small potion restores 50%, a strong potion restores 100%.
+- **Increasing maximum mana:** only through potions, wizard level, and special areas. Maximum mana
+  never grows on its own.
+- **HUD:** the mana bar is hidden by default and appears only while mana is being spent. Its screen
+  position is configurable in settings.
+- **Costs:** the mana cost of each spell is defined per spell (see the spell roster).
+- **Verbal casting also consumes mana**, the same as any other casting path.
+
+## 2. Verbal Casting
+
+Casting a spell by saying its name.
+
+- **Requires no item** in hand and no equipment.
+- **Cast key:** default `~`, rebindable in the vanilla controls menu.
+- **Input:** pressing the key opens a text input where the player types the spell name.
+- **The game does not pause** while the input is open.
+- **Matching:** case-insensitive, **Latin letters A–Z only**. Other characters are rejected.
+- **Success:** if the name matches a spell the player has learned, the spell is cast with its own
+  sound and visual effects, and its mana cost is paid.
+- **Unknown name (mistyped):** no mana is consumed, but **the player takes damage**. Damage starts
+  at **half a heart at wizard level 1** and decreases as the wizard level rises.
+- **Known name, not learned:** the cast fails with feedback; no mana and no damage.
+- **Balance intent:** the difficulty of verbal casting is remembering and typing the name; wands
+  and books are one right-click away.
+
+## 3. Spell Books
+
+Tiered books that hold spells and scale their power.
+
+- **Five tiers:** `coal`, `iron`, `gold`, `diamond`, `netherite`.
+- **No durability.** Books are unbreakable and never take damage.
+- **Power scaling:** spell power scales with the book tier.
+- **Spell entries:** each book lists which spells it contains. Every entry also has a cast level
+  setting:
+  - `LOWEST` — the spell is cast at the lowest power level of that book's range.
+  - `MAX` — the spell is cast at the highest power level of that book's range.
+- This lets a spell from a low tier book appear in a higher tier book, cast either at its weakest
+  or at the book's strongest setting.
+- **Right-click:** casts the selected spell.
+- **Sneak + right-click:** opens the spell selection GUI.
+- **Held in the offhand while a wand is in the main hand:** the book becomes passive. It cannot be
+  used to cast; it only provides its power bonus.
+- **No wand in the main hand:** the book is usable again.
+
+### Tier table
+
+| Tier | Crafting | Power range | Spells |
+|---|---|---|---|
+| `coal` | book + coal | 0.5 – 0.8 | `bolt`, `light`, `force_push` |
+| `iron` | coal book + iron | 0.8 – 1.0 | + `ward`, `mend`, `unlock` |
+| `gold` | iron book + gold | 1.0 – 1.3 | + `bind`, `levitate`, `blink` |
+| `diamond` | gold book + diamond | 1.3 – 1.6 | + `fire_burst`, `shatter`, `reveal` |
+| `netherite` | diamond book + netherite | 1.6 – 2.0 | + `thunder`, `veil`, `cleanse` |
+
+Higher tiers keep the spells of lower tiers. Forbidden spells never appear in a book.
+
+## 4. Wands
+
+Fast casting with a small, fixed spell set.
+
+- **Four sizes:** `mini`, `small`, `medium`, `large`.
+  - Large wands cast **strong spells but are slow**.
+  - Small wands cast **fast but weak spells**.
+- **Four textures:** `thin`, `thick`, `branchy`, `smooth`.
+- **Colors:** all primary colors, each tied to a material the color comes from.
+- **Spell composition:** a wand has exactly **three spells**:
+  - the **size** determines the first spell,
+  - the **texture** determines the second spell,
+  - the **color** determines the third spell.
+- **Selection:** the player can only use **one of those three at a time**.
+  - **Sneak + right-click** opens a **radial menu** to pick the active spell.
+  - **Right-click** casts the active spell.
+- **Durability:** every wand has **3 durability points**, regardless of material.
+- **Failed casts damage the wand:** roughly every 5 failed casts removes 1 durability point (the
+  exact threshold is randomized). Spells cannot be cast once durability reaches 0.
+- **Repair:** wands can be repaired.
+- **Total variants:** 4 sizes × 4 textures × 7 colors = **112 wands**.
+
+### Size → first spell, power, and speed
+
+| Size | Spell | Power | Cooldown multiplier |
+|---|---|---|---|
+| `mini` | `bolt` — Pessulus | 0.6× | 0.6× |
+| `small` | `force_push` — Impelle | 0.8× | 0.8× |
+| `medium` | `fire_burst` — Erumpere | 1.1× | 1.2× |
+| `large` | `thunder` — Tonitru | 1.4× | 1.8× |
+
+### Texture → second spell
+
+| Texture | Spell |
+|---|---|
+| `thin` | `light` — Lux |
+| `thick` | `ward` — Custodia |
+| `branchy` | `levitate` — Subvolo |
+| `smooth` | `disarm` — Dearmo |
+
+### Color → third spell
+
+The color grants an elemental variant of `bolt` (Pessulus). The color comes from a material.
+
+| Color | Material | Variant |
+|---|---|---|
+| red | redstone | fire |
+| blue | lapis lazuli | frost |
+| green | emerald | venom |
+| yellow | gold | lightning |
+| white | bone | light |
+| black | obsidian / coal | shadow |
+| purple | amethyst | arcane |
+
+## 5. Spell Learning
+
+- Spells must be **learned** before they can be cast.
+- Learning sources will be added later: NPCs, books, quests, and similar.
+- The learning system must be pluggable so new sources can be added without changing spell
+  definitions.
+- A wand can only cast a spell that is both in its fixed set and learned by the player.
+- Forbidden spells are learned outside of books, through their own path (to be designed).
+
+## 6. Spell Tags and Classification
+
+Spells are classified by **usage area** and by **situation**, plus a moral category.
+
+- **Usage area** examples: attack, defense, utility, movement.
+- **Situation** tags describe when a spell applies (combat, exploration, support, control,
+  mobility, stealth, damage, protection, summon, area).
+- **Moral categories:** good, neutral, dark, **forbidden**.
+
+## 7. Spell Roster (v1: 72 spells)
+
+The **display name** is the original Latin word the player types; the **ID** is the internal
+identifier used in code and JSON data.
+
+| ID | Display name | Function | Tags | Mana | Cooldown |
+|---|---|---|---|---|---|
+| `bolt` | Pessulus | Small magic projectile | attack / combat | 2 | 1s |
+| `force_push` | Impelle | Knockback wave | attack / control | 3 | 3s |
+| `disarm` | Dearmo | Drops the target's held item | attack / control | 4 | 6s |
+| `bind` | Vincire | Target cannot move for 2s | attack / control | 4 | 8s |
+| `fire_burst` | Erumpere | Short-range flame burst | attack / damage | 5 | 5s |
+| `thunder` | Tonitru | Calls lightning down on the target | attack / damage | 7 | 10s |
+| `shatter` | Comminuere | Armor-piercing strike | attack / damage | 5 | 6s |
+| `ward` | Custodia | Damage-absorbing shield for 4s | defense / protection | 5 | 12s |
+| `mend` | Emenda | Heals 2 hearts | defense / support | 5 | 10s |
+| `cleanse` | Purga | Removes negative effects | defense / support | 3 | 15s |
+| `light` | Lux | Creates a light source | utility / exploration | 1 | 2s |
+| `unlock` | Resera | Opens doors and locks | utility / exploration | 2 | 5s |
+| `levitate` | Subvolo | Lifts the target or the caster | utility / control | 4 | 8s |
+| `reveal` | Ostendo | Makes nearby mobs glow for 10s | utility / exploration | 3 | 20s |
+| `veil` | Velum | Invisibility for 5s | utility / stealth | 6 | 25s |
+| `blink` | Nictare | Teleports 8 blocks | movement / mobility | 4 | 6s |
+| `feather` | Penna | Slow falling | movement / mobility | 2 | 10s |
+| `soul_drain` | Cloaca | Deals damage and heals the caster | **forbidden** / attack | 8 | 15s |
+| `raise_dead` | Tolle | Summons an undead servant | **forbidden** / summon | 10 | 60s |
+| `curse` | Maledictum | Decay effect in an area | **forbidden** / area | 8 | 20s |
+| `beam` | Trabs | Piercing beam along a straight line | attack / damage | 6 | 8s |
+| `nova` | Nova | 360° blast around the caster | attack / area | 7 | 12s |
+| `frost` | Pruina | Freezes and slows the target for 3s | attack / control | 4 | 6s |
+| `venom` | Pus | Poison damage over 6s | attack / damage | 4 | 8s |
+| `seeker` | Cupitor | Homing projectile | attack / combat | 5 | 7s |
+| `quake` | Tremo | Ground slam with area knockback | attack / area | 6 | 10s |
+| `silence` | Quies | Target cannot cast for 5s | control / counter | 5 | 15s |
+| `fear` | Timor | Mobs flee for 5s | control / combat | 4 | 12s |
+| `sleep` | Sopor | Target sleeps until it takes damage | control / combat | 6 | 20s |
+| `reflect` | Recole | Reflects incoming spells for 4s | defense / protection | 6 | 18s |
+| `barrier` | Obex | Impassable force wall for 5s | defense / protection | 5 | 15s |
+| `thorns` | Spinae | Attackers take damage for 8s | defense / protection | 4 | 15s |
+| `telekinesis` | Telekinesis | Pulls items and mobs toward the caster | utility / control | 3 | 4s |
+| `repair` | Refectio | Repairs the held item | utility / support | 5 | 30s |
+| `night_eye` | Oculus | Night vision for 60s | utility / exploration | 2 | 10s |
+| `dispel` | Abigo | Removes buffs from the target or debuffs from the caster | utility / counter | 4 | 12s |
+| `dash` | Lineola | Forward burst of 6 blocks | movement / mobility | 2 | 3s |
+| `water_walk` | Ambula | Walk on water for 10s | movement / mobility | 3 | 15s |
+| `dominate` | Imperito | Controls a mob for 10s | **forbidden** / control | 10 | 45s |
+| `plague` | Pestis | Spreading decay | **forbidden** / area | 9 | 30s |
+| `blood_pact` | Cruor | Trades 2 hearts for mana and power | **forbidden** / support | 0 | 30s |
+| `oblivion` | Lethe | Instantly kills targets below 20% health | **forbidden** / attack | 12 | 60s |
+| `lance` | Hasta | Long piercing spear projectile | attack / damage | 6 | 9s |
+| `chain` | Catena | Lightning that jumps between up to 3 targets | attack / damage | 7 | 12s |
+| `meteor` | Bothynus | Calls down a falling explosive projectile | attack / area | 9 | 20s |
+| `whirlwind` | Turbo | Spinning burst hitting everything around the caster | attack / area | 5 | 8s |
+| `ricochet` | Resilire | Projectile that bounces between targets | attack / combat | 5 | 8s |
+| `swarm` | Examen | Volley of small projectiles | attack / damage | 6 | 10s |
+| `crush` | Contere | Gravity crush that damages and pins the target | attack / control | 6 | 12s |
+| `siphon` | Spoliare | Steals mana from the target | attack / utility | 0 | 15s |
+| `mark` | Nota | Marks a target for extra damage for 10s | attack / support | 2 | 6s |
+| `confuse` | Confundo | Reverses the target's movement for 5s | control / combat | 4 | 12s |
+| `blind` | Caecus | Blinds the target for 6s | control / combat | 3 | 10s |
+| `petrify` | Lapis | Turns the target to stone for 3s | control / combat | 7 | 20s |
+| `polymorph` | Pullus | Turns a mob into a chicken for 8s | control / utility | 6 | 25s |
+| `swap` | Res | Swaps positions with the target | movement / control | 4 | 10s |
+| `aegis` | Immunis | Immunity to all damage for 2s | defense / protection | 8 | 30s |
+| `sanctuary` | Templum | Mobs cannot enter a 5-block zone for 10s | defense / protection | 7 | 30s |
+| `mirror_ward` | Reddo | Copies the next spell that hits the caster | defense / counter | 6 | 25s |
+| `last_stand` | Asto | Survives a lethal hit at 1 heart | defense / support | 10 | 300s |
+| `recall` | Revoca | Teleports to the respawn point | movement / utility | 8 | 60s |
+| `portal` | Porta | Opens a temporary two-way portal | movement / utility | 9 | 45s |
+| `pocket` | Sinus | Opens portable storage for 30s | utility / support | 4 | 30s |
+| `enchant` | Capio | Temporarily enchants the held item | utility / support | 6 | 40s |
+| `familiar` | Suetus | Summons a companion that follows the caster | summon / support | 7 | 120s |
+| `sentry` | Vigil | Summons a stationary magic turret | summon / combat | 8 | 60s |
+| `spectral_wolf` | Lupus | Summons a spectral ally for 30s | summon / combat | 6 | 45s |
+| `soul_steal` | Furari | Steals max health from the target | **forbidden** / damage | 10 | 40s |
+| `nightmare` | Malus | Damage over time while the target sleeps | **forbidden** / control | 8 | 30s |
+| `demon` | Daemon | Summons a powerful evil servant | **forbidden** / summon | 12 | 120s |
+| `withering` | Marcor | Permanently reduces the target's max health | **forbidden** / damage | 11 | 60s |
+| `unmake` | Dissolvere | Erases a small area of blocks | **forbidden** / area | 12 | 90s |
+
+The seven elemental `bolt` variants (see the wand color table) share the `bolt` cost and cooldown.
+
+## 8. Forbidden Spells
+
+Casting forbidden magic has consequences.
+
+- Casting a forbidden spell adds **forbidden points**.
+- Points are evaluated **once per in-game day**, at the start of the day.
+- **The higher the points, the stronger the evil mob** that appears.
+- **Win the fight:** the player loses 1 point.
+- **Lose the fight:** the player's forbidden points **reset to 0**.
+
+## 9. Wizard Level
+
+- Gained through quests, mob kills, spell usage, and similar activities.
+- **Maximum mana** can be raised by leveling up.
+- **Wrong-spelling damage** decreases as the wizard level rises.
+
+## 10. Audio and Visuals
+
+- Every spell has its own cast sound and visual effects.
+- Start with **vanilla sounds**; custom sounds are added later.
+- Assets start as placeholders; hand-made textures and models are added later.
+
+## 11. Spell Names
+
+- Spell names are **original Latin words**, chosen by the project owner.
+- **No copyrighted names** from any existing franchise may be used, including names from Harry
+  Potter.
+- Matching is case-insensitive and accepts Latin letters only.
+
+### Name list
+
+| ID | Display name |
+|---|---|
+| `bolt` | Pessulus |
+| `force_push` | Impelle |
+| `disarm` | Dearmo |
+| `bind` | Vincire |
+| `fire_burst` | Erumpere |
+| `thunder` | Tonitru |
+| `shatter` | Comminuere |
+| `ward` | Custodia |
+| `mend` | Emenda |
+| `cleanse` | Purga |
+| `light` | Lux |
+| `unlock` | Resera |
+| `levitate` | Subvolo |
+| `reveal` | Ostendo |
+| `veil` | Velum |
+| `blink` | Nictare |
+| `feather` | Penna |
+| `soul_drain` | Cloaca |
+| `raise_dead` | Tolle |
+| `curse` | Maledictum |
+| `beam` | Trabs |
+| `nova` | Nova |
+| `frost` | Pruina |
+| `venom` | Pus |
+| `seeker` | Cupitor |
+| `quake` | Tremo |
+| `silence` | Quies |
+| `fear` | Timor |
+| `sleep` | Sopor |
+| `reflect` | Recole |
+| `barrier` | Obex |
+| `thorns` | Spinae |
+| `telekinesis` | Telekinesis |
+| `repair` | Refectio |
+| `night_eye` | Oculus |
+| `dispel` | Abigo |
+| `dash` | Lineola |
+| `water_walk` | Ambula |
+| `dominate` | Imperito |
+| `plague` | Pestis |
+| `blood_pact` | Cruor |
+| `oblivion` | Lethe |
+| `lance` | Hasta |
+| `chain` | Catena |
+| `meteor` | Bothynus |
+| `whirlwind` | Turbo |
+| `ricochet` | Resilire |
+| `swarm` | Examen |
+| `crush` | Contere |
+| `siphon` | Spoliare |
+| `mark` | Nota |
+| `confuse` | Confundo |
+| `blind` | Caecus |
+| `petrify` | Lapis |
+| `polymorph` | Pullus |
+| `swap` | Res |
+| `aegis` | Immunis |
+| `sanctuary` | Templum |
+| `mirror_ward` | Reddo |
+| `last_stand` | Asto |
+| `recall` | Revoca |
+| `portal` | Porta |
+| `pocket` | Sinus |
+| `enchant` | Capio |
+| `familiar` | Suetus |
+| `sentry` | Vigil |
+| `spectral_wolf` | Lupus |
+| `soul_steal` | Furari |
+| `nightmare` | Malus |
+| `demon` | Daemon |
+| `withering` | Marcor |
+| `unmake` | Dissolvere |
+
+---
+
+## Open Questions
+
+1. Custom sound and texture assets.
+2. Which spells can be disabled through config for balance safety (for example `oblivion`).
+3. World content details (mob drops, boss arenas, quest numbers, uniform recipes) — tracked in
+   `docs/world.md`.
