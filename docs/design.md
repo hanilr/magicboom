@@ -10,6 +10,12 @@ Related documents:
 - `docs/balance.md` — spell numbers, targeting, sounds, wizard levels, forbidden points, potions.
 - `docs/systems.md` — crafting tables, HUD, sound palette, special areas, shrine, portal, config.
 - `docs/world.md` — story, shrine, portal, the Regnum dimension, schools, NPCs, loot, PvP.
+- `docs/books.md` — book contents, cast levels, and the learning order per school.
+- `docs/registry.md` — every item, block, entity, and dimension ID.
+- `docs/combat.md` — boss arenas, phase timing, and the damage economy.
+- `docs/dialogue.md` — dialogue script for the Keeper, masters, and wandering NPCs.
+- `docs/tech.md` — JSON schemas, saved data, architecture, networking, testing.
+- `docs/roadmap.md` — version scope, milestones, and the placeholder asset plan.
 
 ---
 
@@ -18,7 +24,7 @@ Related documents:
 Mana is the shared resource for every casting path.
 
 - **Base maximum mana:** 10.
-- **Regeneration:** 1 mana every 3 seconds, so a full bar refills in about 30 seconds.
+- **Regeneration:** 1 mana per second, so a full bar refills in about 10 seconds.
 - **Sleep:** sleeping in a bed restores mana to full.
 - **Potions:** restore mana by a ratio that depends on the potion and its effect strength —
   a small potion restores 50%, a strong potion restores 100%.
