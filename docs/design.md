@@ -383,7 +383,10 @@ Casting forbidden magic has consequences.
 ## Open Questions
 
 1. Custom sound and texture assets.
-2. License for the mod (not chosen yet; no `LICENSE` file exists).
 
-Resolved: any spell can be disabled through the server config's disabled spells list
-(`docs/tech.md`); world content details are settled in `docs/world.md` and `docs/combat.md`.
+Resolved:
+
+- The mod is licensed under the **Mozilla Public License 2.0** (`LICENSE`); the license field in the
+  loader metadata is `MPL-2.0`.
+- Any spell can be disabled through the server config's disabled spells list (`docs/tech.md`).
+- World content details are settled in `docs/world.md` and `docs/combat.md`.
