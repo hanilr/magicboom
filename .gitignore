@@ -47,3 +47,9 @@ desktop.ini
 # Local configuration
 local.properties
 .env
+
+# AI agent instructions (local only)
+AGENTS.md
+CLAUDE.md
+agents.md
+claude.md
