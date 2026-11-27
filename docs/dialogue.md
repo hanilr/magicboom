@@ -31,17 +31,21 @@ Options: **Join** / **Refuse**
 
 > "Then this shrine is not for you."
 
-The shrine collapses, the Keeper fades, and a new shrine generates elsewhere.
+The shrine collapses and the Keeper fades. No new shrine is generated; the player must find another
+one. If a portal already stands here, the shrine stays, but the Keeper never speaks to this player
+again (`docs/world.md`, section 1).
 
 ### Stage `accept`
 
 > "Good. Every journey begins with a single word."
 >
-> "Show me the first word of power. Cast `Lux` here, at the altar."
+> "Here is the first word of power: `Lux`. Speak it, and the dark gives way."
+
+The Keeper teaches the player `Lux`.
 
 ### Stage `taught`
 
-> "So that is how it feels. Thank you."
+> "Keep that word close. It is the key to the door."
 >
 > "The frame needs stone that holds no light, and a shard that holds too much."
 >
@@ -75,7 +79,12 @@ The Keeper builds the portal.
 
 ## 2. School Masters
 
-Each master follows the same four stages with school-specific wording.
+Each master has five lines with school-specific wording: a greeting, one line per quest, and a line
+for a mastered school. The material named in each Trial of Entry line is the school material from
+`docs/world.md`, section 5.3. The Trial of Knowledge also asks for 8 materials; the master adds the
+shared line below.
+
+- Shared Trial of Knowledge line: "And bring me eight more of what this place leaves behind."
 
 ### `master_ignis`
 
@@ -93,7 +102,7 @@ Each master follows the same four stages with school-specific wording.
 - Trial of Mastery: "Terramach sleeps beneath the arena. Wake him."
 - Mastered: "The ground knows your name now."
 
-### `master_ventus`
+### `master_aer`
 
 - Greeting: "Stand still and you will be blown away."
 - Trial of Entry: "Outrun ten of my creatures and bring me four feathers."
@@ -122,7 +131,7 @@ Each master follows the same four stages with school-specific wording.
 - Greeting: "You found the door behind the door."
 - Trial of Entry: "Silence ten of my shades and bring me four ashes."
 - Trial of Knowledge: "Cast `Vincire` twenty-five times. Hold what struggles."
-- Trial of Mastery: "Nox wears a crown of nothing. Take it."
+- Trial of Mastery: "Tenebris wears a crown of nothing. Take it."
 - Mastered: "The dark knows you now. Be careful what you ask of it."
 
 ---
@@ -131,9 +140,9 @@ Each master follows the same four stages with school-specific wording.
 
 ### `trade_greeting`
 
-> "Potions, knowledge, or a fair trade. Pick one."
+> "Potions, knowledge, or a map to the old shrines. Pick one."
 
-### `trade_no_gold`
+### `trade_no_payment`
 
 > "Come back when your pockets are heavier."
 
@@ -167,5 +176,6 @@ Each master follows the same four stages with school-specific wording.
 | `dialogue.magicboom.keeper.join_offer` | Join offer |
 | `dialogue.magicboom.master_ignis.greeting` | Ignis greeting |
 | `dialogue.magicboom.rogue_mage.aggro` | Rogue Mage taunt |
+| `dialogue.magicboom.master.knowledge_materials` | Shared Trial of Knowledge line |
 
 Pattern: `dialogue.magicboom.<npc>.<stage>`

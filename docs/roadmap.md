@@ -13,6 +13,8 @@ Scope, milestones, and the placeholder asset plan.
 - Verbal casting: keybind, text input, server validation.
 - Five spells: `bolt`, `light`, `mend`, `ward`, `blink`.
 - JSON spell loading.
+- `/magicboom` admin commands; until the learning system exists, spells are taught with
+  `/magicboom learn` (in the full game the Keeper teaches `light`).
 - No books, wands, or dimension.
 
 ### v0.2 — Books and Wands
@@ -31,9 +33,9 @@ Scope, milestones, and the placeholder asset plan.
 ### v0.4 — All Schools
 
 - The remaining five schools.
-- Forbidden district and dark pact ritual.
-- Special mob areas and arenas.
-- Uniforms and advancements.
+- Forbidden district, dark pact ritual, and the daily forbidden fight.
+- The remaining school arenas (special mob areas).
+- Uniforms, artifacts, and advancements.
 
 ### v1.0 — Release
 
@@ -52,8 +54,8 @@ Scope, milestones, and the placeholder asset plan.
 | M3 | Books | Five tiers, GUI, cast levels |
 | M4 | Wands | Crafting, repair, 112 variants, radial menu |
 | M5 | Progression | Learning, wizard level, forbidden points |
-| M6 | First school | Arcanum tower, quests, mobs, boss |
-| M7 | World | Shrine, Keeper, portal, dimension |
+| M6 | World | Shrine, Keeper, portal, dimension, hub |
+| M7 | First school | Arcanum tower, quests, mobs, arena, boss |
 | M8 | Remaining schools | Five more towers and bosses |
 | M9 | Polish | Assets, sounds, balance, docs |
 
@@ -74,7 +76,7 @@ Real art comes later from the project owner. Until then, every asset is a simple
 |---|---|
 | Ignis | `#C0392B` |
 | Terra | `#2E7D32` |
-| Ventus | `#F2C300` |
+| Aer | `#F2C300` |
 | Lumen | `#F5F5F5` |
 | Arcanum | `#7B3FA0` |
 | Umbra | `#1C1C1C` |
@@ -101,6 +103,7 @@ assets/magicboom/textures/entity/<id>.png
 assets/magicboom/models/item/<id>.json
 assets/magicboom/models/block/<id>.json
 assets/magicboom/lang/en_us.json
+data/magicboom/structure/<id>.nbt
 ```
 
 ### Sound placeholders

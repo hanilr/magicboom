@@ -33,7 +33,7 @@ Sound keys are resolved in `docs/systems.md` (vanilla sound palette).
 | 8 | `ward` | Custodia | Self | Absorbs 10 damage | self | 4s | shield_cast |
 | 9 | `mend` | Emenda | Self | Heals 4 HP | self | instant | heal_cast |
 | 10 | `cleanse` | Purga | Self | Removes negative effects | self | instant | heal_cast |
-| 11 | `light` | Lux | Ground | Creates a light source | 8 | 60s | light_cast |
+| 11 | `light` | Lux | Ground | Places a `magic_light` block | 8 | 60s | light_cast |
 | 12 | `unlock` | Resera | Target block | Opens doors and locks | 4 | instant | arcane_cast |
 | 13 | `levitate` | Subvolo | Target | Lifts 3 blocks | 12 | 4s | wind_cast |
 | 14 | `reveal` | Ostendo | Area | Glowing on mobs | 16 radius | 10s | light_cast |
@@ -53,7 +53,7 @@ Sound keys are resolved in `docs/systems.md` (vanilla sound palette).
 | 28 | `fear` | Timor | Area | Mobs flee | 10 radius | 5s | dark_cast |
 | 29 | `sleep` | Sopor | Target | Sleeps until damaged | 12 | 10s | arcane_cast |
 | 30 | `reflect` | Recole | Self | Reflects incoming spells | self | 4s | shield_cast |
-| 31 | `barrier` | Obex | Ground | 3×3 wall of vanilla barrier blocks | 8 | 5s | arcane_cast |
+| 31 | `barrier` | Obex | Ground | 3×3 wall of `force_wall` blocks | 8 | 5s | arcane_cast |
 | 32 | `thorns` | Spinae | Self | 3 damage to attackers | self | 8s | shield_cast |
 | 33 | `telekinesis` | Telekinesis | Area (cone) | Pulls entities and items | 10 | instant | wind_cast |
 | 34 | `repair` | Refectio | Self (held item) | Restores 25% durability | self | instant | arcane_cast |
@@ -61,7 +61,7 @@ Sound keys are resolved in `docs/systems.md` (vanilla sound palette).
 | 36 | `dispel` | Abigo | Target | Removes effects | 12 | instant | arcane_cast |
 | 37 | `dash` | Lineola | Self | 6 block forward burst | 6 | instant | wind_cast |
 | 38 | `water_walk` | Ambula | Self | Walk on water | self | 10s | ice_cast |
-| 39 | `dominate` | Imperito | Target | Controls a mob | 16 | 10s | dark_cast |
+| 39 | `dominate` | Subigo | Target | Controls a mob | 16 | 10s | dark_cast |
 | 40 | `plague` | Pestis | Area | 2 damage per second, spreads to nearby mobs | 6 radius | 8s | dark_cast |
 | 41 | `blood_pact` | Cruor | Self | −2 hearts, +5 mana, +30% power | self | 10s | dark_cast |
 | 42 | `oblivion` | Lethe | Target | Kills targets below 20% health | 12 | instant | dark_cast |
@@ -74,7 +74,7 @@ Sound keys are resolved in `docs/systems.md` (vanilla sound palette).
 | 49 | `crush` | Contere | Target | 6 damage + pinned | 16 | 3s | earth_cast |
 | 50 | `siphon` | Spoliare | Target | Steals 3 mana | 16 | instant | arcane_cast |
 | 51 | `mark` | Nota | Target | +30% damage taken | 24 | 10s | arcane_cast |
-| 52 | `confuse` | Confundo | Target | Reversed controls | 12 | 5s | arcane_cast |
+| 52 | `confuse` | Perturbo | Target | Reversed controls | 12 | 5s | arcane_cast |
 | 53 | `blind` | Caecus | Target | Blindness | 16 | 6s | dark_cast |
 | 54 | `petrify` | Lapis | Target | Turned to stone | 12 | 3s | earth_cast |
 | 55 | `polymorph` | Pullus | Target | Chicken form | 12 | 8s | arcane_cast |
@@ -104,12 +104,16 @@ Levels 1–20. XP is earned by playing, not by the vanilla experience bar.
 
 | Activity | XP |
 |---|---|
-| Successful spell cast | +1 |
+| Successful spell cast | +1 (max 100 per in-game day) |
 | Kill a mob with a spell | +5 |
 | Learn a new spell | +20 |
 | Win a forbidden fight | +30 |
 | Complete a quest | +50 |
 | Discover a school of magic | +100 |
+
+- A cast only counts as successful when it hits a target or produces its effect.
+- The daily cap on cast XP stops idle farming with cheap spells such as `light`.
+- Total XP from level 1 to 20: **10,450**.
 
 ### Level table
 
@@ -142,6 +146,11 @@ XP to next level = 100 + 50 × (level − 1).
 
 Each forbidden spell adds points when cast. Points are checked **once per in-game day at dawn**.
 
+- The day always follows **overworld time**, even when the player is in the Regnum (which has no
+  day cycle). Sleeping through the night counts as a new day.
+- The enemy spawns near the player in whatever dimension they are in.
+- Hitting a player with a forbidden spell adds double points (`docs/world.md`).
+
 | Spell | Points |
 |---|---|
 | `soul_drain` | 1 |
@@ -159,33 +168,75 @@ Each forbidden spell adds points when cast. Points are checked **once per in-gam
 
 ### Daily fight
 
-| Points | Enemy tier |
-|---|---|
-| 1–2 | Tier 1 — weak |
-| 3–4 | Tier 2 — medium |
-| 5–7 | Tier 3 — strong |
-| 8+ | Tier 4 — elite |
+| Points | Enemy tier | Entity | Health | Damage |
+|---|---|---|---|---|
+| 0 | No fight | — | — | — |
+| 1–2 | Tier 1 — weak | `dread_shade` | 30 HP | 4 |
+| 3–4 | Tier 2 — medium | `dread_stalker` | 60 HP | 6 |
+| 5–7 | Tier 3 — strong | `dread_revenant` | 100 HP | 8 |
+| 8+ | Tier 4 — elite | `dread_lord` | 160 HP | 11 |
 
 ### Outcomes
 
-- **Kill the enemy:** −1 point.
-- **Escape:** −1 point, and the enemy is **not guaranteed** to disappear — it may stay in the world.
-- **Die:** points reset to 0.
+- **Kill the enemy:** −1 point and +30 wizard XP.
+- **Escape** (more than 64 blocks away, or the enemy loses track for 60s): no change in points, and
+  the enemy is **not guaranteed** to disappear — it may stay in the world and hunt again.
+- **Die:** +1 point. Death never clears points, so it is never better than fighting.
 
 ## 4. Mana Potions
+
+Potions are **shapeless crafting table recipes**, not brewing recipes. "Bottle" means a water
+bottle.
 
 | Item | Recipe | Effect |
 |---|---|---|
 | `potio_minor` — Potio Minor | bottle + amethyst shard + glow berries | Restores 50% mana |
 | `potio_maior` — Potio Maior | bottle + amethyst shard + glow berries + blaze powder | Restores 100% mana |
-| `elixir` — Elixir | bottle + amethyst shard + dragon's breath | Restores 150% mana and doubles regeneration for 10s |
-| `potio_growth` — Potio Growth | bottle + amethyst shard + nether star fragment | Permanently +1 max mana (very rare, shrine reward) |
+| `elixir` — Elixir | bottle + amethyst shard + dragon's breath | Restores 150% mana (overcharge) and doubles regeneration for 10s |
+| `potio_growth` — Potio Growth | bottle + amethyst shard + `nether_star_fragment` | Permanently +1 max mana |
 
-`potio_growth` is limited to 5 uses per player so maximum mana stays bounded.
+- `nether_star_fragment`: 1 nether star crafts into 4 fragments.
+- `potio_growth` is also found in school vaults (10% chance, `docs/world.md`).
+- `potio_growth` is limited to 5 uses per player so maximum mana stays bounded.
+- Mana above maximum (overcharge) drains back at 1 mana every 5 seconds; see `docs/design.md`.
 
 ## 5. Spell Schools and Maximum Mana
 
 - Each discovered **school of magic** grants **+2 max mana** (once per school).
 - Each cleared **special mob area** grants **+1 max mana** (once per area).
-- The **black shrine** grants **+1 max mana** when first activated.
+- The **black shrine** grants **+1 max mana** the first time the player accepts the Keeper's offer.
+- The full **Arcanum uniform** set grants **+1 max mana** while worn.
 - All of these are tracked per player and persist across death.
+- The ceiling is **45** (config `max_mana_cap`); see `docs/design.md`.
+
+## 6. Spell Safety Rules
+
+Rules that keep spells from losing items, breaking worlds, or being exploited.
+
+### Blocks
+
+- `unmake` and `meteor` break blocks only when the server config `spell_block_damage` is true
+  (default true).
+- They never break unbreakable blocks (bedrock, barriers, end portal frames), block entities that
+  hold items (chests, barrels, furnaces), or blocks inside Regnum structures (hub, towers, arenas,
+  the forbidden district).
+- Block breaking goes through the loader's block-break permission check, so spawn protection and
+  claim mods are respected.
+- `barrier` places `force_wall` blocks, only into air, and they remove themselves after 5s. A
+  `force_wall` found past its lifetime (for example after a crash) removes itself on its next tick.
+- `light` places a `magic_light` block, only into air, that removes itself after 60s.
+
+### Items
+
+- `pocket` opens a **per-player 9-slot storage** that persists, like an ender chest. When the 30s
+  window ends, the items stay stored for the next cast; nothing is ever dropped or deleted.
+- `enchant` marks its enchantment as temporary. Anvils, grindstones, and enchanting tables reject
+  items that carry a temporary enchantment, and it is removed after 60s, on drop, and on relog.
+- `disarm` drops the item on the ground; it never deletes it.
+
+### Mobs and mana
+
+- Mobs have no mana, except mage mobs (Rogue Mage), which have a 10-mana pool.
+- `siphon` works on players and mage mobs; on any other target it fails with no cost.
+- `silence` on a mob stops its special abilities for 5s; bosses are immune.
+- `soul_steal` and `withering` reduce max health for 30s, never permanently.

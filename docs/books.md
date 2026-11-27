@@ -13,9 +13,13 @@ Higher tier books keep every spell of the lower tiers. Each entry has a cast lev
 
 Rules:
 
-- A spell **new** to a book is always **MAX**.
+- A spell **new** to a book is **MAX**, except the utility spells below.
 - A spell **inherited** from a lower tier is **LOWEST**, except the staples below.
-- `bolt`, `ward`, and `mend` are **always MAX** in every book that contains them.
+- `bolt`, `ward`, and `mend` are **always MAX** in every book that contains them (staples).
+- `light` and `unlock` are **always LOWEST** in every book that contains them (utility spells; their
+  effect does not scale with power).
+- A book casts every spell it contains, whether or not the player has learned it
+  (`docs/design.md`, section 3).
 
 Power ranges: coal 0.5–0.8 · iron 0.8–1.0 · gold 1.0–1.3 · diamond 1.3–1.6 · netherite 1.6–2.0.
 
@@ -64,6 +68,8 @@ Power ranges: coal 0.5–0.8 · iron 0.8–1.0 · gold 1.0–1.3 · diamond 1.3�
 - Left side: the book's spell list, one row per spell.
 - Right side: the selected spell's description, mana cost, cooldown, and cast level.
 - Cast level is shown as **MAX** or **LOWEST** with its multiplier.
+- Spells the player has also learned are marked, since only those can be cast verbally or with a
+  wand.
 - Clicking a spell selects it; closing the GUI keeps the selection.
 
 ## 4. Learning Order per School
@@ -86,7 +92,7 @@ Each school's spells are taught in three groups, one per quest.
 | Trial of Knowledge | `barrier`, `thorns`, `lance` |
 | Trial of Mastery | `crush`, `petrify`, `familiar` |
 
-### Ventus
+### Aer
 
 | Quest | Spells |
 |---|---|
@@ -98,7 +104,7 @@ Each school's spells are taught in three groups, one per quest.
 
 | Quest | Spells |
 |---|---|
-| Trial of Entry | `ward`, `mend`, `cleanse`, `light` |
+| Trial of Entry | `ward`, `mend`, `cleanse` |
 | Trial of Knowledge | `reveal`, `reflect`, `night_eye`, `dispel` |
 | Trial of Mastery | `aegis`, `sanctuary`, `last_stand` |
 
@@ -119,6 +125,9 @@ Only the non-forbidden spells are taught by quests.
 | Trial of Entry | `bind`, `veil` |
 | Trial of Knowledge | `silence`, `fear`, `sleep` |
 | Trial of Mastery | `blind`, `siphon`, `spectral_wolf` |
+
+`light` is taught by the Keeper (`docs/world.md`, section 1), so the Lumen master does not teach
+it.
 
 ### Forbidden spells
 

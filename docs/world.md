@@ -10,18 +10,23 @@ The story, the schools of magic, the portal, the dimension, and the world conten
 2. A single **NPC (the Keeper)** stands at the altar. He explains magic, the schools, and the
    portal.
 3. He asks the player to **join him**.
-   - **Refuse:** the shrine collapses, the Keeper disappears, and the player must find another
-     shrine elsewhere in the world.
-   - **Accept:** the player **teaches him the first spell**.
+   - **Refuse:** the shrine collapses and the Keeper disappears. No new shrine is generated; the
+     player must find another shrine elsewhere in the world. If a portal already stands at the
+     shrine (built for another player), the shrine does not collapse, but the Keeper never speaks
+     to the refusing player again.
+   - **Accept:** the Keeper **teaches the player the first spell**, `Lux`.
 4. The Keeper asks the player to bring the **portal materials**: 14 polished blackstone, 4 crying
    obsidian, and 1 amethyst shard.
 5. When the player hands the materials over, the Keeper **builds the portal** himself.
-6. The player **activates the portal** by casting the first spell (`Lux`) into the frame.
+6. The player **activates the portal** by casting `Lux`, the spell the Keeper taught, into the
+   frame.
 7. Through the portal lies the **Regnum Arcanum**, the dimension where the schools of magic exist.
 8. In the Regnum the player learns spells from school masters, clears mob areas, and explores
    structures.
 
-The first spell is always `Lux`. It is the only spell the player knows before joining.
+The first spell is always `Lux` (`light`). A new player knows no spells at all; the Keeper teaches
+`Lux` when the player accepts his offer, and it is the only spell the player knows before entering
+the Regnum.
 
 ## 2. The Black Shrine
 
@@ -38,6 +43,8 @@ The first spell is always `Lux`. It is the only spell the player knows before jo
 - **Loot:** a chest behind the altar containing a coal spell book, 2–4 amethyst shards, one
   `potio_minor`, and a lore book describing the schools.
 - **Activation:** interacting with the lectern starts the dialogue.
+- **Finding one:** the Wandering Mage sells a shrine map (a vanilla explorer map that points to the
+  nearest black shrine).
 
 ## 3. The Portal
 
@@ -46,11 +53,14 @@ The first spell is always `Lux`. It is the only spell the player knows before jo
 - **Materials:** the Keeper asks the player for **14 polished blackstone**, **4 crying obsidian**,
   and **1 amethyst shard**. The player hands them over through the dialogue.
 - **Builder:** the Keeper builds the portal after receiving the materials.
-- **Activation:** the player casts `Lux` into the empty frame. The interior fills with a dark
-  violet portal surface.
+- **Activation:** the player casts `Lux` into the empty frame. When the spell's light lands on a
+  block inside a complete, empty frame, the interior fills with `regnum_portal` blocks (a dark
+  violet portal surface).
 - **Persistence:** once opened, the portal stays open permanently.
 - **One per shrine:** each shrine has exactly one portal.
-- **Return:** the same portal returns the player to the shrine.
+- **Arrival:** every shrine portal leads to the same place: the Regnum hub.
+- **Return:** the hub's return gate sends each player back to the shrine portal they last entered
+  through (stored per player).
 
 ## 4. The Regnum Arcanum
 
@@ -61,6 +71,8 @@ The first spell is always `Lux`. It is the only spell the player knows before jo
 - **Hazards:** void between islands; falling means death unless the player uses `Penna` or
   `Nictare`.
 - **Mobs:** school-aligned creatures, plus hostile rogue mages that use wands.
+- **Layout:** the hub and the six school islands are fixed structures at fixed coordinates; the
+  space between them is void with smaller generated floating islands.
 
 ## 5. The Schools of Magic
 
@@ -70,30 +82,33 @@ Six schools. Each school has a tower, a master NPC, its own spells, and a chest 
 |---|---|---|---|---|
 | **Ignis** | Fire, lightning, destruction | red | `fire_burst`, `thunder`, `nova`, `chain`, `meteor` | Master of Embers |
 | **Terra** | Earth, nature, beasts | green | `shatter`, `venom`, `quake`, `barrier`, `thorns`, `lance`, `crush`, `petrify`, `familiar` | Master of Roots |
-| **Ventus** | Wind, weather, movement | yellow | `force_push`, `levitate`, `feather`, `frost`, `telekinesis`, `dash`, `water_walk`, `whirlwind` | Master of Currents |
+| **Aer** | Wind, weather, movement | yellow | `force_push`, `levitate`, `feather`, `frost`, `telekinesis`, `dash`, `water_walk`, `whirlwind` | Master of Currents |
 | **Lumen** | Light, healing, protection | white | `ward`, `mend`, `cleanse`, `light`, `reveal`, `reflect`, `night_eye`, `dispel`, `aegis`, `sanctuary`, `last_stand` | Master of Dawn |
 | **Arcanum** | Mind, teleportation, pure magic | purple | `bolt`, `disarm`, `unlock`, `blink`, `beam`, `seeker`, `repair`, `ricochet`, `swarm`, `mark`, `confuse`, `polymorph`, `swap`, `mirror_ward`, `recall`, `portal`, `pocket`, `enchant`, `sentry` | Master of Threads |
 | **Umbra** | Shadow, curses, forbidden magic | black | `bind`, `veil`, `silence`, `fear`, `sleep`, `blind`, `siphon`, `spectral_wolf`, `soul_drain`, `raise_dead`, `curse`, `dominate`, `plague`, `blood_pact`, `oblivion`, `soul_steal`, `nightmare`, `demon`, `withering`, `unmake` | Master of Ash |
 
-- Discovering a school grants **+2 max mana** (once per school).
+- Discovering a school (entering its tower for the first time) grants **+2 max mana** (once per
+  school).
+- `light` belongs to Lumen but is taught by the Keeper, so the Lumen master does not teach it.
 - Each master teaches the school's spells in exchange for quests and materials.
 - The Umbra tower is hidden and only appears after the player has learned at least one spell from
   every other school.
 
 ### 5.1 Tower Layout
 
-Every school tower uses the same five-floor template, decorated in the school's color and theme.
+Every school tower uses the same six-level template (basement, ground, three floors, and a roof),
+decorated in the school's color and theme.
 
 | Floor | Room | Contents |
 |---|---|---|
+| Basement | Vault | `school_vault`, opened with the school key |
 | Ground | Entrance hall | School banner, two braziers, master's greeting |
 | 1 | Study hall | Lecterns, bookshelves, a display of the school's spells |
-| 2 | Training room | Training dummies, target blocks, a small arena |
-| 3 | Master's chamber | Master NPC, quest board, school chest |
+| 2 | Training room | `training_dummy` blocks, target blocks, a small practice ring |
+| 3 | Master's chamber | Master NPC, `quest_board` |
 | Roof | Ritual circle | School-colored beacon beam, observation deck |
-| Basement | Vault | Locked chest with the school's tier book and rewards |
 
-- Towers are 7×7 blocks with a spiral staircase in the center.
+- Towers are 11×11 blocks with a spiral staircase along the walls.
 - Each tower sits on its own floating island, connected to the hub by a bridge.
 
 ### 5.2 School Uniforms
@@ -105,13 +120,15 @@ bonus; wearing the full set unlocks the school's set bonus.
 |---|---|---|---|
 | Ignis | crimson | +2% Ignis spell power | Fire resistance |
 | Terra | green | +2% Terra spell power | Poison immunity |
-| Ventus | yellow | +2% movement speed | Slow falling |
+| Aer | yellow | +2% movement speed | Slow falling |
 | Lumen | white | +2% healing | Regeneration out of combat |
 | Arcanum | purple | −2% Arcanum mana cost | +1 max mana |
 | Umbra | black | +2% forbidden spell power | −1 forbidden point at the daily check |
 
-- Crafted from dyed wool, leather, and amethyst shards.
-- Uniforms are cosmetic in shape but carry the bonuses above.
+- **Recipe (shapeless):** the matching leather armor piece + 2 wool of the school color + 1 amethyst
+  shard. Wool colors: Ignis red, Terra green, Aer yellow, Lumen white, Arcanum purple, Umbra black.
+- **Armor:** the same armor points and durability as leather armor.
+- Pieces are also quest rewards (section 5.3); crafting replaces lost pieces.
 
 ### 5.3 Quest Chains
 
@@ -119,29 +136,46 @@ Each school has three quests, given by its master.
 
 | Quest | Requirement | Reward |
 |---|---|---|
-| Trial of Entry | Kill 10 normal mobs of the school, bring 4 school materials | First third of the school's spells, hood |
-| Trial of Knowledge | Cast the school's basic spell 25 times, bring 1 school item | Second third of the school's spells, robe |
-| Trial of Mastery | Defeat the school boss | Remaining spells, leggings, boots, school chest key |
+| Trial of Entry | Kill 10 normal mobs of the school, bring 4 school materials | First group of the school's spells, hood |
+| Trial of Knowledge | Cast the school's basic spell 25 times, bring 8 school materials | Second group of the school's spells, robe |
+| Trial of Mastery | Defeat the school boss | Remaining spells, leggings, boots, school key |
 
-- Spells are taught in the order shown in the school table.
+- The groups are listed in `docs/books.md`, section 4.
+- The basic spell is the one named in the master's dialogue (`docs/dialogue.md`). Casts from any
+  source count.
 - Completing all three quests marks the school as mastered.
+- Each quest also grants +50 wizard XP.
+
+### School materials
+
+| School | Material ID | Dropped by |
+|---|---|---|
+| Ignis | `ember` | Ignis mobs |
+| Terra | `living_root` | Terra mobs |
+| Aer | `storm_feather` | Aer mobs |
+| Lumen | `light_shard` | Lumen mobs |
+| Arcanum | `rune_fragment` | Arcanum mobs |
+| Umbra | `umbral_ash` | Umbra mobs |
 
 ## 6. Forbidden Magic
 
 - The twelve forbidden spells are learned in a **hidden district** of the Umbra school.
-- The district is not visible until the Umbra master reveals it.
-- Each forbidden spell requires a **dark pact** at the district's only altar.
+- The district is not visible until the Umbra master reveals it, after the Umbra Trial of Mastery.
+- Each forbidden spell requires a **dark pact** at the district's only altar, the `dark_altar`.
+- **Altar layout:** a 3×3 platform of polished blackstone with the `dark_altar` block in the center.
 
 ### Dark Pact Ritual
 
-1. Place **4 soul torches** on the four corners of the altar.
-2. Place **1 wither rose** in the center.
+1. Place **4 soul torches** on the four corner blocks of the platform.
+2. Place **1 wither rose** into the `dark_altar` (right-click with it).
 3. Right-click the altar while holding **8 amethyst shards** and **1 echo shard**.
 4. The altar drains **2 hearts** from the player and inscribes the spell.
 5. The spell is learned and the player gains **1 forbidden point** immediately.
 
-- The altar accepts only one spell per ritual.
-- If the player has less than 2 hearts, the ritual fails and nothing is consumed.
+- The altar accepts only one spell per ritual. The player picks the forbidden spell to inscribe from
+  a list in the altar's screen.
+- If the player has 2 hearts (4 HP) or less, the drain would be lethal: the ritual fails and nothing
+  is consumed.
 - The drained health is not permanent; it regenerates normally.
 
 ## 7. NPCs
@@ -153,6 +187,18 @@ Each school has three quests, given by its master.
 | Wandering Mage | Overworld, rare | Trades spell knowledge and potions |
 | Rogue Mage | Regnum, hostile | Uses wands, drops a random wand |
 
+### Wandering Mage trades
+
+Paid in emeralds.
+
+| Offer | Price |
+|---|---|
+| `potio_minor` | 4 emeralds |
+| `potio_maior` | 10 emeralds |
+| Shrine map | 16 emeralds |
+| Teaches `feather` or `night_eye` (one per visit) | 20 emeralds |
+| Teaches a random unlearned, non-forbidden spell from a school the player has discovered | 32 emeralds |
+
 ## 8. Structures and Loot
 
 | Structure | Where | Contents |
@@ -160,9 +206,9 @@ Each school has three quests, given by its master.
 | Black shrine | Overworld, very rare | Coal book, amethyst, `potio_minor`, lore book |
 | Ruined shrine | Overworld, uncommon | Broken altar, 1–3 amethyst, occasional iron book |
 | Mage hut | Overworld, rare | Wandering Mage, brewing stand, potions |
-| School tower | Regnum | Master, tier book, 2 potions, 4–8 amethyst |
-| Forbidden district | Regnum, hidden | Forbidden altar, dark materials |
-| Special mob area | Regnum | Elite mobs, +1 max mana on first clear |
+| School tower vault | Regnum | Tier book, 2 potions, 4–8 amethyst, 10% `potio_growth` |
+| Forbidden district | Regnum, hidden | `dark_altar`, soul torches, wither roses |
+| School arena (special mob area) | Regnum | Waves, elite, boss; +1 max mana on first clear |
 
 ## 9. Advancements
 
@@ -203,7 +249,7 @@ Base stats:
 |---|---|---|---|
 | Normal | 20 HP | 4 | One basic attack |
 | Elite | 40 HP | 7 | One special ability |
-| Boss | 120 HP | 10 | Three phases |
+| Boss | 300 HP | 10 | Three phases |
 
 ### School mobs
 
@@ -211,25 +257,27 @@ Base stats:
 |---|---|---|---|
 | Ignis | Ember Imp, Cinder Hound | Flame Warden | **Pyraxis, the Ashen King** |
 | Terra | Root Crawler, Thorn Beast | Stone Sentinel | **Terramach, the Buried Titan** |
-| Ventus | Gale Wisp, Storm Falcon | Tempest Herald | **Zephyros, the Screaming Gale** |
+| Aer | Gale Wisp, Storm Falcon | Tempest Herald | **Zephyros, the Screaming Gale** |
 | Lumen | Radiant Moth, Dawn Sentinel | Light Warden | **Solara, the First Light** |
 | Arcanum | Rune Construct, Mirror Wisp | Thread Weaver | **Aetheron, the Unwritten** |
-| Umbra | Shade, Grave Wisp | Hollow Knight | **Nox, the Hollow Crown** |
+| Umbra | Shade, Grave Wisp | Hollow Knight | **Tenebris, the Hollow Crown** |
 
 ### Boss abilities
+
+Listed in phase order; timing is in `docs/combat.md`.
 
 | Boss | Phase abilities |
 |---|---|
 | Pyraxis | Fire nova, flame trail, meteor rain |
 | Terramach | Ground slam, rock armor, root prison |
 | Zephyros | Tornado pull, lightning dash, wind wall |
-| Solara | Blinding flash, healing pulse, light spears |
-| Aetheron | Spell mirror, teleport swap, arcane barrage |
-| Nox | Shadow step, fear aura, life drain |
+| Solara | Light spears, healing pulse, blinding flash |
+| Aetheron | Arcane barrage, teleport swap, spell mirror |
+| Tenebris | Shadow step, fear aura, life drain |
 
 ### Special mob areas
 
-- Six arenas in the Regnum, one per school.
+- The special mob areas are the six school arenas in the Regnum, one per school.
 - Each arena runs three waves of normal mobs, then one elite, then the school boss.
 - Clearing an arena for the first time grants **+1 max mana**.
 - Arenas can be replayed, but only the first clear grants the bonus.
@@ -238,8 +286,27 @@ Base stats:
 
 | Mob | Behavior | Drop |
 |---|---|---|
-| Rogue Mage | Hostile, casts random spells | Random wand |
-| Wandering Mage | Neutral trader | Sells potions and spell knowledge |
+| Wandering Mage | Neutral trader | Sells potions, spell knowledge, and shrine maps |
+
+The Rogue Mage lives only in the Regnum (section 7).
+
+### Drops
+
+| Type | Drop |
+|---|---|
+| Normal | 0–1 school material (50%) |
+| Elite | 1–2 school materials, 25% `potio_minor` |
+| Boss | 4 school materials; the school artifact on the player's first kill |
+| Rogue Mage | One random wand (full durability), 0–2 amethyst shards |
+
+### Spawning
+
+- Normal mobs spawn on their school's island and the paths leading to it, at any light level
+  (the Regnum has no day cycle).
+- Elites appear in arenas and, rarely (5% of spawns), on school islands.
+- Bosses appear only in arenas.
+- Rogue mages spawn anywhere in the Regnum outside towers and the hub.
+- Nothing hostile spawns on the hub island.
 
 ## 12. Regnum Ambience
 
@@ -251,11 +318,21 @@ Base stats:
 - **Umbra district:** ash particles, `ambient.soul_sand_valley`, and dim lighting.
 - **Music:** vanilla End music for now; custom music later.
 
-## 13. Open Questions
+## 13. Multiplayer and Shared Content
+
+- **Shrines** are world content; the Keeper's dialogue stage is tracked **per player**.
+- **The shrine bonus** (+1 max mana) is granted to each player who accepts the offer.
+- **Portals:** any player who has joined the Keeper (at any shrine) can use any open portal.
+  Players who have not joined see the portal but cannot pass through.
+- **Arenas** are shared. Every player inside the arena when the boss dies gets credit for the clear,
+  the first-clear bonus, and the quest progress.
+- **Arena restart:** an arena resets 10 minutes after its last clear, or when it is empty.
+- **Block damage:** spells that break blocks (`unmake`, `meteor`) follow `docs/balance.md`,
+  section 6.
+
+## 14. Open Questions
 
 1. Custom sound and texture assets for structures, NPCs, mobs, and the dimension.
-2. Which spells can be disabled through config for balance safety.
-3. Mob drop tables and loot values.
-4. Boss arena layouts and phase timing.
-5. Quest reward numbers and material requirements.
-6. Uniform crafting recipes.
+
+Resolved: disabled spells (`docs/tech.md`), drops and loot (section 11), arena layouts and phase
+timing (`docs/combat.md`), quest numbers and materials (section 5.3), uniform recipes (section 5.2).

@@ -39,10 +39,38 @@ Example: `wand_medium_branchy_purple`
 
 Pattern: `uniform_<school>_<piece>`
 
-- `school`: `ignis`, `terra`, `ventus`, `lumen`, `arcanum`, `umbra`
+- `school`: `ignis`, `terra`, `aer`, `lumen`, `arcanum`, `umbra`
 - `piece`: `hood`, `robe`, `leggings`, `boots`
 
 Example: `uniform_lumen_robe`
+
+### School materials (6)
+
+`ember`, `living_root`, `storm_feather`, `light_shard`, `rune_fragment`, `umbral_ash`
+
+### School artifacts (6)
+
+Pattern: `artifact_<school>` — effects in `docs/combat.md`.
+
+### School keys (6)
+
+Pattern: `school_key_<school>` — opens the school's `school_vault`.
+
+### Other items (2)
+
+| ID | Purpose |
+|---|---|
+| `lore_book` | Written book in the black shrine chest describing the schools |
+| `nether_star_fragment` | `potio_growth` ingredient; 1 nether star crafts into 4 |
+
+### Spawn eggs (37)
+
+Pattern: `<entity>_spawn_egg`, one for every mob, boss, NPC, and forbidden enemy below. Summons,
+projectiles, and the spell portal have no egg.
+
+### Block items (12)
+
+Every block in section 2 has an item, except `regnum_portal`, `magic_light`, and `force_wall`.
 
 ## 2. Blocks
 
@@ -51,10 +79,15 @@ Example: `uniform_lumen_robe`
 | `wand_crafting_table` | Three-slot wand crafting |
 | `wand_repair_table` | Wand repair with wood planks |
 | `dark_altar` | Dark pact ritual |
+| `quest_board` | Shows a master's quests and progress |
+| `training_dummy` | Takes spell hits and shows the damage dealt |
+| `school_vault` | Tower vault; opened with the school key |
+| `magic_light` | Light placed by `light` (Lux); removes itself after 60s |
+| `force_wall` | Wall placed by `barrier` (Obex); removes itself after 5s |
 | `regnum_portal` | Portal surface block |
 | `banner_ignis` | School banner |
 | `banner_terra` | School banner |
-| `banner_ventus` | School banner |
+| `banner_aer` | School banner |
 | `banner_lumen` | School banner |
 | `banner_arcanum` | School banner |
 | `banner_umbra` | School banner |
@@ -71,8 +104,8 @@ The shrine, towers, and arenas are built from vanilla blocks.
 | Ignis | `cinder_hound` | Cinder Hound |
 | Terra | `root_crawler` | Root Crawler |
 | Terra | `thorn_beast` | Thorn Beast |
-| Ventus | `gale_wisp` | Gale Wisp |
-| Ventus | `storm_falcon` | Storm Falcon |
+| Aer | `gale_wisp` | Gale Wisp |
+| Aer | `storm_falcon` | Storm Falcon |
 | Lumen | `radiant_moth` | Radiant Moth |
 | Lumen | `dawn_sentinel` | Dawn Sentinel |
 | Arcanum | `rune_construct` | Rune Construct |
@@ -86,7 +119,7 @@ The shrine, towers, and arenas are built from vanilla blocks.
 |---|---|---|
 | Ignis | `flame_warden` | Flame Warden |
 | Terra | `stone_sentinel` | Stone Sentinel |
-| Ventus | `tempest_herald` | Tempest Herald |
+| Aer | `tempest_herald` | Tempest Herald |
 | Lumen | `light_warden` | Light Warden |
 | Arcanum | `thread_weaver` | Thread Weaver |
 | Umbra | `hollow_knight` | Hollow Knight |
@@ -97,10 +130,10 @@ The shrine, towers, and arenas are built from vanilla blocks.
 |---|---|---|
 | Ignis | `pyraxis` | Pyraxis, the Ashen King |
 | Terra | `terramach` | Terramach, the Buried Titan |
-| Ventus | `zephyros` | Zephyros, the Screaming Gale |
+| Aer | `zephyros` | Zephyros, the Screaming Gale |
 | Lumen | `solara` | Solara, the First Light |
 | Arcanum | `aetheron` | Aetheron, the Unwritten |
-| Umbra | `nox` | Nox, the Hollow Crown |
+| Umbra | `tenebris` | Tenebris, the Hollow Crown |
 
 ### NPCs (9)
 
@@ -109,12 +142,38 @@ The shrine, towers, and arenas are built from vanilla blocks.
 | `keeper` | The Keeper | Story, builds the portal |
 | `master_ignis` | Master of Embers | Ignis quests |
 | `master_terra` | Master of Roots | Terra quests |
-| `master_ventus` | Master of Currents | Ventus quests |
+| `master_aer` | Master of Currents | Aer quests |
 | `master_lumen` | Master of Dawn | Lumen quests |
 | `master_arcanum` | Master of Threads | Arcanum quests |
 | `master_umbra` | Master of Ash | Umbra quests |
 | `wandering_mage` | Wandering Mage | Trades potions and knowledge |
 | `rogue_mage` | Rogue Mage | Hostile, drops a wand |
+
+### Forbidden enemies (4)
+
+| ID | Tier |
+|---|---|
+| `dread_shade` | 1 |
+| `dread_stalker` | 2 |
+| `dread_revenant` | 3 |
+| `dread_lord` | 4 |
+
+### Summons (5)
+
+| ID | Spell |
+|---|---|
+| `undead_servant` | `raise_dead` |
+| `demon_servant` | `demon` |
+| `familiar` | `familiar` |
+| `sentry` | `sentry` |
+| `spectral_wolf` | `spectral_wolf` |
+
+### Spell entities (2)
+
+| ID | Purpose |
+|---|---|
+| `spell_projectile` | Every projectile spell; the spell ID decides its look and behavior |
+| `spell_portal` | One end of the `portal` spell's portal pair |
 
 ## 4. Dimension
 
@@ -126,9 +185,16 @@ The shrine, towers, and arenas are built from vanilla blocks.
 
 | Category | Count |
 |---|---|
-| Items | 145 |
-| Blocks | 10 |
-| Entities | 33 |
+| Items | 214 |
+| Blocks | 15 |
+| Entities | 44 |
 | Dimensions | 1 |
 
-Item count: 5 books + 112 wands + 4 potions + 24 uniforms = 145.
+Item count: 5 books + 112 wands + 4 potions + 24 uniforms + 6 materials + 6 artifacts + 6 keys +
+2 other + 37 spawn eggs + 12 block items = 214.
+
+Entity count: 12 normal + 6 elite + 6 bosses + 9 NPCs + 4 forbidden enemies + 5 summons + 2 spell
+entities = 44.
+
+Spells are data, not registry entries: the 72 roster spells plus the 7 wand-only `bolt` variants
+(`docs/design.md`, section 4) are loaded from JSON.

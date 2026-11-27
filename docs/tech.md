@@ -7,6 +7,8 @@ Data formats, saved player data, code architecture, networking, and testing.
 ## 1. Data Formats
 
 All game data is JSON, loaded from `data/magicboom/` in the mod jar and overridden by datapacks.
+The spell JSON is the **only** source of per-spell numbers; the server config holds global values
+(section 5).
 
 ### 1.1 Spell
 
@@ -14,6 +16,7 @@ All game data is JSON, loaded from `data/magicboom/` in the mod jar and overridd
 {
   "id": "magicboom:bolt",
   "display_name": "Pessulus",
+  "effect": "magicboom:projectile_damage",
   "school": "arcanum",
   "tags": ["attack", "combat"],
   "forbidden": false,
@@ -26,6 +29,7 @@ All game data is JSON, loaded from `data/magicboom/` in the mod jar and overridd
   "range": 24.0,
   "duration_ticks": 0,
   "radius": 0.0,
+  "status_effects": [],
   "sound": "arcane_cast",
   "particle": "magicboom:arcane",
   "projectile": {
@@ -39,6 +43,14 @@ All game data is JSON, loaded from `data/magicboom/` in the mod jar and overridd
 
 Field notes:
 
+- `display_name` — the incantation the player types. It is the same in every language and is not
+  translated; the description shown in GUIs uses the lang key `spell.magicboom.<id>.desc`. Wand-only
+  variants omit it (`"display_name": null`) and cannot be cast verbally.
+- `effect` — the ID of the effect class in `spell/effect/` that runs the spell. Many spells share an
+  effect type (for example `projectile_damage`, `area_damage`, `apply_status`, `teleport`,
+  `summon`); a new spell needs a new class only when no existing effect type fits.
+- `status_effects` — status effects applied on hit, each
+  `{ "id": "minecraft:slowness", "duration_ticks": 60, "amplifier": 0 }`.
 - `target` — `projectile`, `raycast`, `target`, `area`, `ground`, `self`, `summon`.
 - `cooldown_ticks` — 20 ticks = 1 second.
 - `duration_ticks` — 0 for instant spells.
@@ -85,6 +97,8 @@ Wands are generated from a definition plus their three attributes.
 }
 ```
 
+The third spell is the wand-only `bolt` variant for the color (`docs/design.md`, section 4).
+
 ### 1.4 Mob
 
 ```json
@@ -92,16 +106,19 @@ Wands are generated from a definition plus their three attributes.
   "id": "magicboom:pyraxis",
   "type": "boss",
   "school": "ignis",
-  "health": 120.0,
+  "health": 300.0,
   "damage": 10.0,
   "abilities": ["fire_nova", "flame_trail", "meteor_rain"],
   "arena": "arena_ignis"
 }
 ```
 
-## 2. Saved Player Data
+## 2. Saved Data
 
-Stored per player on the server, in the player's persistent data.
+### 2.1 Player data
+
+Stored per player on the server in a world-level `SavedData` keyed by player UUID. This is plain
+vanilla code, so it works the same on both loaders.
 
 ```json
 {
@@ -109,14 +126,28 @@ Stored per player on the server, in the player's persistent data.
   "wizard_xp": 120,
   "max_mana_bonus": 2,
   "current_mana": 7.5,
-  "learned_spells": ["magicboom:bolt", "magicboom:lux"],
+  "data_version": 1,
+  "learned_spells": ["magicboom:bolt", "magicboom:light"],
+  "cooldowns": { "magicboom:bolt": 1234567 },
+  "daily_cast_xp": 40,
+  "daily_cast_xp_day": 42,
   "forbidden_points": 0,
   "discovered_schools": ["ignis"],
   "cleared_areas": ["arena_ignis"],
   "growth_potions_used": 1,
   "last_forbidden_check_day": 42,
   "joined_keeper": true,
-  "portal_built": true
+  "keeper_stage": "portal_activated",
+  "refused_shrines": [],
+  "last_portal": { "dimension": "minecraft:overworld", "pos": [120, 64, -340] },
+  "shrine_bonus_claimed": true,
+  "quests": {
+    "ignis": { "stage": "knowledge", "kills": 10, "casts": 12, "mastered": false }
+  },
+  "boss_kills": ["magicboom:pyraxis"],
+  "active_forbidden_enemy": null,
+  "last_stand_ready_at": 0,
+  "pocket": []
 }
 ```
 
@@ -125,8 +156,35 @@ Rules:
 - Data is written on change, not every tick.
 - Data survives death and dimension changes.
 - `last_forbidden_check_day` prevents double checks on the same day.
+- `cooldowns` stores the game time each cooldown ends, so cooldowns survive a relog.
+- `data_version` allows migrating old saves when the format changes.
+
+### 2.2 World data
+
+Stored once per world in `SavedData`:
+
+- Every generated black shrine: position, collapsed or not, and its portal (built, activated).
+- Arena state: last clear time and whether a fight is running.
+- Active temporary blocks (`magic_light`, `force_wall`) with their expiry time, so they are cleaned
+  up after a crash.
 
 ## 3. Architecture
+
+### 3.1 Toolchain
+
+- **Multi-loader setup:** Architectury Loom with the Architectury API, which provides shared
+  registration, networking, events, and menus for `common/`.
+- **Mappings:** official Mojang mappings with Parchment.
+- **Versions:** Minecraft 1.21.1, Java 21. Exact NeoForge, Fabric Loader, Fabric API, and
+  Architectury versions are pinned in `gradle.properties` at milestone M0.
+- **Config:** a small codec-based JSON config in `common/` (no extra dependency); the server config
+  is synced to clients on join.
+- **Structures:** shrine, towers, hub, and arenas are `.nbt` structure templates built in a dev
+  world with structure blocks.
+- **Dimension:** a datapack dimension JSON with a custom chunk generator for the floating islands;
+  the hub and school islands are placed at fixed coordinates.
+
+### 3.2 Packages
 
 ```
 com.magicboom
@@ -145,6 +203,9 @@ com.magicboom
 ├── wand/                       WandItem, WandSize, WandTexture, WandColor
 ├── learning/                   LearnedSpells, LearningSource
 ├── progression/                WizardLevel, ForbiddenPoints
+├── quest/                      school quests and progress
+├── dialogue/                   dialogue stages and choices
+├── command/                    /magicboom admin and debug commands
 ├── item/                       item registration
 ├── block/                      block registration
 ├── entity/                     mobs, NPCs, bosses
@@ -169,10 +230,12 @@ Principles:
 | Payload | Purpose |
 |---|---|
 | `CastSpellPayload(spellName)` | Verbal casting |
-| `CastWandSpellPayload(slot, spellIndex)` | Wand cast |
-| `SelectWandSpellPayload(spellIndex)` | Radial menu selection |
-| `CastBookSpellPayload(slot)` | Book cast |
-| `KeeperDialoguePayload(option)` | Dialogue choices |
+| `SelectWandSpellPayload(slot, spellIndex)` | Radial menu selection |
+| `SelectBookSpellPayload(slot, spellIndex)` | Book GUI selection |
+| `DialogueChoicePayload(npcEntityId, option)` | Dialogue choices for the Keeper and the masters |
+
+Book and wand casts use the vanilla item use (right-click), so they need no payload; the server
+reads the selected spell from the item's data components.
 
 ### Server → client
 
@@ -182,6 +245,10 @@ Principles:
 | `SpellFeedbackPayload(result)` | Success, no mana, on cooldown, unknown spell |
 | `WizardLevelSyncPayload(level, xp)` | Level display |
 | `ForbiddenPointsSyncPayload(points)` | Forbidden counter |
+| `LearnedSpellsSyncPayload(spellIds)` | Book GUI marks, radial menu |
+| `CooldownSyncPayload(spellId, endTick)` | Cooldown display |
+| `OpenDialoguePayload(npcEntityId, stage, options)` | Opens the dialogue screen |
+| `QuestSyncPayload(school, stage, progress)` | Quest board and progress display |
 
 Rules:
 
@@ -191,25 +258,44 @@ Rules:
 
 ## 5. Config
 
+Per-spell numbers (mana cost, cooldown, damage, range, duration, radius, forbidden points) are
+**not** in the config; they live in the spell JSON and are tuned with datapacks.
+
 ### Server
 
-- Spell mana costs, cooldowns, damage, range, duration.
-- Mana regeneration rate.
-- Book power ranges.
-- Wand durability and failed-cast threshold.
-- Wizard level XP values and cap.
-- Forbidden point values and fight tiers.
+- Mana regeneration rate, potion restore ratios, `max_mana_cap` (default 45).
+- Book power ranges and offhand book bonuses.
+- Wand durability and failed-cast threshold (default 4–6).
+- Wizard level XP values, daily cast XP cap (default 100), and level cap.
+- Daily fight tiers.
 - Disabled spells list.
+- `spell_block_damage` (default true).
 - PvP behaviour.
 
 ### Client
 
 - HUD position.
-- Keybinds.
 - Particle density.
 - Sound volume.
 
-## 6. Testing
+Keybinds live in the vanilla controls menu.
+
+## 6. Commands
+
+All under `/magicboom`, permission level 2 (operators).
+
+| Command | Purpose |
+|---|---|
+| `learn <player> <spell\|all>` | Teach a spell |
+| `forget <player> <spell\|all>` | Remove a learned spell |
+| `mana <player> set <amount>` | Set current mana |
+| `level <player> set <level>` | Set wizard level |
+| `forbidden <player> set <points>` | Set forbidden points |
+| `quest <player> <school> set <stage>` | Set quest progress |
+| `reset <player>` | Reset all Magic Boom player data |
+| `reload` | Reload spell JSON and config |
+
+## 7. Testing
 
 ### Unit tests
 
@@ -218,6 +304,8 @@ Rules:
 - Cooldown handling.
 - Book power multiplier and `LOWEST`/`MAX` resolution.
 - Wand power and cooldown multipliers.
+- Power stacking formula (`docs/design.md`, section 3).
+- Forbidden point outcomes: kill, escape, and death.
 
 ### GameTests
 

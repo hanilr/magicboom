@@ -41,6 +41,14 @@ A second dedicated block. The player places the **wand** and its **main material
 - Position is configurable: `top_left`, `top_center`, `bottom_left`, `bottom_center`,
   `above_hotbar`.
 - The bar is client-side only; the server owns the actual mana value.
+- While the bar is visible it also shows the **wizard level** and XP progress, and the **forbidden
+  points** when they are above 0.
+- Overcharged mana (above maximum) is drawn as a lighter segment past the end of the bar.
+
+### Cooldown display
+
+- Books and wands use the vanilla item cooldown overlay for the selected spell.
+- Verbal casting reports a cooldown through the feedback message, with the seconds remaining.
 
 ## 4. Sound Palette
 
@@ -69,9 +77,9 @@ Special areas raise the player's maximum mana permanently, once per area.
 
 | Area | Effect |
 |---|---|
-| Black shrine | +1 max mana on first activation; starts the story |
+| Black shrine | +1 max mana when the player accepts the Keeper's offer; starts the story |
 | Schools of magic | +2 max mana per school, once discovered |
-| Special mob areas | +1 max mana per area, once cleared |
+| Special mob areas (the six school arenas) | +1 max mana per arena, once cleared |
 
 All bonuses are stored per player and persist across death.
 
@@ -79,8 +87,10 @@ All bonuses are stored per player and persist across death.
 
 - A **small black shrine** generates in the world, **very rare**.
 - A single NPC, the **Keeper**, stands at the altar and explains magic, the schools, and the portal.
-- He asks the player to join; refusing destroys the shrine, so the player must find another.
-- Accepting means teaching him the first spell (`Lux`); he then asks for the portal materials and
+- He asks the player to join; refusing collapses the shrine (unless a portal already stands there),
+  so the player must find another.
+- Accepting means he teaches the player the first spell (`Lux`); he then asks for the portal
+  materials and
   **builds the portal** once they are delivered.
 - The player activates the portal by casting `Lux` into the frame.
 - Full details are in `docs/world.md`.
@@ -89,30 +99,36 @@ All bonuses are stored per player and persist across death.
 
 - The schools do **not** exist in the overworld; they live in the **Regnum Arcanum** dimension.
 - The portal is built by the Keeper, not by the player.
-- There are six schools: Ignis, Terra, Ventus, Lumen, Arcanum, and Umbra.
+- There are six schools: Ignis, Terra, Aer, Lumen, Arcanum, and Umbra.
 - Discovering a school grants +2 max mana.
 - Full details are in `docs/world.md`.
 
 ## 8. Config
 
-Values that must be configurable:
+Every value has exactly one source.
 
-- Mana costs and cooldowns per spell.
-- Damage, range, and duration per spell.
-- Mana regeneration rate and potion restore ratios.
+**Spell JSON (datapack):** per-spell numbers — mana cost, cooldown, damage, range, duration, radius,
+and forbidden points. Tuned by overriding the spell file in a datapack.
+
+**Server config:**
+
+- Mana regeneration rate, potion restore ratios, and `max_mana_cap`.
 - Wand durability and failed-cast threshold.
-- Wizard level XP values and the level cap.
-- Forbidden point values and daily fight tiers.
+- Wizard level XP values, the daily cast XP cap, and the level cap.
+- Daily fight tiers.
 - Spells that can be disabled entirely.
-- HUD position.
-- Cast keybind.
+- Block damage from spells (`spell_block_damage`, default true).
+- PvP behaviour.
 
-Config is split into a **server** file (balance and gameplay) and a **client** file (HUD, input,
-visuals).
+**Client config:** HUD position, particle density, sound volume. The cast keybind lives in the
+vanilla controls menu.
+
+See `docs/tech.md` for the full list.
 
 ## 9. Multiplayer Rules
 
 - Every cast is validated on the server; the client only sends the spell name or item use.
 - Mana, cooldowns, learned spells, wizard level, and forbidden points are per player and stored on
   the server.
-- PvP spell rules and friendly fire are not decided yet.
+- PvP spell rules and friendly fire are in `docs/world.md`, section 10.
+- Shared world content (shrines, portals, arenas) follows the rules in `docs/world.md`, section 13.

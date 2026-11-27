@@ -21,23 +21,39 @@ All six school arenas share one layout, themed per school.
 |---|---|
 | Ignis | Lava vents that erupt every 8s |
 | Terra | Quicksand patches that slow movement |
-| Ventus | Gust zones that push players toward the edge |
+| Aer | Gust zones that push players toward the edge |
 | Lumen | Bright flashes that briefly blind |
 | Arcanum | Teleport pads that move players randomly |
 | Umbra | Shadow pools that drain mana |
 
 ## 2. Boss Phases
 
+Boss health is **300 HP** (`docs/world.md`).
+
 | Phase | Health range | Behavior |
 |---|---|---|
-| 1 | 100% – 66% | Basic attacks, one ability every 8s |
-| 2 | 66% – 33% | Adds the arena hazard, two abilities every 8s |
-| 3 | 33% – 0% | Enraged: faster attacks, all three abilities |
+| 1 | 100% – 66% | Basic attacks; uses its phase 1 ability every 8s |
+| 2 | 66% – 33% | Adds the arena hazard; alternates its phase 1 and phase 2 abilities, one every 8s |
+| 3 | 33% – 0% | Enraged: 25% faster attacks; rotates all three abilities, one every 5s |
 
 - Phase transitions take **2 seconds** and are announced with a sound and a chat message.
 - Bosses cannot be pushed or teleported.
-- Bosses are immune to `dominate`, `polymorph`, `sleep`, `petrify`, and `oblivion`.
-- Each boss drops one **school artifact** and a school chest key on first kill.
+- Bosses are immune to `dominate`, `polymorph`, `sleep`, `petrify`, `oblivion`, and `silence`.
+- Each boss drops one **school artifact** on each player's first kill. The school key is a quest
+  reward from the master, not a drop (`docs/world.md`, section 5.3).
+
+### School artifacts
+
+Worn in the offhand or carried in the hotbar; one active at a time.
+
+| School | Artifact ID | Effect |
+|---|---|---|
+| Ignis | `artifact_ignis` | Fire spells ignite for +2s |
+| Terra | `artifact_terra` | +2 armor while standing on natural blocks |
+| Aer | `artifact_aer` | No fall damage |
+| Lumen | `artifact_lumen` | Healing spells heal +20% |
+| Arcanum | `artifact_arcanum` | Spell cooldowns −10% |
+| Umbra | `artifact_umbra` | Forbidden spells cost −1 mana |
 
 ### Boss ability timing
 
@@ -48,7 +64,7 @@ All six school arenas share one layout, themed per school.
 | Zephyros | Tornado pull (8s) | Lightning dash (8s) | Wind wall (8s) |
 | Solara | Light spears (8s) | Healing pulse (8s) | Blinding flash (8s) |
 | Aetheron | Arcane barrage (8s) | Teleport swap (8s) | Spell mirror (8s) |
-| Nox | Shadow step (8s) | Fear aura (8s) | Life drain (8s) |
+| Tenebris | Shadow step (8s) | Fear aura (8s) | Life drain (8s) |
 
 ## 3. Damage Economy
 
@@ -112,3 +128,6 @@ matter.
 - Power multipliers from books apply to damage, healing, shield size, and effect duration.
 - Wand power and cooldown multipliers stack with the spell's own values.
 - Area spells never damage the caster.
+- Power stacking follows the formula in `docs/design.md`, section 3.
+- A netherite sword (9 DPS) needs about 33 seconds of uninterrupted hits to kill a 300 HP boss;
+  bosses are meant to be fought with a mix of melee, spells, and movement.

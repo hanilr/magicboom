@@ -32,3 +32,4 @@
 *.mp3 binary
 *.jar binary
 *.zip binary
+*.nbt binary

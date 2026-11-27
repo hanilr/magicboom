@@ -28,8 +28,14 @@ Mana is the shared resource for every casting path.
 - **Sleep:** sleeping in a bed restores mana to full.
 - **Potions:** restore mana by a ratio that depends on the potion and its effect strength —
   a small potion restores 50%, a strong potion restores 100%.
-- **Increasing maximum mana:** only through potions, wizard level, and special areas. Maximum mana
-  never grows on its own.
+- **Increasing maximum mana:** only through `potio_growth`, wizard level, special areas (the black
+  shrine, the schools, and the arenas), and the full Arcanum uniform set. Maximum mana never grows on
+  its own.
+- **Maximum mana ceiling:** base 10 + wizard level 10 + schools 12 + arenas 6 + shrine 1 +
+  `potio_growth` 5 + Arcanum set 1 = **45**. The server config key `max_mana_cap` (default 45) caps
+  the total.
+- **Overcharge:** the `elixir` can raise current mana above maximum (up to 150%). Mana above maximum
+  does not regenerate and drains back to maximum at 1 mana every 5 seconds.
 - **HUD:** the mana bar is hidden by default and appears only while mana is being spent. Its screen
   position is configurable in settings.
 - **Costs:** the mana cost of each spell is defined per spell (see the spell roster).
@@ -49,6 +55,9 @@ Casting a spell by saying its name.
 - **Unknown name (mistyped):** no mana is consumed, but **the player takes damage**. Damage starts
   at **half a heart at wizard level 1** and decreases as the wizard level rises.
 - **Known name, not learned:** the cast fails with feedback; no mana and no damage.
+- **Known name, disabled in config:** the cast fails with feedback; no mana and no damage.
+- **Power:** verbal casting always casts at **1.0×** power.
+- The seven elemental `bolt` variants are wand-only and have no incantation.
 - **Balance intent:** the difficulty of verbal casting is remembering and typing the name; wands
   and books are one right-click away.
 
@@ -67,9 +76,25 @@ Tiered books that hold spells and scale their power.
   or at the book's strongest setting.
 - **Right-click:** casts the selected spell.
 - **Sneak + right-click:** opens the spell selection GUI.
+- **Learning:** a book can cast every spell written in it, **even if the player has not learned
+  it**. The book does the speaking. Learning is what unlocks verbal and wand casting.
 - **Held in the offhand while a wand is in the main hand:** the book becomes passive. It cannot be
-  used to cast; it only provides its power bonus.
+  used to cast; it only provides its passive bonus: coal +0%, iron +5%, gold +10%, diamond +15%,
+  netherite +20% power.
 - **No wand in the main hand:** the book is usable again.
+
+### Power stacking
+
+Every modifier is a multiplier applied to the spell's base numbers:
+
+```
+final power    = base × source power × offhand book bonus × other modifiers
+final cooldown = base cooldown × wand cooldown multiplier
+```
+
+- **Source power:** verbal 1.0×, book cast level multiplier (see `docs/books.md`), or wand size power.
+- **Offhand book bonus:** only when casting with a wand.
+- **Other modifiers:** uniform bonuses, `blood_pact`, `mark` on the target.
 
 ### Tier table
 
@@ -91,7 +116,7 @@ Fast casting with a small, fixed spell set.
   - Large wands cast **strong spells but are slow**.
   - Small wands cast **fast but weak spells**.
 - **Four textures:** `thin`, `thick`, `branchy`, `smooth`.
-- **Colors:** all primary colors, each tied to a material the color comes from.
+- **Colors:** seven colors, each tied to a material the color comes from.
 - **Spell composition:** a wand has exactly **three spells**:
   - the **size** determines the first spell,
   - the **texture** determines the second spell,
@@ -100,8 +125,9 @@ Fast casting with a small, fixed spell set.
   - **Sneak + right-click** opens a **radial menu** to pick the active spell.
   - **Right-click** casts the active spell.
 - **Durability:** every wand has **3 durability points**, regardless of material.
-- **Failed casts damage the wand:** roughly every 5 failed casts removes 1 durability point (the
-  exact threshold is randomized). Spells cannot be cast once durability reaches 0.
+- **Failed casts damage the wand:** a failed cast is any wand cast the server rejects (spell not
+  learned, not enough mana, on cooldown, no valid target, or silenced). Every 4–6 failed casts
+  (randomized per wand) remove 1 durability point. Spells cannot be cast once durability reaches 0.
 - **Repair:** wands can be repaired.
 - **Total variants:** 4 sizes × 4 textures × 7 colors = **112 wands**.
 
@@ -127,24 +153,32 @@ Fast casting with a small, fixed spell set.
 
 The color grants an elemental variant of `bolt` (Pessulus). The color comes from a material.
 
-| Color | Material | Variant |
-|---|---|---|
-| red | redstone | fire |
-| blue | lapis lazuli | frost |
-| green | emerald | venom |
-| yellow | gold | lightning |
-| white | bone | light |
-| black | obsidian / coal | shadow |
-| purple | amethyst | arcane |
+| Color | Material | Variant ID | Extra effect |
+|---|---|---|---|
+| red | redstone | `bolt_fire` | Ignites for 2s |
+| blue | lapis lazuli | `bolt_frost` | Slowness I for 2s |
+| green | emerald | `bolt_venom` | Poison I for 2s |
+| yellow | gold ingot | `bolt_lightning` | +1 damage |
+| white | bone meal | `bolt_light` | Glowing for 5s |
+| black | obsidian | `bolt_shadow` | Blindness for 1s |
+| purple | amethyst shard | `bolt_arcane` | Ignores 25% armor |
+
+- Variants are **wand-only**: they have no incantation and never appear in a book.
+- A variant counts as learned once the player has learned `bolt`.
+- Variants are not part of the 72-spell roster.
 
 ## 5. Spell Learning
 
-- Spells must be **learned** before they can be cast.
-- Learning sources will be added later: NPCs, books, quests, and similar.
+- Spells must be **learned** before they can be cast verbally or with a wand. Books are the
+  exception (see section 3).
+- **First spell:** a new player knows no spells. The Keeper at the black shrine teaches `light`
+  (Lux) when the player accepts his offer, and the player later opens the portal with it
+  (`docs/world.md`, section 1).
+- **Learning sources:** school masters through quests (`docs/books.md`), the Wandering Mage
+  (`docs/world.md`), and the dark pact ritual for forbidden spells (`docs/world.md`).
 - The learning system must be pluggable so new sources can be added without changing spell
   definitions.
 - A wand can only cast a spell that is both in its fixed set and learned by the player.
-- Forbidden spells are learned outside of books, through their own path (to be designed).
 
 ## 6. Spell Tags and Classification
 
@@ -200,7 +234,7 @@ identifier used in code and JSON data.
 | `dispel` | Abigo | Removes buffs from the target or debuffs from the caster | utility / counter | 4 | 12s |
 | `dash` | Lineola | Forward burst of 6 blocks | movement / mobility | 2 | 3s |
 | `water_walk` | Ambula | Walk on water for 10s | movement / mobility | 3 | 15s |
-| `dominate` | Imperito | Controls a mob for 10s | **forbidden** / control | 10 | 45s |
+| `dominate` | Subigo | Controls a mob for 10s | **forbidden** / control | 10 | 45s |
 | `plague` | Pestis | Spreading decay | **forbidden** / area | 9 | 30s |
 | `blood_pact` | Cruor | Trades 2 hearts for mana and power | **forbidden** / support | 0 | 30s |
 | `oblivion` | Lethe | Instantly kills targets below 20% health | **forbidden** / attack | 12 | 60s |
@@ -213,7 +247,7 @@ identifier used in code and JSON data.
 | `crush` | Contere | Gravity crush that damages and pins the target | attack / control | 6 | 12s |
 | `siphon` | Spoliare | Steals mana from the target | attack / utility | 0 | 15s |
 | `mark` | Nota | Marks a target for extra damage for 10s | attack / support | 2 | 6s |
-| `confuse` | Confundo | Reverses the target's movement for 5s | control / combat | 4 | 12s |
+| `confuse` | Perturbo | Reverses the target's movement for 5s | control / combat | 4 | 12s |
 | `blind` | Caecus | Blinds the target for 6s | control / combat | 3 | 10s |
 | `petrify` | Lapis | Turns the target to stone for 3s | control / combat | 7 | 20s |
 | `polymorph` | Pullus | Turns a mob into a chicken for 8s | control / utility | 6 | 25s |
@@ -232,7 +266,7 @@ identifier used in code and JSON data.
 | `soul_steal` | Furari | Steals max health from the target | **forbidden** / damage | 10 | 40s |
 | `nightmare` | Malus | Damage over time while the target sleeps | **forbidden** / control | 8 | 30s |
 | `demon` | Daemon | Summons a powerful evil servant | **forbidden** / summon | 12 | 120s |
-| `withering` | Marcor | Permanently reduces the target's max health | **forbidden** / damage | 11 | 60s |
+| `withering` | Marcor | Reduces the target's max health for 30s | **forbidden** / damage | 11 | 60s |
 | `unmake` | Dissolvere | Erases a small area of blocks | **forbidden** / area | 12 | 90s |
 
 The seven elemental `bolt` variants (see the wand color table) share the `bolt` cost and cooldown.
@@ -245,7 +279,8 @@ Casting forbidden magic has consequences.
 - Points are evaluated **once per in-game day**, at the start of the day.
 - **The higher the points, the stronger the evil mob** that appears.
 - **Win the fight:** the player loses 1 point.
-- **Lose the fight:** the player's forbidden points **reset to 0**.
+- **Lose the fight (die):** the player **gains 1 point**. Dying is never a way out.
+- Full numbers are in `docs/balance.md`.
 
 ## 9. Wizard Level
 
@@ -308,7 +343,7 @@ Casting forbidden magic has consequences.
 | `dispel` | Abigo |
 | `dash` | Lineola |
 | `water_walk` | Ambula |
-| `dominate` | Imperito |
+| `dominate` | Subigo |
 | `plague` | Pestis |
 | `blood_pact` | Cruor |
 | `oblivion` | Lethe |
@@ -321,7 +356,7 @@ Casting forbidden magic has consequences.
 | `crush` | Contere |
 | `siphon` | Spoliare |
 | `mark` | Nota |
-| `confuse` | Confundo |
+| `confuse` | Perturbo |
 | `blind` | Caecus |
 | `petrify` | Lapis |
 | `polymorph` | Pullus |
@@ -348,6 +383,7 @@ Casting forbidden magic has consequences.
 ## Open Questions
 
 1. Custom sound and texture assets.
-2. Which spells can be disabled through config for balance safety (for example `oblivion`).
-3. World content details (mob drops, boss arenas, quest numbers, uniform recipes) — tracked in
-   `docs/world.md`.
+2. License for the mod (not chosen yet; no `LICENSE` file exists).
+
+Resolved: any spell can be disabled through the server config's disabled spells list
+(`docs/tech.md`); world content details are settled in `docs/world.md` and `docs/combat.md`.
