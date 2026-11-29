@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "magicboom",
+  "version": "${version}",
+  "name": "Magic Boom",
+  "description": "A magic and spellcasting mod for Minecraft.",
+  "authors": [
+    "Hakkı Anıl Ragıboğlu"
+  ],
+  "license": "MPL-2.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.magicboom.fabric.MagicBoomFabric"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "architectury": ">=13.0.0",
+    "fabric-api": "*"
+  }
+}

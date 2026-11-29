@@ -1,0 +1,14 @@
+architectury {
+    common(rootProject.enabled_platforms.split(","))
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/magicboom.accesswidener")
+}
+
+dependencies {
+    // Fabric Loader supplies the @Environment annotations and mixin dependencies used by common code.
+    // Do not use other Fabric Loader classes here.
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    modApi "dev.architectury:architectury:${rootProject.architectury_api_version}"
+}
