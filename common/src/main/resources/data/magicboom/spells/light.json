@@ -1,0 +1,23 @@
+{
+  "id": "magicboom:light",
+  "display_name": "Lux",
+  "effect": "magicboom:place_light",
+  "school": "lumen",
+  "tags": ["utility", "exploration"],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "ground",
+  "mana_cost": 1,
+  "cooldown_ticks": 40,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 8.0,
+  "duration_ticks": 1200,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "light_cast",
+  "particle": "magicboom:light",
+  "allowed_sources": ["verbal", "book", "wand"]
+}

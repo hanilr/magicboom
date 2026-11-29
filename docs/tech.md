@@ -26,9 +26,11 @@ The spell JSON is the **only** source of per-spell numbers; the server config ho
   "cooldown_ticks": 20,
   "damage": 4.0,
   "heal": 0.0,
+  "absorb": 0.0,
   "range": 24.0,
   "duration_ticks": 0,
   "radius": 0.0,
+  "knockback": 0.0,
   "status_effects": [],
   "sound": "arcane_cast",
   "particle": "magicboom:arcane",
@@ -55,6 +57,9 @@ Field notes:
 - `cooldown_ticks` — 20 ticks = 1 second.
 - `duration_ticks` — 0 for instant spells.
 - `radius` — only used by `area` and `ground` spells.
+- `absorb` — damage absorbed by protection spells such as `ward`; 0 when the spell does not absorb.
+- `knockback` — knockback strength in blocks for spells that push their target; 0 when the spell
+  does not push.
 - `projectile` — only present for `projectile` spells.
 
 ### 1.2 Spell book

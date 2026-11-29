@@ -1,0 +1,23 @@
+{
+  "id": "magicboom:blink",
+  "display_name": "Nictare",
+  "effect": "magicboom:teleport",
+  "school": "arcanum",
+  "tags": ["movement", "mobility"],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "self",
+  "mana_cost": 4,
+  "cooldown_ticks": 120,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 8.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "teleport_cast",
+  "particle": "magicboom:teleport",
+  "allowed_sources": ["verbal", "book", "wand"]
+}

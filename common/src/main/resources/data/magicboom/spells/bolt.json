@@ -1,0 +1,28 @@
+{
+  "id": "magicboom:bolt",
+  "display_name": "Pessulus",
+  "effect": "magicboom:projectile_damage",
+  "school": "arcanum",
+  "tags": ["attack", "combat"],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "projectile",
+  "mana_cost": 2,
+  "cooldown_ticks": 20,
+  "damage": 4.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 24.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "arcane_cast",
+  "particle": "magicboom:arcane",
+  "projectile": {
+    "speed": 1.2,
+    "gravity": 0.0,
+    "homing": false
+  },
+  "allowed_sources": ["verbal", "book", "wand"]
+}

@@ -1,6 +1,9 @@
 package com.magicboom;
 
+import com.magicboom.spell.SpellDataLoader;
+import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
 
 /**
  * Shared constants and entry point for Magic Boom.
@@ -16,6 +19,8 @@ public final class MagicBoom {
      */
     public static void init() {
         // Shared registries and event handlers are added here as milestones land.
+        // Spell data is reloaded from data/magicboom/spells/ on every datapack reload.
+        ReloadListenerRegistry.register(PackType.SERVER_DATA, new SpellDataLoader(), id(SpellDataLoader.DIRECTORY));
     }
 
     /**
