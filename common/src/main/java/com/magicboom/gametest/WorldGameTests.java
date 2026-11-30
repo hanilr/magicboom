@@ -25,6 +25,11 @@ import com.magicboom.world.ShrineRecord;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import com.magicboom.spell.SpellCaster;
+import com.magicboom.spell.cast.CastResult;
+import com.magicboom.world.PortalBuilder;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.world.phys.Vec3;
 import com.magicboom.world.BlackShrinePiece;
 import com.magicboom.world.BlackShrineStructure;
 import net.minecraft.core.registries.Registries;
@@ -47,16 +52,17 @@ import static com.magicboom.gametest.MagicBoomGameTests.leave;
 
 /**
  * GameTest bodies for the world milestone: the Keeper, the shrine, the portal, and the Regnum.
- * They use the {@code magicboom:world_test} template, a 25x10x25 box with a stone floor at helper
- * y = 0, large enough for a shrine in every rotation with its portal. Each loader declares them in
- * its own thin class, like {@link MagicBoomGameTests}.
+ * They use the {@code magicboom:world_test} template, a 25x10x25 box with a stone floor; like the
+ * empty template it is placed one block up, so the floor is the helper y = 1 layer. It is large
+ * enough for a shrine in every rotation with its portal. Each loader declares the tests in its own
+ * thin class, like {@link MagicBoomGameTests}.
  *
  * <p>Shrines registered here are keyed by the test's own absolute positions, so concurrent tests
  * never share a record.
  */
 public final class WorldGameTests {
-    /** The helper position used as a test shrine's origin: the middle of the floor. */
-    static final BlockPos SHRINE_ORIGIN = new BlockPos(12, 0, 12);
+    /** The helper position used as a test shrine's origin: the middle of the floor layer. */
+    static final BlockPos SHRINE_ORIGIN = new BlockPos(12, 1, 12);
 
     private WorldGameTests() {
     }
@@ -78,19 +84,12 @@ public final class WorldGameTests {
         }
     }
 
-    static void fillPortal(ServerLevel level, PortalFrame.Frame frame) {
-        BlockState surface = ModBlocks.REGNUM_PORTAL.get().defaultBlockState().setValue(RegnumPortalBlock.AXIS, frame.axis());
-        for (BlockPos cell : frame.interior()) {
-            level.setBlock(cell, surface, 2 | 16);
-        }
-    }
-
     static long portalBlocks(ServerLevel level, PortalFrame.Frame frame) {
         return frame.interior().stream().filter(pos -> level.getBlockState(pos).is(ModBlocks.REGNUM_PORTAL.get())).count();
     }
 
     public static void keeperIsInvulnerable(GameTestHelper helper) {
-        KeeperEntity keeper = keeper(helper, new BlockPos(6, 1, 6));
+        KeeperEntity keeper = keeper(helper, new BlockPos(6, 2, 6));
         ServerPlayer player = caster(helper);
         helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
             player.attack(keeper);
@@ -104,7 +103,7 @@ public final class WorldGameTests {
 
     public static void keeperRegistersItsShrine(GameTestHelper helper) {
         BlockPos origin = helper.absolutePos(SHRINE_ORIGIN);
-        KeeperEntity keeper = keeper(helper, new BlockPos(6, 1, 6));
+        KeeperEntity keeper = keeper(helper, new BlockPos(6, 2, 6));
         keeper.setShrine(origin, Rotation.CLOCKWISE_90);
         helper.runAfterDelay(2, () -> {
             var record = ShrineRegistry.get(helper.getLevel().getServer()).find(origin);
@@ -384,11 +383,88 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    // --- Opening the portal with Lux ---
+
+    /** A player who knows Lux, standing in front of the frame and aiming at its bottom middle block. */
+    static ServerPlayer luxCaster(GameTestHelper helper, PortalFrame.Frame frame) {
+        ServerPlayer player = caster(helper, "light");
+        BlockPos bottom = frame.at(2, 0);
+        BlockPos stand = frame.axis() == Direction.Axis.X ? bottom.north(2) : bottom.west(2);
+        player.moveTo(stand.getX() + 0.5, stand.getY() + 1.0, stand.getZ() + 0.5, 0.0F, 0.0F);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(bottom.getX() + 0.5, bottom.getY() + 1.0, bottom.getZ() + 0.5));
+        return player;
+    }
+
+    static boolean frameIsOpen(GameTestHelper helper, PortalFrame.Frame frame) {
+        return portalBlocks(helper.getLevel(), frame) == 12;
+    }
+
+    public static void luxOpensShrinePortal(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.BUILT);
+        PortalFrame.Frame frame = shrine.record().portalFrame();
+        PortalBuilder.build(helper.getLevel(), frame);
+        ServerPlayer player = luxCaster(helper, frame);
+
+        CastResult result = SpellCaster.castVerbal(player, "Lux");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, frameIsOpen(helper, frame), "the portal did not open: " + portalBlocks(helper.getLevel(), frame) + " blocks");
+        expect(helper, helper.getLevel().getBlockState(frame.at(2, 2)).getValue(RegnumPortalBlock.AXIS) == frame.axis(),
+                "the surface has the wrong axis");
+        expect(helper, ShrineRegistry.get(helper.getLevel().getServer()).find(shrine.record().id()).orElseThrow().portal()
+                == KeeperDialogue.Portal.OPEN, "the shrine is not marked open");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void luxDoesNotOpenPlayerBuiltFrame(GameTestHelper helper) {
+        PortalFrame.Frame frame = new PortalFrame.Frame(helper.absolutePos(new BlockPos(8, 1, 12)), Direction.Axis.X);
+        buildFrame(helper.getLevel(), frame);
+        ServerPlayer player = luxCaster(helper, frame);
+
+        CastResult result = SpellCaster.castVerbal(player, "Lux");
+
+        expect(helper, result == CastResult.SUCCESS, "Lux should still place its light, got " + result);
+        expect(helper, portalBlocks(helper.getLevel(), frame) == 0, "a player-built frame opened");
+        expect(helper, helper.getLevel().getBlockState(frame.at(2, 1)).is(ModBlocks.MAGIC_LIGHT.get()), "no light was placed");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void luxDoesNotOpenBrokenFrame(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.BUILT);
+        PortalFrame.Frame frame = shrine.record().portalFrame();
+        PortalBuilder.build(helper.getLevel(), frame);
+        helper.getLevel().setBlockAndUpdate(frame.at(4, 5), Blocks.AIR.defaultBlockState());
+        ServerPlayer player = luxCaster(helper, frame);
+
+        SpellCaster.castVerbal(player, "Lux");
+
+        expect(helper, portalBlocks(helper.getLevel(), frame) == 0, "a broken frame opened");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void luxIntoOpenPortalDoesNothing(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.OPEN);
+        PortalFrame.Frame frame = shrine.record().portalFrame();
+        PortalBuilder.build(helper.getLevel(), frame);
+        RegnumPortals.fill(helper.getLevel(), frame);
+        ServerPlayer player = luxCaster(helper, frame);
+
+        CastResult result = SpellCaster.castVerbal(player, "Lux");
+
+        expect(helper, result != CastResult.SUCCESS, "Lux into an open portal should do nothing, got " + result);
+        expect(helper, frameIsOpen(helper, frame), "the open portal was damaged");
+        leave(player);
+        helper.succeed();
+    }
+
     public static void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PortalFrame.Frame frame = new PortalFrame.Frame(helper.absolutePos(new BlockPos(4, 1, 4)), Direction.Axis.Z);
         buildFrame(level, frame);
-        fillPortal(level, frame);
+        RegnumPortals.fill(level, frame);
         expect(helper, portalBlocks(level, frame) == 12, "the surface was not placed");
 
         level.setBlockAndUpdate(frame.at(2, 0), Blocks.AIR.defaultBlockState());

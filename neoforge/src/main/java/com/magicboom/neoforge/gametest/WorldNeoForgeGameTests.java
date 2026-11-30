@@ -93,6 +93,26 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void luxOpensShrinePortal(GameTestHelper helper) {
+        WorldGameTests.luxOpensShrinePortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void luxDoesNotOpenPlayerBuiltFrame(GameTestHelper helper) {
+        WorldGameTests.luxDoesNotOpenPlayerBuiltFrame(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void luxDoesNotOpenBrokenFrame(GameTestHelper helper) {
+        WorldGameTests.luxDoesNotOpenBrokenFrame(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void luxIntoOpenPortalDoesNothing(GameTestHelper helper) {
+        WorldGameTests.luxIntoOpenPortalDoesNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
         WorldGameTests.portalBlockBreaksWithItsFrame(helper);
     }

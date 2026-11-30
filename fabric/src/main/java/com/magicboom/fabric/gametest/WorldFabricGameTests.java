@@ -88,6 +88,26 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void luxOpensShrinePortal(GameTestHelper helper) {
+        WorldGameTests.luxOpensShrinePortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void luxDoesNotOpenPlayerBuiltFrame(GameTestHelper helper) {
+        WorldGameTests.luxDoesNotOpenPlayerBuiltFrame(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void luxDoesNotOpenBrokenFrame(GameTestHelper helper) {
+        WorldGameTests.luxDoesNotOpenBrokenFrame(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void luxIntoOpenPortalDoesNothing(GameTestHelper helper) {
+        WorldGameTests.luxIntoOpenPortalDoesNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
         WorldGameTests.portalBlockBreaksWithItsFrame(helper);
     }
