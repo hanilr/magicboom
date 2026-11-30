@@ -40,6 +40,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -934,6 +938,98 @@ public final class MagicBoomGameTests {
         expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
         expect(helper, ManaService.get(player).current() == 10.0, "nothing to cleanse must not cost mana");
         leave(player);
+        helper.succeed();
+    }
+
+    /**
+     * An iron door at helper (3, 2..3, 6) facing west, toward a caster standing west of it.
+     */
+    static BlockPos ironDoor(GameTestHelper helper, boolean open) {
+        BlockState lower = Blocks.IRON_DOOR.defaultBlockState()
+                .setValue(DoorBlock.FACING, Direction.WEST)
+                .setValue(DoorBlock.OPEN, open)
+                .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
+        helper.setBlock(3, 2, 6, lower);
+        helper.setBlock(3, 3, 6, lower.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        return new BlockPos(3, 2, 6);
+    }
+
+    static boolean doorOpen(GameTestHelper helper) {
+        return helper.getBlockState(new BlockPos(3, 2, 6)).getValue(DoorBlock.OPEN);
+    }
+
+    /**
+     * Moves the caster sideways so they look straight at the door's panel, wherever it sits in the
+     * block (an open door's panel is along one edge).
+     */
+    static void faceDoorPanel(GameTestHelper helper, ServerPlayer player) {
+        BlockPos door = helper.absolutePos(new BlockPos(3, 3, 6));
+        AABB panel = helper.getLevel().getBlockState(door).getShape(helper.getLevel(), door).bounds();
+        player.moveTo(player.getX(), player.getY(), door.getZ() + (panel.minZ + panel.maxZ) / 2.0, -90.0F, 0.0F);
+    }
+
+    public static void unlockOpensAnIronDoor(GameTestHelper helper) {
+        ironDoor(helper, false);
+        ServerPlayer player = caster(helper, "unlock");
+        faceDoorPanel(helper, player);
+
+        CastResult result = SpellCaster.castVerbal(player, "Resera");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, doorOpen(helper), "the iron door should be open");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void unlockClosesAnOpenDoor(GameTestHelper helper) {
+        ironDoor(helper, true);
+        ServerPlayer player = caster(helper, "unlock");
+        faceDoorPanel(helper, player);
+
+        CastResult result = SpellCaster.castVerbal(player, "Resera");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, !doorOpen(helper), "the iron door should be closed");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void unlockRespectsAdventureMode(GameTestHelper helper) {
+        ironDoor(helper, false);
+        ServerPlayer player = caster(helper, "unlock");
+        player.setGameMode(GameType.ADVENTURE);
+        faceDoorPanel(helper, player);
+
+        CastResult result = SpellCaster.castVerbal(player, "Resera");
+
+        expect(helper, result == CastResult.NO_TARGET, "adventure players must not open doors by magic, got " + result);
+        expect(helper, !doorOpen(helper), "the door must stay closed");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void unlockIgnoresOtherBlocks(GameTestHelper helper) {
+        helper.setBlock(3, 2, 6, Blocks.STONE);
+        helper.setBlock(3, 3, 6, Blocks.STONE);
+        ServerPlayer player = caster(helper, "unlock");
+
+        CastResult result = SpellCaster.castVerbal(player, "Resera");
+
+        expect(helper, result == CastResult.NO_TARGET, "stone is not a door, got " + result);
+        expect(helper, ManaService.get(player).current() == 10.0, "a miss must not cost mana");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void everyBookShowsItsFullContents(GameTestHelper helper) {
+        // All 15 book spells now exist, so nothing in a bundled book is hidden any more.
+        int[] sizes = {3, 6, 9, 12, 15};
+        String[] tiers = {"coal", "iron", "gold", "diamond", "netherite"};
+        for (int i = 0; i < tiers.length; i++) {
+            SpellBook book = SpellBookRegistry.INSTANCE.get(MagicBoom.id(tiers[i] + "_spell_book")).orElseThrow();
+            int visible = book.visibleEntries(SpellRegistry.INSTANCE).size();
+            expect(helper, visible == sizes[i], tiers[i] + " book should show " + sizes[i] + " spells, shows " + visible);
+        }
         helper.succeed();
     }
 }

@@ -47,5 +47,6 @@
   "spell.magicboom.levitate.desc": "Lifts the creature you look at into the air, or yourself if nothing is in reach.",
   "spell.magicboom.reveal.desc": "Makes every creature around you glow, even through walls.",
   "spell.magicboom.veil.desc": "Wraps you in shadow and makes you invisible for a short time.",
-  "spell.magicboom.cleanse.desc": "Washes every harmful effect off you."
+  "spell.magicboom.cleanse.desc": "Washes every harmful effect off you.",
+  "spell.magicboom.unlock.desc": "Opens or closes the door, trapdoor, or gate you look at, even one made of iron."
 }

@@ -272,4 +272,29 @@ public final class MagicBoomFabricGameTests {
     public void cleanseWithNothingToRemoveCostsNothing(GameTestHelper helper) {
         MagicBoomGameTests.cleanseWithNothingToRemoveCostsNothing(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void unlockOpensAnIronDoor(GameTestHelper helper) {
+        MagicBoomGameTests.unlockOpensAnIronDoor(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void unlockClosesAnOpenDoor(GameTestHelper helper) {
+        MagicBoomGameTests.unlockClosesAnOpenDoor(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void unlockRespectsAdventureMode(GameTestHelper helper) {
+        MagicBoomGameTests.unlockRespectsAdventureMode(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void unlockIgnoresOtherBlocks(GameTestHelper helper) {
+        MagicBoomGameTests.unlockIgnoresOtherBlocks(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void everyBookShowsItsFullContents(GameTestHelper helper) {
+        MagicBoomGameTests.everyBookShowsItsFullContents(helper);
+    }
 }

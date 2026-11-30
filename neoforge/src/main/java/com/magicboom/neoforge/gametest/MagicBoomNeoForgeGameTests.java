@@ -278,4 +278,29 @@ public final class MagicBoomNeoForgeGameTests {
     public static void cleanseWithNothingToRemoveCostsNothing(GameTestHelper helper) {
         MagicBoomGameTests.cleanseWithNothingToRemoveCostsNothing(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void unlockOpensAnIronDoor(GameTestHelper helper) {
+        MagicBoomGameTests.unlockOpensAnIronDoor(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void unlockClosesAnOpenDoor(GameTestHelper helper) {
+        MagicBoomGameTests.unlockClosesAnOpenDoor(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void unlockRespectsAdventureMode(GameTestHelper helper) {
+        MagicBoomGameTests.unlockRespectsAdventureMode(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void unlockIgnoresOtherBlocks(GameTestHelper helper) {
+        MagicBoomGameTests.unlockIgnoresOtherBlocks(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void everyBookShowsItsFullContents(GameTestHelper helper) {
+        MagicBoomGameTests.everyBookShowsItsFullContents(helper);
+    }
 }
