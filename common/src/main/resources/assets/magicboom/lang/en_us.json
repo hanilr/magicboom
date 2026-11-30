@@ -120,5 +120,7 @@
   "message.magicboom.keeper.cannot_build": "The Keeper cannot raise the frame here.",
   "commands.magicboom.keeper.stage.success": "Set the Keeper stage of %1$s player(s) to %2$s",
   "commands.magicboom.keeper.reset.success": "Reset the Keeper progress of %1$s player(s)",
-  "commands.magicboom.keeper.unknown_stage": "Unknown Keeper stage: %1$s"
+  "commands.magicboom.keeper.unknown_stage": "Unknown Keeper stage: %1$s",
+  "message.magicboom.portal.not_joined": "The portal does not answer you. Only those who joined the Keeper may pass.",
+  "dimension.magicboom.regnum": "Regnum Arcanum"
 }

@@ -113,6 +113,31 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void hubTemplateMatchesLayout(GameTestHelper helper) {
+        WorldGameTests.hubTemplateMatchesLayout(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void strangerCannotTravel(GameTestHelper helper) {
+        WorldGameTests.strangerCannotTravel(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void otherEntitiesDoNotTravel(GameTestHelper helper) {
+        WorldGameTests.otherEntitiesDoNotTravel(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void returnGateSendsBackToLastPortal(GameTestHelper helper) {
+        WorldGameTests.returnGateSendsBackToLastPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void returnWithoutLastPortalGoesToSpawn(GameTestHelper helper) {
+        WorldGameTests.returnWithoutLastPortalGoesToSpawn(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
         WorldGameTests.portalBlockBreaksWithItsFrame(helper);
     }

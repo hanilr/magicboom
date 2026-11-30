@@ -108,6 +108,31 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void hubTemplateMatchesLayout(GameTestHelper helper) {
+        WorldGameTests.hubTemplateMatchesLayout(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void strangerCannotTravel(GameTestHelper helper) {
+        WorldGameTests.strangerCannotTravel(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void otherEntitiesDoNotTravel(GameTestHelper helper) {
+        WorldGameTests.otherEntitiesDoNotTravel(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void returnGateSendsBackToLastPortal(GameTestHelper helper) {
+        WorldGameTests.returnGateSendsBackToLastPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void returnWithoutLastPortalGoesToSpawn(GameTestHelper helper) {
+        WorldGameTests.returnWithoutLastPortalGoesToSpawn(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
         WorldGameTests.portalBlockBreaksWithItsFrame(helper);
     }

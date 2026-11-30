@@ -1,6 +1,13 @@
 package com.magicboom.block;
 
 import com.magicboom.particle.ModParticles;
+import com.magicboom.world.RegnumTravel;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Portal;
+import net.minecraft.world.level.portal.DimensionTransition;
+import org.jetbrains.annotations.Nullable;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,27 +32,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * neighbor in its own plane is neither portal nor frame, so breaking one frame block clears the
  * whole surface.
  *
- * <p>What happens to an entity standing in it is set by {@link #entryHandler}, which the world code
- * installs; the block itself only knows its shape.
+ * <p>It uses the vanilla portal timing: a player standing in it travels after
+ * {@link RegnumTravel#TRANSITION_TICKS}; where to is {@link RegnumTravel}'s decision.
  */
-public final class RegnumPortalBlock extends Block {
+public final class RegnumPortalBlock extends Block implements Portal {
     public static final MapCodec<RegnumPortalBlock> CODEC = simpleCodec(RegnumPortalBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
     private static final VoxelShape X_SHAPE = Block.box(0.0, 0.0, 6.0, 16.0, 16.0, 10.0);
     private static final VoxelShape Z_SHAPE = Block.box(6.0, 0.0, 0.0, 10.0, 16.0, 16.0);
-
-    /**
-     * Called on the server for every entity inside a portal block. Installed by
-     * {@code RegnumTravel}; does nothing until then.
-     */
-    public static EntryHandler entryHandler = (level, pos, entity) -> {
-    };
-
-    @FunctionalInterface
-    public interface EntryHandler {
-        void entered(Level level, BlockPos pos, net.minecraft.world.entity.Entity entity);
-    }
 
     public RegnumPortalBlock(Properties properties) {
         super(properties);
@@ -85,10 +80,22 @@ public final class RegnumPortalBlock extends Block {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.Entity entity) {
-        if (!level.isClientSide()) {
-            entryHandler.entered(level, pos, entity);
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        // Only players travel; other entities are not even marked as inside, so they never wait.
+        if (entity instanceof Player && entity.canUsePortal(false)) {
+            entity.setAsInsidePortal(this, pos);
         }
+    }
+
+    @Override
+    public int getPortalTransitionTime(ServerLevel level, Entity entity) {
+        return entity instanceof Player player && player.getAbilities().invulnerable ? 1 : RegnumTravel.TRANSITION_TICKS;
+    }
+
+    @Nullable
+    @Override
+    public DimensionTransition getPortalDestination(ServerLevel level, Entity entity, BlockPos pos) {
+        return RegnumTravel.destination(level, entity, pos);
     }
 
     @Override

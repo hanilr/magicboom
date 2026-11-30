@@ -30,6 +30,12 @@ import com.magicboom.spell.cast.CastResult;
 import com.magicboom.world.PortalBuilder;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.phys.Vec3;
+import com.magicboom.world.RegnumHub;
+import com.magicboom.world.RegnumTravel;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.DimensionTransition;
 import com.magicboom.world.BlackShrinePiece;
 import com.magicboom.world.BlackShrineStructure;
 import net.minecraft.core.registries.Registries;
@@ -456,6 +462,75 @@ public final class WorldGameTests {
 
         expect(helper, result != CastResult.SUCCESS, "Lux into an open portal should do nothing, got " + result);
         expect(helper, frameIsOpen(helper, frame), "the open portal was damaged");
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- The Regnum and the hub ---
+    // The GameTest server only creates the three vanilla dimensions (datapack dimensions are not
+    // added to it), so the trip into the Regnum itself is checked by hand; these tests cover the
+    // hub's template and the travel rules that need no Regnum.
+
+    public static void hubTemplateMatchesLayout(GameTestHelper helper) {
+        StructureTemplate template = helper.getLevel().getStructureManager().get(RegnumHub.TEMPLATE).orElseThrow();
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        BlockPos local = RegnumHub.ARRIVAL.subtract(RegnumHub.ORIGIN);
+        expect(helper, positions(template, settings, Blocks.AMETHYST_BLOCK).equals(List.of(local.below())), "no plaza middle under the arrival point");
+        List<BlockPos> surface = positions(template, settings, ModBlocks.REGNUM_PORTAL.get());
+        List<BlockPos> gate = RegnumHub.GATE.interior().stream().map(pos -> pos.subtract(RegnumHub.ORIGIN)).toList();
+        expect(helper, surface.size() == 12 && surface.containsAll(gate), "the return gate is not where RegnumHub says");
+        for (PortalFrame.FrameBlock block : RegnumHub.GATE.frameBlocks()) {
+            BlockPos at = block.pos().subtract(RegnumHub.ORIGIN);
+            net.minecraft.world.level.block.Block expected = block.cell() == PortalFrame.Cell.CORNER ? Blocks.CRYING_OBSIDIAN : Blocks.POLISHED_BLACKSTONE;
+            expect(helper, positions(template, settings, expected).contains(at), "the gate frame misses " + at);
+        }
+        helper.succeed();
+    }
+
+    public static void strangerCannotTravel(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+
+        DimensionTransition trip = RegnumTravel.destination(helper.getLevel(), player, helper.absolutePos(new BlockPos(4, 2, 4)));
+
+        expect(helper, trip == null, "a player who never joined the Keeper may travel");
+        expect(helper, data(player).lastPortal().isEmpty(), "a refused trip stored a portal");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void otherEntitiesDoNotTravel(GameTestHelper helper) {
+        var cow = helper.spawn(EntityType.COW, new BlockPos(4, 2, 4));
+        expect(helper, RegnumTravel.destination(helper.getLevel(), cow, cow.blockPosition()) == null, "a cow may travel");
+        helper.succeed();
+    }
+
+    public static void returnGateSendsBackToLastPortal(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PortalFrame.Frame frame = new PortalFrame.Frame(helper.absolutePos(new BlockPos(8, 2, 12)), Direction.Axis.X);
+        buildFrame(level, frame);
+        RegnumPortals.fill(level, frame);
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setLastPortal(level, player.getUUID(), GlobalPos.of(Level.OVERWORLD, frame.at(2, 1)));
+
+        DimensionTransition trip = RegnumTravel.leave(level, player);
+
+        expect(helper, trip.newLevel() == level, "the gate does not lead back to the overworld");
+        BlockPos exit = BlockPos.containing(trip.pos());
+        expect(helper, exit.equals(frame.at(2, 1).north()) || exit.equals(frame.at(2, 1).south()),
+                "the exit " + exit + " is not beside the portal at " + frame.at(2, 1));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void returnWithoutLastPortalGoesToSpawn(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+
+        DimensionTransition trip = RegnumTravel.leave(helper.getLevel(), player);
+
+        BlockPos spawn = helper.getLevel().getServer().overworld().getSharedSpawnPos();
+        expect(helper, trip.newLevel().dimension() == Level.OVERWORLD, "the gate does not lead to the overworld");
+        expect(helper, (int) Math.floor(trip.pos().x) == spawn.getX() && (int) Math.floor(trip.pos().z) == spawn.getZ(),
+                "the gate does not lead to the world spawn: " + trip.pos());
         leave(player);
         helper.succeed();
     }
