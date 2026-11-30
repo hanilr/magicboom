@@ -1,0 +1,32 @@
+package com.magicboom.world;
+
+import com.magicboom.MagicBoom;
+import dev.architectury.registry.registries.DeferredRegister;
+import dev.architectury.registry.registries.RegistrySupplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+
+/**
+ * Magic Boom structure types and piece types. Where structures generate is data
+ * ({@code data/magicboom/worldgen/}).
+ */
+public final class ModStructures {
+    private static final DeferredRegister<StructureType<?>> TYPES =
+            DeferredRegister.create(MagicBoom.MOD_ID, Registries.STRUCTURE_TYPE);
+    private static final DeferredRegister<StructurePieceType> PIECES =
+            DeferredRegister.create(MagicBoom.MOD_ID, Registries.STRUCTURE_PIECE);
+
+    public static final RegistrySupplier<StructureType<BlackShrineStructure>> BLACK_SHRINE =
+            TYPES.register("black_shrine", () -> () -> BlackShrineStructure.CODEC);
+    public static final RegistrySupplier<StructurePieceType> BLACK_SHRINE_PIECE =
+            PIECES.register("black_shrine", () -> (StructurePieceType) BlackShrinePiece::new);
+
+    private ModStructures() {
+    }
+
+    public static void init() {
+        TYPES.register();
+        PIECES.register();
+    }
+}

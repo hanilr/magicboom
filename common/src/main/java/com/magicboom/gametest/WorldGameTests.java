@@ -14,6 +14,21 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import com.magicboom.MagicBoom;
+import com.magicboom.world.BlackShrinePiece;
+import com.magicboom.world.BlackShrineStructure;
+import net.minecraft.core.registries.Registries;
+import com.magicboom.world.ShrineLayout;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.AABB;
+
+import java.util.List;
+import java.util.Optional;
 
 import static com.magicboom.gametest.MagicBoomGameTests.SPAWN_PROTECTION_TICKS;
 import static com.magicboom.gametest.MagicBoomGameTests.caster;
@@ -85,6 +100,70 @@ public final class WorldGameTests {
             var record = ShrineRegistry.get(helper.getLevel().getServer()).find(origin);
             expect(helper, record.isPresent(), "the shrine was not registered");
             expect(helper, record.get().rotation() == Rotation.CLOCKWISE_90, "wrong rotation " + record.get().rotation());
+            helper.succeed();
+        });
+    }
+
+    public static void shrineTemplateMatchesLayout(GameTestHelper helper) {
+        StructureTemplate template = helper.getLevel().getStructureManager().get(BlackShrinePiece.TEMPLATE).orElseThrow();
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        expect(helper, template.getSize().equals(new Vec3i(ShrineLayout.SIZE_X, ShrineLayout.SIZE_Y, ShrineLayout.SIZE_Z)),
+                "template size " + template.getSize());
+        expect(helper, positions(template, settings, Blocks.LECTERN).equals(List.of(ShrineLayout.LECTERN)), "lectern misplaced");
+        expect(helper, positions(template, settings, Blocks.CHEST).equals(List.of(ShrineLayout.CHEST)), "chest misplaced");
+        List<StructureTemplate.StructureBlockInfo> markers = template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
+        expect(helper, markers.size() == 1 && markers.get(0).pos().equals(ShrineLayout.KEEPER)
+                && BlackShrinePiece.KEEPER_MARKER.equals(markers.get(0).nbt().getString("metadata")), "Keeper marker misplaced");
+        expect(helper, "magicboom:chests/black_shrine".equals(
+                template.filterBlocks(BlockPos.ZERO, settings, Blocks.CHEST).get(0).nbt().getString("LootTable")), "chest has no loot table");
+        helper.succeed();
+    }
+
+    private static List<BlockPos> positions(StructureTemplate template, StructurePlaceSettings settings, net.minecraft.world.level.block.Block block) {
+        return template.filterBlocks(BlockPos.ZERO, settings, block).stream().map(StructureTemplate.StructureBlockInfo::pos).toList();
+    }
+
+    public static void shrineStructureIsRegistered(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE).get(BlackShrinePiece.TEMPLATE) instanceof BlackShrineStructure,
+                "the black_shrine structure did not load");
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE_SET).get(BlackShrinePiece.TEMPLATE) != null,
+                "the black_shrine structure set did not load");
+        expect(helper, helper.getLevel().getServer().reloadableRegistries().get()
+                        .registryOrThrow(Registries.LOOT_TABLE).get(MagicBoom.id("chests/black_shrine")) != null,
+                "the black_shrine loot table did not load");
+        helper.succeed();
+    }
+
+    public static void shrineRotatedClockwise(GameTestHelper helper) {
+        placedShrineFollowsRotation(helper, Rotation.CLOCKWISE_90);
+    }
+
+    public static void shrineRotatedHalfway(GameTestHelper helper) {
+        placedShrineFollowsRotation(helper, Rotation.CLOCKWISE_180);
+    }
+
+    private static void placedShrineFollowsRotation(GameTestHelper helper, Rotation rotation) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(SHRINE_ORIGIN);
+        BlackShrinePiece piece = new BlackShrinePiece(level.getStructureManager(), origin, rotation);
+        BoundingBox box = piece.getBoundingBox();
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), box,
+                new ChunkPos(origin), origin);
+
+        expect(helper, box.equals(ShrineLayout.bounds(rotation, origin)), "piece box " + box + " differs from the layout");
+        BlockPos lectern = ShrineLayout.transform(ShrineLayout.LECTERN, rotation, origin);
+        expect(helper, level.getBlockState(lectern).is(Blocks.LECTERN), "no lectern at " + lectern);
+        BlockPos chest = ShrineLayout.transform(ShrineLayout.CHEST, rotation, origin);
+        expect(helper, level.getBlockEntity(chest) instanceof ChestBlockEntity, "no chest at " + chest);
+        BlockPos keeperPos = ShrineLayout.transform(ShrineLayout.KEEPER, rotation, origin);
+        expect(helper, level.getBlockState(keeperPos).isAir(), "the Keeper marker was left behind");
+        List<KeeperEntity> keepers = level.getEntitiesOfClass(KeeperEntity.class, new AABB(keeperPos).inflate(0.5));
+        expect(helper, keepers.size() == 1, "expected one Keeper at " + keeperPos + ", found " + keepers.size());
+        expect(helper, keepers.get(0).shrineId().equals(Optional.of(origin)), "the Keeper names the wrong shrine");
+        helper.runAfterDelay(2, () -> {
+            var record = ShrineRegistry.get(level.getServer()).find(origin);
+            expect(helper, record.isPresent() && record.get().rotation() == rotation, "the shrine was not registered with its rotation");
             helper.succeed();
         });
     }

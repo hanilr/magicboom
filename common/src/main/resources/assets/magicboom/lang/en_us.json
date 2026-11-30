@@ -96,5 +96,9 @@
   "tooltip.magicboom.wand.active": "> %1$s",
   "tooltip.magicboom.wand.durability": "Durability: %1$s / %2$s",
   "block.magicboom.wand_crafting_table": "Wand Crafting Table",
-  "block.magicboom.wand_repair_table": "Wand Repair Table"
+  "block.magicboom.wand_repair_table": "Wand Repair Table",
+  "book.magicboom.lore.page1": "Before the sealing there were six schools, and every one of them taught a different way to bend the world with a word.",
+  "book.magicboom.lore.page2": "Ignis of fire and storm. Terra of stone and root. Aer of wind and weather. Lumen of light and healing.",
+  "book.magicboom.lore.page3": "Arcanum of the mind and of pure magic. And Umbra, of shadow, whose deepest words were forbidden.",
+  "book.magicboom.lore.page4": "The schools were sealed behind a door in the Regnum Arcanum. The Keepers wait at the black shrines for those who would open it again."
 }

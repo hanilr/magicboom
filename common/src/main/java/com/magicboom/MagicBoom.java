@@ -18,6 +18,7 @@ import com.magicboom.particle.ModParticles;
 import com.magicboom.spell.effect.WardEffect;
 import com.magicboom.spell.SpellDataLoader;
 import com.magicboom.wand.WandPartsLoader;
+import com.magicboom.world.ModStructures;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -45,6 +46,8 @@ public final class MagicBoom {
         // The light placed by Lux and the projectile fired by bolt spells.
         ModBlocks.init();
         ModEntities.init();
+        // The black shrine's structure and piece types; where it generates is worldgen data.
+        ModStructures.init();
         // Spell books and the component that stores their selected spell.
         ModDataComponents.init();
         ModItems.init();

@@ -23,6 +23,26 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void shrineTemplateMatchesLayout(GameTestHelper helper) {
+        WorldGameTests.shrineTemplateMatchesLayout(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void shrineStructureIsRegistered(GameTestHelper helper) {
+        WorldGameTests.shrineStructureIsRegistered(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void shrineRotatedClockwise(GameTestHelper helper) {
+        WorldGameTests.shrineRotatedClockwise(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void shrineRotatedHalfway(GameTestHelper helper) {
+        WorldGameTests.shrineRotatedHalfway(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
         WorldGameTests.portalBlockBreaksWithItsFrame(helper);
     }
