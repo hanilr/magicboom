@@ -16,12 +16,14 @@ import java.util.Map;
  */
 public record WandDataSyncPayload(Map<String, Part> parts) implements CustomPacketPayload {
     /**
-     * One part's spell and its incantation; the incantation is empty for a wand-only variant,
-     * which is named through its lang key instead.
+     * One part's spell, the spell whose learning unlocks it (the parent of a variant, else the
+     * spell itself), and its incantation. The incantation is empty for a wand-only variant, which
+     * is named through its lang key instead.
      */
-    public record Part(ResourceLocation spell, String incantation) {
+    public record Part(ResourceLocation spell, ResourceLocation baseSpell, String incantation) {
         public static final StreamCodec<ByteBuf, Part> STREAM_CODEC = StreamCodec.composite(
                 ResourceLocation.STREAM_CODEC, Part::spell,
+                ResourceLocation.STREAM_CODEC, Part::baseSpell,
                 ByteBufCodecs.stringUtf8(MAX_NAME_LENGTH), Part::incantation,
                 Part::new);
     }

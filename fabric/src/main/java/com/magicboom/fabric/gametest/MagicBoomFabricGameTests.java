@@ -445,4 +445,24 @@ public final class MagicBoomFabricGameTests {
     public void wandVariantSharesBoltCooldown(GameTestHelper helper) {
         MagicBoomGameTests.wandVariantSharesBoltCooldown(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void wandSelectSetsTheSlot(GameTestHelper helper) {
+        MagicBoomGameTests.wandSelectSetsTheSlot(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void wandSelectRefusesOutOfRange(GameTestHelper helper) {
+        MagicBoomGameTests.wandSelectRefusesOutOfRange(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void wandSelectChecksTheHand(GameTestHelper helper) {
+        MagicBoomGameTests.wandSelectChecksTheHand(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void wandSneakUseDoesNotCast(GameTestHelper helper) {
+        MagicBoomGameTests.wandSneakUseDoesNotCast(helper);
+    }
 }

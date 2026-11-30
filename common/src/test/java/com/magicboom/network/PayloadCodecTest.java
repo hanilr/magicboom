@@ -21,9 +21,15 @@ class PayloadCodecTest {
     @Test
     void wandDataSurvivesTheWire() {
         WandDataSyncPayload payload = new WandDataSyncPayload(java.util.Map.of(
-                "size_mini", new WandDataSyncPayload.Part(com.magicboom.MagicBoom.id("bolt"), "Pessulus"),
-                "color_red", new WandDataSyncPayload.Part(com.magicboom.MagicBoom.id("bolt_fire"), "")));
+                "size_mini", new WandDataSyncPayload.Part(com.magicboom.MagicBoom.id("bolt"), com.magicboom.MagicBoom.id("bolt"), "Pessulus"),
+                "color_red", new WandDataSyncPayload.Part(com.magicboom.MagicBoom.id("bolt_fire"), com.magicboom.MagicBoom.id("bolt"), "")));
         assertEquals(payload, roundTrip(WandDataSyncPayload.STREAM_CODEC, payload));
+    }
+
+    @Test
+    void wandSelectionSurvivesTheWire() {
+        SelectWandSpellPayload payload = new SelectWandSpellPayload(net.minecraft.world.InteractionHand.OFF_HAND, 2);
+        assertEquals(payload, roundTrip(SelectWandSpellPayload.STREAM_CODEC, payload));
     }
 
     @Test

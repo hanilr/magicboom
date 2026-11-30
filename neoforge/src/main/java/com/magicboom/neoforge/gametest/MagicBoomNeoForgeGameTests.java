@@ -466,4 +466,24 @@ public final class MagicBoomNeoForgeGameTests {
     public static void wandVariantSharesBoltCooldown(GameTestHelper helper) {
         MagicBoomGameTests.wandVariantSharesBoltCooldown(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void wandSelectSetsTheSlot(GameTestHelper helper) {
+        MagicBoomGameTests.wandSelectSetsTheSlot(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void wandSelectRefusesOutOfRange(GameTestHelper helper) {
+        MagicBoomGameTests.wandSelectRefusesOutOfRange(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void wandSelectChecksTheHand(GameTestHelper helper) {
+        MagicBoomGameTests.wandSelectChecksTheHand(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void wandSneakUseDoesNotCast(GameTestHelper helper) {
+        MagicBoomGameTests.wandSneakUseDoesNotCast(helper);
+    }
 }

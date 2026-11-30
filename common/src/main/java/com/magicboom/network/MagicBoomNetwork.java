@@ -2,6 +2,7 @@ package com.magicboom.network;
 
 import com.magicboom.item.SpellBookItem;
 import com.magicboom.spell.SpellCaster;
+import com.magicboom.wand.WandItem;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
 import dev.architectury.utils.Env;
@@ -30,6 +31,14 @@ public final class MagicBoomNetwork {
                 (payload, context) -> context.queue(() -> {
                     if (context.getPlayer() instanceof ServerPlayer player) {
                         SpellBookItem.select(player, payload.hand(), payload.spell());
+                    }
+                }));
+
+        // Picking a spell in the wand's radial menu: the server re-checks the hand and the slot.
+        NetworkManager.registerReceiver(NetworkManager.c2s(), SelectWandSpellPayload.TYPE, SelectWandSpellPayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> {
+                    if (context.getPlayer() instanceof ServerPlayer player) {
+                        WandItem.select(player, payload.hand(), payload.index());
                     }
                 }));
 

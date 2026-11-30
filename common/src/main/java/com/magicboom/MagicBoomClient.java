@@ -8,6 +8,7 @@ import com.magicboom.client.ClientConfigLoader;
 import com.magicboom.client.ClientManaState;
 import com.magicboom.client.ClientNetwork;
 import com.magicboom.client.ClientWandData;
+import com.magicboom.client.WandRadialScreen;
 import com.magicboom.item.ModItems;
 import com.magicboom.wand.WandItem;
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
@@ -42,6 +43,8 @@ public final class MagicBoomClient {
         // (works while the book is on cooldown) and from item use (a keyboard-bound use key).
         BookInput.init();
         SpellBookItem.screenOpener = (hand, stack) -> Minecraft.getInstance().setScreen(new BookScreen(hand, stack.getHoverName()));
+        // The same click on a wand opens its radial menu (BookInput handles the raw click too).
+        WandItem.screenOpener = (hand, stack) -> Minecraft.getInstance().setScreen(new WandRadialScreen(hand, stack.getHoverName()));
         // A new connection starts with a hidden, empty bar until the server sends mana.
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
             ClientManaState.reset();

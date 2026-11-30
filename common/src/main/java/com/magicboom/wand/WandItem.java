@@ -26,6 +26,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
@@ -40,6 +41,13 @@ public class WandItem extends Item {
      * dedicated server it stays empty.
      */
     public static Function<String, Optional<WandDataSyncPayload.Part>> partLookup = key -> Optional.empty();
+
+    /**
+     * Opens the radial menu for the wand in a hand. The client sets this at start-up; on a
+     * dedicated server it stays a no-op.
+     */
+    public static BiConsumer<InteractionHand, ItemStack> screenOpener = (hand, stack) -> {
+    };
 
     // Width of the vanilla item bar in pixels.
     private static final int BAR_WIDTH = 13;
@@ -107,10 +115,28 @@ public class WandItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!player.isShiftKeyDown() && player instanceof ServerPlayer serverPlayer) {
+        if (player.isShiftKeyDown()) {
+            if (level.isClientSide()) {
+                screenOpener.accept(hand, stack);
+            }
+        } else if (player instanceof ServerPlayer serverPlayer) {
             SpellCaster.castWand(serverPlayer, hand);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
+    /**
+     * Makes a slot the active spell of the wand in the given hand. Refused, with nothing changed,
+     * when that hand holds no wand or the slot does not exist; the client only sends its intent.
+     */
+    public static boolean select(ServerPlayer player, InteractionHand hand, int slot) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!(stack.getItem() instanceof WandItem) || slot < 0 || slot >= WandState.SLOTS) {
+            return false;
+        }
+        stack.set(ModDataComponents.WAND.get(), state(stack, ServerConfigLoader.get()).withSelected(slot));
+        showSelectedCooldown(player, stack);
+        return true;
     }
 
     /**

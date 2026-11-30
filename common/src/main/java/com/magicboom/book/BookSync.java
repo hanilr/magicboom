@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Keeps clients' copy of the books, the wand parts, and their learned spells current. Books and
@@ -77,11 +78,13 @@ public final class BookSync {
     public static WandDataSyncPayload wandSnapshot() {
         Map<String, WandDataSyncPayload.Part> parts = new LinkedHashMap<>();
         for (WandPart part : WandParts.INSTANCE.all()) {
-            String name = SpellRegistry.INSTANCE.get(part.spell()).flatMap(Spell::displayName).orElse("");
+            Optional<Spell> spell = SpellRegistry.INSTANCE.get(part.spell());
+            String name = spell.flatMap(Spell::displayName).orElse("");
+            ResourceLocation base = spell.map(Spell::baseId).orElse(part.spell());
             if (name.length() > WandDataSyncPayload.MAX_NAME_LENGTH) {
                 name = name.substring(0, WandDataSyncPayload.MAX_NAME_LENGTH);
             }
-            parts.put(part.key(), new WandDataSyncPayload.Part(part.spell(), name));
+            parts.put(part.key(), new WandDataSyncPayload.Part(part.spell(), base, name));
         }
         return new WandDataSyncPayload(parts);
     }

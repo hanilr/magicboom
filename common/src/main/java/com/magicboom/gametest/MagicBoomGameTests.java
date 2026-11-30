@@ -1510,6 +1510,54 @@ public final class MagicBoomGameTests {
         helper.succeed();
     }
 
+    // ---- Wand selection ----
+
+    public static void wandSelectSetsTheSlot(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand("wand_mini_thin_red"));
+
+        boolean selected = com.magicboom.wand.WandItem.select(player, InteractionHand.MAIN_HAND, 2);
+
+        expect(helper, selected, "selecting slot 2 should work");
+        expect(helper, wandState(player) != null && wandState(player).selected() == 2, "the wand should store slot 2: " + wandState(player));
+        expect(helper, wandState(player).durability() == 3, "selecting must not change durability");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void wandSelectRefusesOutOfRange(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand("wand_mini_thin_red"));
+
+        expect(helper, !com.magicboom.wand.WandItem.select(player, InteractionHand.MAIN_HAND, 3), "slot 3 does not exist");
+        expect(helper, !com.magicboom.wand.WandItem.select(player, InteractionHand.MAIN_HAND, -1), "slot -1 does not exist");
+        expect(helper, wandState(player) == null, "a refused selection must not change the stack");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void wandSelectChecksTheHand(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand("wand_mini_thin_red"));
+
+        expect(helper, !com.magicboom.wand.WandItem.select(player, InteractionHand.OFF_HAND, 1), "the offhand holds no wand");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void wandSneakUseDoesNotCast(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "bolt");
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand("wand_mini_thin_red"));
+        player.setShiftKeyDown(true);
+
+        player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+
+        expect(helper, ManaService.get(player).current() == 10.0, "sneak + use must not cast");
+        expect(helper, wandState(player) == null, "sneak + use must not count as a failed cast");
+        leave(player);
+        helper.succeed();
+    }
+
     static final List<String> BOLT_VARIANTS =
             List.of("bolt_fire", "bolt_frost", "bolt_venom", "bolt_lightning", "bolt_light", "bolt_shadow", "bolt_arcane");
 
