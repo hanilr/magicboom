@@ -1,10 +1,13 @@
 package com.magicboom.spell;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.book.BookEntry;
+import com.magicboom.book.SpellBook;
 import com.magicboom.config.ServerConfig;
 import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataStore;
+import com.magicboom.item.SpellBookItem;
 import com.magicboom.mana.ManaService;
 import com.magicboom.network.CastSpellPayload;
 import com.magicboom.network.MagicBoomNetwork;
@@ -22,8 +25,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -75,7 +80,7 @@ public final class SpellCaster {
                     level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(MISTYPE_DAMAGE));
             player.hurt(mistype, (float) config.mistypeDamage());
         } else if (result == CastResult.SUCCESS) {
-            result = cast(player, outcome.spell().orElseThrow(), now);
+            result = cast(player, outcome.spell().orElseThrow(), now, VERBAL_POWER);
         }
 
         String name = outcome.spell().flatMap(Spell::displayName).orElse(typed.trim());
@@ -84,16 +89,56 @@ public final class SpellCaster {
     }
 
     /**
-     * Runs an allowed spell. Mana and the cooldown are only paid when the effect did something.
+     * Casts the selected spell of the book in the given hand and returns what happened. The book
+     * speaks the spell, so it need not be learned; it is cast at the power of its entry's cast
+     * level, and the book item shows the spell's cooldown ({@code docs/systems.md} section 3).
      */
-    private static CastResult cast(ServerPlayer player, Spell spell, long now) {
+    public static CastResult castBook(ServerPlayer player, InteractionHand hand) {
+        if (player.isSpectator() || !player.isAlive()) {
+            return CastResult.INVALID_INPUT;
+        }
+        ItemStack stack = player.getItemInHand(hand);
+        if (!(stack.getItem() instanceof SpellBookItem item)) {
+            return CastResult.UNAVAILABLE;
+        }
+        ServerLevel level = player.serverLevel();
+        long now = level.getServer().overworld().getGameTime();
+        PlayerData data = PlayerDataStore.get(level, player.getUUID());
+
+        Optional<SpellBook> book = item.book();
+        Optional<BookEntry> entry = book.flatMap(found -> SpellBookItem.selectedEntry(stack, found, SpellRegistry.INSTANCE));
+        Optional<Spell> spell = entry.flatMap(found -> SpellRegistry.INSTANCE.get(found.spell()));
+        CastCheck.Outcome outcome = CastCheck.book(spell, data, ManaService.get(player), ServerConfigLoader.get(), now);
+        CastResult result = outcome.result();
+
+        if (result == CastResult.SUCCESS) {
+            Spell cast = spell.orElseThrow();
+            result = cast(player, cast, now, book.orElseThrow().power(entry.orElseThrow().castLevel()));
+            if (result == CastResult.SUCCESS && cast.cooldownTicks() > 0) {
+                player.getCooldowns().addCooldown(stack.getItem(), cast.cooldownTicks());
+            }
+        }
+
+        // A book may hold a spell without an incantation; its id names it in the feedback then.
+        String name = spell.map(found -> found.displayName().orElse(found.id().getPath()))
+                .or(() -> entry.map(found -> found.spell().getPath()))
+                .orElse("");
+        sendFeedback(player, new SpellFeedbackPayload(result, shorten(name), outcome.cooldownSeconds()));
+        return result;
+    }
+
+    /**
+     * Runs an allowed spell at the given power. Mana and the cooldown are only paid when the
+     * effect did something.
+     */
+    private static CastResult cast(ServerPlayer player, Spell spell, long now, double power) {
         Optional<SpellEffect> effect = SpellEffects.get(spell.effect());
         if (effect.isEmpty()) {
             // The data loader rejects unknown effects, so this only happens if the two disagree.
             LOGGER.error("Spell {} names unknown effect {}", spell.id(), spell.effect());
             return CastResult.NO_TARGET;
         }
-        if (!effect.get().apply(new SpellContext(player, spell, VERBAL_POWER))) {
+        if (!effect.get().apply(new SpellContext(player, spell, power))) {
             return CastResult.NO_TARGET;
         }
 

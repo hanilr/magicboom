@@ -525,4 +525,103 @@ public final class MagicBoomGameTests {
         leave(player);
         helper.succeed();
     }
+
+    public static void coalBoltDealsEightTenths(GameTestHelper helper) {
+        // The coal book casts bolt at MAX, the top of its 0.5-0.8 range: 4 damage x 0.8.
+        Villager target = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
+        float before = target.getHealth();
+        ServerPlayer player = caster(helper);
+        holdBook(player, "coal");
+
+        CastResult result = SpellCaster.castBook(player, InteractionHand.MAIN_HAND);
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        helper.succeedWhen(() -> {
+            expect(helper, Math.abs(before - target.getHealth() - 3.2F) < 0.01F,
+                    "the target should lose 3.2 HP, health " + before + " -> " + target.getHealth());
+            leave(player);
+        });
+    }
+
+    public static void ironMendHealsUnlearned(GameTestHelper helper) {
+        // Nothing learned: the book speaks the spell itself. Iron casts mend at MAX = 1.0.
+        ServerPlayer player = caster(helper);
+        holdBook(player, "iron");
+        SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("mend"));
+        player.setHealth(10.0F);
+
+        CastResult result = SpellCaster.castBook(player, InteractionHand.MAIN_HAND);
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, player.getHealth() == 14.0F, "health should be 14, was " + player.getHealth());
+        expect(helper, ManaService.get(player).current() == 5.0, "mend should cost 5 mana");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void bookCooldownBlocksVerbal(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "mend");
+        holdBook(player, "iron");
+        SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("mend"));
+        player.setHealth(4.0F);
+
+        SpellCaster.castBook(player, InteractionHand.MAIN_HAND);
+        CastResult verbal = SpellCaster.castVerbal(player, "Emenda");
+
+        expect(helper, verbal == CastResult.ON_COOLDOWN, "the book cast should start mend's cooldown, got " + verbal);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void bookSetsItemCooldown(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        ItemStack book = holdBook(player, "coal");
+
+        SpellCaster.castBook(player, InteractionHand.MAIN_HAND);
+
+        expect(helper, player.getCooldowns().isOnCooldown(book.getItem()), "the book should show the vanilla cooldown");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void sneakUseDoesNotCast(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        ItemStack book = holdBook(player, "coal");
+        player.setShiftKeyDown(true);
+
+        book.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+
+        expect(helper, ManaService.get(player).current() == 10.0, "sneak + right-click opens the screen and must not cast");
+        expect(helper, !player.getCooldowns().isOnCooldown(book.getItem()), "no cooldown without a cast");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void useCastsTheSelectedSpell(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        ItemStack book = holdBook(player, "iron");
+        SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("mend"));
+        player.setHealth(10.0F);
+
+        book.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+
+        expect(helper, player.getHealth() == 14.0F, "right-click should cast mend, health " + player.getHealth());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void removedSelectionFallsBack(GameTestHelper helper) {
+        // The stored selection names a spell that is not loaded (removed by a datapack reload).
+        ServerPlayer player = caster(helper);
+        ItemStack book = holdBook(player, "coal");
+        book.set(ModDataComponents.SELECTED_SPELL.get(), MagicBoom.id("force_push"));
+
+        CastResult result = SpellCaster.castBook(player, InteractionHand.MAIN_HAND);
+
+        expect(helper, result == CastResult.SUCCESS, "the book should fall back to bolt, got " + result);
+        long boltCooldown = PlayerDataStore.get(player.serverLevel(), player.getUUID()).cooldownEnd(MagicBoom.id("bolt"));
+        expect(helper, boltCooldown > now(helper), "bolt should have been cast");
+        leave(player);
+        helper.succeed();
+    }
 }

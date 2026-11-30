@@ -147,4 +147,39 @@ public final class MagicBoomFabricGameTests {
     public void defaultSelectionIsFirstVisibleEntry(GameTestHelper helper) {
         MagicBoomGameTests.defaultSelectionIsFirstVisibleEntry(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void coalBoltDealsEightTenths(GameTestHelper helper) {
+        MagicBoomGameTests.coalBoltDealsEightTenths(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void ironMendHealsUnlearned(GameTestHelper helper) {
+        MagicBoomGameTests.ironMendHealsUnlearned(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void bookCooldownBlocksVerbal(GameTestHelper helper) {
+        MagicBoomGameTests.bookCooldownBlocksVerbal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void bookSetsItemCooldown(GameTestHelper helper) {
+        MagicBoomGameTests.bookSetsItemCooldown(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void sneakUseDoesNotCast(GameTestHelper helper) {
+        MagicBoomGameTests.sneakUseDoesNotCast(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void useCastsTheSelectedSpell(GameTestHelper helper) {
+        MagicBoomGameTests.useCastsTheSelectedSpell(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void removedSelectionFallsBack(GameTestHelper helper) {
+        MagicBoomGameTests.removedSelectionFallsBack(helper);
+    }
 }

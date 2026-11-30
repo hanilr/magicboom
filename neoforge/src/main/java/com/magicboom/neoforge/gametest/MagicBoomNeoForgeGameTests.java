@@ -153,4 +153,39 @@ public final class MagicBoomNeoForgeGameTests {
     public static void defaultSelectionIsFirstVisibleEntry(GameTestHelper helper) {
         MagicBoomGameTests.defaultSelectionIsFirstVisibleEntry(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void coalBoltDealsEightTenths(GameTestHelper helper) {
+        MagicBoomGameTests.coalBoltDealsEightTenths(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void ironMendHealsUnlearned(GameTestHelper helper) {
+        MagicBoomGameTests.ironMendHealsUnlearned(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void bookCooldownBlocksVerbal(GameTestHelper helper) {
+        MagicBoomGameTests.bookCooldownBlocksVerbal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void bookSetsItemCooldown(GameTestHelper helper) {
+        MagicBoomGameTests.bookSetsItemCooldown(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void sneakUseDoesNotCast(GameTestHelper helper) {
+        MagicBoomGameTests.sneakUseDoesNotCast(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void useCastsTheSelectedSpell(GameTestHelper helper) {
+        MagicBoomGameTests.useCastsTheSelectedSpell(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void removedSelectionFallsBack(GameTestHelper helper) {
+        MagicBoomGameTests.removedSelectionFallsBack(helper);
+    }
 }
