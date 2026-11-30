@@ -396,4 +396,24 @@ public final class MagicBoomNeoForgeGameTests {
     public static void variantsAreWandOnly(GameTestHelper helper) {
         MagicBoomGameTests.variantsAreWandOnly(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void disarmDropsAMobsSword(GameTestHelper helper) {
+        MagicBoomGameTests.disarmDropsAMobsSword(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void disarmEmptyHandedCostsNothing(GameTestHelper helper) {
+        MagicBoomGameTests.disarmEmptyHandedCostsNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "disarm_pvp")
+    public static void disarmSparesPlayersWithoutPvp(GameTestHelper helper) {
+        MagicBoomGameTests.disarmSparesPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "disarm_pvp")
+    public static void disarmDropsAPlayersItemWithPvp(GameTestHelper helper) {
+        MagicBoomGameTests.disarmDropsAPlayersItemWithPvp(helper);
+    }
 }

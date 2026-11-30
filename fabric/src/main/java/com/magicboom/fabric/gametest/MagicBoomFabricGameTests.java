@@ -375,4 +375,24 @@ public final class MagicBoomFabricGameTests {
     public void variantsAreWandOnly(GameTestHelper helper) {
         MagicBoomGameTests.variantsAreWandOnly(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void disarmDropsAMobsSword(GameTestHelper helper) {
+        MagicBoomGameTests.disarmDropsAMobsSword(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void disarmEmptyHandedCostsNothing(GameTestHelper helper) {
+        MagicBoomGameTests.disarmEmptyHandedCostsNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "disarm_pvp")
+    public void disarmSparesPlayersWithoutPvp(GameTestHelper helper) {
+        MagicBoomGameTests.disarmSparesPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "disarm_pvp")
+    public void disarmDropsAPlayersItemWithPvp(GameTestHelper helper) {
+        MagicBoomGameTests.disarmDropsAPlayersItemWithPvp(helper);
+    }
 }

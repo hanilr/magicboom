@@ -49,6 +49,7 @@
   "spell.magicboom.veil.desc": "Wraps you in shadow and makes you invisible for a short time.",
   "spell.magicboom.cleanse.desc": "Washes every harmful effect off you.",
   "spell.magicboom.unlock.desc": "Opens or closes the door, trapdoor, or gate you look at, even one made of iron.",
+  "spell.magicboom.disarm.desc": "Knocks the held item out of the hand of the creature you look at.",
   "death.attack.magicboom.spell": "%1$s was struck down by a spell",
   "death.attack.magicboom.spell.player": "%1$s was struck down by a spell from %2$s",
   "death.attack.magicboom.spell.item": "%1$s was struck down by a spell from %2$s using %3$s",

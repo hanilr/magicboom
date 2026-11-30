@@ -1,0 +1,23 @@
+{
+  "id": "magicboom:disarm",
+  "display_name": "Dearmo",
+  "effect": "magicboom:disarm",
+  "school": "arcanum",
+  "tags": ["attack", "control"],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "target",
+  "mana_cost": 4,
+  "cooldown_ticks": 120,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 16.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "arcane_cast",
+  "particle": "magicboom:arcane",
+  "allowed_sources": ["verbal", "book", "wand"]
+}

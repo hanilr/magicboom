@@ -1288,6 +1288,66 @@ public final class MagicBoomGameTests {
         });
     }
 
+    // ---- disarm ----
+
+    public static void disarmDropsAMobsSword(GameTestHelper helper) {
+        Husk husk = standingHusk(helper, 5.5F, 6.5F);
+        husk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        ServerPlayer player = caster(helper, "disarm");
+
+        CastResult result = SpellCaster.castVerbal(player, "Dearmo");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, husk.getMainHandItem().isEmpty(), "the husk should no longer hold the sword");
+        List<net.minecraft.world.entity.item.ItemEntity> dropped = helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class, husk.getBoundingBox().inflate(3.0),
+                item -> item.getItem().is(Items.IRON_SWORD));
+        expect(helper, dropped.size() == 1, "the sword should lie on the ground, found " + dropped.size());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void disarmEmptyHandedCostsNothing(GameTestHelper helper) {
+        standingHusk(helper, 5.5F, 6.5F);
+        ServerPlayer player = caster(helper, "disarm");
+
+        CastResult result = SpellCaster.castVerbal(player, "Dearmo");
+
+        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
+        expect(helper, ManaService.get(player).current() == 10.0, "a refused disarm must not cost mana");
+        leave(player);
+        helper.succeed();
+    }
+
+    /**
+     * Casts disarm at a player holding a stick, with PvP set as given, once both are past spawn
+     * protection.
+     */
+    static void disarmAtPlayer(GameTestHelper helper, boolean pvp) {
+        ServerPlayer target = targetPlayer(helper);
+        target.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        ServerPlayer player = caster(helper, "disarm");
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            helper.getLevel().getServer().setPvpAllowed(pvp);
+            CastResult result = SpellCaster.castVerbal(player, "Dearmo");
+            helper.getLevel().getServer().setPvpAllowed(true);
+            CastResult expected = pvp ? CastResult.SUCCESS : CastResult.NO_TARGET;
+            expect(helper, result == expected, "expected " + expected + ", got " + result);
+            expect(helper, target.getMainHandItem().isEmpty() == pvp, "the stick should " + (pvp ? "" : "not ") + "be dropped");
+            leave(player);
+            leave(target);
+            helper.succeed();
+        });
+    }
+
+    public static void disarmSparesPlayersWithoutPvp(GameTestHelper helper) {
+        disarmAtPlayer(helper, false);
+    }
+
+    public static void disarmDropsAPlayersItemWithPvp(GameTestHelper helper) {
+        disarmAtPlayer(helper, true);
+    }
+
     static final List<String> BOLT_VARIANTS =
             List.of("bolt_fire", "bolt_frost", "bolt_venom", "bolt_lightning", "bolt_light", "bolt_shadow", "bolt_arcane");
 
