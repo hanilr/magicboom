@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L",
+    "L"
+  ],
+  "key": {
+    "L": {
+      "item": "magicboom:genista_log"
+    }
+  },
+  "result": {
+    "id": "magicboom:genista_branch",
+    "count": 4
+  }
+}

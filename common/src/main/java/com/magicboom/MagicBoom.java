@@ -11,6 +11,7 @@ import com.magicboom.item.ModItems;
 import com.magicboom.mana.ManaService;
 import com.magicboom.menu.ModMenus;
 import com.magicboom.network.MagicBoomNetwork;
+import com.magicboom.plant.ModPlants;
 import com.magicboom.npc.KeeperService;
 import com.magicboom.progression.ForbiddenPoints;
 import com.magicboom.progression.SpellKills;
@@ -47,6 +48,8 @@ public final class MagicBoom {
         // The light placed by Lux and the projectile fired by bolt spells.
         ModBlocks.init();
         ModEntities.init();
+        // The eight wand plants: logs, planks, leaves, saplings, Echinacea, and branches.
+        ModPlants.init();
         // The black shrine's structure and piece types; where it generates is worldgen data.
         ModStructures.init();
         // Spell books and the component that stores their selected spell.

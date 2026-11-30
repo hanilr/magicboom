@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "magicboom:vitex_log"
+    }
+  ],
+  "result": {
+    "id": "magicboom:vitex_planks",
+    "count": 4
+  }
+}

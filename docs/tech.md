@@ -402,7 +402,7 @@ XP and refuses wand-only variants, which come with their parent spell.
 GameTest limits: the GameTest server only creates the three vanilla dimensions (datapack
 dimensions are not added), so the trip into the Regnum is a manual check; the hub template and the
 travel rules that need no Regnum are GameTests. World tests use the `magicboom:world_test` template
-(25×10×25) and live in `gametest/WorldGameTests`; `tools/world_gametests.py` writes the two loader
+(25×24×25) and live in `gametest/WorldGameTests`; `tools/world_gametests.py` writes the two loader
 classes that declare them.
 
 ### Manual checks

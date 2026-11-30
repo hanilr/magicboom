@@ -2,7 +2,7 @@
 
     black_shrine.nbt   the overworld shrine (docs/world.md section 2)
     regnum_hub.nbt     the Regnum hub island (docs/world.md section 4)
-    world_test.nbt     an empty 25x10x25 GameTest area with a stone floor
+    world_test.nbt     an empty 25x24x25 GameTest area with a stone floor (tall enough for a tree)
 
 The numbers must match world/ShrineLayout.java and world/RegnumHub.java; GameTests check that
 they do. The templates can later be opened and edited in a dev world with structure blocks; until
@@ -230,9 +230,9 @@ def regnum_hub():
 # --- GameTest area ------------------------------------------------------------------------------
 
 def world_test():
-    t = Template((25, 10, 25))
+    t = Template((25, 24, 25))
     t.fill((0, 0, 0), (24, 0, 24), 'stone')
-    t.fill((0, 1, 0), (24, 9, 24), 'air')
+    t.fill((0, 1, 0), (24, 23, 24), 'air')
     return t
 
 

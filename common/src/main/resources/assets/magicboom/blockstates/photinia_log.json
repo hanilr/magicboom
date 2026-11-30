@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "magicboom:block/photinia_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "magicboom:block/photinia_log"
+    },
+    "axis=z": {
+      "model": "magicboom:block/photinia_log_horizontal",
+      "x": 90
+    }
+  }
+}

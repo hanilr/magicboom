@@ -166,4 +166,59 @@ public final class WorldFabricGameTests {
     public void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
         WorldGameTests.portalBlockBreaksWithItsFrame(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void plantBlocksDropThemselves(GameTestHelper helper) {
+        WorldGameTests.plantBlocksDropThemselves(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void leavesSometimesDropABranch(GameTestHelper helper) {
+        WorldGameTests.leavesSometimesDropABranch(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void logsCraftIntoPlanksAndBranches(GameTestHelper helper) {
+        WorldGameTests.logsCraftIntoPlanksAndBranches(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void saplingOutsideTheRegnumNeverGrows(GameTestHelper helper) {
+        WorldGameTests.saplingOutsideTheRegnumNeverGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void steviaGrows(GameTestHelper helper) {
+        WorldGameTests.steviaGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void genistaGrows(GameTestHelper helper) {
+        WorldGameTests.genistaGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void atriplexGrows(GameTestHelper helper) {
+        WorldGameTests.atriplexGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void celtisGrows(GameTestHelper helper) {
+        WorldGameTests.celtisGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void fraxinusGrows(GameTestHelper helper) {
+        WorldGameTests.fraxinusGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void photiniaGrows(GameTestHelper helper) {
+        WorldGameTests.photiniaGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void vitexGrows(GameTestHelper helper) {
+        WorldGameTests.vitexGrows(helper);
+    }
 }

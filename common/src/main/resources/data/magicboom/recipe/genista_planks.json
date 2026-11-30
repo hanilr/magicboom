@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "magicboom:genista_log"
+    }
+  ],
+  "result": {
+    "id": "magicboom:genista_planks",
+    "count": 4
+  }
+}

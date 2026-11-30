@@ -36,6 +36,11 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.DimensionTransition;
+import com.magicboom.plant.EchinaceaBlock;
+import com.magicboom.plant.ModPlants;
+import com.magicboom.plant.RegnumSaplingBlock;
+import com.magicboom.plant.WandPlant;
+import net.minecraft.world.item.Item;
 import com.magicboom.world.BlackShrinePiece;
 import com.magicboom.world.BlackShrineStructure;
 import net.minecraft.core.registries.Registries;
@@ -58,7 +63,7 @@ import static com.magicboom.gametest.MagicBoomGameTests.leave;
 
 /**
  * GameTest bodies for the world milestone: the Keeper, the shrine, the portal, and the Regnum.
- * They use the {@code magicboom:world_test} template, a 25x10x25 box with a stone floor; like the
+ * They use the {@code magicboom:world_test} template, a 25x24x25 box with a stone floor; like the
  * empty template it is placed one block up, so the floor is the helper y = 1 layer. It is large
  * enough for a shrine in every rotation with its portal. Each loader declares the tests in its own
  * thin class, like {@link MagicBoomGameTests}.
@@ -649,5 +654,131 @@ public final class WorldGameTests {
 
         expect(helper, portalBlocks(level, frame) == 0, "the surface outlived its frame: " + portalBlocks(level, frame) + " left");
         helper.succeed();
+    }
+
+    // --- Wand plants ---
+
+    static List<ItemStack> drops(GameTestHelper helper, BlockState state) {
+        return net.minecraft.world.level.block.Block.getDrops(state, helper.getLevel(), helper.absolutePos(new BlockPos(2, 2, 2)), null,
+                null, ItemStack.EMPTY);
+    }
+
+    public static void plantBlocksDropThemselves(GameTestHelper helper) {
+        for (WandPlant plant : WandPlant.values()) {
+            List<Item> expected = new java.util.ArrayList<>(List.of(ModPlants.PLANKS.get(plant).get().asItem()));
+            if (plant.hasWood()) {
+                expected.add(ModPlants.LOGS.get(plant).get().asItem());
+                expected.add(ModPlants.SAPLINGS.get(plant).get().asItem());
+            } else {
+                expected.add(ModPlants.ECHINACEA.get().asItem());
+            }
+            for (Item item : expected) {
+                BlockState state = ((net.minecraft.world.item.BlockItem) item).getBlock().defaultBlockState();
+                expect(helper, drops(helper, state).stream().anyMatch(stack -> stack.is(item)), item + " does not drop itself");
+            }
+        }
+        expect(helper, drops(helper, ModPlants.ECHINACEA.get().defaultBlockState()).stream()
+                .anyMatch(stack -> stack.is(ModPlants.BRANCHES.get(WandPlant.ECHINACEA).get())), "Echinacea drops no branch");
+        helper.succeed();
+    }
+
+    public static void leavesSometimesDropABranch(GameTestHelper helper) {
+        for (WandPlant plant : WandPlant.values()) {
+            if (!plant.hasWood()) {
+                continue;
+            }
+            Item branch = ModPlants.BRANCHES.get(plant).get();
+            BlockState leaves = ModPlants.LEAVES.get(plant).get().defaultBlockState();
+            int branches = 0;
+            for (int i = 0; i < 300; i++) {
+                branches += (int) drops(helper, leaves).stream().filter(stack -> stack.is(branch)).count();
+            }
+            // One in ten: about 30 in 300 rolls; anything from 8 to 60 is fine.
+            expect(helper, branches >= 8 && branches <= 60, plant.id() + " leaves dropped " + branches + " branches in 300 rolls");
+        }
+        helper.succeed();
+    }
+
+    static ItemStack craft(GameTestHelper helper, int width, int height, ItemStack... items) {
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(width, height, List.of(items));
+        return helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, helper.getLevel())
+                .map(recipe -> recipe.value().assemble(input, helper.getLevel().registryAccess()))
+                .orElse(ItemStack.EMPTY);
+    }
+
+    public static void logsCraftIntoPlanksAndBranches(GameTestHelper helper) {
+        for (WandPlant plant : WandPlant.values()) {
+            Item branch = ModPlants.BRANCHES.get(plant).get();
+            Item planks = ModPlants.PLANKS.get(plant).get().asItem();
+            if (plant.hasWood()) {
+                ItemStack log = new ItemStack(ModPlants.LOGS.get(plant).get());
+                ItemStack fromOne = craft(helper, 1, 1, log.copy());
+                expect(helper, fromOne.is(planks) && fromOne.getCount() == 4, plant.id() + ": one log gave " + fromOne);
+                ItemStack fromTwo = craft(helper, 1, 2, log.copy(), log.copy());
+                expect(helper, fromTwo.is(branch) && fromTwo.getCount() == 4, plant.id() + ": two logs gave " + fromTwo);
+            } else {
+                ItemStack fromBranches = craft(helper, 2, 2, new ItemStack(branch), new ItemStack(branch), new ItemStack(branch), new ItemStack(branch));
+                expect(helper, fromBranches.is(planks) && fromBranches.getCount() == 2, "four Echinacea branches gave " + fromBranches);
+            }
+        }
+        helper.succeed();
+    }
+
+    public static void saplingOutsideTheRegnumNeverGrows(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(6, 2, 6));
+        level.setBlockAndUpdate(pos.below(), Blocks.DIRT.defaultBlockState());
+        RegnumSaplingBlock sapling = (RegnumSaplingBlock) ModPlants.SAPLINGS.get(WandPlant.FRAXINUS).get();
+        level.setBlockAndUpdate(pos, sapling.defaultBlockState());
+
+        expect(helper, !sapling.isValidBonemealTarget(level, pos, level.getBlockState(pos)), "bone meal works outside the Regnum");
+        for (int i = 0; i < 4; i++) {
+            sapling.advanceTree(level, pos, level.getBlockState(pos), level.getRandom());
+            level.getBlockState(pos).randomTick(level, pos, level.getRandom());
+        }
+        expect(helper, level.getBlockState(pos).is(sapling), "the sapling grew outside the Regnum");
+        expect(helper, !((EchinaceaBlock) ModPlants.ECHINACEA.get()).isValidBonemealTarget(level, pos, ModPlants.ECHINACEA.get().defaultBlockState()),
+                "Echinacea takes bone meal outside the Regnum");
+        helper.succeed();
+    }
+
+    static void featureGrows(GameTestHelper helper, WandPlant plant) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(12, 2, 12));
+        level.setBlockAndUpdate(pos.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+        var feature = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getOptional(ModPlants.tree(plant));
+        expect(helper, feature.isPresent(), "no feature for " + plant.id());
+        boolean placed = feature.get().place(level, level.getChunkSource().getGenerator(), level.getRandom(), pos);
+        expect(helper, placed && level.getBlockState(pos).is(ModPlants.LOGS.get(plant).get()),
+                plant.id() + " did not grow: placed " + placed + ", at the root " + level.getBlockState(pos) + ", above " + level.getBlockState(pos.above(9)));
+        helper.succeed();
+    }
+
+    public static void steviaGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.STEVIA);
+    }
+
+    public static void genistaGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.GENISTA);
+    }
+
+    public static void atriplexGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.ATRIPLEX);
+    }
+
+    public static void celtisGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.CELTIS);
+    }
+
+    public static void fraxinusGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.FRAXINUS);
+    }
+
+    public static void photiniaGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.PHOTINIA);
+    }
+
+    public static void vitexGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.VITEX);
     }
 }
