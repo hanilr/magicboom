@@ -31,6 +31,7 @@ import java.util.Optional;
  * @param durationTicks   effect lifetime in ticks; 0 for instant spells
  * @param radius          area radius in blocks; used by area and ground spells
  * @param knockback       knockback strength in blocks
+ * @param armorPierce     share of the target's armor the spell ignores, 0 to 1
  * @param statusEffects   status effects applied on hit
  * @param sound           key of the cast sound in the vanilla sound palette
  * @param particle        id of the cast particle
@@ -55,6 +56,7 @@ public record Spell(
         int durationTicks,
         double radius,
         double knockback,
+        double armorPierce,
         List<StatusEffectSpec> statusEffects,
         String sound,
         Optional<ResourceLocation> particle,
@@ -62,12 +64,12 @@ public record Spell(
         List<SpellSource> allowedSources
 ) {
     /**
-     * The seven numeric effect values, grouped only so the record codec stays inside the
+     * The eight numeric effect values, grouped only so the record codec stays inside the
      * sixteen-field limit of {@link RecordCodecBuilder}. The JSON keeps them as flat sibling
      * fields; this record never leaves the codec.
      */
     private record Numbers(double damage, double heal, double absorb, double range,
-                           int durationTicks, double radius, double knockback) {
+                           int durationTicks, double radius, double knockback, double armorPierce) {
         private static final MapCodec<Numbers> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.DOUBLE.optionalFieldOf("damage", 0.0).forGetter(Numbers::damage),
                 Codec.DOUBLE.optionalFieldOf("heal", 0.0).forGetter(Numbers::heal),
@@ -75,7 +77,8 @@ public record Spell(
                 Codec.DOUBLE.optionalFieldOf("range", 0.0).forGetter(Numbers::range),
                 Codec.INT.optionalFieldOf("duration_ticks", 0).forGetter(Numbers::durationTicks),
                 Codec.DOUBLE.optionalFieldOf("radius", 0.0).forGetter(Numbers::radius),
-                Codec.DOUBLE.optionalFieldOf("knockback", 0.0).forGetter(Numbers::knockback)
+                Codec.DOUBLE.optionalFieldOf("knockback", 0.0).forGetter(Numbers::knockback),
+                Codec.DOUBLE.optionalFieldOf("armor_pierce", 0.0).forGetter(Numbers::armorPierce)
         ).apply(instance, Numbers::new));
     }
 
@@ -102,13 +105,13 @@ public record Spell(
             ProjectileSpec.CODEC.optionalFieldOf("projectile").forGetter(Spell::projectile),
             SpellSource.CODEC.listOf().optionalFieldOf("allowed_sources", List.of()).forGetter(Spell::allowedSources),
             Numbers.MAP_CODEC.forGetter(spell -> new Numbers(spell.damage(), spell.heal(), spell.absorb(),
-                    spell.range(), spell.durationTicks(), spell.radius(), spell.knockback()))
+                    spell.range(), spell.durationTicks(), spell.radius(), spell.knockback(), spell.armorPierce()))
     ).apply(instance, (id, displayName, effect, school, tags, forbidden, forbiddenPoints, target,
                        manaCost, cooldownTicks, statusEffects, sound, particle, projectile,
                        allowedSources, numbers) -> new Spell(
             id, displayName, effect, school, tags, forbidden, forbiddenPoints, target, manaCost,
             cooldownTicks, numbers.damage(), numbers.heal(), numbers.absorb(), numbers.range(),
-            numbers.durationTicks(), numbers.radius(), numbers.knockback(), statusEffects, sound,
+            numbers.durationTicks(), numbers.radius(), numbers.knockback(), numbers.armorPierce(), statusEffects, sound,
             particle, projectile, allowedSources)));
 
     /**
@@ -133,6 +136,9 @@ public record Spell(
         requireNotNegative(problems, "duration_ticks", durationTicks);
         requireNotNegative(problems, "radius", radius);
         requireNotNegative(problems, "knockback", knockback);
+        if (armorPierce < 0.0 || armorPierce > 1.0) {
+            problems.add("armor_pierce must be a share from 0 to 1: " + armorPierce);
+        }
 
         // A spell without any casting path could never be cast, which is always a data mistake.
         if (allowedSources.isEmpty()) {

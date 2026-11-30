@@ -85,6 +85,22 @@ class SpellCodecTest {
     }
 
     @Test
+    void armorPierceDefaultsToNone() {
+        assertEquals(0.0, SpellTestData.parseWith(json -> { }).getOrThrow().armorPierce());
+    }
+
+    @Test
+    void armorPierceIsRead() {
+        assertEquals(0.5, SpellTestData.parseWith(json -> json.addProperty("armor_pierce", 0.5)).getOrThrow().armorPierce());
+    }
+
+    @Test
+    void armorPierceIsAShare() {
+        assertInvalid(json -> json.addProperty("armor_pierce", 1.5), "armor_pierce");
+        assertInvalid(json -> json.addProperty("armor_pierce", -0.1), "armor_pierce");
+    }
+
+    @Test
     void everyProblemIsReportedAtOnce() {
         String message = SpellTestData.parseWith(json -> {
             json.addProperty("mana_cost", -1);
