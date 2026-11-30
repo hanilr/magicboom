@@ -1,0 +1,153 @@
+package com.magicboom.mana;
+
+import com.magicboom.config.ServerConfig;
+import com.magicboom.config.ServerConfigLoader;
+import com.magicboom.data.PlayerData;
+import com.magicboom.data.PlayerDataStore;
+import dev.architectury.event.events.common.LifecycleEvent;
+import dev.architectury.event.events.common.PlayerEvent;
+import dev.architectury.event.events.common.TickEvent;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Keeps every online player's live mana in memory and moves it between the saved data, the
+ * regeneration rules, and the client.
+ *
+ * <p>Mana changes every tick while it regenerates, so it is written to {@link PlayerDataStore}
+ * only when the player leaves, when the world saves, and when the server stops, never every tick
+ * ({@code docs/tech.md} section 2.1). Everything runs on the server thread.
+ */
+public final class ManaService {
+    private static final Map<UUID, ManaTracker> TRACKERS = new HashMap<>();
+
+    private ManaService() {
+    }
+
+    /**
+     * Registers the server events. Called once from mod initialization.
+     */
+    public static void init() {
+        PlayerEvent.PLAYER_JOIN.register(player -> sync(player, tracker(player), player.server.getTickCount()));
+        PlayerEvent.PLAYER_QUIT.register(player -> {
+            ManaTracker tracker = TRACKERS.remove(player.getUUID());
+            if (tracker != null) {
+                save(player, tracker);
+            }
+        });
+        TickEvent.SERVER_POST.register(ManaService::tickAll);
+        LifecycleEvent.SERVER_LEVEL_SAVE.register(level -> {
+            // Every dimension saves; the player file lives with the overworld, so once is enough.
+            if (level.dimension() == Level.OVERWORLD) {
+                saveAll(level.getServer());
+            }
+        });
+        LifecycleEvent.SERVER_STOPPING.register(ManaService::saveAll);
+        // An integrated server can be started again in the same game session; start clean.
+        LifecycleEvent.SERVER_STOPPED.register(server -> TRACKERS.clear());
+    }
+
+    /**
+     * Returns the player's current mana.
+     */
+    public static ManaPool get(ServerPlayer player) {
+        return tracker(player).pool();
+    }
+
+    /**
+     * Spends mana if the player can afford it. Returns false and changes nothing otherwise.
+     */
+    public static boolean spend(ServerPlayer player, double cost) {
+        return tracker(player).spend(cost);
+    }
+
+    /**
+     * Sets the player's current mana. Values above the maximum become overcharge.
+     */
+    public static void set(ServerPlayer player, double current) {
+        ManaTracker tracker = tracker(player);
+        tracker.set(tracker.pool().withCurrent(current));
+    }
+
+    /**
+     * Recomputes the player's maximum from the saved bonus and the current config, for example
+     * after a config reload.
+     */
+    public static void refreshMax(ServerPlayer player) {
+        ManaTracker tracker = tracker(player);
+        tracker.set(tracker.pool().withMax(maxMana(player)));
+    }
+
+    /**
+     * Drops the live value and reads it again from the saved data, after the data was replaced.
+     */
+    public static void reload(ServerPlayer player) {
+        TRACKERS.remove(player.getUUID());
+        tracker(player);
+    }
+
+    private static ManaTracker tracker(ServerPlayer player) {
+        return TRACKERS.computeIfAbsent(player.getUUID(), id -> {
+            PlayerData data = PlayerDataStore.get(player.serverLevel(), id);
+            return new ManaTracker(new ManaPool(data.currentMana(), maxMana(player)));
+        });
+    }
+
+    private static double maxMana(ServerPlayer player) {
+        ServerConfig config = ServerConfigLoader.get();
+        PlayerData data = PlayerDataStore.get(player.serverLevel(), player.getUUID());
+        return data.maxMana(config.baseMaxMana(), config.maxManaCap());
+    }
+
+    private static void tickAll(MinecraftServer server) {
+        ManaRegen regen = ServerConfigLoader.get().manaRegen();
+        long tick = server.getTickCount();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ManaTracker tracker = tracker(player);
+            // Sleeping through the night restores mana to full (docs/design.md section 1).
+            if (player.isSleepingLongEnough() && tracker.pool().current() < tracker.pool().max()) {
+                tracker.set(tracker.pool().withCurrent(tracker.pool().max()));
+            }
+            tracker.tick(regen);
+            if (tracker.needsSync(tick)) {
+                sync(player, tracker, tick);
+            }
+        }
+    }
+
+    private static void sync(ServerPlayer player, ManaTracker tracker, long tick) {
+        // The mana sync payload is sent here once networking exists.
+        tracker.markSynced(tick);
+    }
+
+    private static void save(ServerPlayer player, ManaTracker tracker) {
+        if (tracker.needsSave()) {
+            PlayerDataStore.setCurrentMana(player.serverLevel(), player.getUUID(), tracker.pool().current());
+            tracker.markSaved();
+        }
+    }
+
+    private static void saveAll(MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ManaTracker tracker = TRACKERS.get(player.getUUID());
+            if (tracker != null) {
+                save(player, tracker);
+            }
+        }
+    }
+
+    /**
+     * Writes one player's live mana now, for callers that need the saved data to be current.
+     */
+    public static void saveNow(ServerPlayer player) {
+        ManaTracker tracker = TRACKERS.get(player.getUUID());
+        if (tracker != null) {
+            save(player, tracker);
+        }
+    }
+}

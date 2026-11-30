@@ -1,6 +1,7 @@
 package com.magicboom;
 
 import com.magicboom.config.ServerConfigLoader;
+import com.magicboom.mana.ManaService;
 import com.magicboom.spell.SpellDataLoader;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +25,8 @@ public final class MagicBoom {
         ServerConfigLoader.load();
         // Spell data is reloaded from data/magicboom/spells/ on every datapack reload.
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new SpellDataLoader(), id(SpellDataLoader.DIRECTORY));
+        // Live mana: loaded on join, regenerated every tick, saved on quit and world save.
+        ManaService.init();
     }
 
     /**
