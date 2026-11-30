@@ -200,7 +200,11 @@ com.magicboom
 │   ├── Spell.java              data record
 │   ├── SpellTarget.java
 │   ├── SpellSchool.java
+│   ├── SpellSource.java
+│   ├── StatusEffectSpec.java
+│   ├── ProjectileSpec.java
 │   ├── SpellRegistry.java
+│   ├── SpellDataLoader.java    reload listener for data/magicboom/spells/
 │   ├── SpellCaster.java        validation + execution
 │   └── effect/                 one class per spell behavior
 ├── mana/                       ManaPool, ManaRegen
@@ -216,7 +220,7 @@ com.magicboom
 ├── entity/                     mobs, NPCs, bosses
 ├── menu/                       book GUI, wand crafting, repair
 ├── network/                    payload definitions
-├── data/                       JSON loading, codecs
+├── data/                       saved player data, JSON loading, codecs
 ├── config/                     server and client config
 └── world/                      shrine, portal, dimension, structures
 ```
