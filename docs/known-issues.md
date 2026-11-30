@@ -14,7 +14,13 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   large, thin, thick, branchy, smooth) come from them instead of vanilla items, and the repair table
   takes their planks. The trees grow only in the Regnum (reached through the portal), so they are
   built with the world milestone, part M6b: blocks, saplings, Regnum generation, recipes, part
-  data.
+  data. Owner decisions (2026-11-30): the plants and the wand input each one supplies are Stevia
+  (mini, a tiny sugar herb), Genista (small, a little yellowish broom bush), Atriplex (medium, a
+  saltbush), Celtis (large, a big hackberry tree), Fraxinus (thin, a slender ash-family tree),
+  Photinia (branchy, a reddish branchy shrub), Echinacea (smooth, a flower), and Vitex (thick, read
+  as "rough"; a purplish tree). Each plant drops a `<name>_branch` item for the wand crafting
+  table and gives planks for the repair table. Saplings can be planted anywhere but grow only in
+  the Regnum. Each generated island holds a single species.
 - **M6b: floating islands.** The Regnum is void with only the hub (M6a); the island generator, the
   bridges, and the crystal light come next.
 - **NeoForge manual playtest of books and the ten book spells.** Both are covered by GameTests on
