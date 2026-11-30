@@ -61,6 +61,8 @@ Field notes:
 - `knockback` — knockback strength in blocks for spells that push their target; 0 when the spell
   does not push.
 - `projectile` — only present for `projectile` spells.
+- `armor_pierce` — optional share of the target's armor the spell ignores, 0 to 1 (default 0); used
+  by `shatter` (0.5).
 
 ### 1.2 Spell book
 
