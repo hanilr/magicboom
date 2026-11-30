@@ -11,6 +11,12 @@ loom {
     accessWidenerPath = project(":common").loom.accessWidenerPath
 
     runs {
+        // A fixed player name keeps the same offline player (UUID, learned spells, skin) between
+        // dev launches; without it Fabric picks a random PlayerNNN name each time.
+        client {
+            programArgs "--username", "Dev"
+        }
+
         // ./gradlew :fabric:runGametest starts a headless GameTest server, runs every test, and
         // exits with a non-zero code when one fails.
         gametest {
