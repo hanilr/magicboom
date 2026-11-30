@@ -1,6 +1,7 @@
 package com.magicboom;
 
 import com.magicboom.client.CastKeys;
+import com.magicboom.client.ClientBookData;
 import com.magicboom.client.ClientConfigLoader;
 import com.magicboom.client.ClientManaState;
 import com.magicboom.client.ClientNetwork;
@@ -27,7 +28,10 @@ public final class MagicBoomClient {
         CastKeys.init();
         ManaHud.init();
         // A new connection starts with a hidden, empty bar until the server sends mana.
-        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> ClientManaState.reset());
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
+            ClientManaState.reset();
+            ClientBookData.reset();
+        });
         EntityRendererRegistry.register(ModEntities.SPELL_PROJECTILE, SpellProjectileRenderer::new);
     }
 }

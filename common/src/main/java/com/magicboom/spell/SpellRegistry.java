@@ -26,6 +26,8 @@ public final class SpellRegistry {
 
     private volatile Map<ResourceLocation, Spell> byId = Map.of();
     private volatile Map<String, Spell> byIncantation = Map.of();
+    // Changes on every replace, so the server can tell clients that spells were reloaded.
+    private volatile int version;
 
     private SpellRegistry() {
     }
@@ -50,6 +52,11 @@ public final class SpellRegistry {
 
         this.byId = Map.copyOf(ids);
         this.byIncantation = Map.copyOf(names);
+        this.version++;
+    }
+
+    public int version() {
+        return version;
     }
 
     public Optional<Spell> get(ResourceLocation id) {

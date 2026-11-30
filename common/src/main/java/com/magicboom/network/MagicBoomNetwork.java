@@ -38,6 +38,8 @@ public final class MagicBoomNetwork {
         if (Platform.getEnvironment() == Env.SERVER) {
             NetworkManager.registerS2CPayloadType(SpellFeedbackPayload.TYPE, SpellFeedbackPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(ManaSyncPayload.TYPE, ManaSyncPayload.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(BookDataSyncPayload.TYPE, BookDataSyncPayload.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(LearnedSpellsSyncPayload.TYPE, LearnedSpellsSyncPayload.STREAM_CODEC);
         }
     }
 

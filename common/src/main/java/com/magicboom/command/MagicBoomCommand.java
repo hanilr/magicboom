@@ -1,5 +1,6 @@
 package com.magicboom.command;
 
+import com.magicboom.book.BookSync;
 import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataStore;
@@ -95,6 +96,7 @@ public final class MagicBoomCommand {
                     changed++;
                 }
             }
+            BookSync.learnedChanged(player);
         }
         int count = changed;
         context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.learn.success",
@@ -117,6 +119,7 @@ public final class MagicBoomCommand {
                     changed++;
                 }
             }
+            BookSync.learnedChanged(player);
         }
         int count = changed;
         context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.forget.success",
@@ -141,6 +144,7 @@ public final class MagicBoomCommand {
             PlayerDataStore.reset(player.serverLevel(), player.getUUID());
             // The live mana came from the old data; read the fresh entry instead.
             ManaService.reload(player);
+            BookSync.learnedChanged(player);
         }
         context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.reset.success",
                 players.size()), true);

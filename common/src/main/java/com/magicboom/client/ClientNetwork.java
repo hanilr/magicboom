@@ -1,5 +1,7 @@
 package com.magicboom.client;
 
+import com.magicboom.network.BookDataSyncPayload;
+import com.magicboom.network.LearnedSpellsSyncPayload;
 import com.magicboom.network.ManaSyncPayload;
 import com.magicboom.network.SpellFeedbackPayload;
 import dev.architectury.networking.NetworkManager;
@@ -16,5 +18,9 @@ public final class ClientNetwork {
                 (payload, context) -> context.queue(() -> ClientManaState.update(payload.current(), payload.max())));
         NetworkManager.registerReceiver(NetworkManager.s2c(), SpellFeedbackPayload.TYPE, SpellFeedbackPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> CastFeedback.show(payload)));
+        NetworkManager.registerReceiver(NetworkManager.s2c(), BookDataSyncPayload.TYPE, BookDataSyncPayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> ClientBookData.updateBooks(payload)));
+        NetworkManager.registerReceiver(NetworkManager.s2c(), LearnedSpellsSyncPayload.TYPE, LearnedSpellsSyncPayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> ClientBookData.updateLearned(payload.spells())));
     }
 }

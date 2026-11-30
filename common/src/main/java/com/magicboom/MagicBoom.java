@@ -1,6 +1,7 @@
 package com.magicboom;
 
 import com.magicboom.block.ModBlocks;
+import com.magicboom.book.BookSync;
 import com.magicboom.book.SpellBookLoader;
 import com.magicboom.command.MagicBoomCommand;
 import com.magicboom.config.ServerConfigLoader;
@@ -55,6 +56,8 @@ public final class MagicBoom {
         WardEffect.init();
         // Operator commands under /magicboom.
         MagicBoomCommand.init();
+        // Book contents and learned spells for the client's book screen.
+        BookSync.init();
     }
 
     /**
