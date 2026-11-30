@@ -1,5 +1,7 @@
 package com.magicboom.wand;
 
+import com.magicboom.spell.cast.CastResult;
+
 import java.util.function.IntSupplier;
 
 /**
@@ -8,6 +10,18 @@ import java.util.function.IntSupplier;
  */
 public final class WandDurability {
     private WandDurability() {
+    }
+
+    /**
+     * Whether a refused cast counts as a failed cast. Only refusals the player could have avoided
+     * count (not learned, cooldown, mana, no target); a spell the server disabled or a slot whose
+     * data is missing never wears the wand (owner decision, 2026-11-30), nor does a broken wand.
+     */
+    public static boolean wears(CastResult result) {
+        return switch (result) {
+            case NOT_LEARNED, ON_COOLDOWN, NO_MANA, NO_TARGET -> true;
+            default -> false;
+        };
     }
 
     /**

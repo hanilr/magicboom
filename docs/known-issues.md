@@ -66,7 +66,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - A wand from `/give` or the creative menu shows no durability line until its first failure.
 - `wand_durability` only sets new wands; repair caps at the wand's own maximum, so lowering the
   config does not cap older wands.
-- Disabled spells and missing part data count as failed casts and wear the wand.
 
 ## Book spells
 

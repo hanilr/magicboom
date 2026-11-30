@@ -37,4 +37,15 @@ class WandDurabilityTest {
         WandState state = new WandState(0, 3, 0, 1, 0);
         assertEquals(new WandState(0, 3, 0, 1, 0), WandDurability.afterFailure(state, () -> 1));
     }
+
+    @Test
+    void onlyAvoidableRefusalsWearTheWand() {
+        for (com.magicboom.spell.cast.CastResult result : com.magicboom.spell.cast.CastResult.values()) {
+            boolean expected = switch (result) {
+                case NOT_LEARNED, ON_COOLDOWN, NO_MANA, NO_TARGET -> true;
+                default -> false;
+            };
+            org.junit.jupiter.api.Assertions.assertEquals(expected, WandDurability.wears(result), result.name());
+        }
+    }
 }

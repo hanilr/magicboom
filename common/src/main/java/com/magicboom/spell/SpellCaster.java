@@ -140,8 +140,8 @@ public final class SpellCaster {
      * Casts the active spell of the wand in the given hand and returns what happened
      * ({@code docs/design.md} section 4). The power is the wand size's power, times the bonus of a
      * spell book held in the offhand while the wand is in the main hand; the cooldown is stretched
-     * by the size's multiplier. Every refused cast except a broken wand counts as a failed cast and
-     * wears the wand.
+     * by the size's multiplier. A refused cast the player could have avoided counts as a failed cast
+     * and wears the wand ({@link WandDurability#wears}).
      */
     public static CastResult castWand(ServerPlayer player, InteractionHand hand) {
         if (player.isSpectator() || !player.isAlive()) {
@@ -183,7 +183,7 @@ public final class SpellCaster {
         if (result == CastResult.SUCCESS || result == CastResult.ON_COOLDOWN) {
             WandItem.showSelectedCooldown(player, stack);
         }
-        if (result != CastResult.SUCCESS) {
+        if (WandDurability.wears(result)) {
             WandState worn = WandDurability.afterFailure(state,
                     () -> player.getRandom().nextIntBetweenInclusive(config.wandFailedCastsMin(), config.wandFailedCastsMax()));
             stack.set(ModDataComponents.WAND.get(), worn);
