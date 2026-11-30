@@ -1,6 +1,10 @@
 package com.magicboom.command;
 
 import com.magicboom.book.BookSync;
+import com.magicboom.learning.Learning;
+import com.magicboom.learning.LearningSource;
+import com.magicboom.progression.WizardXp;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataStore;
@@ -30,8 +34,8 @@ import java.util.List;
 
 /**
  * {@code /magicboom}: operator commands from {@code docs/tech.md} section 6 that have a system
- * behind them in v0.1. {@code level}, {@code forbidden}, and {@code quest} arrive with their
- * systems.
+ * behind them. {@code level} and {@code xp} came with wizard levels; {@code forbidden} and
+ * {@code quest} arrive with their systems.
  */
 public final class MagicBoomCommand {
     /**
@@ -41,6 +45,9 @@ public final class MagicBoomCommand {
 
     private static final DynamicCommandExceptionType UNKNOWN_SPELL =
             new DynamicCommandExceptionType(id -> Component.translatable("commands.magicboom.unknown_spell", id));
+
+    private static final DynamicCommandExceptionType VARIANT_SPELL =
+            new DynamicCommandExceptionType(id -> Component.translatable("commands.magicboom.variant_spell", id));
 
     private static final SuggestionProvider<CommandSourceStack> SPELLS = (context, builder) ->
             SharedSuggestionProvider.suggestResource(SpellRegistry.INSTANCE.all().stream().map(Spell::id), builder);
@@ -66,13 +73,20 @@ public final class MagicBoomCommand {
                 .then(Commands.literal("mana").then(Commands.argument("players", EntityArgument.players())
                         .then(Commands.literal("set").then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.0))
                                 .executes(MagicBoomCommand::setMana)))))
+                .then(Commands.literal("level").then(Commands.argument("players", EntityArgument.players())
+                        .then(Commands.literal("set").then(Commands.argument("level", IntegerArgumentType.integer(1))
+                                .executes(MagicBoomCommand::setLevel)))))
+                .then(Commands.literal("xp").then(Commands.argument("players", EntityArgument.players())
+                        .then(Commands.literal("add").then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                .executes(MagicBoomCommand::addXp)))))
                 .then(Commands.literal("reset").then(Commands.argument("players", EntityArgument.players())
                         .executes(MagicBoomCommand::reset)))
                 .then(Commands.literal("reload").executes(MagicBoomCommand::reload)));
     }
 
+    // Wand-only variants come with their parent spell and are never taught on their own.
     private static List<ResourceLocation> allSpells() {
-        return SpellRegistry.INSTANCE.all().stream().map(Spell::id).toList();
+        return SpellRegistry.INSTANCE.all().stream().filter(spell -> spell.variantOf().isEmpty()).map(Spell::id).toList();
     }
 
     /**
@@ -89,14 +103,13 @@ public final class MagicBoomCommand {
     private static int learn(CommandContext<CommandSourceStack> context, List<ResourceLocation> spells)
             throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
+        List<Spell> loaded = spells.stream().map(SpellRegistry.INSTANCE::get).flatMap(java.util.Optional::stream).toList();
+        if (loaded.stream().anyMatch(spell -> spell.variantOf().isPresent())) {
+            throw VARIANT_SPELL.create(spells.get(0).toString());
+        }
         int changed = 0;
         for (ServerPlayer player : players) {
-            for (ResourceLocation spell : spells) {
-                if (PlayerDataStore.learn(player.serverLevel(), player.getUUID(), spell)) {
-                    changed++;
-                }
-            }
-            BookSync.learnedChanged(player);
+            changed += Learning.learnAll(player, loaded, LearningSource.COMMAND);
         }
         int count = changed;
         context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.learn.success",
@@ -138,6 +151,28 @@ public final class MagicBoomCommand {
         return players.size();
     }
 
+    private static int setLevel(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
+        int level = IntegerArgumentType.getInteger(context, "level");
+        for (ServerPlayer player : players) {
+            WizardXp.setLevel(player, level);
+        }
+        context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.level.success",
+                players.size(), level), true);
+        return players.size();
+    }
+
+    private static int addXp(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
+        int amount = IntegerArgumentType.getInteger(context, "amount");
+        for (ServerPlayer player : players) {
+            WizardXp.grant(player, amount);
+        }
+        context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.xp.success",
+                amount, players.size()), true);
+        return players.size();
+    }
+
     private static int reset(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
         for (ServerPlayer player : players) {
@@ -145,6 +180,7 @@ public final class MagicBoomCommand {
             // The live mana came from the old data; read the fresh entry instead.
             ManaService.reload(player);
             BookSync.learnedChanged(player);
+            WizardXp.sync(player);
         }
         context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.reset.success",
                 players.size()), true);

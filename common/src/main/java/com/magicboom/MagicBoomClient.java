@@ -8,6 +8,7 @@ import com.magicboom.client.ClientConfigLoader;
 import com.magicboom.client.ClientManaState;
 import com.magicboom.client.ClientNetwork;
 import com.magicboom.client.ClientWandData;
+import com.magicboom.client.ClientWizardState;
 import com.magicboom.client.WandCraftingScreen;
 import com.magicboom.client.WandRadialScreen;
 import com.magicboom.client.WandRepairScreen;
@@ -55,6 +56,7 @@ public final class MagicBoomClient {
             ClientManaState.reset();
             ClientBookData.reset();
             ClientWandData.reset();
+            ClientWizardState.reset();
         });
         // Wand tooltips name the spells from the synced wand parts; the tip layer takes the
         // wand's color (layer 1 of the generated item models).

@@ -1722,6 +1722,137 @@ public final class MagicBoomGameTests {
         helper.succeed();
     }
 
+    // ---- Wizard level and XP ----
+
+    static com.magicboom.data.PlayerData data(ServerPlayer player) {
+        return PlayerDataStore.get(player.serverLevel(), player.getUUID());
+    }
+
+    static long today(GameTestHelper helper) {
+        return helper.getLevel().getServer().overworld().getDayTime() / 24000L;
+    }
+
+    public static void successfulCastGivesXp(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "ward");
+
+        CastResult result = SpellCaster.castVerbal(player, "Custodia");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, data(player).wizardXp() == 1, "a successful cast gives 1 XP, got " + data(player).wizardXp());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void failedCastGivesNoXp(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+
+        SpellCaster.castVerbal(player, "Custodia");
+
+        expect(helper, data(player).wizardXp() == 0, "a refused cast gives no XP");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void castXpStopsAtTheDailyCap(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setDailyCastXp(player.serverLevel(), player.getUUID(), today(helper), 99);
+
+        com.magicboom.progression.WizardXp.castSucceeded(player);
+        com.magicboom.progression.WizardXp.castSucceeded(player);
+
+        expect(helper, data(player).dailyCastXp() == 100, "the day's cast XP stops at 100, got " + data(player).dailyCastXp());
+        expect(helper, data(player).wizardXp() == 1, "only one XP fit under the cap, got " + data(player).wizardXp());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void castXpCapResetsNextDay(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setDailyCastXp(player.serverLevel(), player.getUUID(), today(helper) - 1, 100);
+
+        com.magicboom.progression.WizardXp.castSucceeded(player);
+
+        expect(helper, data(player).dailyCastXpDay() == today(helper) && data(player).dailyCastXp() == 1,
+                "a new day starts a new count: " + data(player).dailyCastXp());
+        expect(helper, data(player).wizardXp() == 1, "the cast should give XP on a new day");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void levelUpRaisesMaxMana(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+
+        int gained = com.magicboom.progression.WizardXp.grant(player, 100);
+
+        expect(helper, gained == 1 && data(player).wizardLevel() == 2, "100 XP should reach level 2");
+        expect(helper, ManaService.get(player).max() == 11.0, "level 2 has 11 max mana, got " + ManaService.get(player).max());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void mistypeDamageFollowsLevel(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.progression.WizardXp.setLevel(player, 5);
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            float before = player.getHealth();
+            SpellCaster.castVerbal(player, "Nox");
+            float lost = before - player.getHealth();
+            expect(helper, Math.abs(lost - 0.6F) < 0.001F, "a level 5 mistype costs 0.6 HP, cost " + lost);
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void learnSourceWithXpGrantsTwenty(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        Spell bolt = SpellRegistry.INSTANCE.get(MagicBoom.id("bolt")).orElseThrow();
+        com.magicboom.learning.LearningSource source = new com.magicboom.learning.LearningSource(MagicBoom.id("test"), true);
+
+        boolean first = com.magicboom.learning.Learning.learn(player, bolt, source);
+        boolean second = com.magicboom.learning.Learning.learn(player, bolt, source);
+
+        expect(helper, first && !second, "learning is new once");
+        expect(helper, data(player).wizardXp() == 20, "a new spell gives 20 XP once, got " + data(player).wizardXp());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void commandLearnGrantsNoXp(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+
+        command(player, "magicboom learn @s all");
+
+        expect(helper, data(player).hasLearned(MagicBoom.id("bolt")), "learn all should teach bolt");
+        expect(helper, data(player).wizardXp() == 0, "an operator command gives no XP");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void learnRefusesVariants(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+
+        command(player, "magicboom learn @s all");
+        command(player, "magicboom learn @s magicboom:bolt_fire");
+
+        expect(helper, !data(player).hasLearned(MagicBoom.id("bolt_fire")), "a variant is never stored as learned");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void levelCommandSetsLevel(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.progression.WizardXp.grant(player, 50);
+
+        command(player, "magicboom level @s set 7");
+
+        expect(helper, data(player).wizardLevel() == 7 && data(player).wizardXp() == 0, "level 7 with 0 XP expected");
+        expect(helper, ManaService.get(player).max() == 13.0, "level 7 has 13 max mana, got " + ManaService.get(player).max());
+        command(player, "magicboom xp @s add 400");
+        expect(helper, data(player).wizardLevel() == 8, "400 XP should reach level 8, at " + data(player).wizardLevel());
+        leave(player);
+        helper.succeed();
+    }
+
     static final List<String> BOLT_VARIANTS =
             List.of("bolt_fire", "bolt_frost", "bolt_venom", "bolt_lightning", "bolt_light", "bolt_shadow", "bolt_arcane");
 

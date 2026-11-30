@@ -33,6 +33,12 @@ class PayloadCodecTest {
     }
 
     @Test
+    void wizardLevelSurvivesTheWire() {
+        WizardLevelSyncPayload payload = new WizardLevelSyncPayload(5, 120, 300);
+        assertEquals(payload, roundTrip(WizardLevelSyncPayload.STREAM_CODEC, payload));
+    }
+
+    @Test
     void castSpellSurvivesTheWire() {
         CastSpellPayload payload = new CastSpellPayload("Pessulus");
         assertEquals(payload, roundTrip(CastSpellPayload.STREAM_CODEC, payload));

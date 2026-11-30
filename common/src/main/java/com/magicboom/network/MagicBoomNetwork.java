@@ -50,6 +50,7 @@ public final class MagicBoomNetwork {
             NetworkManager.registerS2CPayloadType(BookDataSyncPayload.TYPE, BookDataSyncPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(LearnedSpellsSyncPayload.TYPE, LearnedSpellsSyncPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(WandDataSyncPayload.TYPE, WandDataSyncPayload.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(WizardLevelSyncPayload.TYPE, WizardLevelSyncPayload.STREAM_CODEC);
         }
     }
 

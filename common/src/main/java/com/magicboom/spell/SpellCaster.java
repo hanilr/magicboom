@@ -16,6 +16,7 @@ import com.magicboom.wand.WandParts;
 import com.magicboom.wand.WandState;
 import com.magicboom.mana.ManaService;
 import com.magicboom.network.CastSpellPayload;
+import com.magicboom.progression.WizardXp;
 import com.magicboom.network.MagicBoomNetwork;
 import com.magicboom.network.SpellFeedbackPayload;
 import com.magicboom.spell.cast.CastCheck;
@@ -225,6 +226,7 @@ public final class SpellCaster {
             PlayerDataStore.setCooldownEnd(player.serverLevel(), player.getUUID(), spell.baseId(), now + cooldown);
         }
         playCastEffects(player, spell);
+        WizardXp.castSucceeded(player);
         return CastResult.SUCCESS;
     }
 

@@ -77,8 +77,8 @@ public final class ManaService {
     }
 
     /**
-     * Recomputes the player's maximum from the saved bonus and the current config, for example
-     * after a config reload.
+     * Recomputes the player's maximum from the saved bonus, the wizard level, and the current
+     * config, for example after a config reload or a level-up.
      */
     public static void refreshMax(ServerPlayer player) {
         ManaTracker tracker = tracker(player);
@@ -103,7 +103,7 @@ public final class ManaService {
     private static double maxMana(ServerPlayer player) {
         ServerConfig config = ServerConfigLoader.get();
         PlayerData data = PlayerDataStore.get(player.serverLevel(), player.getUUID());
-        return data.maxMana(config.baseMaxMana(), config.maxManaCap());
+        return data.maxMana(config.baseMaxMana(), config.levelRow(data.wizardLevel()).maxManaBonus(), config.maxManaCap());
     }
 
     private static void tickAll(MinecraftServer server) {

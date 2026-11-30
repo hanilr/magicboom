@@ -5,6 +5,7 @@ import com.magicboom.network.LearnedSpellsSyncPayload;
 import com.magicboom.network.ManaSyncPayload;
 import com.magicboom.network.SpellFeedbackPayload;
 import com.magicboom.network.WandDataSyncPayload;
+import com.magicboom.network.WizardLevelSyncPayload;
 import dev.architectury.networking.NetworkManager;
 
 /**
@@ -25,5 +26,7 @@ public final class ClientNetwork {
                 (payload, context) -> context.queue(() -> ClientBookData.updateLearned(payload.spells())));
         NetworkManager.registerReceiver(NetworkManager.s2c(), WandDataSyncPayload.TYPE, WandDataSyncPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> ClientWandData.update(payload)));
+        NetworkManager.registerReceiver(NetworkManager.s2c(), WizardLevelSyncPayload.TYPE, WizardLevelSyncPayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> ClientWizardState.update(payload.level(), payload.xp(), payload.xpToNext())));
     }
 }

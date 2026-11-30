@@ -11,6 +11,7 @@ import com.magicboom.item.ModItems;
 import com.magicboom.mana.ManaService;
 import com.magicboom.menu.ModMenus;
 import com.magicboom.network.MagicBoomNetwork;
+import com.magicboom.progression.WizardXp;
 import com.magicboom.particle.ModParticles;
 import com.magicboom.spell.effect.WardEffect;
 import com.magicboom.spell.SpellDataLoader;
@@ -63,6 +64,8 @@ public final class MagicBoom {
         WardEffect.init();
         // Operator commands under /magicboom.
         MagicBoomCommand.init();
+        // The wizard level for the client's HUD, sent on join and on every change.
+        WizardXp.init();
         // Book contents, wand parts, and learned spells for the client's screens and tooltips.
         BookSync.init();
     }

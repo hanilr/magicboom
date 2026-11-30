@@ -531,4 +531,54 @@ public final class MagicBoomNeoForgeGameTests {
     public static void cooldownRefusalShowsTheWandOverlay(GameTestHelper helper) {
         MagicBoomGameTests.cooldownRefusalShowsTheWandOverlay(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void successfulCastGivesXp(GameTestHelper helper) {
+        MagicBoomGameTests.successfulCastGivesXp(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void failedCastGivesNoXp(GameTestHelper helper) {
+        MagicBoomGameTests.failedCastGivesNoXp(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void castXpStopsAtTheDailyCap(GameTestHelper helper) {
+        MagicBoomGameTests.castXpStopsAtTheDailyCap(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void castXpCapResetsNextDay(GameTestHelper helper) {
+        MagicBoomGameTests.castXpCapResetsNextDay(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void levelUpRaisesMaxMana(GameTestHelper helper) {
+        MagicBoomGameTests.levelUpRaisesMaxMana(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void mistypeDamageFollowsLevel(GameTestHelper helper) {
+        MagicBoomGameTests.mistypeDamageFollowsLevel(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void learnSourceWithXpGrantsTwenty(GameTestHelper helper) {
+        MagicBoomGameTests.learnSourceWithXpGrantsTwenty(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void commandLearnGrantsNoXp(GameTestHelper helper) {
+        MagicBoomGameTests.commandLearnGrantsNoXp(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void learnRefusesVariants(GameTestHelper helper) {
+        MagicBoomGameTests.learnRefusesVariants(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void levelCommandSetsLevel(GameTestHelper helper) {
+        MagicBoomGameTests.levelCommandSetsLevel(helper);
+    }
 }
