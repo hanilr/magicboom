@@ -1,10 +1,13 @@
 package com.magicboom.spell.cast;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.magicboom.MagicBoom;
 import com.magicboom.config.ServerConfig;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataTestData;
 import com.magicboom.mana.ManaPool;
+import com.magicboom.spell.Spell;
 import com.magicboom.spell.SpellRegistry;
 import com.magicboom.spell.SpellTestData;
 import org.junit.jupiter.api.AfterEach;
@@ -13,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -113,5 +117,53 @@ class CastCheckTest {
     @Test
     void resultsHaveLowercaseLangKeys() {
         assertEquals("message.magicboom.cast.no_mana", CastResult.NO_MANA.translationKey());
+    }
+
+    private static Optional<Spell> light() {
+        return SpellRegistry.INSTANCE.get(MagicBoom.id("light"));
+    }
+
+    private static CastCheck.Outcome book(Optional<Spell> spell, PlayerData data, ManaPool mana, ServerConfig config, long now) {
+        return CastCheck.book(spell, data, mana, config, now);
+    }
+
+    @Test
+    void bookCastsUnlearnedSpells() {
+        PlayerData nothingLearned = PlayerDataTestData.with(Set.of(), Map.of());
+        CastCheck.Outcome outcome = book(light(), nothingLearned, FULL, CONFIG, 0);
+        assertEquals(CastResult.SUCCESS, outcome.result());
+        assertEquals(MagicBoom.id("light"), outcome.spell().orElseThrow().id());
+    }
+
+    @Test
+    void bookRespectsDisabledSpells() {
+        ServerConfig disabled = new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(MagicBoom.id("light")), 1.0);
+        assertEquals(CastResult.DISABLED, book(light(), learnedLight(), FULL, disabled, 0).result());
+    }
+
+    @Test
+    void bookRespectsCooldowns() {
+        PlayerData data = PlayerDataTestData.with(Set.of(), Map.of(MagicBoom.id("light"), 1000L));
+        CastCheck.Outcome outcome = book(light(), data, FULL, CONFIG, 979);
+        assertEquals(CastResult.ON_COOLDOWN, outcome.result());
+        assertEquals(2, outcome.cooldownSeconds());
+    }
+
+    @Test
+    void bookNeedsMana() {
+        assertEquals(CastResult.NO_MANA, book(light(), learnedLight(), new ManaPool(0.5, 10.0), CONFIG, 0).result());
+    }
+
+    @Test
+    void missingSpellIsUnavailable() {
+        assertEquals(CastResult.UNAVAILABLE, book(Optional.empty(), learnedLight(), FULL, CONFIG, 0).result());
+    }
+
+    @Test
+    void verbalOnlySpellIsUnavailableFromABook() {
+        JsonObject json = SpellTestData.baseJson("light", "Lux");
+        json.add("allowed_sources", JsonParser.parseString("[\"verbal\"]"));
+        Optional<Spell> verbalOnly = Optional.of(SpellTestData.parse(json).getOrThrow());
+        assertEquals(CastResult.UNAVAILABLE, book(verbalOnly, learnedLight(), FULL, CONFIG, 0).result());
     }
 }

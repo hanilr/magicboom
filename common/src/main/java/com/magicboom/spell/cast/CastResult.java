@@ -20,7 +20,9 @@ public enum CastResult implements StringRepresentable {
     ON_COOLDOWN,
     NO_MANA,
     // The spell was allowed but found nothing to act on, so it cost nothing.
-    NO_TARGET;
+    NO_TARGET,
+    // The spell a book was asked to cast is not loaded or cannot be cast from a book.
+    UNAVAILABLE;
 
     public static final Codec<CastResult> CODEC = StringRepresentable.fromEnum(CastResult::values);
 

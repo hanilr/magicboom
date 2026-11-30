@@ -25,5 +25,6 @@
   "key.categories.magicboom": "Magic Boom",
   "key.magicboom.cast": "Cast a spell",
   "screen.magicboom.cast": "Speak an incantation",
-  "screen.magicboom.cast.hint": "Letters A to Z, then Enter"
+  "screen.magicboom.cast.hint": "Letters A to Z, then Enter",
+  "message.magicboom.cast.unavailable": "%1$s cannot be cast from this book."
 }

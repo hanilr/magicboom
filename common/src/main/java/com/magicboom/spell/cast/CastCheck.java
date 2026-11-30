@@ -68,6 +68,33 @@ public final class CastCheck {
     }
 
     /**
+     * Runs the book cast checks. A book speaks the spell itself, so there is no learned check
+     * ({@code docs/design.md} section 3); everything else matches verbal casting.
+     *
+     * @param spell the spell of the selected entry, empty when it is not loaded
+     */
+    public static Outcome book(Optional<Spell> spell, PlayerData data, ManaPool mana, ServerConfig config, long now) {
+        if (spell.isEmpty()) {
+            return Outcome.of(CastResult.UNAVAILABLE);
+        }
+        Spell found = spell.get();
+        if (config.isDisabled(found.id())) {
+            return Outcome.of(CastResult.DISABLED, found);
+        }
+        if (!found.castableFrom(SpellSource.BOOK)) {
+            return Outcome.of(CastResult.UNAVAILABLE, found);
+        }
+        long cooldownEnd = data.cooldownEnd(found.id());
+        if (cooldownEnd > now) {
+            return new Outcome(CastResult.ON_COOLDOWN, Optional.of(found), secondsRemaining(cooldownEnd, now));
+        }
+        if (!mana.canSpend(found.manaCost())) {
+            return Outcome.of(CastResult.NO_MANA, found);
+        }
+        return Outcome.of(CastResult.SUCCESS, found);
+    }
+
+    /**
      * Whole seconds until the cooldown ends, rounded up so "1 s" is shown until it is really over.
      */
     public static int secondsRemaining(long cooldownEnd, long now) {
