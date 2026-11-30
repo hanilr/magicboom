@@ -1,0 +1,80 @@
+package com.magicboom.spell.cast;
+
+import com.magicboom.config.ServerConfig;
+import com.magicboom.data.PlayerData;
+import com.magicboom.mana.ManaPool;
+import com.magicboom.mana.ManaRegen;
+import com.magicboom.spell.Spell;
+import com.magicboom.spell.SpellRegistry;
+import com.magicboom.spell.SpellSource;
+
+import java.util.Optional;
+
+/**
+ * Decides whether a verbal cast may go ahead, without touching the world. Every check reads plain
+ * values, so the whole chain is covered by unit tests; {@code SpellCaster} applies the result.
+ */
+public final class CastCheck {
+    private CastCheck() {
+    }
+
+    /**
+     * The result of the checks, the spell they resolved to (when the word matched one), and the
+     * seconds left on its cooldown (only set for {@link CastResult#ON_COOLDOWN}).
+     */
+    public record Outcome(CastResult result, Optional<Spell> spell, int cooldownSeconds) {
+        static Outcome of(CastResult result) {
+            return new Outcome(result, Optional.empty(), 0);
+        }
+
+        static Outcome of(CastResult result, Spell spell) {
+            return new Outcome(result, Optional.of(spell), 0);
+        }
+    }
+
+    /**
+     * Runs the verbal cast checks in order; the first one that fails decides the result.
+     *
+     * @param now current overworld game time, the clock cooldown ends are stored in
+     */
+    public static Outcome verbal(String typed, SpellRegistry registry, PlayerData data, ManaPool mana,
+                                 ServerConfig config, long now) {
+        if (SpellRegistry.normalizeIncantation(typed).isEmpty()) {
+            return Outcome.of(CastResult.INVALID_INPUT);
+        }
+        Optional<Spell> found = registry.byIncantation(typed);
+        if (found.isEmpty()) {
+            return Outcome.of(CastResult.MISTYPE);
+        }
+        Spell spell = found.get();
+        if (config.isDisabled(spell.id())) {
+            return Outcome.of(CastResult.DISABLED, spell);
+        }
+        // A spell without the verbal path has no incantation in valid data; treat it as unknown.
+        if (!spell.castableFrom(SpellSource.VERBAL)) {
+            return Outcome.of(CastResult.MISTYPE);
+        }
+        if (!data.hasLearned(spell.id())) {
+            return Outcome.of(CastResult.NOT_LEARNED, spell);
+        }
+        long cooldownEnd = data.cooldownEnd(spell.id());
+        if (cooldownEnd > now) {
+            return new Outcome(CastResult.ON_COOLDOWN, Optional.of(spell), secondsRemaining(cooldownEnd, now));
+        }
+        if (!mana.canSpend(spell.manaCost())) {
+            return Outcome.of(CastResult.NO_MANA, spell);
+        }
+        return Outcome.of(CastResult.SUCCESS, spell);
+    }
+
+    /**
+     * Whole seconds until the cooldown ends, rounded up so "1 s" is shown until it is really over.
+     */
+    public static int secondsRemaining(long cooldownEnd, long now) {
+        long ticks = cooldownEnd - now;
+        if (ticks <= 0) {
+            return 0;
+        }
+        return (int) ((ticks + ManaRegen.TICKS_PER_SECOND - 1) / ManaRegen.TICKS_PER_SECOND);
+    }
+}

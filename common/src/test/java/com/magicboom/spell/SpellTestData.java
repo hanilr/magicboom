@@ -15,14 +15,14 @@ import java.util.function.Consumer;
 /**
  * Builds spell JSON for tests from a small valid base, so each test only states what it changes.
  */
-final class SpellTestData {
+public final class SpellTestData {
     private SpellTestData() {
     }
 
     /**
      * A minimal valid self-target spell that every casting path may cast.
      */
-    static JsonObject baseJson(String path, String incantation) {
+    public static JsonObject baseJson(String path, String incantation) {
         JsonObject json = JsonParser.parseString("""
                 {
                   "effect": "magicboom:heal",
@@ -39,27 +39,27 @@ final class SpellTestData {
         return json;
     }
 
-    static DataResult<Spell> parse(JsonObject json) {
+    public static DataResult<Spell> parse(JsonObject json) {
         return Spell.CODEC.parse(JsonOps.INSTANCE, json);
     }
 
     /**
      * Parses the base spell after applying one change to its JSON.
      */
-    static DataResult<Spell> parseWith(Consumer<JsonObject> change) {
+    public static DataResult<Spell> parseWith(Consumer<JsonObject> change) {
         JsonObject json = baseJson("test", "Testum");
         change.accept(json);
         return parse(json);
     }
 
-    static Spell spell(String path, String incantation) {
+    public static Spell spell(String path, String incantation) {
         return parse(baseJson(path, incantation)).getOrThrow();
     }
 
     /**
      * Reads one of the spell files bundled in the mod jar.
      */
-    static JsonObject bundled(String path) throws IOException {
+    public static JsonObject bundled(String path) throws IOException {
         String resource = "/data/magicboom/spells/" + path + ".json";
         try (InputStream stream = SpellTestData.class.getResourceAsStream(resource)) {
             if (stream == null) {
