@@ -96,8 +96,8 @@ the Regnum.
 - **So far (M6b):** small floating islands fill the space around the hub (section 4.1). The Island
   Guardian stands on the plaza three blocks east of the arrival point and teaches `Pervenire`, the
   glide spell. A launch pad at the end of each path throws a player who knows `Pervenire` about 14
-  blocks up and outward (1.6 blocks/tick up, 1.2 out); the player casts `Pervenire` in the air and
-  glides to an island. There are no bridges. Hubs placed before M6b get the pads and the Guardian
+  blocks up and outward (1.6 blocks/tick up, 1.2 out), already gliding (the pad starts the glide
+  without mana; owner decision, 2026-12-01), so the player glides to an island. There are no bridges. Hubs placed before M6b get the pads and the Guardian
   when the server next starts.
 
 ### 4.1 Floating Islands and the Wand Plants

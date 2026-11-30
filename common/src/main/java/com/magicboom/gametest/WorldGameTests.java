@@ -880,6 +880,7 @@ public final class WorldGameTests {
         Vec3 out = LaunchPadBlock.outward(pad);
         expect(helper, player.getDeltaMovement().horizontalDistance() > 1.0 && player.getDeltaMovement().dot(out) > 0,
                 "the throw does not lead away from the hub");
+        expect(helper, GlideEffect.isGliding(player), "the throw did not start the glide");
         expect(helper, !LaunchPadBlock.launch(player, pad), "the pad threw twice within its cooldown");
         leave(player);
         helper.succeed();

@@ -92,7 +92,7 @@ He stands on the Regnum hub. A player who does not know `Pervenire` gets `greeti
 
 > "Learn the word of the wind, Pervenire, and the air will carry you."
 >
-> "Step on a stone at the end of a path and it will throw you high. Speak the word, and glide."
+> "Step on a stone at the end of a path and it will throw you high, and the wind will hold you."
 
 ### Stage `taught`
 

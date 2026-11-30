@@ -165,7 +165,7 @@
   "effect.magicboom.gliding": "Gliding",
   "entity.magicboom.island_guardian": "The Island Guardian",
   "dialogue.magicboom.island_guardian.greeting": "\"Another one through the gate. Welcome to the Regnum, %1$s.\"\n\n\"Between the islands there is only the fall. I guard the way across.\"",
-  "dialogue.magicboom.island_guardian.offer": "\"Learn the word of the wind, Pervenire, and the air will carry you.\"\n\n\"Step on a stone at the end of a path and it will throw you high. Speak the word, and glide.\"",
+  "dialogue.magicboom.island_guardian.offer": "\"Learn the word of the wind, Pervenire, and the air will carry you.\"\n\n\"Step on a stone at the end of a path and it will throw you high, and the wind will hold you.\"",
   "dialogue.magicboom.island_guardian.taught": "\"Pervenire. It holds you until your feet touch ground.\"\n\n\"And if you fall, the void will not keep you. It throws you back through the gate you came by, though it takes its toll.\"",
   "dialogue.magicboom.island_guardian.return": "\"The wind remembers you. Mind the edge.\"",
   "dialogue.magicboom.option.learn": "Learn",

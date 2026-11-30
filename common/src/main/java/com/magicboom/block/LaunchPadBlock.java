@@ -2,6 +2,7 @@ package com.magicboom.block;
 
 import com.magicboom.npc.GuardianService;
 import com.magicboom.data.PlayerDataStore;
+import com.magicboom.spell.effect.GlideEffect;
 import com.magicboom.world.RegnumHub;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -23,8 +24,9 @@ import java.util.UUID;
 
 /**
  * A launch pad on the rim of the Regnum hub (owner decision, 2026-11-30): a player who knows
- * {@code Pervenire} and steps on it is thrown high and outward, away from the hub's center, to
- * glide to the islands. Anyone else is told where to learn the spell. Mobs are not thrown.
+ * {@code Pervenire} and steps on it is thrown high and outward, away from the hub's center, already
+ * gliding, to reach the islands. Anyone else is told where to learn the spell. Mobs are not
+ * thrown.
  */
 public final class LaunchPadBlock extends Block {
     public static final MapCodec<LaunchPadBlock> CODEC = simpleCodec(LaunchPadBlock::new);
@@ -74,6 +76,9 @@ public final class LaunchPadBlock extends Block {
         player.setDeltaMovement(out.x * OUT, UP, out.z * OUT);
         player.hurtMarked = true;
         player.resetFallDistance();
+        // The throw starts the glide itself, free of mana, so a step onto a pad never ends in the
+        // void (owner decision, 2026-12-01).
+        GlideEffect.start(player);
         ServerLevel level = player.serverLevel();
         level.playSound(null, pad, SoundEvents.BREEZE_JUMP, SoundSource.BLOCKS, 1.0F, 1.0F);
         level.sendParticles(ParticleTypes.GUST, pad.getX() + 0.5, pad.getY() + 1.1, pad.getZ() + 0.5, 1, 0.0, 0.0, 0.0, 0.0);
