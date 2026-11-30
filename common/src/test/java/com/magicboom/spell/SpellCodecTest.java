@@ -101,6 +101,40 @@ class SpellCodecTest {
     }
 
     @Test
+    void variantOfDefaultsToNone() {
+        Spell spell = SpellTestData.parseWith(json -> { }).getOrThrow();
+        assertTrue(spell.variantOf().isEmpty());
+        assertEquals(spell.id(), spell.baseId());
+    }
+
+    @Test
+    void variantSharesItsParentsId() {
+        Spell spell = SpellTestData.parseWith(json -> json.addProperty("variant_of", "magicboom:bolt")).getOrThrow();
+        assertEquals("magicboom:bolt", spell.baseId().toString());
+    }
+
+    @Test
+    void variantCannotNameItself() {
+        assertInvalid(json -> json.addProperty("variant_of", "magicboom:test"), "variant_of");
+    }
+
+    @Test
+    void igniteTicksDefaultsToZero() throws IOException {
+        Spell bolt = SpellTestData.parse(SpellTestData.bundled("bolt")).getOrThrow();
+        assertEquals(0, bolt.projectile().orElseThrow().igniteTicks());
+    }
+
+    @Test
+    void igniteTicksMustNotBeNegative() {
+        assertInvalid(json -> {
+            json.addProperty("target", "projectile");
+            JsonObject flight = new JsonObject();
+            flight.addProperty("ignite_ticks", -1);
+            json.add("projectile", flight);
+        }, "ignite_ticks");
+    }
+
+    @Test
     void everyProblemIsReportedAtOnce() {
         String message = SpellTestData.parseWith(json -> {
             json.addProperty("mana_cost", -1);

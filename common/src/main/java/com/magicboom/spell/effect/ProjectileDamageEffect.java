@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public final class ProjectileDamageEffect implements SpellEffect {
     // Flight defaults for a projectile spell whose JSON leaves out the projectile block.
-    private static final ProjectileSpec DEFAULT_FLIGHT = new ProjectileSpec(1.0, 0.0, false);
+    private static final ProjectileSpec DEFAULT_FLIGHT = new ProjectileSpec(1.0, 0.0, false, 0);
 
     @Override
     public boolean apply(SpellContext context) {

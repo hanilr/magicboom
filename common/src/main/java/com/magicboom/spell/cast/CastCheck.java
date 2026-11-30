@@ -54,10 +54,10 @@ public final class CastCheck {
         if (!spell.castableFrom(SpellSource.VERBAL)) {
             return Outcome.of(CastResult.MISTYPE);
         }
-        if (!data.hasLearned(spell.id())) {
+        if (!data.hasLearned(spell.baseId())) {
             return Outcome.of(CastResult.NOT_LEARNED, spell);
         }
-        long cooldownEnd = data.cooldownEnd(spell.id());
+        long cooldownEnd = data.cooldownEnd(spell.baseId());
         if (cooldownEnd > now) {
             return new Outcome(CastResult.ON_COOLDOWN, Optional.of(spell), secondsRemaining(cooldownEnd, now));
         }
@@ -84,7 +84,8 @@ public final class CastCheck {
         if (!found.castableFrom(SpellSource.BOOK)) {
             return Outcome.of(CastResult.UNAVAILABLE, found);
         }
-        long cooldownEnd = data.cooldownEnd(found.id());
+        // A variant shares its parent's cooldown timer.
+        long cooldownEnd = data.cooldownEnd(found.baseId());
         if (cooldownEnd > now) {
             return new Outcome(CastResult.ON_COOLDOWN, Optional.of(found), secondsRemaining(cooldownEnd, now));
         }

@@ -37,6 +37,8 @@ import java.util.Optional;
  * @param particle        id of the cast particle
  * @param projectile      flight settings; only present for projectile spells
  * @param allowedSources  casting paths that may cast the spell
+ * @param variantOf       the spell this one is a variant of; a variant shares its parent's learned
+ *                        state and cooldown timer (the wand-only {@code bolt} variants)
  */
 public record Spell(
         ResourceLocation id,
@@ -61,7 +63,8 @@ public record Spell(
         String sound,
         Optional<ResourceLocation> particle,
         Optional<ProjectileSpec> projectile,
-        List<SpellSource> allowedSources
+        List<SpellSource> allowedSources,
+        Optional<ResourceLocation> variantOf
 ) {
     /**
      * The eight numeric effect values, grouped only so the record codec stays inside the
@@ -80,6 +83,17 @@ public record Spell(
                 Codec.DOUBLE.optionalFieldOf("knockback", 0.0).forGetter(Numbers::knockback),
                 Codec.DOUBLE.optionalFieldOf("armor_pierce", 0.0).forGetter(Numbers::armorPierce)
         ).apply(instance, Numbers::new));
+    }
+
+    /**
+     * How the spell may be cast: the casting paths and the parent spell of a variant. Grouped for
+     * the same sixteen-field reason as {@link Numbers}; the JSON keeps them flat.
+     */
+    private record Casting(List<SpellSource> allowedSources, Optional<ResourceLocation> variantOf) {
+        private static final MapCodec<Casting> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                SpellSource.CODEC.listOf().optionalFieldOf("allowed_sources", List.of()).forGetter(Casting::allowedSources),
+                ResourceLocation.CODEC.optionalFieldOf("variant_of").forGetter(Casting::variantOf)
+        ).apply(instance, Casting::new));
     }
 
     /**
@@ -103,16 +117,16 @@ public record Spell(
             Codec.STRING.fieldOf("sound").forGetter(Spell::sound),
             ResourceLocation.CODEC.optionalFieldOf("particle").forGetter(Spell::particle),
             ProjectileSpec.CODEC.optionalFieldOf("projectile").forGetter(Spell::projectile),
-            SpellSource.CODEC.listOf().optionalFieldOf("allowed_sources", List.of()).forGetter(Spell::allowedSources),
+            Casting.MAP_CODEC.forGetter(spell -> new Casting(spell.allowedSources(), spell.variantOf())),
             Numbers.MAP_CODEC.forGetter(spell -> new Numbers(spell.damage(), spell.heal(), spell.absorb(),
                     spell.range(), spell.durationTicks(), spell.radius(), spell.knockback(), spell.armorPierce()))
     ).apply(instance, (id, displayName, effect, school, tags, forbidden, forbiddenPoints, target,
                        manaCost, cooldownTicks, statusEffects, sound, particle, projectile,
-                       allowedSources, numbers) -> new Spell(
+                       casting, numbers) -> new Spell(
             id, displayName, effect, school, tags, forbidden, forbiddenPoints, target, manaCost,
             cooldownTicks, numbers.damage(), numbers.heal(), numbers.absorb(), numbers.range(),
             numbers.durationTicks(), numbers.radius(), numbers.knockback(), numbers.armorPierce(), statusEffects, sound,
-            particle, projectile, allowedSources)));
+            particle, projectile, casting.allowedSources(), casting.variantOf())));
 
     /**
      * Reads and writes a spell. A file that decodes but breaks a rule in {@link #validate()} is
@@ -162,7 +176,15 @@ public record Spell(
             if (flight.speed() <= 0.0) {
                 problems.add("projectile.speed must be positive: " + flight.speed());
             }
+            if (flight.igniteTicks() < 0) {
+                problems.add("projectile.ignite_ticks must not be negative: " + flight.igniteTicks());
+            }
         });
+
+        // A spell that is its own variant would only ever share state with itself.
+        if (variantOf.filter(id::equals).isPresent()) {
+            problems.add("variant_of must name another spell: " + id);
+        }
 
         for (StatusEffectSpec effectSpec : statusEffects) {
             if (effectSpec.durationTicks() < 0) {
@@ -184,6 +206,14 @@ public record Spell(
         if (value < 0.0) {
             problems.add(field + " must not be negative: " + value);
         }
+    }
+
+    /**
+     * The id the learned check and the cooldown timer use: the parent of a variant, otherwise the
+     * spell itself ({@code docs/design.md} section 4).
+     */
+    public ResourceLocation baseId() {
+        return variantOf.orElse(id);
     }
 
     /**

@@ -166,4 +166,13 @@ class CastCheckTest {
         Optional<Spell> verbalOnly = Optional.of(SpellTestData.parse(json).getOrThrow());
         assertEquals(CastResult.UNAVAILABLE, book(verbalOnly, learnedLight(), FULL, CONFIG, 0).result());
     }
+
+    @Test
+    void variantUsesItsParentsCooldown() {
+        JsonObject json = SpellTestData.baseJson("light_variant", "Luxa");
+        json.addProperty("variant_of", "magicboom:light");
+        Optional<Spell> variant = Optional.of(SpellTestData.parse(json).getOrThrow());
+        PlayerData data = PlayerDataTestData.with(Set.of(), Map.of(MagicBoom.id("light"), 100L));
+        assertEquals(CastResult.ON_COOLDOWN, book(variant, data, FULL, CONFIG, 50).result());
+    }
 }

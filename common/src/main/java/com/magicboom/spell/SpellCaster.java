@@ -80,7 +80,7 @@ public final class SpellCaster {
                     level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(MISTYPE_DAMAGE));
             player.hurt(mistype, (float) config.mistypeDamage());
         } else if (result == CastResult.SUCCESS) {
-            result = cast(player, outcome.spell().orElseThrow(), now, VERBAL_POWER);
+            result = applySpell(player, outcome.spell().orElseThrow(), now, VERBAL_POWER, 1.0);
         }
 
         String name = outcome.spell().flatMap(Spell::displayName).orElse(typed.trim());
@@ -113,7 +113,7 @@ public final class SpellCaster {
 
         if (result == CastResult.SUCCESS) {
             Spell cast = spell.orElseThrow();
-            result = cast(player, cast, now, book.orElseThrow().power(entry.orElseThrow().castLevel()));
+            result = applySpell(player, cast, now, book.orElseThrow().power(entry.orElseThrow().castLevel()), 1.0);
             if (result == CastResult.SUCCESS) {
                 SpellBookItem.showSelectedCooldown(player, stack);
             }
@@ -129,9 +129,11 @@ public final class SpellCaster {
 
     /**
      * Runs an allowed spell at the given power. Mana and the cooldown are only paid when the
-     * effect did something.
+     * effect did something. The cooldown is the spell's own times the multiplier (a wand's size),
+     * rounded to whole ticks, and is stored under {@link Spell#baseId()}, so a variant shares it.
+     * Callers have already run the checks; GameTests call it to cast a spell directly.
      */
-    private static CastResult cast(ServerPlayer player, Spell spell, long now, double power) {
+    public static CastResult applySpell(ServerPlayer player, Spell spell, long now, double power, double cooldownMultiplier) {
         Optional<SpellEffect> effect = SpellEffects.get(spell.effect());
         if (effect.isEmpty()) {
             // The data loader rejects unknown effects, so this only happens if the two disagree.
@@ -143,8 +145,9 @@ public final class SpellCaster {
         }
 
         ManaService.spend(player, spell.manaCost());
-        if (spell.cooldownTicks() > 0) {
-            PlayerDataStore.setCooldownEnd(player.serverLevel(), player.getUUID(), spell.id(), now + spell.cooldownTicks());
+        long cooldown = Math.round(spell.cooldownTicks() * cooldownMultiplier);
+        if (cooldown > 0) {
+            PlayerDataStore.setCooldownEnd(player.serverLevel(), player.getUUID(), spell.baseId(), now + cooldown);
         }
         playCastEffects(player, spell);
         return CastResult.SUCCESS;
