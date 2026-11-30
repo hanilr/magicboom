@@ -150,6 +150,51 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    /**
+     * Places a shrine the way world generation does: once per chunk its box touches, each time
+     * limited to that chunk.
+     */
+    static BlackShrinePiece placeShrine(ServerLevel level, BlockPos origin, Rotation rotation) {
+        BlackShrinePiece piece = new BlackShrinePiece(level.getStructureManager(), origin, rotation);
+        BoundingBox box = piece.getBoundingBox();
+        for (int chunkX = box.minX() >> 4; chunkX <= box.maxX() >> 4; chunkX++) {
+            for (int chunkZ = box.minZ() >> 4; chunkZ <= box.maxZ() >> 4; chunkZ++) {
+                ChunkPos chunk = new ChunkPos(chunkX, chunkZ);
+                BoundingBox chunkBox = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(),
+                        chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
+                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                        chunkBox, chunk, origin);
+            }
+        }
+        return piece;
+    }
+
+    public static void shrineSpanningChunksHasOneKeeper(GameTestHelper helper) {
+        // Turned halfway, the shrine reaches 8 blocks back from its origin on x and z. An origin 4
+        // blocks into a chunk puts the box across chunk borders on both axes (4 chunks), wherever
+        // the test area lies; such an origin always exists in the area's x and z 8-24.
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = helper.absolutePos(new BlockPos(8, 1, 8));
+        BlockPos origin = new BlockPos(corner.getX() + Math.floorMod(4 - corner.getX(), 16), corner.getY(),
+                corner.getZ() + Math.floorMod(4 - corner.getZ(), 16));
+        BlackShrinePiece piece = placeShrine(level, origin, Rotation.CLOCKWISE_180);
+        BoundingBox box = piece.getBoundingBox();
+        int chunks = ((box.maxX() >> 4) - (box.minX() >> 4) + 1) * ((box.maxZ() >> 4) - (box.minZ() >> 4) + 1);
+        expect(helper, chunks == 4, "the shrine should span 4 chunks, spans " + chunks);
+        List<KeeperEntity> keepers = level.getEntitiesOfClass(KeeperEntity.class, AABB.of(box).inflate(2));
+        expect(helper, keepers.size() == 1, "expected one Keeper over " + chunks + " chunks, found " + keepers.size());
+        helper.succeed();
+    }
+
+    public static void keeperOfCollapsedShrineFades(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.NONE);
+        ShrineRegistry.get(helper.getLevel().getServer()).update(shrine.record().withCollapsed());
+        helper.runAfterDelay(21, () -> {
+            expect(helper, !shrine.keeper().isAlive(), "the Keeper of a fallen shrine is still there");
+            helper.succeed();
+        });
+    }
+
     public static void shrineRotatedClockwise(GameTestHelper helper) {
         placedShrineFollowsRotation(helper, Rotation.CLOCKWISE_90);
     }
@@ -161,10 +206,8 @@ public final class WorldGameTests {
     private static void placedShrineFollowsRotation(GameTestHelper helper, Rotation rotation) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(SHRINE_ORIGIN);
-        BlackShrinePiece piece = new BlackShrinePiece(level.getStructureManager(), origin, rotation);
+        BlackShrinePiece piece = placeShrine(level, origin, rotation);
         BoundingBox box = piece.getBoundingBox();
-        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), box,
-                new ChunkPos(origin), origin);
 
         expect(helper, box.equals(ShrineLayout.bounds(rotation, origin)), "piece box " + box + " differs from the layout");
         BlockPos lectern = ShrineLayout.transform(ShrineLayout.LECTERN, rotation, origin);
@@ -192,9 +235,7 @@ public final class WorldGameTests {
     static TestShrine shrine(GameTestHelper helper, KeeperDialogue.Portal portal) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(SHRINE_ORIGIN);
-        BlackShrinePiece piece = new BlackShrinePiece(level.getStructureManager(), origin, Rotation.NONE);
-        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
-                piece.getBoundingBox(), new ChunkPos(origin), origin);
+        BlackShrinePiece piece = placeShrine(level, origin, Rotation.NONE);
         KeeperEntity keeper = level.getEntitiesOfClass(KeeperEntity.class, new AABB(piece.getBoundingBox().getCenter()).inflate(8)).get(0);
         ShrineRegistry registry = ShrineRegistry.get(level.getServer());
         ShrineRecord record = keeper.shrine().orElseThrow().withPortal(portal);
@@ -433,6 +474,55 @@ public final class WorldGameTests {
         expect(helper, ShrineRegistry.get(helper.getLevel().getServer()).find(shrine.record().id()).orElseThrow().portal()
                 == KeeperDialogue.Portal.OPEN, "the shrine is not marked open");
         leave(player);
+        helper.succeed();
+    }
+
+    public static void luxThroughTheFrameMiddleOpens(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.BUILT);
+        PortalFrame.Frame frame = shrine.record().portalFrame();
+        PortalBuilder.build(helper.getLevel(), frame);
+        ServerPlayer player = luxCaster(helper, frame);
+        // Level, through the middle of the empty frame, at the shrine floor behind it.
+        BlockPos middle = frame.at(2, 2);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(middle.getX() + 0.5, player.getEyeY(), middle.getZ() + 0.5));
+
+        SpellCaster.castVerbal(player, "Lux");
+
+        expect(helper, frameIsOpen(helper, frame), "aiming through the middle did not open the portal");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void playerFrameOnTheShrineSpotStaysClosed(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.NONE);
+        PortalFrame.Frame frame = shrine.record().portalFrame();
+        buildFrame(helper.getLevel(), frame);
+        ServerPlayer player = luxCaster(helper, frame);
+
+        SpellCaster.castVerbal(player, "Lux");
+
+        expect(helper, portalBlocks(helper.getLevel(), frame) == 0, "a frame the Keeper never built opened");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void keeperWillNotBuildOnAPlayer(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.NONE);
+        ServerPlayer player = visitor(helper, shrine, true, KeeperStage.TAUGHT);
+        giveMaterials(player, 14);
+        ServerPlayer bystander = caster(helper);
+        BlockPos spot = shrine.record().portalFrame().at(2, 1);
+        bystander.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+
+        KeeperService.interact(player, shrine.keeper());
+        say(player, shrine, KeeperDialogue.GIVE);
+
+        expect(helper, player.getInventory().countItem(Items.POLISHED_BLACKSTONE) == 14, "materials were taken");
+        expect(helper, shown(player, KeeperStage.TAUGHT), "expected the request again");
+        expect(helper, ShrineRegistry.get(helper.getLevel().getServer()).find(shrine.record().id()).orElseThrow().portal()
+                == KeeperDialogue.Portal.NONE, "the portal was built");
+        leave(player);
+        leave(bystander);
         helper.succeed();
     }
 

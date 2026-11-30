@@ -65,6 +65,12 @@ public final class BlackShrinePiece extends TemplateStructurePiece {
 
     @Override
     protected void handleDataMarker(String name, BlockPos pos, ServerLevelAccessor level, RandomSource random, BoundingBox box) {
+        // The piece is placed once per chunk it touches. Vanilla already passes only the markers
+        // inside that chunk's box; the check keeps a shrine across chunks at one Keeper even if
+        // that ever changes.
+        if (!box.isInside(pos)) {
+            return;
+        }
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
         if (!KEEPER_MARKER.equals(name)) {
             return;

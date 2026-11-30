@@ -5,7 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -66,9 +69,13 @@ public final class PortalBuilder {
 
     /**
      * Whether the frame can stand where it should: no unbreakable block and no block entity (a
-     * chest, a spawner) in its 5×6 area.
+     * chest, a spawner) in its 5×6 area, and no creature standing there to be walled in.
      */
     public static boolean canBuild(ServerLevel level, PortalFrame.Frame frame) {
+        AABB area = new AABB(Vec3.atLowerCornerOf(frame.at(0, 0)), Vec3.atLowerCornerOf(frame.at(PortalFrame.WIDTH - 1, PortalFrame.HEIGHT - 1)).add(1.0, 1.0, 1.0));
+        if (!level.getEntitiesOfClass(LivingEntity.class, area).isEmpty()) {
+            return false;
+        }
         for (int up = 0; up < PortalFrame.HEIGHT; up++) {
             for (int along = 0; along < PortalFrame.WIDTH; along++) {
                 BlockPos pos = frame.at(along, up);

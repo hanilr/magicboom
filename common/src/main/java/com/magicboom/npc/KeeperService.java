@@ -101,6 +101,9 @@ public final class KeeperService {
     public static void interact(ServerPlayer player, KeeperEntity keeper) {
         PlayerData data = data(player);
         Optional<ShrineRecord> shrine = keeper.shrine();
+        if (shrine.isPresent() && shrine.get().collapsed()) {
+            return;
+        }
         boolean refusedHere = shrine.isPresent() && data.refusedShrines().contains(shrine.get().id());
         Optional<KeeperDialogue.View> view = KeeperDialogue.open(data.keeperStage(), data.joinedKeeper(), portal(shrine), refusedHere);
         if (view.isEmpty()) {
@@ -197,7 +200,7 @@ public final class KeeperService {
     }
 
     private static void refuse(ServerPlayer player, KeeperEntity keeper, Optional<ShrineRecord> shrine) {
-        if (shrine.isEmpty()) {
+        if (shrine.isEmpty() || shrine.get().collapsed()) {
             return;
         }
         PlayerDataStore.addRefusedShrine(player.serverLevel(), player.getUUID(), shrine.get().id());

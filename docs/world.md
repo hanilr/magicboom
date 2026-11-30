@@ -59,13 +59,15 @@ the Regnum.
   and **1 amethyst shard**. The player hands them over through the dialogue.
 - **Builder:** the Keeper builds the portal after receiving the materials, at once, three blocks in
   front of the shrine's open side, facing the altar. He clears whatever stands in the frame's 5×6
-  area; if an unbreakable block or a block entity is in the way he refuses and takes nothing.
+  area; if an unbreakable block, a block entity, or a creature is in the way he refuses and takes
+  nothing.
 - **Activation:** the player casts `Lux` into the empty frame. When the spell's light lands on a
   block inside a complete, empty frame, the interior fills with `regnum_portal` blocks (a dark
   violet portal surface).
 - **Persistence:** once opened, the portal stays open permanently.
-- **One per shrine:** each shrine has exactly one portal. `Lux` opens only a shrine's own frame; a
-  frame a player builds elsewhere stays inert.
+- **One per shrine:** each shrine has exactly one portal. `Lux` opens only a frame the Keeper built
+  for his shrine; a frame a player builds, even on the shrine's portal spot, stays inert. Aiming
+  through the frame's empty middle works as well as aiming at its inner faces.
 - **Travel:** a player who joined the Keeper and stands in the portal for one second (at once in
   creative) travels; a player who has not joined is told so and pushed back out. Other entities do
   not pass.

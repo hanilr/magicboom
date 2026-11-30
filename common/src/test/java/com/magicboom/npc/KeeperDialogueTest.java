@@ -128,6 +128,9 @@ class KeeperDialogueTest {
         assertEquals(KeeperStage.PORTAL_ACTIVATED, KeeperDialogue.storedAfterViewing(KeeperStage.TAUGHT, KeeperStage.PORTAL_ACTIVATED));
         assertEquals(KeeperStage.RETURN, KeeperDialogue.storedAfterViewing(KeeperStage.RETURN, KeeperStage.RETURN));
         assertEquals(KeeperStage.TAUGHT, KeeperDialogue.storedAfterViewing(KeeperStage.TAUGHT, KeeperStage.TAUGHT));
+        // Another shrine's built portal does not undo an opened one.
+        assertEquals(KeeperStage.PORTAL_ACTIVATED, KeeperDialogue.storedAfterViewing(KeeperStage.PORTAL_ACTIVATED, KeeperStage.PORTAL_BUILT));
+        assertEquals(KeeperStage.RETURN, KeeperDialogue.storedAfterViewing(KeeperStage.RETURN, KeeperStage.PORTAL_ACTIVATED));
     }
 
     @Test

@@ -88,10 +88,9 @@ public final class KeeperDialogue {
      * The stage to store when a player sees a view: the furthest stage reached so far.
      */
     public static KeeperStage storedAfterViewing(KeeperStage stored, KeeperStage shown) {
-        return switch (shown) {
-            case PORTAL_BUILT, PORTAL_ACTIVATED -> shown;
-            default -> stored;
-        };
+        // Never backwards: a shrine whose portal is only built does not undo an opened one.
+        boolean portalStage = shown == KeeperStage.PORTAL_BUILT || shown == KeeperStage.PORTAL_ACTIVATED;
+        return portalStage && shown.ordinal() > stored.ordinal() ? shown : stored;
     }
 
     /**

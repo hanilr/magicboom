@@ -57,7 +57,8 @@ public final class KeeperEntity extends PathfinderMob {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 20.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.0)
-                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
+                .add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1.0);
     }
 
     /**
@@ -100,6 +101,16 @@ public final class KeeperEntity extends PathfinderMob {
         if (!registered && !level().isClientSide()) {
             shrine();
         }
+        // A Keeper whose shrine has fallen (an extra one from an older world, or one left behind)
+        // fades away too.
+        if (!level().isClientSide() && tickCount % 20 == 0 && shrine().map(ShrineRecord::collapsed).orElse(false)) {
+            discard();
+        }
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return false;
     }
 
     @Override

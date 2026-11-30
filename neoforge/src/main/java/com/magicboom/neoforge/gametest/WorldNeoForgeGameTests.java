@@ -38,6 +38,16 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void shrineSpanningChunksHasOneKeeper(GameTestHelper helper) {
+        WorldGameTests.shrineSpanningChunksHasOneKeeper(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void keeperOfCollapsedShrineFades(GameTestHelper helper) {
+        WorldGameTests.keeperOfCollapsedShrineFades(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void shrineRotatedClockwise(GameTestHelper helper) {
         WorldGameTests.shrineRotatedClockwise(helper);
     }
@@ -100,6 +110,21 @@ public final class WorldNeoForgeGameTests {
     @GameTest(template = TEMPLATE)
     public static void luxOpensShrinePortal(GameTestHelper helper) {
         WorldGameTests.luxOpensShrinePortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void luxThroughTheFrameMiddleOpens(GameTestHelper helper) {
+        WorldGameTests.luxThroughTheFrameMiddleOpens(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void playerFrameOnTheShrineSpotStaysClosed(GameTestHelper helper) {
+        WorldGameTests.playerFrameOnTheShrineSpotStaysClosed(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void keeperWillNotBuildOnAPlayer(GameTestHelper helper) {
+        WorldGameTests.keeperWillNotBuildOnAPlayer(helper);
     }
 
     @GameTest(template = TEMPLATE)

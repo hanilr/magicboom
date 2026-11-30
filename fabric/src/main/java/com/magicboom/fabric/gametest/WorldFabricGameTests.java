@@ -33,6 +33,16 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void shrineSpanningChunksHasOneKeeper(GameTestHelper helper) {
+        WorldGameTests.shrineSpanningChunksHasOneKeeper(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void keeperOfCollapsedShrineFades(GameTestHelper helper) {
+        WorldGameTests.keeperOfCollapsedShrineFades(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void shrineRotatedClockwise(GameTestHelper helper) {
         WorldGameTests.shrineRotatedClockwise(helper);
     }
@@ -95,6 +105,21 @@ public final class WorldFabricGameTests {
     @GameTest(template = TEMPLATE)
     public void luxOpensShrinePortal(GameTestHelper helper) {
         WorldGameTests.luxOpensShrinePortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void luxThroughTheFrameMiddleOpens(GameTestHelper helper) {
+        WorldGameTests.luxThroughTheFrameMiddleOpens(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void playerFrameOnTheShrineSpotStaysClosed(GameTestHelper helper) {
+        WorldGameTests.playerFrameOnTheShrineSpotStaysClosed(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void keeperWillNotBuildOnAPlayer(GameTestHelper helper) {
+        WorldGameTests.keeperWillNotBuildOnAPlayer(helper);
     }
 
     @GameTest(template = TEMPLATE)

@@ -43,10 +43,13 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   frames unbreakable or let the gate rebuild itself.
 - Beds explode in the Regnum (`bed_works` false, as in the Nether); the docs do not say what beds
   should do there.
-- A player who has not joined gets the "portal does not answer" line and a push every tick while
-  they stay in the portal after the first second.
 - A collapsed shrine leaves its record in the registry for good (marked collapsed); harmless, but
   the file grows by one entry per refused shrine.
+- The portal materials (14/4/1), the dialogue distance (6), the portal wait (20 ticks), and the
+  hub coordinates are Java constants, and the material counts are repeated in the dialogue lines.
+  Suggested: move the materials to the server config and pass the counts to the lines.
+- Opening the portal with Lux does not ask claim mods or spawn protection (only shrine frames
+  open, so the impact is small).
 - `tools/structures.py` writes the templates; once they are edited in-game with structure blocks
   the script and the edited files will disagree.
 

@@ -34,14 +34,21 @@ public final class RegnumPortals {
         if (level.dimension() != Level.OVERWORLD) {
             return false;
         }
+        ShrineRegistry registry = ShrineRegistry.get(level.getServer());
+        // Most casts are nowhere near a shrine; skip the frame search then.
+        boolean nearShrinePortal = registry.all().stream().anyMatch(record -> !record.collapsed()
+                && record.portal() != KeeperDialogue.Portal.NONE && record.portalFrame().at(2, 2).closerThan(inside, 4.0));
+        if (!nearShrinePortal) {
+            return false;
+        }
         Optional<PortalFrame.Frame> found = PortalFrame.find(inside, pos -> cell(level, pos));
         if (found.isEmpty()) {
             return false;
         }
         PortalFrame.Frame frame = found.get();
-        ShrineRegistry registry = ShrineRegistry.get(level.getServer());
         Optional<ShrineRecord> shrine = registry.findByFrame(frame);
-        if (shrine.isEmpty() || frame.interior().stream().allMatch(pos -> level.getBlockState(pos).is(ModBlocks.REGNUM_PORTAL.get()))) {
+        // The Keeper must have built it: a frame a player put on the spot before that stays inert.
+        if (shrine.isEmpty() || shrine.get().portal() == KeeperDialogue.Portal.NONE || frame.interior().stream().allMatch(pos -> level.getBlockState(pos).is(ModBlocks.REGNUM_PORTAL.get()))) {
             return false;
         }
         fill(level, frame);

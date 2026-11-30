@@ -28,15 +28,17 @@ public final class PlaceLightEffect implements SpellEffect {
         Vec3 end = eye.add(caster.getLookAngle().scale(context.scaled(context.spell().range())));
 
         BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+        // Light cast into a shrine's finished frame opens the portal instead (docs/world.md
+        // section 3). The ray passes through the frame's empty middle, so every cell it crosses
+        // before landing counts as "into the frame".
+        Vec3 landing = hit.getType() == HitResult.Type.MISS ? end : hit.getLocation();
+        if (openPortalAlong(level, eye, landing)) {
+            return true;
+        }
         if (hit.getType() == HitResult.Type.MISS) {
             return false;
         }
         BlockPos target = hit.getBlockPos().relative(hit.getDirection());
-        // Light cast into a shrine's finished frame opens the portal instead
-        // (docs/world.md section 3).
-        if (RegnumPortals.tryOpen(level, target)) {
-            return true;
-        }
         if (!level.isEmptyBlock(target)) {
             return false;
         }
@@ -47,5 +49,22 @@ public final class PlaceLightEffect implements SpellEffect {
             level.scheduleTick(target, light, Math.max(1, context.spell().durationTicks()));
         }
         return placed;
+    }
+
+    // Steps along the ray a quarter block at a time and tries each new cell as a frame interior.
+    private static boolean openPortalAlong(ServerLevel level, Vec3 from, Vec3 to) {
+        Vec3 step = to.subtract(from);
+        int steps = (int) Math.ceil(step.length() * 4.0);
+        BlockPos last = null;
+        for (int i = 1; i <= steps; i++) {
+            BlockPos cell = BlockPos.containing(from.add(step.scale(i / (double) steps)));
+            if (!cell.equals(last)) {
+                last = cell;
+                if (RegnumPortals.tryOpen(level, cell)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

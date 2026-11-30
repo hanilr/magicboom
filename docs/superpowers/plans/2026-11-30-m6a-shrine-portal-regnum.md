@@ -80,8 +80,8 @@ loaders' GameTests pass, never mutate shared state in a GameTest). Plus:
 12. **Travel:** standing in a `regnum_portal` block for 1 second (players only; other entities do
     not pass) sends a joined player to the hub arrival point and stores `last_portal`. A player who
     has not joined gets an action-bar line and a small push back. The return gate sends a player to
-    one block in front of `last_portal`; without one, to the overworld spawn. A 3-second portal
-    cooldown stops bouncing.
+    one block in front of `last_portal`; without one, to the overworld spawn. (As built: the
+    vanilla portal cooldown applies; the exit beside the portal already stops bouncing.)
 13. **Player data version 4:** `joined_keeper`, `keeper_stage`, `refused_shrines`, `last_portal`,
     `shrine_bonus_claimed` (names from `docs/tech.md` §2.1). Version 3 saves load with stage
     `first_meeting`, not joined, no bonus.
