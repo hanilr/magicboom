@@ -11,16 +11,21 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.Level;
+import com.magicboom.entity.ModEntities;
+import com.magicboom.npc.IslandGuardianEntity;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
  * The Regnum Arcanum's hub island ({@code docs/world.md} section 4): a plaza at fixed coordinates
- * with the arrival point and the return gate. It is placed from the {@code magicboom:regnum_hub}
- * template the first time anyone travels to the Regnum, and remembered in the Regnum's own saved
- * data so it is placed only once.
+ * with the arrival point, the return gate, the launch pads, and the Island Guardian. It is placed
+ * from the {@code magicboom:regnum_hub} template the first time anyone travels to the Regnum, and
+ * remembered in the Regnum's own saved data with a version, so it is placed once and a hub from an
+ * older version is placed again over itself (adding what is new) when the server starts.
  *
  * <p>The template positions match {@code tools/structures.py}; a GameTest checks them.
  */
@@ -40,6 +45,9 @@ public final class RegnumHub {
     public static final PortalFrame.Frame GATE = new PortalFrame.Frame(ORIGIN.offset(14, 6, 8), Direction.Axis.X);
 
     private static final String FILE_ID = "magicboom_regnum";
+    /** Version 1: plaza and gate (M6a). Version 2: launch pads and the Island Guardian (M6b). */
+    public static final int CURRENT_VERSION = 2;
+    public static final String GUARDIAN_MARKER = "magicboom:island_guardian";
 
     private RegnumHub() {
     }
@@ -49,37 +57,78 @@ public final class RegnumHub {
      */
     public static BlockPos ensurePlaced(ServerLevel regnum) {
         HubData data = regnum.getDataStorage().computeIfAbsent(HubData.FACTORY, FILE_ID);
-        if (!data.placed) {
-            StructureTemplate template = regnum.getStructureManager().getOrCreate(TEMPLATE);
-            template.placeInWorld(regnum, ORIGIN, ORIGIN, new StructurePlaceSettings(), regnum.getRandom(), Block.UPDATE_CLIENTS);
-            data.placed = true;
+        if (data.version < CURRENT_VERSION) {
+            place(regnum);
+            data.version = CURRENT_VERSION;
             data.setDirty();
         }
         return ARRIVAL;
     }
 
     /**
+     * Brings a hub placed by an older version up to date; a Regnum nobody has visited is left
+     * alone. Runs when the server starts.
+     */
+    public static void upgrade(ServerLevel regnum) {
+        HubData data = regnum.getDataStorage().computeIfAbsent(HubData.FACTORY, FILE_ID);
+        if (data.version > 0 && data.version < CURRENT_VERSION) {
+            ensurePlaced(regnum);
+        }
+    }
+
+    private static void place(ServerLevel regnum) {
+        StructureTemplate template = regnum.getStructureManager().getOrCreate(TEMPLATE);
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        template.placeInWorld(regnum, ORIGIN, ORIGIN, settings, regnum.getRandom(), Block.UPDATE_CLIENTS);
+        // Placing a template outside world generation leaves its data markers as structure blocks.
+        for (StructureTemplate.StructureBlockInfo marker : template.filterBlocks(ORIGIN, settings, Blocks.STRUCTURE_BLOCK)) {
+            regnum.setBlock(marker.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            if (marker.nbt() != null && GUARDIAN_MARKER.equals(marker.nbt().getString("metadata"))) {
+                spawnGuardian(regnum, marker.pos());
+            }
+        }
+    }
+
+    // One Guardian: an upgrade never adds a second next to the first.
+    private static void spawnGuardian(ServerLevel regnum, BlockPos pos) {
+        if (!regnum.getEntitiesOfClass(IslandGuardianEntity.class, new AABB(pos).inflate(8.0)).isEmpty()) {
+            return;
+        }
+        IslandGuardianEntity guardian = ModEntities.ISLAND_GUARDIAN.get().create(regnum);
+        if (guardian == null) {
+            return;
+        }
+        // He faces the arrival point.
+        guardian.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 90.0F, 0.0F);
+        guardian.setYHeadRot(90.0F);
+        regnum.addFreshEntity(guardian);
+    }
+
+    /**
      * Whether the hub has been placed in this Regnum.
      */
     public static boolean isPlaced(ServerLevel regnum) {
-        return regnum.getDataStorage().computeIfAbsent(HubData.FACTORY, FILE_ID).placed;
+        return regnum.getDataStorage().computeIfAbsent(HubData.FACTORY, FILE_ID).version > 0;
     }
 
     private static final class HubData extends SavedData {
         // No vanilla data fixer fits this file (see PlayerDataStore).
         static final SavedData.Factory<HubData> FACTORY = new SavedData.Factory<>(HubData::new, HubData::load, (DataFixTypes) null);
 
-        boolean placed;
+        // 0 until the hub is first placed.
+        int version;
 
         @Override
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-            tag.putBoolean("hub_placed", placed);
+            tag.putBoolean("hub_placed", version > 0);
+            tag.putInt("hub_version", version);
             return tag;
         }
 
         static HubData load(CompoundTag tag, HolderLookup.Provider registries) {
             HubData data = new HubData();
-            data.placed = tag.getBoolean("hub_placed");
+            // M6a saves have only hub_placed: version 1.
+            data.version = tag.contains("hub_version") ? tag.getInt("hub_version") : (tag.getBoolean("hub_placed") ? 1 : 0);
             return data;
         }
     }

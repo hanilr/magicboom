@@ -241,4 +241,29 @@ public final class WorldFabricGameTests {
     public void pervenireFailsWhileRiding(GameTestHelper helper) {
         WorldGameTests.pervenireFailsWhileRiding(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void guardianTeachesPervenire(GameTestHelper helper) {
+        WorldGameTests.guardianTeachesPervenire(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void launchPadThrowsAPlayerWhoKnowsPervenire(GameTestHelper helper) {
+        WorldGameTests.launchPadThrowsAPlayerWhoKnowsPervenire(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void launchPadIgnoresAStranger(GameTestHelper helper) {
+        WorldGameTests.launchPadIgnoresAStranger(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void voidFallReturnsWithHalfHealth(GameTestHelper helper) {
+        WorldGameTests.voidFallReturnsWithHalfHealth(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
+        WorldGameTests.hubTemplateHasPadsAndGuardian(helper);
+    }
 }

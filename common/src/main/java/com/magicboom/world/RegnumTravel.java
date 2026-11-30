@@ -1,7 +1,10 @@
 package com.magicboom.world;
 
+import com.magicboom.block.LaunchPadBlock;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataStore;
+import dev.architectury.event.events.common.LifecycleEvent;
+import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -15,19 +18,72 @@ import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
  * Where a Regnum portal takes a player ({@code docs/world.md} sections 3 and 13). A shrine portal
  * in the overworld leads every player who joined the Keeper to the hub's arrival point and
  * remembers the portal they used; the hub's return gate sends them back in front of that portal,
- * or to the world spawn when there is none. Other entities never pass.
+ * or to the world spawn when there is none. Other entities never pass. A player who falls into the
+ * Regnum's void takes the same way back, with half their health.
  */
 public final class RegnumTravel {
     /** Ticks a survival player stands in the portal before travelling; one second, like a nether portal's feel. */
     public static final int TRANSITION_TICKS = 20;
 
+    /** Below this height a player in the Regnum has fallen into the void. */
+    public static final int VOID_Y = 0;
+
     private RegnumTravel() {
+    }
+
+    /**
+     * Watches for players falling into the Regnum's void, upgrades an older hub, and forgets
+     * launch pad cooldowns when the server stops.
+     */
+    public static void init() {
+        TickEvent.SERVER_POST.register(server -> {
+            ServerLevel regnum = server.getLevel(RegnumHub.REGNUM);
+            if (regnum == null) {
+                return;
+            }
+            for (ServerPlayer player : List.copyOf(regnum.players())) {
+                if (voidReturnApplies(player.getY(), player.isCreative() || player.isSpectator())) {
+                    returnFromVoid(regnum, player);
+                }
+            }
+        });
+        LifecycleEvent.SERVER_STARTED.register(server -> {
+            ServerLevel regnum = server.getLevel(RegnumHub.REGNUM);
+            if (regnum != null) {
+                RegnumHub.upgrade(regnum);
+            }
+        });
+        LifecycleEvent.SERVER_STOPPED.register(server -> LaunchPadBlock.clearCooldowns());
+    }
+
+    /**
+     * Whether a player at this height in the Regnum is caught by the void: below {@link #VOID_Y},
+     * unless they are in creative or spectator mode.
+     */
+    public static boolean voidReturnApplies(double y, boolean creativeOrSpectator) {
+        return y < VOID_Y && !creativeOrSpectator;
+    }
+
+    /**
+     * Sends a player who fell into the void back like the return gate does, with at most half
+     * their health (owner decision, 2026-11-30) and no fall damage. Returns the trip taken.
+     */
+    public static DimensionTransition returnFromVoid(ServerLevel regnum, ServerPlayer player) {
+        DimensionTransition trip = leave(regnum, player);
+        player.resetFallDistance();
+        player.setDeltaMovement(Vec3.ZERO);
+        player.changeDimension(trip);
+        player.resetFallDistance();
+        player.setHealth(Math.min(player.getHealth(), player.getMaxHealth() / 2.0F));
+        player.displayClientMessage(Component.translatable("message.magicboom.void.returned"), true);
+        return trip;
     }
 
     /**

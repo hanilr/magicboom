@@ -246,4 +246,29 @@ public final class WorldNeoForgeGameTests {
     public static void pervenireFailsWhileRiding(GameTestHelper helper) {
         WorldGameTests.pervenireFailsWhileRiding(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void guardianTeachesPervenire(GameTestHelper helper) {
+        WorldGameTests.guardianTeachesPervenire(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void launchPadThrowsAPlayerWhoKnowsPervenire(GameTestHelper helper) {
+        WorldGameTests.launchPadThrowsAPlayerWhoKnowsPervenire(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void launchPadIgnoresAStranger(GameTestHelper helper) {
+        WorldGameTests.launchPadIgnoresAStranger(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void voidFallReturnsWithHalfHealth(GameTestHelper helper) {
+        WorldGameTests.voidFallReturnsWithHalfHealth(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
+        WorldGameTests.hubTemplateHasPadsAndGuardian(helper);
+    }
 }

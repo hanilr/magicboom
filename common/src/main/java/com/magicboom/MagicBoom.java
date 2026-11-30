@@ -12,6 +12,7 @@ import com.magicboom.mana.ManaService;
 import com.magicboom.menu.ModMenus;
 import com.magicboom.network.MagicBoomNetwork;
 import com.magicboom.plant.ModPlants;
+import com.magicboom.npc.GuardianService;
 import com.magicboom.npc.KeeperService;
 import com.magicboom.progression.ForbiddenPoints;
 import com.magicboom.progression.SpellKills;
@@ -22,6 +23,7 @@ import com.magicboom.spell.effect.WardEffect;
 import com.magicboom.spell.SpellDataLoader;
 import com.magicboom.wand.WandPartsLoader;
 import com.magicboom.world.ModStructures;
+import com.magicboom.world.RegnumTravel;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -84,6 +86,10 @@ public final class MagicBoom {
         ForbiddenPoints.init();
         // The Keeper's dialogue: his right-click, the screens, and the choices sent back.
         KeeperService.init();
+        // The Island Guardian, who teaches Pervenire on the Regnum hub.
+        GuardianService.init();
+        // The void below the Regnum's islands sends players home; older hubs get the new parts.
+        RegnumTravel.init();
         // Book contents, wand parts, and learned spells for the client's screens and tooltips.
         BookSync.init();
     }

@@ -42,6 +42,10 @@ import com.magicboom.plant.RegnumSaplingBlock;
 import com.magicboom.plant.WandPlant;
 import net.minecraft.world.item.Item;
 import com.magicboom.spell.effect.GlideEffect;
+import com.magicboom.block.LaunchPadBlock;
+import com.magicboom.npc.GuardianDialogue;
+import com.magicboom.npc.GuardianService;
+import com.magicboom.npc.IslandGuardianEntity;
 import com.magicboom.world.BlackShrinePiece;
 import com.magicboom.world.BlackShrineStructure;
 import net.minecraft.core.registries.Registries;
@@ -837,6 +841,93 @@ public final class WorldGameTests {
         expect(helper, result != CastResult.SUCCESS && !GlideEffect.isGliding(player), "a rider glides");
         player.stopRiding();
         leave(player);
+        helper.succeed();
+    }
+
+    // --- Island Guardian, launch pads, void return ---
+
+    public static void guardianTeachesPervenire(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        IslandGuardianEntity guardian = ModEntities.ISLAND_GUARDIAN.get().create(helper.getLevel());
+        BlockPos at = helper.absolutePos(new BlockPos(3, 2, 6));
+        guardian.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+        helper.getLevel().addFreshEntity(guardian);
+
+        GuardianService.interact(player, guardian);
+        expect(helper, GuardianService.openStage(player).equals(Optional.of(GuardianDialogue.Stage.GREETING)), "no greeting");
+        GuardianService.choose(player, guardian.getId(), GuardianDialogue.CONTINUE);
+        GuardianService.choose(player, guardian.getId(), GuardianDialogue.LEARN);
+
+        expect(helper, data(player).hasLearned(GuardianService.GLIDE), "Pervenire was not taught");
+        expect(helper, GuardianService.openStage(player).equals(Optional.of(GuardianDialogue.Stage.TAUGHT)), "no thanks line");
+        GuardianService.interact(player, guardian);
+        expect(helper, GuardianService.openStage(player).equals(Optional.of(GuardianDialogue.Stage.RETURN)), "no return line");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void launchPadThrowsAPlayerWhoKnowsPervenire(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "glide");
+        BlockPos pad = helper.absolutePos(new BlockPos(2, 1, 6));
+
+        boolean thrown = LaunchPadBlock.launch(player, pad);
+
+        expect(helper, thrown, "the pad did not throw");
+        expect(helper, player.getDeltaMovement().y == LaunchPadBlock.UP, "no upward throw: " + player.getDeltaMovement());
+        Vec3 out = LaunchPadBlock.outward(pad);
+        expect(helper, player.getDeltaMovement().horizontalDistance() > 1.0 && player.getDeltaMovement().dot(out) > 0,
+                "the throw does not lead away from the hub");
+        expect(helper, !LaunchPadBlock.launch(player, pad), "the pad threw twice within its cooldown");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void launchPadIgnoresAStranger(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        player.setDeltaMovement(Vec3.ZERO);
+
+        boolean thrown = LaunchPadBlock.launch(player, helper.absolutePos(new BlockPos(2, 1, 6)));
+
+        expect(helper, !thrown && player.getDeltaMovement().equals(Vec3.ZERO), "a player without Pervenire was thrown");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void voidFallReturnsWithHalfHealth(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PortalFrame.Frame frame = new PortalFrame.Frame(helper.absolutePos(new BlockPos(8, 2, 12)), Direction.Axis.X);
+        buildFrame(level, frame);
+        RegnumPortals.fill(level, frame);
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setLastPortal(level, player.getUUID(), GlobalPos.of(Level.OVERWORLD, frame.at(2, 1)));
+        player.setHealth(20.0F);
+        player.fallDistance = 200.0F;
+
+        // The overworld stands in for the Regnum; the trip home is the same.
+        RegnumTravel.returnFromVoid(level, player);
+
+        expect(helper, player.getHealth() == 10.0F, "health should be half, is " + player.getHealth());
+        expect(helper, player.fallDistance == 0.0F, "the fall was not forgiven");
+        BlockPos at = player.blockPosition();
+        expect(helper, at.equals(frame.at(2, 1).north()) || at.equals(frame.at(2, 1).south()), "not beside the portal: " + at);
+
+        player.setHealth(6.0F);
+        RegnumTravel.returnFromVoid(level, player);
+        expect(helper, player.getHealth() == 6.0F, "a low health was raised to " + player.getHealth());
+        expect(helper, !RegnumTravel.voidReturnApplies(-5.0, true), "creative players are caught by the void");
+        expect(helper, !RegnumTravel.voidReturnApplies(5.0, false), "a player above the void is caught");
+        expect(helper, RegnumTravel.voidReturnApplies(-0.5, false), "a falling player is not caught");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
+        StructureTemplate template = helper.getLevel().getStructureManager().get(RegnumHub.TEMPLATE).orElseThrow();
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        expect(helper, positions(template, settings, ModBlocks.LAUNCH_PAD.get()).size() == 6, "the hub does not have six launch pads");
+        List<StructureTemplate.StructureBlockInfo> markers = template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
+        expect(helper, markers.size() == 1 && RegnumHub.GUARDIAN_MARKER.equals(markers.get(0).nbt().getString("metadata")),
+                "the hub has no Guardian marker");
         helper.succeed();
     }
 }
