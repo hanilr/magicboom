@@ -505,4 +505,9 @@ public final class MagicBoomFabricGameTests {
     public void fullWandIsNotRepaired(GameTestHelper helper) {
         MagicBoomGameTests.fullWandIsNotRepaired(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void cooldownRefusalShowsTheWandOverlay(GameTestHelper helper) {
+        MagicBoomGameTests.cooldownRefusalShowsTheWandOverlay(helper);
+    }
 }

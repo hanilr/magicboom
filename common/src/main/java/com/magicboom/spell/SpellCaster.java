@@ -175,9 +175,13 @@ public final class SpellCaster {
             double cooldownMultiplier = size.map(WandPart::cooldownMultiplier).orElse(1.0);
             result = applySpell(player, spell.orElseThrow(), now, power, cooldownMultiplier);
         }
-        if (result == CastResult.SUCCESS) {
+        // A cooldown the wand did not start itself (the same spell cast by voice, a book, or another
+        // wand, or a relog, which drops vanilla item cooldowns) is shown on the first refusal, so
+        // held clicks stop reaching the server instead of wearing the wand.
+        if (result == CastResult.SUCCESS || result == CastResult.ON_COOLDOWN) {
             WandItem.showSelectedCooldown(player, stack);
-        } else {
+        }
+        if (result != CastResult.SUCCESS) {
             WandState worn = WandDurability.afterFailure(state,
                     () -> player.getRandom().nextIntBetweenInclusive(config.wandFailedCastsMin(), config.wandFailedCastsMax()));
             stack.set(ModDataComponents.WAND.get(), worn);

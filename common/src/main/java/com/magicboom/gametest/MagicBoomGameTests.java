@@ -1706,6 +1706,22 @@ public final class MagicBoomGameTests {
         helper.succeed();
     }
 
+    public static void cooldownRefusalShowsTheWandOverlay(GameTestHelper helper) {
+        // A bolt cast by voice puts the mini wand's bolt on cooldown without touching the wand;
+        // the first refused wand use must show the overlay, so held clicks stop reaching the server.
+        ServerPlayer player = caster(helper, "bolt");
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand("wand_mini_thin_red"));
+        SpellCaster.castVerbal(player, "Pessulus");
+
+        CastResult result = SpellCaster.castWand(player, InteractionHand.MAIN_HAND);
+
+        expect(helper, result == CastResult.ON_COOLDOWN, "expected ON_COOLDOWN, got " + result);
+        expect(helper, player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem()),
+                "the refused wand should show the cooldown overlay");
+        leave(player);
+        helper.succeed();
+    }
+
     static final List<String> BOLT_VARIANTS =
             List.of("bolt_fire", "bolt_frost", "bolt_venom", "bolt_lightning", "bolt_light", "bolt_shadow", "bolt_arcane");
 

@@ -526,4 +526,9 @@ public final class MagicBoomNeoForgeGameTests {
     public static void fullWandIsNotRepaired(GameTestHelper helper) {
         MagicBoomGameTests.fullWandIsNotRepaired(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void cooldownRefusalShowsTheWandOverlay(GameTestHelper helper) {
+        MagicBoomGameTests.cooldownRefusalShowsTheWandOverlay(helper);
+    }
 }
