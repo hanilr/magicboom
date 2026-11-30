@@ -17,6 +17,7 @@ import com.magicboom.progression.ForbiddenPoints;
 import com.magicboom.progression.SpellKills;
 import com.magicboom.progression.WizardXp;
 import com.magicboom.particle.ModParticles;
+import com.magicboom.spell.effect.GlideEffect;
 import com.magicboom.spell.effect.WardEffect;
 import com.magicboom.spell.SpellDataLoader;
 import com.magicboom.wand.WandPartsLoader;
@@ -71,6 +72,8 @@ public final class MagicBoom {
         MagicBoomNetwork.init();
         // Wards end on a timer that the effect itself keeps.
         WardEffect.init();
+        // Pervenire's glide: its mob effect and the tick that ends it on landing.
+        GlideEffect.init();
         // Operator commands under /magicboom.
         MagicBoomCommand.init();
         // The wizard level for the client's HUD, sent on join and on every change.

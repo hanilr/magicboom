@@ -1,5 +1,6 @@
 """Writes the placeholder art for the world milestone (docs/roadmap.md section 3): the Regnum portal
-surface and the Keeper's skin, plus the portal's block models and blockstate. Standard library only.
+surface, the Keeper's skin, and the Gliding effect icon, plus the portal's block models and
+blockstate. Standard library only.
 
     python tools/world_assets.py          write every file
     python tools/world_assets.py --check  fail if any file is missing
@@ -76,6 +77,18 @@ def keeper_pixels():
     return pixels
 
 
+def gliding_pixels():
+    """The Gliding effect icon (18x18): a pale feather on a diagonal."""
+    pixels = {}
+    for i in range(14):
+        pixels[(2 + i, 15 - i)] = (0xE8, 0xF4, 0xFA, 255)
+        for w in range(1, 3):
+            if 3 < i < 13:
+                pixels[(2 + i - w, 15 - i - w)] = (0xC9, 0xE8, 0xF5, 255)
+                pixels[(2 + i + w, 15 - i + w)] = (0xA8, 0xD4, 0xEA, 255)
+    return pixels
+
+
 def write_json(path, value):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
@@ -96,6 +109,8 @@ def files():
          lambda path: png(path, (16, 16), portal_pixels())),
         (os.path.join(ROOT, 'textures', 'entity', 'keeper.png'),
          lambda path: png(path, (64, 64), keeper_pixels())),
+        (os.path.join(ROOT, 'textures', 'mob_effect', 'gliding.png'),
+         lambda path: png(path, (18, 18), gliding_pixels())),
         (os.path.join(ROOT, 'models', 'block', 'regnum_portal_ns.json'),
          lambda path: write_json(path, model('minecraft:block/nether_portal_ns'))),
         (os.path.join(ROOT, 'models', 'block', 'regnum_portal_ew.json'),

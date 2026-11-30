@@ -160,5 +160,7 @@
   "block.magicboom.vitex_planks": "Vitex Planks",
   "block.magicboom.vitex_log": "Vitex Log",
   "block.magicboom.vitex_leaves": "Vitex Leaves",
-  "block.magicboom.vitex_sapling": "Vitex Sapling"
+  "block.magicboom.vitex_sapling": "Vitex Sapling",
+  "spell.magicboom.glide.desc": "Lets you glide, falling slowly and keeping your speed, until you touch the ground.",
+  "effect.magicboom.gliding": "Gliding"
 }

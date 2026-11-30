@@ -36,6 +36,7 @@ public final class SpellEffects {
         effects.put(MagicBoom.id("cleanse"), new StatusEffects.Cleanse());
         effects.put(MagicBoom.id("unlock"), new UnlockEffect());
         effects.put(MagicBoom.id("disarm"), new DisarmEffect());
+        effects.put(MagicBoom.id("glide"), new GlideEffect());
         return Map.copyOf(effects);
     }
 

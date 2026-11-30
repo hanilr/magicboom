@@ -231,4 +231,19 @@ public final class WorldNeoForgeGameTests {
     public static void plantIslandStructureIsRegistered(GameTestHelper helper) {
         WorldGameTests.plantIslandStructureIsRegistered(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void pervenireStartsAGlide(GameTestHelper helper) {
+        WorldGameTests.pervenireStartsAGlide(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void glideEndsOnLanding(GameTestHelper helper) {
+        WorldGameTests.glideEndsOnLanding(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void pervenireFailsWhileRiding(GameTestHelper helper) {
+        WorldGameTests.pervenireFailsWhileRiding(helper);
+    }
 }

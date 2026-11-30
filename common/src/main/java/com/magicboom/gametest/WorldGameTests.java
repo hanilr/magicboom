@@ -41,6 +41,7 @@ import com.magicboom.plant.ModPlants;
 import com.magicboom.plant.RegnumSaplingBlock;
 import com.magicboom.plant.WandPlant;
 import net.minecraft.world.item.Item;
+import com.magicboom.spell.effect.GlideEffect;
 import com.magicboom.world.BlackShrinePiece;
 import com.magicboom.world.BlackShrineStructure;
 import net.minecraft.core.registries.Registries;
@@ -788,6 +789,54 @@ public final class WorldGameTests {
                 "the plant_island structure did not load");
         expect(helper, registries.registryOrThrow(Registries.STRUCTURE_SET).get(MagicBoom.id("plant_islands")) != null,
                 "the plant_islands structure set did not load");
+        helper.succeed();
+    }
+
+    // --- Pervenire ---
+
+    public static void pervenireStartsAGlide(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "glide");
+        player.moveTo(player.getX(), player.getY() + 6.0, player.getZ());
+        player.setOnGround(false);
+
+        CastResult result = SpellCaster.castVerbal(player, "Pervenire");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, GlideEffect.isGliding(player), "the player is not gliding");
+        expect(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "the player does not fall slowly");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void glideEndsOnLanding(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "glide");
+        player.setOnGround(false);
+        GlideEffect.start(player);
+        helper.runAfterDelay(GlideEffect.GROUND_GRACE_TICKS / 2, () -> {
+            player.setOnGround(true);
+            expect(helper, GlideEffect.isGliding(player), "the glide ended inside the grace");
+        });
+        helper.runAfterDelay(GlideEffect.GROUND_GRACE_TICKS + 3, () -> {
+            player.setOnGround(true);
+            helper.runAfterDelay(2, () -> {
+                expect(helper, !GlideEffect.isGliding(player), "the glide outlived the landing");
+                expect(helper, !player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "the slow falling outlived the glide");
+                leave(player);
+                helper.succeed();
+            });
+        });
+    }
+
+    public static void pervenireFailsWhileRiding(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "glide");
+        var boat = helper.spawn(EntityType.BOAT, new BlockPos(1, 2, 6));
+        player.startRiding(boat, true);
+
+        CastResult result = SpellCaster.castVerbal(player, "Pervenire");
+
+        expect(helper, result != CastResult.SUCCESS && !GlideEffect.isGliding(player), "a rider glides");
+        player.stopRiding();
+        leave(player);
         helper.succeed();
     }
 }

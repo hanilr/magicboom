@@ -3,6 +3,7 @@ package com.magicboom;
 import com.magicboom.block.ModBlocks;
 import com.magicboom.plant.ModPlants;
 import com.magicboom.client.BookInput;
+import com.magicboom.client.GlideMotion;
 import com.magicboom.client.KeeperRenderer;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import net.minecraft.client.renderer.RenderType;
@@ -48,6 +49,8 @@ public final class MagicBoomClient {
         ClientConfigLoader.load();
         ClientNetwork.init();
         ClientParticles.init();
+        // Pervenire keeps the glider's speed; players move on their own client.
+        GlideMotion.init();
         CastKeys.init();
         ManaHud.init();
         // Sneak + right-click with a spell book opens its selection screen, from the raw click

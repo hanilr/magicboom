@@ -226,4 +226,19 @@ public final class WorldFabricGameTests {
     public void plantIslandStructureIsRegistered(GameTestHelper helper) {
         WorldGameTests.plantIslandStructureIsRegistered(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void pervenireStartsAGlide(GameTestHelper helper) {
+        WorldGameTests.pervenireStartsAGlide(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void glideEndsOnLanding(GameTestHelper helper) {
+        WorldGameTests.glideEndsOnLanding(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void pervenireFailsWhileRiding(GameTestHelper helper) {
+        WorldGameTests.pervenireFailsWhileRiding(helper);
+    }
 }
