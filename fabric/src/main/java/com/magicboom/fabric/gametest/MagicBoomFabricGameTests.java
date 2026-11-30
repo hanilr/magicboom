@@ -76,7 +76,9 @@ public final class MagicBoomFabricGameTests {
         MagicBoomGameTests.boltDamagesAMob(helper);
     }
 
-    @GameTest(template = TEMPLATE)
+    // PvP is a server-wide setting and tests in one batch run at the same time, so the PvP
+    // tests get their own batches, which run one after another.
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off")
     public void boltIgnoresPlayersWithoutPvp(GameTestHelper helper) {
         MagicBoomGameTests.boltIgnoresPlayersWithoutPvp(helper);
     }
@@ -104,5 +106,25 @@ public final class MagicBoomFabricGameTests {
     @GameTest(template = TEMPLATE)
     public void resetRestoresFullMana(GameTestHelper helper) {
         MagicBoomGameTests.resetRestoresFullMana(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_on")
+    public void boltHurtsPlayersWithPvp(GameTestHelper helper) {
+        MagicBoomGameTests.boltHurtsPlayersWithPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off")
+    public void ownerlessBoltIgnoresPlayersWithoutPvp(GameTestHelper helper) {
+        MagicBoomGameTests.ownerlessBoltIgnoresPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void lightRespectsAdventureMode(GameTestHelper helper) {
+        MagicBoomGameTests.lightRespectsAdventureMode(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void blinkDoesNotPassThroughAHole(GameTestHelper helper) {
+        MagicBoomGameTests.blinkDoesNotPassThroughAHole(helper);
     }
 }

@@ -90,12 +90,23 @@ public class SpellProjectile extends Projectile {
     protected void onHitEntity(EntityHitResult result) {
         Entity target = result.getEntity();
         Entity owner = getOwner();
-        boolean blockedByPvp = target instanceof Player player && owner instanceof ServerPlayer caster
-                && !caster.canHarmPlayer(player);
+        boolean blockedByPvp = target instanceof Player player && !mayHarm(owner, player);
         if (!blockedByPvp && damage > 0.0) {
             target.hurt(damageSources().indirectMagic(this, owner), (float) damage);
         }
         discard();
+    }
+
+    /**
+     * A player may only be hurt when the caster may harm them. Without a known caster (it logged
+     * out, or the projectile was loaded from a saved chunk) the server's PvP setting decides, so a
+     * logout never turns a bolt into a PvP bypass.
+     */
+    private boolean mayHarm(Entity owner, Player target) {
+        if (owner instanceof ServerPlayer caster) {
+            return caster.canHarmPlayer(target);
+        }
+        return target.getServer() != null && target.getServer().isPvpAllowed();
     }
 
     @Override

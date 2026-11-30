@@ -12,9 +12,10 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * {@code magicboom:place_light}: puts a {@code magic_light} against the block face the caster aims
- * at, within {@code range}. It is placed only into air, only where the caster may build (spawn
- * protection and claim mods are respected), and removes itself after {@code duration_ticks}
- * ({@code docs/balance.md} section 6).
+ * at, within {@code range}. It is placed only into air, only by a caster who may build (not in
+ * adventure mode) and outside spawn protection, and removes itself after {@code duration_ticks}
+ * ({@code docs/balance.md} section 6). Claim mods are not asked yet: that needs each loader's block
+ * place event.
  */
 public final class PlaceLightEffect implements SpellEffect {
     @Override
@@ -29,7 +30,7 @@ public final class PlaceLightEffect implements SpellEffect {
             return false;
         }
         BlockPos target = hit.getBlockPos().relative(hit.getDirection());
-        if (!level.isEmptyBlock(target) || !level.mayInteract(caster, target)) {
+        if (!caster.mayBuild() || !level.isEmptyBlock(target) || !level.mayInteract(caster, target)) {
             return false;
         }
 

@@ -6,6 +6,7 @@ import com.magicboom.MagicBoom;
 import com.magicboom.block.ModBlocks;
 import com.magicboom.data.PlayerDataStore;
 import com.magicboom.entity.ModEntities;
+import com.magicboom.entity.SpellProjectile;
 import com.magicboom.mana.ManaService;
 import com.magicboom.spell.Spell;
 import com.magicboom.spell.SpellCaster;
@@ -290,23 +291,88 @@ public final class MagicBoomGameTests {
         });
     }
 
-    public static void boltIgnoresPlayersWithoutPvp(GameTestHelper helper) {
-        helper.getLevel().getServer().setPvpAllowed(false);
+    /**
+     * A second player standing in the bolt's path, five blocks east of the caster.
+     */
+    static ServerPlayer targetPlayer(GameTestHelper helper) {
         ServerPlayer target = caster(helper);
-        Vec3 targetPosition = helper.absoluteVec(new Vec3(6.5, 2.0, 6.5));
-        target.moveTo(targetPosition.x, targetPosition.y, targetPosition.z, 90.0F, 0.0F);
+        Vec3 position = helper.absoluteVec(new Vec3(6.5, 2.0, 6.5));
+        target.moveTo(position.x, position.y, position.z, 90.0F, 0.0F);
+        return target;
+    }
+
+    /**
+     * Fires at a target player once both players are past spawn protection, then checks the
+     * target's health well before the bolt could reach the end of its range.
+     */
+    static void boltAtPlayer(GameTestHelper helper, boolean pvp, boolean withOwner, float expectedLoss) {
+        ServerPlayer target = targetPlayer(helper);
         ServerPlayer player = caster(helper, "bolt");
-
-        SpellCaster.castVerbal(player, "Pessulus");
-
-        helper.runAfterDelay(20, () -> {
-            helper.getLevel().getServer().setPvpAllowed(true);
-            expect(helper, target.getHealth() == target.getMaxHealth(), "PvP is off, the target must not be hurt");
-            expect(helper, projectiles(helper) == 0, "the bolt should be gone");
-            leave(player);
-            leave(target);
-            helper.succeed();
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            helper.getLevel().getServer().setPvpAllowed(pvp);
+            float before = target.getHealth();
+            if (withOwner) {
+                SpellCaster.castVerbal(player, "Pessulus");
+            } else {
+                // A bolt whose caster is gone, as after a logout or a chunk reload.
+                Spell bolt = SpellRegistry.INSTANCE.get(MagicBoom.id("bolt")).orElseThrow();
+                SpellProjectile projectile = new SpellProjectile(ModEntities.SPELL_PROJECTILE.get(), helper.getLevel());
+                projectile.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
+                projectile.configure(bolt.damage(), bolt.range(), 0.0, MagicBoom.id("arcane"));
+                projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.2F, 0.0F);
+                helper.getLevel().addFreshEntity(projectile);
+            }
+            helper.runAfterDelay(8, () -> {
+                helper.getLevel().getServer().setPvpAllowed(true);
+                expect(helper, target.getHealth() == before - expectedLoss,
+                        "target should lose " + expectedLoss + " HP, health " + before + " -> " + target.getHealth());
+                leave(player);
+                leave(target);
+                helper.succeed();
+            });
         });
+    }
+
+    public static void boltIgnoresPlayersWithoutPvp(GameTestHelper helper) {
+        boltAtPlayer(helper, false, true, 0.0F);
+    }
+
+    public static void boltHurtsPlayersWithPvp(GameTestHelper helper) {
+        boltAtPlayer(helper, true, true, 4.0F);
+    }
+
+    public static void ownerlessBoltIgnoresPlayersWithoutPvp(GameTestHelper helper) {
+        boltAtPlayer(helper, false, false, 0.0F);
+    }
+
+    public static void lightRespectsAdventureMode(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "light");
+        player.setGameMode(GameType.ADVENTURE);
+        lookAtFloorThreeAhead(player);
+
+        CastResult result = SpellCaster.castVerbal(player, "Lux");
+
+        expect(helper, result == CastResult.NO_TARGET, "adventure players must not place lights, got " + result);
+        helper.assertBlockPresent(Blocks.AIR, 4, 2, 6);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void blinkDoesNotPassThroughAHole(GameTestHelper helper) {
+        // A wall 3.5 blocks ahead with a one-block hole at eye level: the eye line is clear, but
+        // the body does not fit through.
+        helper.setBlock(5, 2, 6, Blocks.STONE);
+        helper.setBlock(5, 4, 6, Blocks.STONE);
+        ServerPlayer player = caster(helper, "blink");
+        Vec3 start = player.position();
+
+        SpellCaster.castVerbal(player, "Nictare");
+
+        double moved = player.getX() - start.x;
+        expect(helper, moved < 4.0, "blink must stop at the wall, not pass the hole; moved " + moved);
+        expect(helper, player.level().noCollision(player, player.getBoundingBox()), "the caster ended up inside a block");
+        leave(player);
+        helper.succeed();
     }
 
     public static void boltExpiresAtRange(GameTestHelper helper) {
