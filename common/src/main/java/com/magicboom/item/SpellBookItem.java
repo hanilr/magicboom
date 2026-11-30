@@ -16,12 +16,20 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 
 /**
  * A spell book ({@code docs/design.md} section 3). The item only knows which book it is; what is
  * written in it comes from the book JSON, and the spell it casts is stored on the stack.
  */
 public class SpellBookItem extends Item {
+    /**
+     * Opens the selection screen for the book in a hand. The client sets this at start-up; common
+     * code cannot name client classes, and on a dedicated server it stays a no-op.
+     */
+    public static BiConsumer<InteractionHand, ItemStack> screenOpener = (hand, stack) -> {
+    };
+
     private final ResourceLocation bookId;
 
     public SpellBookItem(Properties properties, ResourceLocation bookId) {
@@ -45,7 +53,10 @@ public class SpellBookItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isShiftKeyDown()) {
-            return InteractionResultHolder.pass(stack);
+            if (level.isClientSide()) {
+                screenOpener.accept(hand, stack);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
         }
         if (player instanceof ServerPlayer serverPlayer) {
             SpellCaster.castBook(serverPlayer, hand);

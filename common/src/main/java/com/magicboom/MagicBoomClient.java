@@ -1,5 +1,6 @@
 package com.magicboom;
 
+import com.magicboom.client.BookScreen;
 import com.magicboom.client.CastKeys;
 import com.magicboom.client.ClientBookData;
 import com.magicboom.client.ClientConfigLoader;
@@ -7,9 +8,11 @@ import com.magicboom.client.ClientManaState;
 import com.magicboom.client.ClientNetwork;
 import com.magicboom.client.ManaHud;
 import dev.architectury.event.events.client.ClientPlayerEvent;
+import net.minecraft.client.Minecraft;
 import com.magicboom.client.ClientParticles;
 import com.magicboom.client.SpellProjectileRenderer;
 import com.magicboom.entity.ModEntities;
+import com.magicboom.item.SpellBookItem;
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
 
 /**
@@ -27,6 +30,8 @@ public final class MagicBoomClient {
         ClientParticles.init();
         CastKeys.init();
         ManaHud.init();
+        // Sneak + right-click with a spell book opens its selection screen.
+        SpellBookItem.screenOpener = (hand, stack) -> Minecraft.getInstance().setScreen(new BookScreen(hand, stack.getHoverName()));
         // A new connection starts with a hidden, empty bar until the server sends mana.
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
             ClientManaState.reset();
