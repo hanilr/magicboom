@@ -24,6 +24,7 @@ Related documents:
 Mana is the shared resource for every casting path.
 
 - **Base maximum mana:** 10.
+- **New players** start with a full mana bar.
 - **Regeneration:** 1 mana per second, so a full bar refills in about 10 seconds.
 - **Sleep:** sleeping in a bed restores mana to full.
 - **Potions:** restore mana by a ratio that depends on the potion and its effect strength —
@@ -35,7 +36,8 @@ Mana is the shared resource for every casting path.
   `potio_growth` 5 + Arcanum set 1 = **45**. The server config key `max_mana_cap` (default 45) caps
   the total.
 - **Overcharge:** the `elixir` can raise current mana above maximum (up to 150%). Mana above maximum
-  does not regenerate and drains back to maximum at 1 mana every 5 seconds.
+  does not regenerate and drains back to maximum at 1 mana every 5 seconds. Overcharge is kept when
+  the maximum changes; lowering the maximum never creates overcharge.
 - **HUD:** the mana bar is hidden by default and appears only while mana is being spent. Its screen
   position is configurable in settings.
 - **Costs:** the mana cost of each spell is defined per spell (see the spell roster).

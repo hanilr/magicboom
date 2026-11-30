@@ -163,6 +163,12 @@ Rules:
 - `last_forbidden_check_day` prevents double checks on the same day.
 - `cooldowns` stores the game time each cooldown ends, so cooldowns survive a relog.
 - `data_version` allows migrating old saves when the format changes.
+- Live mana changes every tick, so the server keeps it in memory and writes `current_mana` when the
+  player leaves, when the world saves, and when the server stops.
+- A player seen for the first time starts with a full mana bar.
+
+Implemented in v0.1 (data version 2): `current_mana`, `max_mana_bonus`, `data_version`,
+`learned_spells`, and `cooldowns`. The other fields arrive with their systems.
 
 ### 2.2 World data
 
@@ -170,8 +176,11 @@ Stored once per world in `SavedData`:
 
 - Every generated black shrine: position, collapsed or not, and its portal (built, activated).
 - Arena state: last clear time and whether a fight is running.
-- Active temporary blocks (`magic_light`, `force_wall`) with their expiry time, so they are cleaned
-  up after a crash.
+- Active temporary blocks (`force_wall`) with their expiry time, so they are cleaned up after a
+  crash.
+
+`magic_light` does not need this list: it removes itself through a vanilla scheduled block tick,
+which is saved with the chunk and so survives a crash or restart.
 
 ## 3. Architecture
 
@@ -206,6 +215,8 @@ com.magicboom
 │   ├── SpellRegistry.java
 │   ├── SpellDataLoader.java    reload listener for data/magicboom/spells/
 │   ├── SpellCaster.java        validation + execution
+│   ├── SpellSounds.java        sound palette key → vanilla sound
+│   ├── cast/                   CastCheck (pure validation chain), CastResult
 │   └── effect/                 one class per spell behavior
 ├── mana/                       ManaPool, ManaRegen
 ├── book/                       SpellBookItem, BookTier, CastLevel
@@ -215,6 +226,9 @@ com.magicboom
 ├── quest/                      school quests and progress
 ├── dialogue/                   dialogue stages and choices
 ├── command/                    /magicboom admin and debug commands
+├── client/                     client only: cast key and screen, feedback, mana HUD, client config
+├── particle/                   cast particle types
+├── gametest/                   GameTest bodies shared by both loaders
 ├── item/                       item registration
 ├── block/                      block registration
 ├── entity/                     mobs, NPCs, bosses
@@ -262,6 +276,8 @@ reads the selected spell from the item's data components.
 Rules:
 
 - The client never decides whether a cast succeeds.
+- A payload is only sent to a player whose connection negotiated the Magic Boom channel; a client
+  without the mod never receives one.
 - The server validates: known spell, learned, mana, cooldown, durability, and item in hand.
 - Feedback is always sent, including failures.
 
@@ -290,7 +306,11 @@ read once during mod initialization.
 
 ### Client
 
-- HUD position.
+The client config is `config/magicboom-client.json`, written with defaults on first start.
+
+- HUD position: `hud_position` (default `above_hotbar`; also `top_left`, `top_center`,
+  `bottom_left`, `bottom_center`). `above_hotbar` draws over the experience bar while the mana bar
+  is showing, because the hearts row sits directly above it.
 - Particle density.
 - Sound volume.
 
@@ -298,7 +318,8 @@ Keybinds live in the vanilla controls menu.
 
 ## 6. Commands
 
-All under `/magicboom`, permission level 2 (operators).
+All under `/magicboom`, permission level 2 (operators). v0.1 has `learn`, `forget`, `mana`,
+`reset`, and `reload`; the others arrive with their systems.
 
 | Command | Purpose |
 |---|---|

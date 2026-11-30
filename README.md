@@ -8,12 +8,14 @@ have original Latin names and are defined as JSON data, so datapacks can tune or
 - **Loaders:** Fabric and NeoForge (requires [Architectury API](https://modrinth.com/mod/architectury-api);
   Fabric also requires Fabric API)
 - **Java:** 21
-- **Version:** 0.1.0 (in development, not playable yet)
+- **Version:** 0.1.0 (in development)
 
 ## Status
 
-The core data layer is done: spell data loading, the mana pool and regeneration, persistent player
-data, and the server config. Verbal casting (milestone M2) is next. See
+Verbal casting works: press `~`, type an incantation, and the server casts it. The five v0.1
+spells (`bolt`, `light`, `mend`, `ward`, `blink`) are in, with mana, cooldowns, a mana bar, and
+`/magicboom` operator commands. Until the learning system lands, teach spells with
+`/magicboom learn <players> <spell|all>`. Books and wands (v0.2) are next; see
 [`docs/roadmap.md`](docs/roadmap.md) for the full plan.
 
 ## Building

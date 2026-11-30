@@ -50,7 +50,7 @@ Scope, milestones, and the placeholder asset plan.
 |---|---|---|
 | M0 | Repository setup | Gradle builds, mod loads in both loaders |
 | M1 | Core data | Spell registry, JSON loading, mana, config |
-| M2 | Verbal casting | Keybind, input screen, networking, feedback |
+| M2 | Verbal casting | Keybind, input screen, networking, feedback (done) |
 | M3 | Books | Five tiers, GUI, cast levels |
 | M4 | Wands | Crafting, repair, 112 variants, radial menu |
 | M5 | Progression | Learning, wizard level, forbidden points |
