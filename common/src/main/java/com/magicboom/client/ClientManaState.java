@@ -1,11 +1,21 @@
 package com.magicboom.client;
 
 /**
- * The client's copy of the player's mana, as last sent by the server. Only the HUD reads it.
+ * The client's copy of the player's mana, as last sent by the server, and when the bar should
+ * show. Only the HUD reads it. Times are passed in, so the fade rules are unit tested.
  */
 public final class ClientManaState {
+    /**
+     * The bar stays fully visible this long after the last spend ({@code docs/systems.md} section 3).
+     */
+    public static final long VISIBLE_MILLIS = 3000L;
+
+    // Length of the fade-out after the visible time.
+    private static final long FADE_MILLIS = 500L;
+
     private static double current;
     private static double max;
+    // No spend yet: the bar stays hidden.
     private static long lastSpentMillis = Long.MIN_VALUE;
 
     private ClientManaState() {
@@ -23,6 +33,15 @@ public final class ClientManaState {
         lastSpentMillis = nowMillis;
     }
 
+    /**
+     * Forgets everything, for a new connection or a test.
+     */
+    public static void reset() {
+        current = 0.0;
+        max = 0.0;
+        lastSpentMillis = Long.MIN_VALUE;
+    }
+
     public static double current() {
         return current;
     }
@@ -31,7 +50,32 @@ public final class ClientManaState {
         return max;
     }
 
-    static long lastSpentMillis() {
-        return lastSpentMillis;
+    /**
+     * Opacity of the bar: 1 while visible, fading linearly to 0, and 0 before any spend.
+     */
+    public static float alpha(long nowMillis) {
+        if (lastSpentMillis == Long.MIN_VALUE) {
+            return 0.0F;
+        }
+        long since = nowMillis - lastSpentMillis;
+        if (since < VISIBLE_MILLIS) {
+            return 1.0F;
+        }
+        long fading = since - VISIBLE_MILLIS;
+        return fading >= FADE_MILLIS ? 0.0F : 1.0F - (float) fading / FADE_MILLIS;
+    }
+
+    /**
+     * Filled share of the bar, 0 to 1. Overcharge is drawn separately.
+     */
+    public static double fill() {
+        return max <= 0.0 ? 0.0 : Math.min(current, max) / max;
+    }
+
+    /**
+     * Overcharge as a share of the maximum, drawn as a lighter segment past the end of the bar.
+     */
+    public static double overchargeFill() {
+        return max <= 0.0 ? 0.0 : Math.max(0.0, current - max) / max;
     }
 }
