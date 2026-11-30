@@ -63,21 +63,27 @@ Pattern: `school_key_<school>` — opens the school's `school_vault`.
 | `lore_book` | Written book in the black shrine chest describing the schools (for now a vanilla written book from the loot table) |
 | `nether_star_fragment` | `potio_growth` ingredient; 1 nether star crafts into 4 |
 
-### Spawn eggs (37)
+### Wand plant branches (8)
+
+Pattern: `<plant>_branch` for `stevia`, `genista`, `atriplex`, `celtis`, `fraxinus`, `photinia`,
+`echinacea`, `vitex`; the wand crafting table's size and texture inputs.
+
+### Spawn eggs (38)
 
 Pattern: `<entity>_spawn_egg`, one for every mob, boss, NPC, and forbidden enemy below. Summons,
 projectiles, and the spell portal have no egg.
 
-### Block items (12)
+### Block items (42)
 
-Every block in section 2 has an item, except `regnum_portal`, `magic_light`, and `force_wall`.
+Every block in section 2 has an item, except `regnum_portal`, `magic_light`, `force_wall`, and
+`launch_pad`.
 
 ## 2. Blocks
 
 | ID | Purpose |
 |---|---|
 | `wand_crafting_table` | Three-slot wand crafting |
-| `wand_repair_table` | Wand repair with wood planks |
+| `wand_repair_table` | Wand repair with wand plant planks |
 | `dark_altar` | Dark pact ritual |
 | `quest_board` | Shows a master's quests and progress |
 | `training_dummy` | Takes spell hits and shows the damage dealt |
@@ -85,12 +91,19 @@ Every block in section 2 has an item, except `regnum_portal`, `magic_light`, and
 | `magic_light` | Light placed by `light` (Lux); removes itself after 60s |
 | `force_wall` | Wall placed by `barrier` (Obex); removes itself after 5s |
 | `regnum_portal` | Portal surface block |
+| `launch_pad` | Throws a player who knows `Pervenire` off the Regnum hub |
 | `banner_ignis` | School banner |
 | `banner_terra` | School banner |
 | `banner_aer` | School banner |
 | `banner_lumen` | School banner |
 | `banner_arcanum` | School banner |
 | `banner_umbra` | School banner |
+
+### Wand plant blocks (30)
+
+For each of `stevia`, `genista`, `atriplex`, `celtis`, `fraxinus`, `photinia`, `vitex`:
+`<plant>_log`, `<plant>_planks`, `<plant>_leaves`, `<plant>_sapling` (28); plus `echinacea` (a
+flower) and `echinacea_planks`.
 
 The shrine, towers, and arenas are built from vanilla blocks.
 
@@ -135,11 +148,12 @@ The shrine, towers, and arenas are built from vanilla blocks.
 | Arcanum | `aetheron` | Aetheron, the Unwritten |
 | Umbra | `tenebris` | Tenebris, the Hollow Crown |
 
-### NPCs (9)
+### NPCs (10)
 
 | ID | Name | Role |
 |---|---|---|
 | `keeper` | The Keeper | Story, builds the portal |
+| `island_guardian` | The Island Guardian | Teaches `Pervenire` on the Regnum hub |
 | `master_ignis` | Master of Embers | Ignis quests |
 | `master_terra` | Master of Roots | Terra quests |
 | `master_aer` | Master of Currents | Aer quests |
@@ -185,16 +199,18 @@ The shrine, towers, and arenas are built from vanilla blocks.
 
 | Category | Count |
 |---|---|
-| Items | 214 |
-| Blocks | 15 |
-| Entities | 44 |
+| Items | 253 |
+| Blocks | 46 |
+| Entities | 45 |
 | Dimensions | 1 |
 
 Item count: 5 books + 112 wands + 4 potions + 24 uniforms + 6 materials + 6 artifacts + 6 keys +
-2 other + 37 spawn eggs + 12 block items = 214.
+2 other + 8 branches + 38 spawn eggs + 42 block items = 253.
 
-Entity count: 12 normal + 6 elite + 6 bosses + 9 NPCs + 4 forbidden enemies + 5 summons + 2 spell
-entities = 44.
+Block count: 15 + 30 wand plant blocks + `launch_pad` = 46.
 
-Spells are data, not registry entries: the 72 roster spells plus the 7 wand-only `bolt` variants
+Entity count: 12 normal + 6 elite + 6 bosses + 10 NPCs + 4 forbidden enemies + 5 summons + 2 spell
+entities = 45.
+
+Spells are data, not registry entries: the 73 roster spells plus the 7 wand-only `bolt` variants
 (`docs/design.md`, section 4) are loaded from JSON.

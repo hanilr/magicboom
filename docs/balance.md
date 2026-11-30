@@ -95,6 +95,7 @@ Sound keys are resolved in `docs/systems.md` (vanilla sound palette).
 | 70 | `demon` | Daemon | Summon | Powerful evil servant | 6 | 60s | dark_cast |
 | 71 | `withering` | Marcor | Target | 6 damage, −4 max HP | 12 | 30s | dark_cast |
 | 72 | `unmake` | Dissolvere | Area | Removes a 3×3×3 volume of blocks | 10 | instant | dark_cast |
+| 73 | `glide` | Pervenire | Self | Slow fall, keeps 99% of horizontal speed per tick, ends on landing, in water, flying, or riding | self | until landing | wind_cast |
 
 ## 2. Wizard Level
 

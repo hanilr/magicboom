@@ -82,8 +82,9 @@ the Regnum.
 - **Sky:** dark violet, no sun; light comes from floating crystal clusters.
 - **Terrain:** floating islands connected by bridges, with a central hub island.
 - **Hub:** a circular plaza with six paths leading to the six schools.
-- **Hazards:** void between islands; falling means death unless the player uses `Penna` or
-  `Nictare`.
+- **Hazards:** void between islands. A player who falls below y 0 is not killed: the void throws
+  them back in front of the shrine portal they last came through (or to the world spawn) with at
+  most half their health and no fall damage. Creative and spectator players are left alone.
 - **Mobs:** school-aligned creatures, plus hostile rogue mages that use wands.
 - **Layout:** the hub and the six school islands are fixed structures at fixed coordinates; the
   space between them is void with smaller generated floating islands.
@@ -91,8 +92,39 @@ the Regnum.
   0, 100, 0: a plaza of radius 12 on an upside-down blackstone cone, six 3-wide path stubs in the
   school colors, soul lanterns, and the return gate north of the arrival point (0, 101, 0). It is
   placed the first time anyone travels there. The time stays at dusk (13000), there is no weather,
-  nothing spawns, and beds and respawn anchors do not work (as in the Nether). The floating islands
-  and the eight wand trees come with M6b.
+  nothing spawns, and beds and respawn anchors do not work (as in the Nether).
+- **So far (M6b):** small floating islands fill the space around the hub (section 4.1). The Island
+  Guardian stands on the plaza three blocks east of the arrival point and teaches `Pervenire`, the
+  glide spell. A launch pad at the end of each path throws a player who knows `Pervenire` about 14
+  blocks up and outward (1.6 blocks/tick up, 1.2 out); the player casts `Pervenire` in the air and
+  glides to an island. There are no bridges. Hubs placed before M6b get the pads and the Guardian
+  when the server next starts.
+
+### 4.1 Floating Islands and the Wand Plants
+
+- Islands are a generated structure (`magicboom:plant_island`), about one per 7×7 chunks, never
+  within 48 blocks of the hub's center. Each is an upside-down cone of stone and dirt with a grass
+  top, radius 6–11, its top at y 80–110.
+- Each island grows **one species** of the eight wand plants: trees get 1–3, bushes 3–6, and
+  Echinacea 8–14 flowers.
+
+| Plant | Kind | Wand input | Look |
+|---|---|---|---|
+| Stevia | bush | size `mini` | a tiny sugar herb |
+| Genista | bush | size `small` | a little yellowish broom bush |
+| Atriplex | bush | size `medium` | a saltbush |
+| Celtis | tree | size `large` | a big hackberry tree |
+| Fraxinus | tree | texture `thin` | a slender ash-family tree |
+| Photinia | bush | texture `branchy` | a reddish, branchy shrub |
+| Echinacea | flower | texture `smooth` | a pink flower |
+| Vitex | tree | texture `thick` (rough bark) | a purplish tree |
+
+- Trees and bushes have a log, planks, leaves, and a sapling. Leaves drop a branch one time in ten
+  (and a sapling now and then, like oak). Two logs stacked craft into 4 branches; one log into 4
+  planks.
+- Echinacea has no log or sapling: breaking it drops the flower and one branch; 4 branches craft
+  into 2 planks; bone meal on it drops another flower.
+- Saplings can be planted anywhere, but they (and Echinacea's bone meal) work only in the Regnum.
 
 ## 5. The Schools of Magic
 
@@ -203,6 +235,7 @@ Each school has three quests, given by its master.
 | NPC | Location | Role |
 |---|---|---|
 | The Keeper | Black shrine | Starts the story, builds the portal |
+| The Island Guardian | Regnum hub | Teaches `Pervenire` (glide) for the launch pads |
 | Six school masters | Regnum towers | Teach spells, give quests |
 | Wandering Mage | Overworld, rare | Trades spell knowledge and potions |
 | Rogue Mage | Regnum, hostile | Uses wands, drops a random wand |
