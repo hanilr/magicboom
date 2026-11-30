@@ -29,6 +29,12 @@ import com.magicboom.book.SpellBook;
 import com.magicboom.book.SpellBookRegistry;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -617,7 +623,7 @@ public final class MagicBoomGameTests {
         // The stored selection names a spell that is not loaded (removed by a datapack reload).
         ServerPlayer player = caster(helper);
         ItemStack book = holdBook(player, "coal");
-        book.set(ModDataComponents.SELECTED_SPELL.get(), MagicBoom.id("force_push"));
+        book.set(ModDataComponents.SELECTED_SPELL.get(), MagicBoom.id("no_such_spell"));
 
         CastResult result = SpellCaster.castBook(player, InteractionHand.MAIN_HAND);
 
@@ -683,6 +689,152 @@ public final class MagicBoomGameTests {
         SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("mend"));
 
         expect(helper, player.getCooldowns().isOnCooldown(book.getItem()), "back on mend, the book shows its cooldown again");
+        leave(player);
+        helper.succeed();
+    }
+
+    /**
+     * A survival caster at the given helper x and z on the floor, with the given yaw (-90 looks
+     * east, +X), who has learned the given spells.
+     */
+    static ServerPlayer casterAt(GameTestHelper helper, double x, double z, float yaw, String... learned) {
+        ServerPlayer player = caster(helper, learned);
+        Vec3 position = helper.absoluteVec(new Vec3(x, 2.0, z));
+        player.moveTo(position.x, position.y, position.z, yaw, 0.0F);
+        return player;
+    }
+
+    static Husk standingHusk(GameTestHelper helper, float x, float z) {
+        return helper.spawnWithNoFreeWill(EntityType.HUSK, x, 2.0F, z);
+    }
+
+    public static void forcePushHurtsAndPushesAhead(GameTestHelper helper) {
+        Villager ahead = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 3.5F, 2.0F, 6.5F);
+        float before = ahead.getHealth();
+        double startX = ahead.getX();
+        ServerPlayer player = caster(helper, "force_push");
+
+        CastResult result = SpellCaster.castVerbal(player, "Impelle");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, ahead.getHealth() == before - 2.0F, "the push should deal 2, health " + before + " -> " + ahead.getHealth());
+        helper.runAfterDelay(30, () -> {
+            double moved = ahead.getX() - startX;
+            expect(helper, moved >= 3.0 && moved <= 9.0, "a 6-block push should move the villager about 6 blocks east, moved " + moved);
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void forcePushIgnoresWhatIsBehind(GameTestHelper helper) {
+        Villager behind = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 3.5F, 2.0F, 6.5F);
+        Villager ahead = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 8.5F, 2.0F, 6.5F);
+        float before = behind.getHealth();
+        ServerPlayer player = casterAt(helper, 6.5, 6.5, -90.0F, "force_push");
+
+        SpellCaster.castVerbal(player, "Impelle");
+
+        expect(helper, behind.getHealth() == before, "the cone must not reach behind the caster");
+        expect(helper, ahead.getHealth() < ahead.getMaxHealth(), "the villager ahead should be hit");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void forcePushWithNothingAheadCostsNothing(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "force_push");
+
+        CastResult result = SpellCaster.castVerbal(player, "Impelle");
+
+        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
+        expect(helper, ManaService.get(player).current() == 10.0, "an empty push must not cost mana");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void fireBurstBurnsAndHurts(GameTestHelper helper) {
+        Villager ahead = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 3.5F, 2.0F, 6.5F);
+        float before = ahead.getHealth();
+        ServerPlayer player = caster(helper, "fire_burst");
+
+        CastResult result = SpellCaster.castVerbal(player, "Erumpere");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, ahead.getHealth() == before - 6.0F, "fire_burst should deal 6, health " + before + " -> " + ahead.getHealth());
+        expect(helper, ahead.isOnFire(), "fire_burst should set the target on fire");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void fireBurstSparesPlayersWithoutPvp(GameTestHelper helper) {
+        ServerPlayer target = casterAt(helper, 3.5, 6.5, 90.0F);
+        ServerPlayer player = caster(helper, "fire_burst");
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            helper.getLevel().getServer().setPvpAllowed(false);
+            float before = target.getHealth();
+
+            SpellCaster.castVerbal(player, "Erumpere");
+
+            helper.getLevel().getServer().setPvpAllowed(true);
+            expect(helper, target.getHealth() == before, "PvP is off, the player must not be hurt");
+            expect(helper, !target.isOnFire(), "PvP is off, the player must not burn");
+            leave(player);
+            leave(target);
+            helper.succeed();
+        });
+    }
+
+    public static void shatterIgnoresHalfTheArmor(GameTestHelper helper) {
+        Husk husk = standingHusk(helper, 6.5F, 6.5F);
+        husk.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+        husk.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        husk.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+        husk.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
+        ServerPlayer player = caster(helper, "shatter");
+        helper.runAfterDelay(1, () -> {
+            float before = husk.getHealth();
+            DamageSource source = helper.getLevel().damageSources().indirectMagic(player, player);
+            float armor = husk.getArmorValue();
+            float toughness = (float) husk.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+            float expected = CombatRules.getDamageAfterAbsorb(husk, 8.0F, source, armor * 0.5F, toughness);
+            float fullArmor = CombatRules.getDamageAfterAbsorb(husk, 8.0F, source, armor, toughness);
+
+            CastResult result = SpellCaster.castVerbal(player, "Comminuere");
+
+            float dealt = before - husk.getHealth();
+            expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+            expect(helper, Math.abs(dealt - expected) < 0.01F, "shatter should deal " + expected + " through half the armor, dealt " + dealt);
+            expect(helper, dealt > fullArmor, "shatter must beat a full-armor hit of " + fullArmor);
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void thunderStrikesWithoutFire(GameTestHelper helper) {
+        Husk husk = standingHusk(helper, 6.5F, 6.5F);
+        float before = husk.getHealth();
+        ServerPlayer player = caster(helper, "thunder");
+
+        CastResult result = SpellCaster.castVerbal(player, "Tonitru");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, husk.getHealth() == before - 10.0F, "thunder should deal 10, health " + before + " -> " + husk.getHealth());
+        helper.runAfterDelay(10, () -> {
+            expect(helper, !husk.isOnFire(), "the lightning is only a visual; the target must not burn");
+            for (BlockPos pos : BlockPos.betweenClosed(4, 2, 4, 9, 3, 9)) {
+                expect(helper, !helper.getBlockState(pos).is(Blocks.FIRE), "the lightning must not start fires at " + pos);
+            }
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void thunderNeedsATarget(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "thunder");
+
+        CastResult result = SpellCaster.castVerbal(player, "Tonitru");
+
+        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
+        expect(helper, ManaService.get(player).current() == 10.0, "a miss must not cost mana");
         leave(player);
         helper.succeed();
     }

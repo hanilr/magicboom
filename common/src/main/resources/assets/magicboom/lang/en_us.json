@@ -38,5 +38,9 @@
   "item.magicboom.iron_spell_book": "Iron Spell Book",
   "item.magicboom.gold_spell_book": "Gold Spell Book",
   "item.magicboom.diamond_spell_book": "Diamond Spell Book",
-  "item.magicboom.netherite_spell_book": "Netherite Spell Book"
+  "item.magicboom.netherite_spell_book": "Netherite Spell Book",
+  "spell.magicboom.force_push.desc": "Sends a wave of force ahead of you that hurts and throws back what it hits.",
+  "spell.magicboom.fire_burst.desc": "Breathes a short burst of flame that burns everything just in front of you.",
+  "spell.magicboom.shatter.desc": "Strikes the creature you look at with a blow that cuts through half its armor.",
+  "spell.magicboom.thunder.desc": "Calls lightning down on the creature you look at."
 }

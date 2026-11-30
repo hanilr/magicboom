@@ -1,0 +1,23 @@
+{
+  "id": "magicboom:fire_burst",
+  "display_name": "Erumpere",
+  "effect": "magicboom:cone_fire",
+  "school": "ignis",
+  "tags": ["attack", "damage"],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "area",
+  "mana_cost": 5,
+  "cooldown_ticks": 100,
+  "damage": 6.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 6.0,
+  "duration_ticks": 60,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "fire_cast",
+  "particle": "minecraft:flame",
+  "allowed_sources": ["verbal", "book", "wand"]
+}

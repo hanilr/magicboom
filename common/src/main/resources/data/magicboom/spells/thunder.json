@@ -1,0 +1,23 @@
+{
+  "id": "magicboom:thunder",
+  "display_name": "Tonitru",
+  "effect": "magicboom:lightning_strike",
+  "school": "ignis",
+  "tags": ["attack", "damage"],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "target",
+  "mana_cost": 7,
+  "cooldown_ticks": 200,
+  "damage": 10.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 24.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "lightning_cast",
+  "particle": "minecraft:electric_spark",
+  "allowed_sources": ["verbal", "book", "wand"]
+}

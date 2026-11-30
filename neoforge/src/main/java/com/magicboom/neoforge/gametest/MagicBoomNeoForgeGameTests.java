@@ -203,4 +203,44 @@ public final class MagicBoomNeoForgeGameTests {
     public static void selectingACoolingSpellShowsItsCooldown(GameTestHelper helper) {
         MagicBoomGameTests.selectingACoolingSpellShowsItsCooldown(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void forcePushHurtsAndPushesAhead(GameTestHelper helper) {
+        MagicBoomGameTests.forcePushHurtsAndPushesAhead(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void forcePushIgnoresWhatIsBehind(GameTestHelper helper) {
+        MagicBoomGameTests.forcePushIgnoresWhatIsBehind(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void forcePushWithNothingAheadCostsNothing(GameTestHelper helper) {
+        MagicBoomGameTests.forcePushWithNothingAheadCostsNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void fireBurstBurnsAndHurts(GameTestHelper helper) {
+        MagicBoomGameTests.fireBurstBurnsAndHurts(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_cone")
+    public static void fireBurstSparesPlayersWithoutPvp(GameTestHelper helper) {
+        MagicBoomGameTests.fireBurstSparesPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void shatterIgnoresHalfTheArmor(GameTestHelper helper) {
+        MagicBoomGameTests.shatterIgnoresHalfTheArmor(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void thunderStrikesWithoutFire(GameTestHelper helper) {
+        MagicBoomGameTests.thunderStrikesWithoutFire(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void thunderNeedsATarget(GameTestHelper helper) {
+        MagicBoomGameTests.thunderNeedsATarget(helper);
+    }
 }

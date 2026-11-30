@@ -25,6 +25,10 @@ public final class SpellEffects {
         effects.put(MagicBoom.id("teleport"), new TeleportEffect());
         effects.put(MagicBoom.id("place_light"), new PlaceLightEffect());
         effects.put(MagicBoom.id("projectile_damage"), new ProjectileDamageEffect());
+        effects.put(MagicBoom.id("cone_push"), new ConeEffect.Push());
+        effects.put(MagicBoom.id("cone_fire"), new ConeEffect.Fire());
+        effects.put(MagicBoom.id("armor_piercing_strike"), new ArmorPiercingStrikeEffect());
+        effects.put(MagicBoom.id("lightning_strike"), new LightningStrikeEffect());
         return Map.copyOf(effects);
     }
 

@@ -1,0 +1,23 @@
+{
+  "id": "magicboom:force_push",
+  "display_name": "Impelle",
+  "effect": "magicboom:cone_push",
+  "school": "aer",
+  "tags": ["attack", "control"],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "area",
+  "mana_cost": 3,
+  "cooldown_ticks": 60,
+  "damage": 2.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 8.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 6.0,
+  "status_effects": [],
+  "sound": "wind_cast",
+  "particle": "minecraft:cloud",
+  "allowed_sources": ["verbal", "book", "wand"]
+}
