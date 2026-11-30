@@ -2,7 +2,7 @@
   "kind": "size",
   "name": "medium",
   "spell": "magicboom:fire_burst",
-  "ingredient": "minecraft:oak_log",
+  "ingredient": "magicboom:atriplex_branch",
   "power": 1.1,
   "cooldown_multiplier": 1.2
 }

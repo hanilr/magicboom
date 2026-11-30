@@ -2,7 +2,7 @@
   "kind": "size",
   "name": "mini",
   "spell": "magicboom:bolt",
-  "ingredient": "minecraft:stick",
+  "ingredient": "magicboom:stevia_branch",
   "power": 0.6,
   "cooldown_multiplier": 0.6
 }

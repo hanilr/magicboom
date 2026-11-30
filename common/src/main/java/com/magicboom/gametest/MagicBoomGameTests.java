@@ -8,6 +8,8 @@ import com.magicboom.data.PlayerDataStore;
 import com.magicboom.entity.ModEntities;
 import com.magicboom.entity.SpellProjectile;
 import com.magicboom.mana.ManaService;
+import com.magicboom.plant.ModPlants;
+import com.magicboom.plant.WandPlant;
 import com.magicboom.spell.Spell;
 import com.magicboom.spell.SpellCaster;
 import com.magicboom.spell.SpellRegistry;
@@ -89,6 +91,16 @@ public final class MagicBoomGameTests {
             PlayerDataStore.learn(player.serverLevel(), player.getUUID(), MagicBoom.id(spell));
         }
         return player;
+    }
+
+    /** A wand plant's branch, the crafting table's size or texture input. */
+    static Item branch(WandPlant plant) {
+        return ModPlants.BRANCHES.get(plant).get();
+    }
+
+    /** A wand plant's planks, the repair table's input. */
+    static Item planks(WandPlant plant) {
+        return ModPlants.PLANKS.get(plant).get().asItem();
     }
 
     static void leave(ServerPlayer player) {
@@ -1576,7 +1588,7 @@ public final class MagicBoomGameTests {
     public static void craftingMakesTheMatchingWand(GameTestHelper helper) {
         ServerPlayer player = caster(helper);
         com.magicboom.menu.WandCraftingMenu menu = craftingMenu(helper, player);
-        fill(menu, Items.STICK, Items.CLAY_BALL, Items.AMETHYST_SHARD, 2);
+        fill(menu, branch(WandPlant.STEVIA), branch(WandPlant.ECHINACEA), Items.AMETHYST_SHARD, 2);
 
         ItemStack shown = menu.getSlot(com.magicboom.menu.WandCraftingMenu.RESULT_SLOT).getItem();
         expect(helper, BuiltInRegistries.ITEM.getKey(shown.getItem()).equals(MagicBoom.id("wand_mini_smooth_purple")),
@@ -1596,9 +1608,32 @@ public final class MagicBoomGameTests {
     public static void wrongInputGivesNothing(GameTestHelper helper) {
         ServerPlayer player = caster(helper);
         com.magicboom.menu.WandCraftingMenu menu = craftingMenu(helper, player);
-        fill(menu, Items.STICK, Items.DIRT, Items.AMETHYST_SHARD, 1);
+        fill(menu, branch(WandPlant.STEVIA), Items.DIRT, Items.AMETHYST_SHARD, 1);
 
         expect(helper, menu.getSlot(com.magicboom.menu.WandCraftingMenu.RESULT_SLOT).getItem().isEmpty(), "dirt is no texture material");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void vanillaWoodNoLongerMakesWands(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.menu.WandCraftingMenu menu = craftingMenu(helper, player);
+        fill(menu, Items.STICK, Items.CLAY_BALL, Items.AMETHYST_SHARD, 1);
+
+        expect(helper, menu.getSlot(com.magicboom.menu.WandCraftingMenu.RESULT_SLOT).getItem().isEmpty(),
+                "a stick and clay still make a wand");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void repairTableRefusesVanillaPlanks(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.menu.WandRepairMenu menu = repairMenu(helper, player);
+
+        expect(helper, !menu.getSlot(1).mayPlace(new ItemStack(Items.OAK_PLANKS)), "oak planks fit the repair slot");
+        for (WandPlant plant : WandPlant.values()) {
+            expect(helper, menu.getSlot(1).mayPlace(new ItemStack(planks(plant))), plant.id() + " planks do not fit the repair slot");
+        }
         leave(player);
         helper.succeed();
     }
@@ -1606,12 +1641,12 @@ public final class MagicBoomGameTests {
     public static void craftingTableReturnsInputsOnClose(GameTestHelper helper) {
         ServerPlayer player = caster(helper);
         com.magicboom.menu.WandCraftingMenu menu = craftingMenu(helper, player);
-        fill(menu, Items.STICK, Items.FLINT, Items.REDSTONE, 1);
+        fill(menu, branch(WandPlant.STEVIA), branch(WandPlant.FRAXINUS), Items.REDSTONE, 1);
 
         menu.removed(player);
 
-        expect(helper, player.getInventory().countItem(Items.STICK) == 1, "the stick should be back");
-        expect(helper, player.getInventory().countItem(Items.FLINT) == 1, "the flint should be back");
+        expect(helper, player.getInventory().countItem(branch(WandPlant.STEVIA)) == 1, "the branch should be back");
+        expect(helper, player.getInventory().countItem(branch(WandPlant.FRAXINUS)) == 1, "the Fraxinus branch should be back");
         expect(helper, player.getInventory().countItem(Items.REDSTONE) == 1, "the redstone should be back");
         expect(helper, player.getInventory().countItem(BuiltInRegistries.ITEM.get(MagicBoom.id("wand_mini_thin_red"))) == 0,
                 "closing must not hand out the wand");
@@ -1622,7 +1657,7 @@ public final class MagicBoomGameTests {
     public static void shiftClickCraftsOnce(GameTestHelper helper) {
         ServerPlayer player = caster(helper);
         com.magicboom.menu.WandCraftingMenu menu = craftingMenu(helper, player);
-        fill(menu, Items.STICK, Items.FLINT, Items.REDSTONE, 3);
+        fill(menu, branch(WandPlant.STEVIA), branch(WandPlant.FRAXINUS), Items.REDSTONE, 3);
 
         menu.quickMoveStack(player, com.magicboom.menu.WandCraftingMenu.RESULT_SLOT);
 
@@ -1663,7 +1698,7 @@ public final class MagicBoomGameTests {
         ServerPlayer player = caster(helper);
         com.magicboom.menu.WandRepairMenu menu = repairMenu(helper, player);
         menu.getSlot(0).set(wornWand(0, 0));
-        menu.getSlot(1).set(new ItemStack(Items.SPRUCE_PLANKS, 5));
+        menu.getSlot(1).set(new ItemStack(planks(WandPlant.VITEX), 5));
 
         ItemStack shown = menu.getSlot(com.magicboom.menu.WandRepairMenu.RESULT_SLOT).getItem();
         com.magicboom.wand.WandState state = shown.get(ModDataComponents.WAND.get());
@@ -1681,7 +1716,7 @@ public final class MagicBoomGameTests {
         ServerPlayer player = caster(helper);
         com.magicboom.menu.WandRepairMenu menu = repairMenu(helper, player);
         menu.getSlot(0).set(wornWand(1, 2));
-        menu.getSlot(1).set(new ItemStack(Items.OAK_PLANKS, 1));
+        menu.getSlot(1).set(new ItemStack(planks(WandPlant.CELTIS), 1));
 
         ItemStack shown = menu.getSlot(com.magicboom.menu.WandRepairMenu.RESULT_SLOT).getItem();
         expect(helper, shown.is(BuiltInRegistries.ITEM.get(MagicBoom.id("wand_medium_branchy_purple"))), "the wand keeps its kind: " + shown);
@@ -1695,11 +1730,11 @@ public final class MagicBoomGameTests {
         ServerPlayer player = caster(helper);
         com.magicboom.menu.WandRepairMenu menu = repairMenu(helper, player);
         menu.getSlot(0).set(wand("wand_mini_thin_red"));
-        menu.getSlot(1).set(new ItemStack(Items.OAK_PLANKS, 3));
+        menu.getSlot(1).set(new ItemStack(planks(WandPlant.CELTIS), 3));
 
         expect(helper, menu.getSlot(com.magicboom.menu.WandRepairMenu.RESULT_SLOT).getItem().isEmpty(), "a full wand needs no repair");
         menu.removed(player);
-        expect(helper, player.getInventory().countItem(Items.OAK_PLANKS) == 3, "the planks should come back on close");
+        expect(helper, player.getInventory().countItem(planks(WandPlant.CELTIS)) == 3, "the planks should come back on close");
         expect(helper, player.getInventory().countItem(BuiltInRegistries.ITEM.get(MagicBoom.id("wand_mini_thin_red"))) == 1,
                 "the wand should come back on close");
         leave(player);

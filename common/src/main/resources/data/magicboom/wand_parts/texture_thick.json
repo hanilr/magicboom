@@ -2,5 +2,5 @@
   "kind": "texture",
   "name": "thick",
   "spell": "magicboom:ward",
-  "ingredient": "minecraft:iron_ingot"
+  "ingredient": "magicboom:vitex_branch"
 }
