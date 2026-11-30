@@ -1,6 +1,7 @@
 package com.magicboom.spell.effect;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.progression.SpellKills;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -40,6 +41,19 @@ public final class SpellDamage {
      */
     public static DamageSource armorPiercing(ServerLevel level, Entity direct, Entity attacker) {
         return source(level, SPELL_ARMOR_PIERCING, direct, attacker);
+    }
+
+    /**
+     * Deals spell damage; every spell hurts through here. Returns whether the hit landed. Only a
+     * hit that landed counts for the villager-type penalty, so a hit the target was immune to,
+     * still invulnerable from, or that another mod cancelled costs nothing, on both loaders.
+     */
+    public static boolean deal(Entity target, DamageSource source, float amount) {
+        boolean landed = target.hurt(source, amount);
+        if (landed) {
+            SpellKills.spellHitLanded(target, source);
+        }
+        return landed;
     }
 
     /**

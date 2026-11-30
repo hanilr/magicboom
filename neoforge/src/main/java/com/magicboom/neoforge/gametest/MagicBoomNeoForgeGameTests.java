@@ -636,4 +636,14 @@ public final class MagicBoomNeoForgeGameTests {
     public static void forbiddenCommandSetsPoints(GameTestHelper helper) {
         MagicBoomGameTests.forbiddenCommandSetsPoints(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void invulnerableVillagerCostsNothing(GameTestHelper helper) {
+        MagicBoomGameTests.invulnerableVillagerCostsNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void dawnCheckSurvivesTimeGoingBack(GameTestHelper helper) {
+        MagicBoomGameTests.dawnCheckSurvivesTimeGoingBack(helper);
+    }
 }

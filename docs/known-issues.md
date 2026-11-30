@@ -58,6 +58,19 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - The first-hit penalty mark is an entity tag per caster (`magicboom.harmed.<uuid>`); a creature
   hit by many players carries one tag each.
 - `/magicboom learn` with a variant id now fails with a message (the M4 known issue is fixed).
+- A backward time jump to a different day gives a fresh day of cast XP (operator action).
+- On NeoForge, Architectury forwards the death event at high priority, so a mod that cancels a
+  death at normal priority still lets the kill XP and point through.
+- A new player's starting mana ignores a level-1 `max_mana_bonus` above 0 in a custom table.
+- An M4 config file logs one error per missing progression key and is not rewritten with them; a
+  tuned `mistype_damage` is dropped. Suggested: log missing keys at info and write them back.
+- One invalid `wizard_levels` row makes the whole server config fall back to defaults.
+- A stored level above a shortened table's cap shows on the HUD until the next XP grant.
+- HUD: with `above_hotbar` the XP line touches the selected-slot frame; with `bottom_center` the
+  level label can meet a long action-bar message. The level only shows while the mana bar does, and
+  there is no command to read it.
+- Kill XP has no cap, so a mob farm hit with area spells gives XP without limit.
+- With `doDaylightCycle` off the day never changes: no dawn checks, and the cast XP cap never resets.
 
 ## Wands (M4)
 

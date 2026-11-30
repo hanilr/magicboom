@@ -9,6 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -37,16 +38,19 @@ public final class SpellKills {
     }
 
     public static void init() {
-        EntityEvent.LIVING_HURT.register(SpellKills::onHurt);
         EntityEvent.LIVING_DEATH.register(SpellKills::onDeath);
     }
 
-    private static EventResult onHurt(LivingEntity entity, DamageSource source, float amount) {
-        if (amount > 0.0F && SpellDamage.isSpell(source) && source.getEntity() instanceof ServerPlayer caster
-                && entity.getType().is(PEACEFUL) && entity.addTag(HARMED_TAG + caster.getStringUUID())) {
+    /**
+     * Called by {@code SpellDamage.deal} after a spell hit that really hurt its target: the caster's
+     * first such hit on a villager-type creature costs a point. A hit the target shrugged off (an
+     * invulnerable villager, a hit during its invulnerability frames) never reaches here.
+     */
+    public static void spellHitLanded(Entity target, DamageSource source) {
+        if (SpellDamage.isSpell(source) && source.getEntity() instanceof ServerPlayer caster
+                && target.getType().is(PEACEFUL) && target.addTag(HARMED_TAG + caster.getStringUUID())) {
             ForbiddenPoints.add(caster, 1);
         }
-        return EventResult.pass();
     }
 
     private static EventResult onDeath(LivingEntity entity, DamageSource source) {

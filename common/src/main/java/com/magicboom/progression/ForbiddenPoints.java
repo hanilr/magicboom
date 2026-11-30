@@ -54,11 +54,17 @@ public final class ForbiddenPoints {
     }
 
     /**
-     * Checks the player for the given day, once: a tier above 0 calls the fight hook. A later call
-     * for the same day (or an earlier one) does nothing.
+     * Checks the player for the given day, once: a tier above 0 calls the fight hook. A second call
+     * for the same day does nothing. When time went back ({@code /time set day} returns to day 0),
+     * the earlier day is only recorded, with no fight, so the checks carry on from there.
      */
     public static void checkDawn(ServerPlayer player, long day, BiConsumer<ServerPlayer, Integer> fight) {
-        if (PlayerDataStore.get(player.serverLevel(), player.getUUID()).lastForbiddenCheckDay() >= day) {
+        long last = PlayerDataStore.get(player.serverLevel(), player.getUUID()).lastForbiddenCheckDay();
+        if (last == day) {
+            return;
+        }
+        if (last > day) {
+            PlayerDataStore.setLastForbiddenCheckDay(player.serverLevel(), player.getUUID(), day);
             return;
         }
         PlayerDataStore.setLastForbiddenCheckDay(player.serverLevel(), player.getUUID(), day);

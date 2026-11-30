@@ -615,4 +615,14 @@ public final class MagicBoomFabricGameTests {
     public void forbiddenCommandSetsPoints(GameTestHelper helper) {
         MagicBoomGameTests.forbiddenCommandSetsPoints(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void invulnerableVillagerCostsNothing(GameTestHelper helper) {
+        MagicBoomGameTests.invulnerableVillagerCostsNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void dawnCheckSurvivesTimeGoingBack(GameTestHelper helper) {
+        MagicBoomGameTests.dawnCheckSurvivesTimeGoingBack(helper);
+    }
 }

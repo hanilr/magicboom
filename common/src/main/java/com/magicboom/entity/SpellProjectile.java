@@ -127,9 +127,9 @@ public class SpellProjectile extends Projectile {
             DamageSource source = SpellDamage.spell(level, this, owner);
             if (armorPierce > 0.0 && target instanceof LivingEntity living) {
                 float reduced = SpellDamage.damageAfterPartialArmor(living, (float) damage, armorPierce, source);
-                target.hurt(SpellDamage.armorPiercing(level, this, owner), reduced);
+                SpellDamage.deal(target, SpellDamage.armorPiercing(level, this, owner), reduced);
             } else {
-                target.hurt(source, (float) damage);
+                SpellDamage.deal(target, source, (float) damage);
             }
         }
         if (igniteTicks > 0) {

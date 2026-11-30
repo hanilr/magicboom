@@ -1902,7 +1902,7 @@ public final class MagicBoomGameTests {
         Villager villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
         ServerPlayer player = caster(helper);
 
-        villager.hurt(spellHit(helper, player), 2.0F);
+        com.magicboom.spell.effect.SpellDamage.deal(villager, spellHit(helper, player), 2.0F);
 
         expect(helper, data(player).forbiddenPoints() == 1, "the first spell hit on a villager costs 1, got " + data(player).forbiddenPoints());
         leave(player);
@@ -1913,11 +1913,11 @@ public final class MagicBoomGameTests {
         Villager villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
         ServerPlayer player = caster(helper);
 
-        villager.hurt(spellHit(helper, player), 2.0F);
+        com.magicboom.spell.effect.SpellDamage.deal(villager, spellHit(helper, player), 2.0F);
         villager.invulnerableTime = 0;
-        villager.hurt(spellHit(helper, player), 2.0F);
+        com.magicboom.spell.effect.SpellDamage.deal(villager, spellHit(helper, player), 2.0F);
         villager.invulnerableTime = 0;
-        villager.hurt(spellHit(helper, player), 100.0F);
+        com.magicboom.spell.effect.SpellDamage.deal(villager, spellHit(helper, player), 100.0F);
 
         expect(helper, villager.isDeadOrDying(), "the villager should die");
         expect(helper, data(player).forbiddenPoints() == 2, "first hit + kill = 2, got " + data(player).forbiddenPoints());
@@ -1930,7 +1930,7 @@ public final class MagicBoomGameTests {
         Villager villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
         ServerPlayer player = caster(helper);
 
-        villager.hurt(spellHit(helper, player), 2.0F);
+        com.magicboom.spell.effect.SpellDamage.deal(villager, spellHit(helper, player), 2.0F);
         villager.invulnerableTime = 0;
         villager.hurt(helper.getLevel().damageSources().playerAttack(player), 100.0F);
 
@@ -2006,6 +2006,34 @@ public final class MagicBoomGameTests {
         command(player, "magicboom forbidden @s set 6");
 
         expect(helper, data(player).forbiddenPoints() == 6, "the command should set 6 points, got " + data(player).forbiddenPoints());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void invulnerableVillagerCostsNothing(GameTestHelper helper) {
+        // A server's shop villager that cannot be hurt is not harmed, so it costs no points.
+        Villager villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
+        villager.setInvulnerable(true);
+        ServerPlayer player = caster(helper);
+
+        com.magicboom.spell.effect.SpellDamage.deal(villager, spellHit(helper, player), 2.0F);
+
+        expect(helper, data(player).forbiddenPoints() == 0, "an unharmed villager costs nothing, got " + data(player).forbiddenPoints());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void dawnCheckSurvivesTimeGoingBack(GameTestHelper helper) {
+        // /time set day after day 50 goes back to day 0; the checks must carry on from there.
+        ServerPlayer player = caster(helper);
+        com.magicboom.progression.ForbiddenPoints.set(player, 4);
+        List<Integer> tiers = new java.util.ArrayList<>();
+        com.magicboom.progression.ForbiddenPoints.checkDawn(player, 50, (who, tier) -> tiers.add(tier));
+
+        com.magicboom.progression.ForbiddenPoints.checkDawn(player, 3, (who, tier) -> tiers.add(tier));
+        com.magicboom.progression.ForbiddenPoints.checkDawn(player, 4, (who, tier) -> tiers.add(tier));
+
+        expect(helper, tiers.equals(List.of(2, 2)), "day 50 and day 4 should fight, the jump back should not, got " + tiers);
         leave(player);
         helper.succeed();
     }
