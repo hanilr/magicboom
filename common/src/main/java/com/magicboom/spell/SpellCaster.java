@@ -114,8 +114,8 @@ public final class SpellCaster {
         if (result == CastResult.SUCCESS) {
             Spell cast = spell.orElseThrow();
             result = cast(player, cast, now, book.orElseThrow().power(entry.orElseThrow().castLevel()));
-            if (result == CastResult.SUCCESS && cast.cooldownTicks() > 0) {
-                player.getCooldowns().addCooldown(stack.getItem(), cast.cooldownTicks());
+            if (result == CastResult.SUCCESS) {
+                SpellBookItem.showSelectedCooldown(player, stack);
             }
         }
 

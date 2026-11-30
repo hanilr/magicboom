@@ -97,8 +97,9 @@ public record SpellBook(ResourceLocation id, int tier, double minPower, double m
     }
 
     /**
-     * Problems with entries whose spell is loaded but can never be in a book: forbidden spells
-     * ({@code docs/design.md} section 3) and spells without the book casting path.
+     * Problems that make the whole book invalid: a forbidden spell written in it
+     * ({@code docs/design.md} section 3). A spell that only lacks the book casting path is not a
+     * problem here; {@link #visibleEntries} hides that one entry and the rest of the book stays.
      */
     public List<String> invalidEntries(SpellRegistry registry) {
         List<String> problems = new ArrayList<>();
@@ -106,10 +107,19 @@ public record SpellBook(ResourceLocation id, int tier, double minPower, double m
             Optional<Spell> spell = registry.get(entry.spell());
             if (spell.isPresent() && spell.get().forbidden()) {
                 problems.add("forbidden spell " + entry.spell() + " cannot be in a book");
-            } else if (spell.isPresent() && !spell.get().castableFrom(SpellSource.BOOK)) {
-                problems.add("spell " + entry.spell() + " cannot be cast from a book");
             }
         }
         return problems;
+    }
+
+    /**
+     * Entries hidden because their loaded spell cannot be cast from a book, for a load-time
+     * warning.
+     */
+    public List<ResourceLocation> nonBookEntries(SpellRegistry registry) {
+        return entries.stream()
+                .map(BookEntry::spell)
+                .filter(id -> registry.get(id).filter(spell -> !spell.castableFrom(SpellSource.BOOK)).isPresent())
+                .toList();
     }
 }

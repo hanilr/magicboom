@@ -3,6 +3,7 @@ package com.magicboom.item;
 import com.magicboom.book.BookEntry;
 import com.magicboom.book.SpellBook;
 import com.magicboom.book.SpellBookRegistry;
+import com.magicboom.data.PlayerDataStore;
 import com.magicboom.spell.SpellCaster;
 import com.magicboom.spell.SpellRegistry;
 import net.minecraft.resources.ResourceLocation;
@@ -97,6 +98,29 @@ public class SpellBookItem extends Item {
             return false;
         }
         stack.set(ModDataComponents.SELECTED_SPELL.get(), spell);
+        showSelectedCooldown(player, stack);
         return true;
+    }
+
+    /**
+     * Makes the vanilla cooldown overlay on the book show the selected spell's cooldown
+     * ({@code docs/systems.md} section 3). Vanilla also refuses to use an item while it is on
+     * cooldown, so the overlay is cleared as soon as a ready spell is selected; otherwise one spell's
+     * cooldown would lock every spell in the book.
+     */
+    public static void showSelectedCooldown(ServerPlayer player, ItemStack stack) {
+        if (!(stack.getItem() instanceof SpellBookItem item)) {
+            return;
+        }
+        long now = player.server.overworld().getGameTime();
+        long remaining = item.book()
+                .flatMap(book -> selectedEntry(stack, book, SpellRegistry.INSTANCE))
+                .map(entry -> PlayerDataStore.get(player.serverLevel(), player.getUUID()).cooldownEnd(entry.spell()) - now)
+                .orElse(0L);
+        if (remaining > 0) {
+            player.getCooldowns().addCooldown(item, (int) Math.min(Integer.MAX_VALUE, remaining));
+        } else {
+            player.getCooldowns().removeCooldown(item);
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.magicboom;
 
+import com.magicboom.client.BookInput;
 import com.magicboom.client.BookScreen;
 import com.magicboom.client.CastKeys;
 import com.magicboom.client.ClientBookData;
@@ -30,7 +31,9 @@ public final class MagicBoomClient {
         ClientParticles.init();
         CastKeys.init();
         ManaHud.init();
-        // Sneak + right-click with a spell book opens its selection screen.
+        // Sneak + right-click with a spell book opens its selection screen, from the raw click
+        // (works while the book is on cooldown) and from item use (a keyboard-bound use key).
+        BookInput.init();
         SpellBookItem.screenOpener = (hand, stack) -> Minecraft.getInstance().setScreen(new BookScreen(hand, stack.getHoverName()));
         // A new connection starts with a hidden, empty bar until the server sends mana.
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {

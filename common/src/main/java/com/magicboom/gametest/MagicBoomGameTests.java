@@ -653,4 +653,37 @@ public final class MagicBoomGameTests {
         }
         helper.succeed();
     }
+
+    public static void switchingSpellClearsTheBookCooldown(GameTestHelper helper) {
+        // The vanilla overlay follows the selected spell: after mend, picking bolt frees the book.
+        ServerPlayer player = caster(helper);
+        ItemStack book = holdBook(player, "iron");
+        SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("mend"));
+        player.setHealth(10.0F);
+        SpellCaster.castBook(player, InteractionHand.MAIN_HAND);
+        expect(helper, player.getCooldowns().isOnCooldown(book.getItem()), "mend should put the book on cooldown");
+
+        SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("bolt"));
+
+        expect(helper, !player.getCooldowns().isOnCooldown(book.getItem()), "bolt is ready, so the book must be usable");
+        CastResult result = SpellCaster.castBook(player, InteractionHand.MAIN_HAND);
+        expect(helper, result == CastResult.SUCCESS, "bolt should cast, got " + result);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void selectingACoolingSpellShowsItsCooldown(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        ItemStack book = holdBook(player, "iron");
+        SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("mend"));
+        player.setHealth(10.0F);
+        SpellCaster.castBook(player, InteractionHand.MAIN_HAND);
+        SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("bolt"));
+
+        SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("mend"));
+
+        expect(helper, player.getCooldowns().isOnCooldown(book.getItem()), "back on mend, the book shows its cooldown again");
+        leave(player);
+        helper.succeed();
+    }
 }

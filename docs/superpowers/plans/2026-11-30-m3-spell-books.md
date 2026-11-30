@@ -37,13 +37,16 @@ no balance numbers in Java, logic in `common/`, server authoritative, commit tra
    one) the first visible entry is used.
 3. `SelectBookSpellPayload(hand, spellId)` replaces the doc's `(slot, spellIndex)`: the screen is
    opened from a hand, and an id survives a datapack reload that reorders entries.
-4. Book casts share the spell's cooldown with verbal casting and also set the vanilla item cooldown
-   on the book item.
+4. Book casts share the spell's cooldown with verbal casting. The vanilla item cooldown on the book
+   always shows the selected spell's remaining cooldown (cleared when a ready spell is selected),
+   and sneak + right-click opens the screen from the raw click, so a cooling spell never locks the
+   book (changed after the final review).
 5. Sync: `BookDataSyncPayload` (visible entries with display name, mana cost, cooldown, cast level,
    multiplier) on join and after every datapack reload (detected by a reload counter checked each
    server tick, so no loader-specific reload event is needed); `LearnedSpellsSyncPayload` on join and
    whenever learned spells change.
-6. A book entry whose spell exists but is not castable from books is rejected at load time.
+6. A forbidden spell in a book rejects the whole book at load time; a spell that only lacks the
+   book casting path is hidden with a warning (changed after the final review).
 7. New `CastResult.UNAVAILABLE` for a selected spell that is no longer loaded.
 
 ## Review Focus

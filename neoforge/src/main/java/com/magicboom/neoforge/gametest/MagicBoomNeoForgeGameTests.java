@@ -193,4 +193,14 @@ public final class MagicBoomNeoForgeGameTests {
     public static void everyBookHasARecipe(GameTestHelper helper) {
         MagicBoomGameTests.everyBookHasARecipe(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void switchingSpellClearsTheBookCooldown(GameTestHelper helper) {
+        MagicBoomGameTests.switchingSpellClearsTheBookCooldown(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void selectingACoolingSpellShowsItsCooldown(GameTestHelper helper) {
+        MagicBoomGameTests.selectingACoolingSpellShowsItsCooldown(helper);
+    }
 }

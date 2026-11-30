@@ -126,6 +126,30 @@ class SpellBookTest {
         assertTrue(parse(IRON_EXAMPLE).getOrThrow().visibleEntries(SpellRegistry.INSTANCE).isEmpty());
     }
 
+    @Test
+    void nonBookSpellOnlyHidesItsEntry() {
+        // A datapack may take the book path away from a spell; the book must still load.
+        JsonObject verbalOnly = SpellTestData.baseJson("mend", "Emenda");
+        verbalOnly.add("allowed_sources", JsonParser.parseString("[\"verbal\"]"));
+        SpellRegistry.INSTANCE.replaceAll(List.of(SpellTestData.parse(verbalOnly).getOrThrow(), SpellTestData.spell("bolt", "Pessulus")));
+        SpellBook iron = parse(IRON_EXAMPLE).getOrThrow();
+
+        assertTrue(iron.invalidEntries(SpellRegistry.INSTANCE).isEmpty(), "only forbidden spells invalidate a book");
+        assertEquals(List.of(MagicBoom.id("bolt")), iron.visibleEntries(SpellRegistry.INSTANCE).stream().map(BookEntry::spell).toList());
+    }
+
+    @Test
+    void forbiddenSpellInvalidatesTheBook() {
+        JsonObject forbidden = SpellTestData.baseJson("mend", "Emenda");
+        forbidden.addProperty("forbidden", true);
+        SpellRegistry.INSTANCE.replaceAll(List.of(SpellTestData.parse(forbidden).getOrThrow()));
+
+        List<String> problems = parse(IRON_EXAMPLE).getOrThrow().invalidEntries(SpellRegistry.INSTANCE);
+
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("forbidden"), problems.get(0));
+    }
+
     // docs/books.md section 1: first, middle, and last entries of every book.
     @ParameterizedTest
     @CsvSource({

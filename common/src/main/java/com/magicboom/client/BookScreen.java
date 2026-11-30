@@ -43,7 +43,10 @@ public final class BookScreen extends Screen {
         this.hand = hand;
     }
 
-    private Optional<BookDataSyncPayload.Book> book() {
+    /**
+     * The spell book in the hand the screen was opened from, if it is still there.
+     */
+    private Optional<SpellBookItem> heldBook() {
         ItemStack stack = Minecraft.getInstance().player == null ? ItemStack.EMPTY : Minecraft.getInstance().player.getItemInHand(hand);
         if (!(stack.getItem() instanceof SpellBookItem item)) {
             return Optional.empty();
@@ -51,7 +54,15 @@ public final class BookScreen extends Screen {
         if (selected == null) {
             selected = stack.get(ModDataComponents.SELECTED_SPELL.get());
         }
-        return ClientBookData.book(item.bookId());
+        return Optional.of(item);
+    }
+
+    /**
+     * What the server said the held book shows. Empty when the book left the hand, or when no data
+     * arrived for it (its JSON failed to load, or the sync is still on its way).
+     */
+    private Optional<BookDataSyncPayload.Book> book() {
+        return heldBook().flatMap(item -> ClientBookData.book(item.bookId()));
     }
 
     private List<BookDataSyncPayload.Entry> entries() {
@@ -79,8 +90,9 @@ public final class BookScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        // The book left the hand (dropped, swapped): nothing left to show.
-        if (book().isEmpty()) {
+        // The book left the hand (dropped, swapped): nothing left to show. A book without data
+        // stays open and shows the empty message below.
+        if (heldBook().isEmpty()) {
             onClose();
             return;
         }

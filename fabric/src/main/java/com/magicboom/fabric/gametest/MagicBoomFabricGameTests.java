@@ -187,4 +187,14 @@ public final class MagicBoomFabricGameTests {
     public void everyBookHasARecipe(GameTestHelper helper) {
         MagicBoomGameTests.everyBookHasARecipe(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void switchingSpellClearsTheBookCooldown(GameTestHelper helper) {
+        MagicBoomGameTests.switchingSpellClearsTheBookCooldown(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void selectingACoolingSpellShowsItsCooldown(GameTestHelper helper) {
+        MagicBoomGameTests.selectingACoolingSpellShowsItsCooldown(helper);
+    }
 }

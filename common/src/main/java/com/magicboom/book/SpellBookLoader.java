@@ -50,6 +50,11 @@ public final class SpellBookLoader extends SimpleJsonResourceReloadListener {
                             return problems.isEmpty();
                         })
                         .ifPresent(book -> {
+                            List<ResourceLocation> hidden = book.nonBookEntries(SpellRegistry.INSTANCE);
+                            if (!hidden.isEmpty()) {
+                                LOGGER.warn("Spell book {} lists spells that cannot be cast from a book; they are hidden: {}",
+                                        book.id(), hidden);
+                            }
                             if (loaded.put(book.id(), book) != null) {
                                 LOGGER.warn("Duplicate spell book id {}; the last definition wins.", book.id());
                             }
