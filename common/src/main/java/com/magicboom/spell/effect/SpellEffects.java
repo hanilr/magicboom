@@ -29,6 +29,11 @@ public final class SpellEffects {
         effects.put(MagicBoom.id("cone_fire"), new ConeEffect.Fire());
         effects.put(MagicBoom.id("armor_piercing_strike"), new ArmorPiercingStrikeEffect());
         effects.put(MagicBoom.id("lightning_strike"), new LightningStrikeEffect());
+        effects.put(MagicBoom.id("target_status"), new StatusEffects.OnTarget());
+        effects.put(MagicBoom.id("levitate"), new StatusEffects.Levitate());
+        effects.put(MagicBoom.id("area_status"), new StatusEffects.InArea());
+        effects.put(MagicBoom.id("self_status"), new StatusEffects.OnSelf());
+        effects.put(MagicBoom.id("cleanse"), new StatusEffects.Cleanse());
         return Map.copyOf(effects);
     }
 

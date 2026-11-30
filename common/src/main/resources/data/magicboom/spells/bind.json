@@ -1,0 +1,29 @@
+{
+  "id": "magicboom:bind",
+  "display_name": "Vincire",
+  "effect": "magicboom:target_status",
+  "school": "umbra",
+  "tags": ["attack", "control"],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "target",
+  "mana_cost": 4,
+  "cooldown_ticks": 160,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 16.0,
+  "duration_ticks": 40,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [
+    {
+      "id": "minecraft:slowness",
+      "duration_ticks": 40,
+      "amplifier": 9
+    }
+  ],
+  "sound": "arcane_cast",
+  "particle": "magicboom:arcane",
+  "allowed_sources": ["verbal", "book", "wand"]
+}

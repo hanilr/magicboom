@@ -35,6 +35,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -835,6 +840,99 @@ public final class MagicBoomGameTests {
 
         expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
         expect(helper, ManaService.get(player).current() == 10.0, "a miss must not cost mana");
+        leave(player);
+        helper.succeed();
+    }
+
+    static boolean hasEffect(LivingEntity entity, Holder<MobEffect> effect, int amplifier) {
+        MobEffectInstance instance = entity.getEffect(effect);
+        return instance != null && instance.getAmplifier() == amplifier;
+    }
+
+    public static void bindRootsTheTarget(GameTestHelper helper) {
+        Husk husk = standingHusk(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper, "bind");
+
+        CastResult result = SpellCaster.castVerbal(player, "Vincire");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, hasEffect(husk, MobEffects.MOVEMENT_SLOWDOWN, 9), "the target should be rooted (slowness 9)");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void levitateLiftsTheTarget(GameTestHelper helper) {
+        Husk husk = standingHusk(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper, "levitate");
+
+        SpellCaster.castVerbal(player, "Subvolo");
+
+        expect(helper, husk.hasEffect(MobEffects.LEVITATION), "the target should levitate");
+        expect(helper, !player.hasEffect(MobEffects.LEVITATION), "the caster stays on the ground");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void levitateLiftsTheCasterWithNothingAhead(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "levitate");
+
+        CastResult result = SpellCaster.castVerbal(player, "Subvolo");
+
+        expect(helper, result == CastResult.SUCCESS, "with nothing in reach the caster rises, got " + result);
+        expect(helper, player.hasEffect(MobEffects.LEVITATION), "the caster should levitate");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void revealMakesNearbyMobsGlow(GameTestHelper helper) {
+        Husk near = standingHusk(helper, 6.5F, 6.5F);
+        // Outside the test area, 19 blocks away: beyond the 16-block radius.
+        Husk far = standingHusk(helper, 20.5F, 6.5F);
+        ServerPlayer player = caster(helper, "reveal");
+
+        CastResult result = SpellCaster.castVerbal(player, "Ostendo");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, near.hasEffect(MobEffects.GLOWING), "a mob 5 blocks away should glow");
+        expect(helper, !far.hasEffect(MobEffects.GLOWING), "a mob 19 blocks away is out of range");
+        expect(helper, !player.hasEffect(MobEffects.GLOWING), "the caster does not glow");
+        far.discard();
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void veilMakesTheCasterInvisible(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "veil");
+
+        CastResult result = SpellCaster.castVerbal(player, "Velum");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, player.hasEffect(MobEffects.INVISIBILITY), "the caster should be invisible");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void cleanseRemovesOnlyHarmfulEffects(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "cleanse");
+        player.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
+
+        CastResult result = SpellCaster.castVerbal(player, "Purga");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, !player.hasEffect(MobEffects.POISON), "poison should be gone");
+        expect(helper, player.hasEffect(MobEffects.REGENERATION), "regeneration is not harmful and stays");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void cleanseWithNothingToRemoveCostsNothing(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "cleanse");
+
+        CastResult result = SpellCaster.castVerbal(player, "Purga");
+
+        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
+        expect(helper, ManaService.get(player).current() == 10.0, "nothing to cleanse must not cost mana");
         leave(player);
         helper.succeed();
     }

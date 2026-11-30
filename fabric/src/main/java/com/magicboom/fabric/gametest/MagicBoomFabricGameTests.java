@@ -237,4 +237,39 @@ public final class MagicBoomFabricGameTests {
     public void thunderNeedsATarget(GameTestHelper helper) {
         MagicBoomGameTests.thunderNeedsATarget(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void bindRootsTheTarget(GameTestHelper helper) {
+        MagicBoomGameTests.bindRootsTheTarget(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void levitateLiftsTheTarget(GameTestHelper helper) {
+        MagicBoomGameTests.levitateLiftsTheTarget(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void levitateLiftsTheCasterWithNothingAhead(GameTestHelper helper) {
+        MagicBoomGameTests.levitateLiftsTheCasterWithNothingAhead(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void revealMakesNearbyMobsGlow(GameTestHelper helper) {
+        MagicBoomGameTests.revealMakesNearbyMobsGlow(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void veilMakesTheCasterInvisible(GameTestHelper helper) {
+        MagicBoomGameTests.veilMakesTheCasterInvisible(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void cleanseRemovesOnlyHarmfulEffects(GameTestHelper helper) {
+        MagicBoomGameTests.cleanseRemovesOnlyHarmfulEffects(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void cleanseWithNothingToRemoveCostsNothing(GameTestHelper helper) {
+        MagicBoomGameTests.cleanseWithNothingToRemoveCostsNothing(helper);
+    }
 }

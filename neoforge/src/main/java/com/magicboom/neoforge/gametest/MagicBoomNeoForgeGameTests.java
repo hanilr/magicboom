@@ -243,4 +243,39 @@ public final class MagicBoomNeoForgeGameTests {
     public static void thunderNeedsATarget(GameTestHelper helper) {
         MagicBoomGameTests.thunderNeedsATarget(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void bindRootsTheTarget(GameTestHelper helper) {
+        MagicBoomGameTests.bindRootsTheTarget(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void levitateLiftsTheTarget(GameTestHelper helper) {
+        MagicBoomGameTests.levitateLiftsTheTarget(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void levitateLiftsTheCasterWithNothingAhead(GameTestHelper helper) {
+        MagicBoomGameTests.levitateLiftsTheCasterWithNothingAhead(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void revealMakesNearbyMobsGlow(GameTestHelper helper) {
+        MagicBoomGameTests.revealMakesNearbyMobsGlow(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void veilMakesTheCasterInvisible(GameTestHelper helper) {
+        MagicBoomGameTests.veilMakesTheCasterInvisible(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void cleanseRemovesOnlyHarmfulEffects(GameTestHelper helper) {
+        MagicBoomGameTests.cleanseRemovesOnlyHarmfulEffects(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void cleanseWithNothingToRemoveCostsNothing(GameTestHelper helper) {
+        MagicBoomGameTests.cleanseWithNothingToRemoveCostsNothing(helper);
+    }
 }

@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.magicboom.MagicBoom;
 import com.magicboom.spell.effect.SpellEffects;
+import com.magicboom.spell.effect.StatusEffects;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -71,7 +72,7 @@ public final class SpellDataLoader extends SimpleJsonResourceReloadListener {
 
     /**
      * Lists the ids a spell names that do not exist in this game: its effect, its palette sound,
-     * and its particle. The codec cannot check these, because they depend on registered content.
+     * its status effects, and its particle. The codec cannot check these, because they depend on registered content.
      */
     private static List<String> missingReferences(Spell spell) {
         List<String> missing = new ArrayList<>();
@@ -81,6 +82,9 @@ public final class SpellDataLoader extends SimpleJsonResourceReloadListener {
         if (SpellSounds.resolve(spell.sound()).isEmpty()) {
             missing.add("unknown sound palette key " + spell.sound());
         }
+        spell.statusEffects().stream()
+                .filter(effect -> !StatusEffects.exists(effect))
+                .forEach(effect -> missing.add("unknown status effect " + effect.id()));
         spell.particle().ifPresent(id -> {
             if (!(BuiltInRegistries.PARTICLE_TYPE.get(id) instanceof SimpleParticleType)) {
                 missing.add("unknown or non-simple particle " + id);
