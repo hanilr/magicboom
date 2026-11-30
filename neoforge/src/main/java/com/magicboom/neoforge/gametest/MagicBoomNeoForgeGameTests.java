@@ -511,4 +511,19 @@ public final class MagicBoomNeoForgeGameTests {
     public static void wandTablesHaveRecipes(GameTestHelper helper) {
         MagicBoomGameTests.wandTablesHaveRecipes(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void repairRestoresAndConsumesPlanks(GameTestHelper helper) {
+        MagicBoomGameTests.repairRestoresAndConsumesPlanks(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void repairKeepsTheSelection(GameTestHelper helper) {
+        MagicBoomGameTests.repairKeepsTheSelection(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void fullWandIsNotRepaired(GameTestHelper helper) {
+        MagicBoomGameTests.fullWandIsNotRepaired(helper);
+    }
 }

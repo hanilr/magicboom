@@ -28,6 +28,8 @@ public final class ModBlocks {
     // Wood like the vanilla crafting table: same hardness, sound, and axe as the right tool.
     public static final RegistrySupplier<Block> WAND_CRAFTING_TABLE = BLOCKS.register("wand_crafting_table",
             () -> new WandCraftingTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE)));
+    public static final RegistrySupplier<Block> WAND_REPAIR_TABLE = BLOCKS.register("wand_repair_table",
+            () -> new WandRepairTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE)));
 
     private ModBlocks() {
     }

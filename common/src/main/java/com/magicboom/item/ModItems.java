@@ -37,6 +37,8 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> WAND_CRAFTING_TABLE = ITEMS.register("wand_crafting_table",
             () -> new BlockItem(ModBlocks.WAND_CRAFTING_TABLE.get(), new Item.Properties()));
+    public static final RegistrySupplier<Item> WAND_REPAIR_TABLE = ITEMS.register("wand_repair_table",
+            () -> new BlockItem(ModBlocks.WAND_REPAIR_TABLE.get(), new Item.Properties()));
 
     /**
      * All 112 wands, one per size, texture, and color ({@code docs/registry.md}).
@@ -73,5 +75,6 @@ public final class ModItems {
         // Wands are weapons first, so they sit in the Combat tab.
         WANDS.forEach(wand -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, wand));
         CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, WAND_CRAFTING_TABLE);
+        CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, WAND_REPAIR_TABLE);
     }
 }

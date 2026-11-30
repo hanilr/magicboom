@@ -490,4 +490,19 @@ public final class MagicBoomFabricGameTests {
     public void wandTablesHaveRecipes(GameTestHelper helper) {
         MagicBoomGameTests.wandTablesHaveRecipes(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void repairRestoresAndConsumesPlanks(GameTestHelper helper) {
+        MagicBoomGameTests.repairRestoresAndConsumesPlanks(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void repairKeepsTheSelection(GameTestHelper helper) {
+        MagicBoomGameTests.repairKeepsTheSelection(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void fullWandIsNotRepaired(GameTestHelper helper) {
+        MagicBoomGameTests.fullWandIsNotRepaired(helper);
+    }
 }

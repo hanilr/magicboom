@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "magicboom:wand_crafting_table"
+    "magicboom:wand_crafting_table",
+    "magicboom:wand_repair_table"
   ]
 }

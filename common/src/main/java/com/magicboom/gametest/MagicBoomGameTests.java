@@ -1634,13 +1634,75 @@ public final class MagicBoomGameTests {
     }
 
     public static void wandTablesHaveRecipes(GameTestHelper helper) {
-        for (String table : List.of("wand_crafting_table")) {
+        for (String table : List.of("wand_crafting_table", "wand_repair_table")) {
             ResourceLocation id = MagicBoom.id(table);
             RecipeHolder<?> holder = helper.getLevel().getRecipeManager().byKey(id).orElse(null);
             expect(helper, holder != null, "missing recipe " + id);
             ItemStack result = holder.value().getResultItem(helper.getLevel().registryAccess());
             expect(helper, BuiltInRegistries.ITEM.getKey(result.getItem()).equals(id), id + " makes " + result);
         }
+        helper.succeed();
+    }
+
+    // ---- Wand repair table ----
+
+    static com.magicboom.menu.WandRepairMenu repairMenu(GameTestHelper helper, ServerPlayer player) {
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 8));
+        helper.getLevel().setBlockAndUpdate(pos, com.magicboom.block.ModBlocks.WAND_REPAIR_TABLE.get().defaultBlockState());
+        return new com.magicboom.menu.WandRepairMenu(0, player.getInventory(),
+                net.minecraft.world.inventory.ContainerLevelAccess.create(helper.getLevel(), pos));
+    }
+
+    static ItemStack wornWand(int durability, int selected) {
+        ItemStack stack = wand("wand_medium_branchy_purple");
+        stack.set(ModDataComponents.WAND.get(), new com.magicboom.wand.WandState(durability, 3, 1, 5, selected));
+        return stack;
+    }
+
+    public static void repairRestoresAndConsumesPlanks(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.menu.WandRepairMenu menu = repairMenu(helper, player);
+        menu.getSlot(0).set(wornWand(0, 0));
+        menu.getSlot(1).set(new ItemStack(Items.SPRUCE_PLANKS, 5));
+
+        ItemStack shown = menu.getSlot(com.magicboom.menu.WandRepairMenu.RESULT_SLOT).getItem();
+        com.magicboom.wand.WandState state = shown.get(ModDataComponents.WAND.get());
+        expect(helper, state != null && state.durability() == 3, "a broken wand with 5 planks should come out full: " + state);
+        menu.clicked(com.magicboom.menu.WandRepairMenu.RESULT_SLOT, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+
+        expect(helper, menu.getCarried().get(ModDataComponents.WAND.get()).durability() == 3, "the repaired wand should be on the cursor");
+        expect(helper, menu.getSlot(0).getItem().isEmpty(), "the worn wand should be used up");
+        expect(helper, menu.getSlot(1).getItem().getCount() == 2, "three planks should be used, left " + menu.getSlot(1).getItem().getCount());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void repairKeepsTheSelection(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.menu.WandRepairMenu menu = repairMenu(helper, player);
+        menu.getSlot(0).set(wornWand(1, 2));
+        menu.getSlot(1).set(new ItemStack(Items.OAK_PLANKS, 1));
+
+        ItemStack shown = menu.getSlot(com.magicboom.menu.WandRepairMenu.RESULT_SLOT).getItem();
+        expect(helper, shown.is(BuiltInRegistries.ITEM.get(MagicBoom.id("wand_medium_branchy_purple"))), "the wand keeps its kind: " + shown);
+        expect(helper, shown.get(ModDataComponents.WAND.get()).equals(new com.magicboom.wand.WandState(2, 3, 1, 5, 2)),
+                "only durability changes: " + shown.get(ModDataComponents.WAND.get()));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void fullWandIsNotRepaired(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.menu.WandRepairMenu menu = repairMenu(helper, player);
+        menu.getSlot(0).set(wand("wand_mini_thin_red"));
+        menu.getSlot(1).set(new ItemStack(Items.OAK_PLANKS, 3));
+
+        expect(helper, menu.getSlot(com.magicboom.menu.WandRepairMenu.RESULT_SLOT).getItem().isEmpty(), "a full wand needs no repair");
+        menu.removed(player);
+        expect(helper, player.getInventory().countItem(Items.OAK_PLANKS) == 3, "the planks should come back on close");
+        expect(helper, player.getInventory().countItem(BuiltInRegistries.ITEM.get(MagicBoom.id("wand_mini_thin_red"))) == 1,
+                "the wand should come back on close");
+        leave(player);
         helper.succeed();
     }
 

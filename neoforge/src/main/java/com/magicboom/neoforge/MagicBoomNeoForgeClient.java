@@ -1,6 +1,7 @@
 package com.magicboom.neoforge;
 
 import com.magicboom.client.WandCraftingScreen;
+import com.magicboom.client.WandRepairScreen;
 import com.magicboom.menu.ModMenus;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -15,7 +16,9 @@ final class MagicBoomNeoForgeClient {
     }
 
     static void init(IEventBus modEventBus) {
-        modEventBus.addListener((RegisterMenuScreensEvent event) ->
-                event.register(ModMenus.WAND_CRAFTING.get(), WandCraftingScreen::new));
+        modEventBus.addListener((RegisterMenuScreensEvent event) -> {
+            event.register(ModMenus.WAND_CRAFTING.get(), WandCraftingScreen::new);
+            event.register(ModMenus.WAND_REPAIR.get(), WandRepairScreen::new);
+        });
     }
 }

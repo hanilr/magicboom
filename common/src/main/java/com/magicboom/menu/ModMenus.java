@@ -15,6 +15,8 @@ public final class ModMenus {
 
     public static final RegistrySupplier<MenuType<WandCraftingMenu>> WAND_CRAFTING =
             MENUS.register("wand_crafting_table", () -> MenuRegistry.of(WandCraftingMenu::new));
+    public static final RegistrySupplier<MenuType<WandRepairMenu>> WAND_REPAIR =
+            MENUS.register("wand_repair_table", () -> MenuRegistry.of(WandRepairMenu::new));
 
     private ModMenus() {
     }

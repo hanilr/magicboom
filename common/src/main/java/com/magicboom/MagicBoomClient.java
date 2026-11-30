@@ -10,6 +10,7 @@ import com.magicboom.client.ClientNetwork;
 import com.magicboom.client.ClientWandData;
 import com.magicboom.client.WandCraftingScreen;
 import com.magicboom.client.WandRadialScreen;
+import com.magicboom.client.WandRepairScreen;
 import com.magicboom.menu.ModMenus;
 import dev.architectury.platform.Platform;
 import dev.architectury.registry.menu.MenuRegistry;
@@ -75,5 +76,6 @@ public final class MagicBoomClient {
      */
     public static void registerMenuScreens() {
         MenuRegistry.registerScreenFactory(ModMenus.WAND_CRAFTING.get(), WandCraftingScreen::new);
+        MenuRegistry.registerScreenFactory(ModMenus.WAND_REPAIR.get(), WandRepairScreen::new);
     }
 }
