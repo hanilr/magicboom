@@ -23,6 +23,7 @@
   "commands.magicboom.xp.success": "Gave %1$s wizard XP to %2$s player(s).",
   "commands.magicboom.variant_spell": "%1$s is a wand variant; it is learned with its parent spell.",
   "message.magicboom.level_up": "Your magic grows: you are now a level %1$s wizard.",
+  "commands.magicboom.forbidden.success": "Set the forbidden points of %1$s player(s) to %2$s.",
   "commands.magicboom.reset.success": "Reset the Magic Boom data of %1$s player(s).",
   "commands.magicboom.reload.success": "Reloaded the Magic Boom config and spells.",
   "commands.magicboom.reload.failed": "The reload failed; see the server log.",

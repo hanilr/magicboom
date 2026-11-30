@@ -600,4 +600,19 @@ public final class MagicBoomFabricGameTests {
     public void forbiddenSpellAddsItsPoints(GameTestHelper helper) {
         MagicBoomGameTests.forbiddenSpellAddsItsPoints(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void dawnCheckRunsOncePerDay(GameTestHelper helper) {
+        MagicBoomGameTests.dawnCheckRunsOncePerDay(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void dawnCheckSkipsZeroPoints(GameTestHelper helper) {
+        MagicBoomGameTests.dawnCheckSkipsZeroPoints(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void forbiddenCommandSetsPoints(GameTestHelper helper) {
+        MagicBoomGameTests.forbiddenCommandSetsPoints(helper);
+    }
 }

@@ -3,6 +3,7 @@ package com.magicboom.command;
 import com.magicboom.book.BookSync;
 import com.magicboom.learning.Learning;
 import com.magicboom.learning.LearningSource;
+import com.magicboom.progression.ForbiddenPoints;
 import com.magicboom.progression.WizardXp;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.magicboom.config.ServerConfigLoader;
@@ -34,8 +35,8 @@ import java.util.List;
 
 /**
  * {@code /magicboom}: operator commands from {@code docs/tech.md} section 6 that have a system
- * behind them. {@code level} and {@code xp} came with wizard levels; {@code forbidden} and
- * {@code quest} arrive with their systems.
+ * behind them. {@code level} and {@code xp} came with wizard levels and {@code forbidden} with
+ * forbidden points; {@code quest} arrives with its system.
  */
 public final class MagicBoomCommand {
     /**
@@ -79,6 +80,9 @@ public final class MagicBoomCommand {
                 .then(Commands.literal("xp").then(Commands.argument("players", EntityArgument.players())
                         .then(Commands.literal("add").then(Commands.argument("amount", IntegerArgumentType.integer(1))
                                 .executes(MagicBoomCommand::addXp)))))
+                .then(Commands.literal("forbidden").then(Commands.argument("players", EntityArgument.players())
+                        .then(Commands.literal("set").then(Commands.argument("points", IntegerArgumentType.integer(0))
+                                .executes(MagicBoomCommand::setForbidden)))))
                 .then(Commands.literal("reset").then(Commands.argument("players", EntityArgument.players())
                         .executes(MagicBoomCommand::reset)))
                 .then(Commands.literal("reload").executes(MagicBoomCommand::reload)));
@@ -170,6 +174,17 @@ public final class MagicBoomCommand {
         }
         context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.xp.success",
                 amount, players.size()), true);
+        return players.size();
+    }
+
+    private static int setForbidden(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
+        int points = IntegerArgumentType.getInteger(context, "points");
+        for (ServerPlayer player : players) {
+            ForbiddenPoints.set(player, points);
+        }
+        context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.forbidden.success",
+                players.size(), points), true);
         return players.size();
     }
 

@@ -621,4 +621,19 @@ public final class MagicBoomNeoForgeGameTests {
     public static void forbiddenSpellAddsItsPoints(GameTestHelper helper) {
         MagicBoomGameTests.forbiddenSpellAddsItsPoints(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void dawnCheckRunsOncePerDay(GameTestHelper helper) {
+        MagicBoomGameTests.dawnCheckRunsOncePerDay(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void dawnCheckSkipsZeroPoints(GameTestHelper helper) {
+        MagicBoomGameTests.dawnCheckSkipsZeroPoints(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void forbiddenCommandSetsPoints(GameTestHelper helper) {
+        MagicBoomGameTests.forbiddenCommandSetsPoints(helper);
+    }
 }

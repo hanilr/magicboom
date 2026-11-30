@@ -1971,6 +1971,45 @@ public final class MagicBoomGameTests {
         helper.succeed();
     }
 
+    // ---- Dawn check ----
+
+    public static void dawnCheckRunsOncePerDay(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.progression.ForbiddenPoints.set(player, 4);
+        List<Integer> tiers = new java.util.ArrayList<>();
+
+        com.magicboom.progression.ForbiddenPoints.checkDawn(player, 100, (who, tier) -> tiers.add(tier));
+        com.magicboom.progression.ForbiddenPoints.checkDawn(player, 100, (who, tier) -> tiers.add(tier));
+        com.magicboom.progression.ForbiddenPoints.checkDawn(player, 101, (who, tier) -> tiers.add(tier));
+
+        expect(helper, tiers.equals(List.of(2, 2)), "4 points fight tier 2 once per day, got " + tiers);
+        expect(helper, data(player).lastForbiddenCheckDay() == 101, "the last check day should be stored");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void dawnCheckSkipsZeroPoints(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        List<Integer> tiers = new java.util.ArrayList<>();
+
+        com.magicboom.progression.ForbiddenPoints.checkDawn(player, 100, (who, tier) -> tiers.add(tier));
+
+        expect(helper, tiers.isEmpty(), "no points, no fight");
+        expect(helper, data(player).lastForbiddenCheckDay() == 100, "the day still counts as checked");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void forbiddenCommandSetsPoints(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+
+        command(player, "magicboom forbidden @s set 6");
+
+        expect(helper, data(player).forbiddenPoints() == 6, "the command should set 6 points, got " + data(player).forbiddenPoints());
+        leave(player);
+        helper.succeed();
+    }
+
     static final List<String> BOLT_VARIANTS =
             List.of("bolt_fire", "bolt_frost", "bolt_venom", "bolt_lightning", "bolt_light", "bolt_shadow", "bolt_arcane");
 
