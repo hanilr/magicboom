@@ -49,6 +49,17 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - The menu screens for NeoForge are listed twice (`MagicBoomClient.registerMenuScreens` for
   Fabric, `MagicBoomNeoForgeClient` for NeoForge); a new table must be added to both.
 - Table screens are flat placeholder fills, with no GUI texture yet.
+- `/magicboom learn` accepts a variant id (stored, but checks read `bolt`), and `learn all` also
+  teaches the seven variants. Fix: map to the parent or refuse variants.
+- A `magicboom:wand` component missing `durability` or `max_durability` fails to load. Fix:
+  optional fields with defaults.
+- A spell projectile's fire and status effects land even when the hit itself is blocked (shield,
+  creative). Fix: apply them only when `hurt` returns true.
+- The `disarm` pickup delay (40 ticks) is a Java constant.
+- A wand from `/give` or the creative menu shows no durability line until its first failure.
+- `wand_durability` only sets new wands; repair caps at the wand's own maximum, so lowering the
+  config does not cap older wands.
+- Disabled spells and missing part data count as failed casts and wear the wand.
 
 ## Book spells
 
