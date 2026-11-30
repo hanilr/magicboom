@@ -7,6 +7,10 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Open work
 
+- **Planned (owner request, 2026-11-30): eight magic trees for wands.** Eight new trees whose
+  wood is the wand material: the crafting table's size and texture inputs (mini, small, medium,
+  large, thin, thick, branchy, smooth) come from them instead of vanilla items, and the repair table
+  takes their planks. Needs its own plan (blocks, saplings, world generation, recipes, part data).
 - **NeoForge manual playtest of books and the ten book spells.** Both are covered by GameTests on
   NeoForge, and the owner played them on Fabric, but the book screen and the new spells have not
   been tried by hand on NeoForge yet.
