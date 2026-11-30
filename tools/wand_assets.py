@@ -1,8 +1,10 @@
-"""Writes the placeholder wand art and the 112 wand item models (docs/roadmap.md section 3).
+"""Writes the placeholder wand art, the 112 wand item models, and the wand table block textures
+(docs/roadmap.md section 3).
 
 Each wand model has two layers: a stick whose length shows the size and whose look shows the
 texture (16 PNGs, one per size and texture), and a white tip that the client tints with the wand's
-color (4 PNGs, one per size). Standard library only.
+color (4 PNGs, one per size). Each table is a wooden tile with a border and a center rune, in the
+Arcanum color for crafting and the neutral color for repair. Standard library only.
 
     python tools/wand_assets.py          write every file
     python tools/wand_assets.py --check  fail if any file is missing
@@ -15,6 +17,7 @@ import zlib
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'common', 'src', 'main', 'resources', 'assets', 'magicboom')
 TEXTURES = os.path.join(ROOT, 'textures', 'item')
+BLOCK_TEXTURES = os.path.join(ROOT, 'textures', 'block')
 MODELS = os.path.join(ROOT, 'models', 'item')
 
 SIZES = {'mini': 7, 'small': 9, 'medium': 11, 'large': 13}  # stick length in pixels
@@ -29,6 +32,10 @@ TWIG = (0x5C, 0x8A, 0x3A, 255)
 SMOOTH = (0xD2, 0xB4, 0x8C, 255)
 SMOOTH_SHINE = (0xF0, 0xDE, 0xB4, 255)
 TIP = (0xF5, 0xF5, 0xF5, 255)
+
+PLANK = (0xA2, 0x82, 0x4E, 255)
+PLANK_DARK = (0x7A, 0x60, 0x38, 255)
+TABLES = {'wand_crafting_table': (0x7B, 0x3F, 0xA0, 255), 'wand_repair_table': (0x8A, 0x8A, 0x8A, 255)}
 
 
 def png(path, pixels):
@@ -71,6 +78,24 @@ def tip(length):
     return {(x, y): TIP, (min(x + 1, 15), y): TIP, (x, max(y - 1, 0)): TIP, (min(x + 1, 15), max(y - 1, 0)): TIP}
 
 
+def table_face(rune, top):
+    """A plank tile with a dark border; the top carries a diamond rune, the side a stripe."""
+    pixels = {}
+    for x in range(16):
+        for y in range(16):
+            edge = x in (0, 15) or y in (0, 15)
+            pixels[(x, y)] = PLANK_DARK if edge or (not top and y in (5, 10)) else PLANK
+    if top:
+        for x in range(16):
+            for y in range(16):
+                if abs(x - 7.5) + abs(y - 7.5) in (4.0, 5.0):
+                    pixels[(x, y)] = rune
+    else:
+        for x in range(3, 13):
+            pixels[(x, 2)] = rune
+    return pixels
+
+
 def files():
     """Every generated file and the function that writes it."""
     out = {}
@@ -88,6 +113,9 @@ def files():
                     },
                 }
                 out[os.path.join(MODELS, f'wand_{size}_{wood}_{color}.json')] = lambda p, m=model: write_json(p, m)
+    for table, rune in TABLES.items():
+        out[os.path.join(BLOCK_TEXTURES, f'{table}_top.png')] = lambda p, r=rune: png(p, table_face(r, True))
+        out[os.path.join(BLOCK_TEXTURES, f'{table}_side.png')] = lambda p, r=rune: png(p, table_face(r, False))
     return out
 
 

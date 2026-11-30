@@ -1558,6 +1558,92 @@ public final class MagicBoomGameTests {
         helper.succeed();
     }
 
+    // ---- Wand crafting table ----
+
+    static com.magicboom.menu.WandCraftingMenu craftingMenu(GameTestHelper helper, ServerPlayer player) {
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 6));
+        helper.getLevel().setBlockAndUpdate(pos, com.magicboom.block.ModBlocks.WAND_CRAFTING_TABLE.get().defaultBlockState());
+        return new com.magicboom.menu.WandCraftingMenu(0, player.getInventory(),
+                net.minecraft.world.inventory.ContainerLevelAccess.create(helper.getLevel(), pos));
+    }
+
+    static void fill(com.magicboom.menu.WandCraftingMenu menu, Item first, Item second, Item third, int count) {
+        menu.getSlot(0).set(new ItemStack(first, count));
+        menu.getSlot(1).set(new ItemStack(second, count));
+        menu.getSlot(2).set(new ItemStack(third, count));
+    }
+
+    public static void craftingMakesTheMatchingWand(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.menu.WandCraftingMenu menu = craftingMenu(helper, player);
+        fill(menu, Items.STICK, Items.CLAY_BALL, Items.AMETHYST_SHARD, 2);
+
+        ItemStack shown = menu.getSlot(com.magicboom.menu.WandCraftingMenu.RESULT_SLOT).getItem();
+        expect(helper, BuiltInRegistries.ITEM.getKey(shown.getItem()).equals(MagicBoom.id("wand_mini_smooth_purple")),
+                "expected wand_mini_smooth_purple, got " + shown);
+        menu.clicked(com.magicboom.menu.WandCraftingMenu.RESULT_SLOT, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+
+        expect(helper, menu.getCarried().is(shown.getItem()), "the wand should be on the cursor, got " + menu.getCarried());
+        com.magicboom.wand.WandState state = menu.getCarried().get(ModDataComponents.WAND.get());
+        expect(helper, state != null && state.durability() == 3 && state.maxDurability() == 3, "a crafted wand starts full: " + state);
+        for (int slot = 0; slot < 3; slot++) {
+            expect(helper, menu.getSlot(slot).getItem().getCount() == 1, "input " + slot + " should be used once");
+        }
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void wrongInputGivesNothing(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.menu.WandCraftingMenu menu = craftingMenu(helper, player);
+        fill(menu, Items.STICK, Items.DIRT, Items.AMETHYST_SHARD, 1);
+
+        expect(helper, menu.getSlot(com.magicboom.menu.WandCraftingMenu.RESULT_SLOT).getItem().isEmpty(), "dirt is no texture material");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void craftingTableReturnsInputsOnClose(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.menu.WandCraftingMenu menu = craftingMenu(helper, player);
+        fill(menu, Items.STICK, Items.FLINT, Items.REDSTONE, 1);
+
+        menu.removed(player);
+
+        expect(helper, player.getInventory().countItem(Items.STICK) == 1, "the stick should be back");
+        expect(helper, player.getInventory().countItem(Items.FLINT) == 1, "the flint should be back");
+        expect(helper, player.getInventory().countItem(Items.REDSTONE) == 1, "the redstone should be back");
+        expect(helper, player.getInventory().countItem(BuiltInRegistries.ITEM.get(MagicBoom.id("wand_mini_thin_red"))) == 0,
+                "closing must not hand out the wand");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void shiftClickCraftsOnce(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        com.magicboom.menu.WandCraftingMenu menu = craftingMenu(helper, player);
+        fill(menu, Items.STICK, Items.FLINT, Items.REDSTONE, 3);
+
+        menu.quickMoveStack(player, com.magicboom.menu.WandCraftingMenu.RESULT_SLOT);
+
+        Item wand = BuiltInRegistries.ITEM.get(MagicBoom.id("wand_mini_thin_red"));
+        expect(helper, player.getInventory().countItem(wand) == 1, "one wand should be in the inventory, found " + player.getInventory().countItem(wand));
+        expect(helper, menu.getSlot(0).getItem().getCount() == 2, "one set of inputs should be used");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void wandTablesHaveRecipes(GameTestHelper helper) {
+        for (String table : List.of("wand_crafting_table")) {
+            ResourceLocation id = MagicBoom.id(table);
+            RecipeHolder<?> holder = helper.getLevel().getRecipeManager().byKey(id).orElse(null);
+            expect(helper, holder != null, "missing recipe " + id);
+            ItemStack result = holder.value().getResultItem(helper.getLevel().registryAccess());
+            expect(helper, BuiltInRegistries.ITEM.getKey(result.getItem()).equals(id), id + " makes " + result);
+        }
+        helper.succeed();
+    }
+
     static final List<String> BOLT_VARIANTS =
             List.of("bolt_fire", "bolt_frost", "bolt_venom", "bolt_lightning", "bolt_light", "bolt_shadow", "bolt_arcane");
 

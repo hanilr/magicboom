@@ -465,4 +465,29 @@ public final class MagicBoomFabricGameTests {
     public void wandSneakUseDoesNotCast(GameTestHelper helper) {
         MagicBoomGameTests.wandSneakUseDoesNotCast(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void craftingMakesTheMatchingWand(GameTestHelper helper) {
+        MagicBoomGameTests.craftingMakesTheMatchingWand(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void wrongInputGivesNothing(GameTestHelper helper) {
+        MagicBoomGameTests.wrongInputGivesNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void craftingTableReturnsInputsOnClose(GameTestHelper helper) {
+        MagicBoomGameTests.craftingTableReturnsInputsOnClose(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void shiftClickCraftsOnce(GameTestHelper helper) {
+        MagicBoomGameTests.shiftClickCraftsOnce(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void wandTablesHaveRecipes(GameTestHelper helper) {
+        MagicBoomGameTests.wandTablesHaveRecipes(helper);
+    }
 }

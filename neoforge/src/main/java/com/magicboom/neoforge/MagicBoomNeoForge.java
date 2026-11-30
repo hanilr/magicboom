@@ -20,6 +20,7 @@ public final class MagicBoomNeoForge {
         // Client-only setup must never load on a dedicated server.
         if (FMLEnvironment.dist == Dist.CLIENT) {
             MagicBoomClient.init();
+            MagicBoomNeoForgeClient.init(modEventBus);
         }
     }
 }

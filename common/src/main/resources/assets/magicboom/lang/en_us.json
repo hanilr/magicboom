@@ -86,5 +86,6 @@
   "wand.magicboom.color.purple": "Purple",
   "tooltip.magicboom.wand.spell": "  %1$s",
   "tooltip.magicboom.wand.active": "> %1$s",
-  "tooltip.magicboom.wand.durability": "Durability: %1$s / %2$s"
+  "tooltip.magicboom.wand.durability": "Durability: %1$s / %2$s",
+  "block.magicboom.wand_crafting_table": "Wand Crafting Table"
 }

@@ -9,6 +9,7 @@ import com.magicboom.entity.ModEntities;
 import com.magicboom.item.ModDataComponents;
 import com.magicboom.item.ModItems;
 import com.magicboom.mana.ManaService;
+import com.magicboom.menu.ModMenus;
 import com.magicboom.network.MagicBoomNetwork;
 import com.magicboom.particle.ModParticles;
 import com.magicboom.spell.effect.WardEffect;
@@ -44,6 +45,8 @@ public final class MagicBoom {
         // Spell books and the component that stores their selected spell.
         ModDataComponents.init();
         ModItems.init();
+        // The wand tables' menus.
+        ModMenus.init();
         // Spell data is reloaded from data/magicboom/spells/ on every datapack reload.
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new SpellDataLoader(), id(SpellDataLoader.DIRECTORY));
         // Spell books load after spells, so their entries can be checked against the loaded spells.

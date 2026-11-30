@@ -1,6 +1,7 @@
 package com.magicboom.item;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.block.ModBlocks;
 import com.magicboom.wand.WandColor;
 import com.magicboom.wand.WandItem;
 import com.magicboom.wand.WandSize;
@@ -9,6 +10,7 @@ import dev.architectury.registry.CreativeTabRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 
@@ -32,6 +34,9 @@ public final class ModItems {
      */
     public static final List<RegistrySupplier<Item>> SPELL_BOOKS =
             List.of(COAL_SPELL_BOOK, IRON_SPELL_BOOK, GOLD_SPELL_BOOK, DIAMOND_SPELL_BOOK, NETHERITE_SPELL_BOOK);
+
+    public static final RegistrySupplier<Item> WAND_CRAFTING_TABLE = ITEMS.register("wand_crafting_table",
+            () -> new BlockItem(ModBlocks.WAND_CRAFTING_TABLE.get(), new Item.Properties()));
 
     /**
      * All 112 wands, one per size, texture, and color ({@code docs/registry.md}).
@@ -67,5 +72,6 @@ public final class ModItems {
         SPELL_BOOKS.forEach(book -> CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, book));
         // Wands are weapons first, so they sit in the Combat tab.
         WANDS.forEach(wand -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, wand));
+        CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, WAND_CRAFTING_TABLE);
     }
 }

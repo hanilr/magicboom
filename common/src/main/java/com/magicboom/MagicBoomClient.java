@@ -8,7 +8,11 @@ import com.magicboom.client.ClientConfigLoader;
 import com.magicboom.client.ClientManaState;
 import com.magicboom.client.ClientNetwork;
 import com.magicboom.client.ClientWandData;
+import com.magicboom.client.WandCraftingScreen;
 import com.magicboom.client.WandRadialScreen;
+import com.magicboom.menu.ModMenus;
+import dev.architectury.platform.Platform;
+import dev.architectury.registry.menu.MenuRegistry;
 import com.magicboom.item.ModItems;
 import com.magicboom.wand.WandItem;
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
@@ -59,5 +63,17 @@ public final class MagicBoomClient {
                     ? FastColor.ARGB32.opaque(item.color().tint()) : -1, wand);
         }
         EntityRendererRegistry.register(ModEntities.SPELL_PROJECTILE, SpellProjectileRenderer::new);
+        // On Fabric the menu types exist by now; NeoForge registers the screens from its own
+        // event in MagicBoomNeoForgeClient, because they are not registered yet at this point.
+        if (Platform.isFabric()) {
+            registerMenuScreens();
+        }
+    }
+
+    /**
+     * Ties each wand table menu to its screen. Call once the menu types are registered.
+     */
+    public static void registerMenuScreens() {
+        MenuRegistry.registerScreenFactory(ModMenus.WAND_CRAFTING.get(), WandCraftingScreen::new);
     }
 }

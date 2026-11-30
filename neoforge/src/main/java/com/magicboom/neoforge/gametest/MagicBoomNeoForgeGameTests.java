@@ -486,4 +486,29 @@ public final class MagicBoomNeoForgeGameTests {
     public static void wandSneakUseDoesNotCast(GameTestHelper helper) {
         MagicBoomGameTests.wandSneakUseDoesNotCast(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void craftingMakesTheMatchingWand(GameTestHelper helper) {
+        MagicBoomGameTests.craftingMakesTheMatchingWand(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void wrongInputGivesNothing(GameTestHelper helper) {
+        MagicBoomGameTests.wrongInputGivesNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void craftingTableReturnsInputsOnClose(GameTestHelper helper) {
+        MagicBoomGameTests.craftingTableReturnsInputsOnClose(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void shiftClickCraftsOnce(GameTestHelper helper) {
+        MagicBoomGameTests.shiftClickCraftsOnce(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void wandTablesHaveRecipes(GameTestHelper helper) {
+        MagicBoomGameTests.wandTablesHaveRecipes(helper);
+    }
 }
