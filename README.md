@@ -30,6 +30,13 @@ Run the unit tests only:
 ./gradlew :common:test
 ```
 
+Run the GameTests (in-game behavior, on a headless server) for each loader:
+
+```sh
+./gradlew :fabric:runGametest
+./gradlew :neoforge:runGametest
+```
+
 Start a development client or server:
 
 ```sh

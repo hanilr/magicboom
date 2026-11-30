@@ -4,6 +4,7 @@ import com.magicboom.spell.SpellCaster;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
 import dev.architectury.utils.Env;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -28,6 +29,17 @@ public final class MagicBoomNetwork {
         if (Platform.getEnvironment() == Env.SERVER) {
             NetworkManager.registerS2CPayloadType(SpellFeedbackPayload.TYPE, SpellFeedbackPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(ManaSyncPayload.TYPE, ManaSyncPayload.STREAM_CODEC);
+        }
+    }
+
+    /**
+     * Sends a payload to one player, but only when the player's connection agreed to receive it.
+     * A client without Magic Boom (or a fake test player) never negotiates the channel, and
+     * sending anyway throws on NeoForge, which would crash the server tick.
+     */
+    public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        if (NetworkManager.canPlayerReceive(player, payload.type())) {
+            NetworkManager.sendToPlayer(player, payload);
         }
     }
 }

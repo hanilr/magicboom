@@ -16,6 +16,9 @@
     ],
     "client": [
       "com.magicboom.fabric.MagicBoomFabricClient"
+    ],
+    "fabric-gametest": [
+      "com.magicboom.fabric.gametest.MagicBoomFabricGameTests"
     ]
   },
   "depends": {

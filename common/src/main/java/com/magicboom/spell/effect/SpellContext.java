@@ -1,0 +1,23 @@
+package com.magicboom.spell.effect;
+
+import com.magicboom.spell.Spell;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Everything an effect needs for one cast.
+ *
+ * @param power multiplier for the spell's numbers; verbal casting always uses 1.0
+ */
+public record SpellContext(ServerPlayer caster, Spell spell, double power) {
+    public ServerLevel level() {
+        return caster.serverLevel();
+    }
+
+    /**
+     * Applies the cast power to one of the spell's numbers.
+     */
+    public double scaled(double base) {
+        return base * power;
+    }
+}

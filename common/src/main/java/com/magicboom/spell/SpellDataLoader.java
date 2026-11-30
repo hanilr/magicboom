@@ -4,7 +4,10 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.magicboom.MagicBoom;
+import com.magicboom.spell.effect.SpellEffects;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -12,8 +15,10 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -42,6 +47,13 @@ public final class SpellDataLoader extends SimpleJsonResourceReloadListener {
                 .forEach(entry -> Spell.CODEC.parse(JsonOps.INSTANCE, entry.getValue())
                         .ifError(error -> LOGGER.error("Skipping spell file {}: {}", entry.getKey(), error.message()))
                         .result()
+                        .filter(spell -> {
+                            List<String> missing = missingReferences(spell);
+                            if (!missing.isEmpty()) {
+                                LOGGER.error("Skipping spell file {}: {}", entry.getKey(), String.join("; ", missing));
+                            }
+                            return missing.isEmpty();
+                        })
                         .ifPresent(spell -> {
                             if (!spell.id().equals(entry.getKey())) {
                                 LOGGER.warn("Spell file {} declares id {}; registering it under the declared id.",
@@ -55,5 +67,25 @@ public final class SpellDataLoader extends SimpleJsonResourceReloadListener {
 
         SpellRegistry.INSTANCE.replaceAll(loaded.values());
         LOGGER.info("Loaded {} spells.", loaded.size());
+    }
+
+    /**
+     * Lists the ids a spell names that do not exist in this game: its effect, its palette sound,
+     * and its particle. The codec cannot check these, because they depend on registered content.
+     */
+    private static List<String> missingReferences(Spell spell) {
+        List<String> missing = new ArrayList<>();
+        if (SpellEffects.get(spell.effect()).isEmpty()) {
+            missing.add("unknown effect " + spell.effect());
+        }
+        if (SpellSounds.resolve(spell.sound()).isEmpty()) {
+            missing.add("unknown sound palette key " + spell.sound());
+        }
+        spell.particle().ifPresent(id -> {
+            if (!(BuiltInRegistries.PARTICLE_TYPE.get(id) instanceof SimpleParticleType)) {
+                missing.add("unknown or non-simple particle " + id);
+            }
+        });
+        return missing;
     }
 }

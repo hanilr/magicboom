@@ -1,6 +1,7 @@
 package com.magicboom;
 
 import com.magicboom.client.ClientNetwork;
+import com.magicboom.client.ClientParticles;
 
 /**
  * Client-only entry point. Each loader calls it once on the physical client, after
@@ -12,5 +13,6 @@ public final class MagicBoomClient {
 
     public static void init() {
         ClientNetwork.init();
+        ClientParticles.init();
     }
 }

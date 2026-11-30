@@ -1,0 +1,39 @@
+package com.magicboom.neoforge.gametest;
+
+import com.magicboom.MagicBoom;
+import com.magicboom.gametest.MagicBoomGameTests;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Declares the shared GameTests for NeoForge. NeoForge builds the structure id from the holder
+ * namespace and the template name; the class-name prefix is turned off so it resolves to
+ * {@code magicboom:empty}, the same template Fabric uses.
+ */
+@GameTestHolder(MagicBoom.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class MagicBoomNeoForgeGameTests {
+    private static final String TEMPLATE = "empty";
+
+    @GameTest(template = TEMPLATE)
+    public static void mendHealsALearnedCaster(GameTestHelper helper) {
+        MagicBoomGameTests.mendHealsALearnedCaster(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void mistypeHurtsAndCostsNothing(GameTestHelper helper) {
+        MagicBoomGameTests.mistypeHurtsAndCostsNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void notLearnedCostsNothing(GameTestHelper helper) {
+        MagicBoomGameTests.notLearnedCostsNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void cooldownBlocksSecondCast(GameTestHelper helper) {
+        MagicBoomGameTests.cooldownBlocksSecondCast(helper);
+    }
+}

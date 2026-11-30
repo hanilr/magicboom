@@ -1,0 +1,12 @@
+package com.magicboom.spell.effect;
+
+/**
+ * {@code magicboom:heal}: restores the caster's health by the spell's {@code heal} value.
+ */
+public final class HealEffect implements SpellEffect {
+    @Override
+    public boolean apply(SpellContext context) {
+        context.caster().heal((float) context.scaled(context.spell().heal()));
+        return true;
+    }
+}

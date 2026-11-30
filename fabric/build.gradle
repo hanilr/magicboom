@@ -9,6 +9,18 @@ architectury {
 
 loom {
     accessWidenerPath = project(":common").loom.accessWidenerPath
+
+    runs {
+        // ./gradlew :fabric:runGametest starts a headless GameTest server, runs every test, and
+        // exits with a non-zero code when one fails.
+        gametest {
+            server()
+            name = "Fabric GameTest"
+            vmArg "-Dfabric-api.gametest"
+            vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get().asFile}/gametest/junit.xml"
+            runDir "build/gametest"
+        }
+    }
 }
 
 configurations {

@@ -8,7 +8,7 @@ import com.magicboom.network.ManaSyncPayload;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
-import dev.architectury.networking.NetworkManager;
+import com.magicboom.network.MagicBoomNetwork;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -124,7 +124,7 @@ public final class ManaService {
 
     private static void sync(ServerPlayer player, ManaTracker tracker, long tick) {
         // The client's mana bar only ever shows what the server sends here.
-        NetworkManager.sendToPlayer(player, new ManaSyncPayload(tracker.pool().current(), tracker.pool().max()));
+        MagicBoomNetwork.sendToPlayer(player, new ManaSyncPayload(tracker.pool().current(), tracker.pool().max()));
         tracker.markSynced(tick);
     }
 

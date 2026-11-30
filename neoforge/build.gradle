@@ -9,6 +9,19 @@ architectury {
 
 loom {
     accessWidenerPath = project(":common").loom.accessWidenerPath
+
+    runs {
+        // ./gradlew :neoforge:runGametest starts the vanilla GameTest server with the Magic Boom
+        // tests enabled, runs them, and exits with a non-zero code when one fails.
+        gametest {
+            server()
+            name = "NeoForge GameTest"
+            // NeoForge's server main swaps in the GameTest server when this property is set.
+            property "neoforge.gameTestServer", "true"
+            property "neoforge.enabledGameTestNamespaces", "magicboom"
+            runDir "build/gametest"
+        }
+    }
 }
 
 configurations {
