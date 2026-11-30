@@ -1,0 +1,75 @@
+# Magic Boom
+
+A Minecraft mod that adds magic and spellcasting: type an incantation to cast a spell, read from
+tiered spell books, or carry a wand. Mana is the shared resource for every casting path. Spells
+have original Latin names and are defined as JSON data, so datapacks can tune or add them.
+
+- **Minecraft:** 1.21.1
+- **Loaders:** Fabric and NeoForge (requires [Architectury API](https://modrinth.com/mod/architectury-api);
+  Fabric also requires Fabric API)
+- **Java:** 21
+- **Version:** 0.1.0 (in development, not playable yet)
+
+## Status
+
+The core data layer is done: spell data loading, the mana pool and regeneration, persistent player
+data, and the server config. Verbal casting (milestone M2) is next. See
+[`docs/roadmap.md`](docs/roadmap.md) for the full plan.
+
+## Building
+
+```sh
+./gradlew build
+```
+
+The mod jars are written to `fabric/build/libs/` and `neoforge/build/libs/`.
+
+Run the unit tests only:
+
+```sh
+./gradlew :common:test
+```
+
+Start a development client or server:
+
+```sh
+./gradlew :fabric:runClient
+./gradlew :neoforge:runServer
+```
+
+## Project layout
+
+| Directory | Contents |
+|---|---|
+| `common/` | Loader-independent code and data: spells, mana, saved data, config |
+| `fabric/` | Fabric entry point and metadata |
+| `neoforge/` | NeoForge entry point and metadata |
+| `docs/` | Game design, balance, world, and technical documents |
+
+## Configuration
+
+- **Server config:** `config/magicboom-server.json`, written with defaults on first start. It holds
+  global values such as mana regeneration and the maximum mana cap.
+- **Spells:** `data/<namespace>/spells/<name>.json`. A datapack can override a bundled spell by
+  using the same path, or add new ones. The format is described in
+  [`docs/tech.md`](docs/tech.md), section 1.1.
+
+## Documentation
+
+| Document | Topic |
+|---|---|
+| [`docs/design.md`](docs/design.md) | Casting systems, mana, books, wands, spells, progression |
+| [`docs/balance.md`](docs/balance.md) | Spell numbers, wizard levels, forbidden points, potions |
+| [`docs/systems.md`](docs/systems.md) | Crafting tables, HUD, sound palette, config |
+| [`docs/world.md`](docs/world.md) | Story, shrine, portal, the Regnum dimension, schools |
+| [`docs/books.md`](docs/books.md) | Book contents and learning order |
+| [`docs/registry.md`](docs/registry.md) | Item, block, entity, and dimension IDs |
+| [`docs/combat.md`](docs/combat.md) | Boss arenas and the damage economy |
+| [`docs/dialogue.md`](docs/dialogue.md) | NPC dialogue script |
+| [`docs/tech.md`](docs/tech.md) | Data formats, saved data, architecture, networking, testing |
+| [`docs/roadmap.md`](docs/roadmap.md) | Versions, milestones, placeholder assets |
+
+## License
+
+Magic Boom is licensed under the [Mozilla Public License 2.0](LICENSE).
+Copyright © Hakkı Anıl Ragıboğlu; see [`NOTICE`](NOTICE).

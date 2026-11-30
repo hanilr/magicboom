@@ -1,0 +1,7 @@
+{
+  "spell.magicboom.bolt.desc": "Fires a bolt of arcane force at the first creature in its path.",
+  "spell.magicboom.light.desc": "Places a floating magic light where you aim. It fades after a while.",
+  "spell.magicboom.mend.desc": "Heals your own wounds.",
+  "spell.magicboom.ward.desc": "Surrounds you with a ward that absorbs incoming damage for a short time.",
+  "spell.magicboom.blink.desc": "Teleports you a short distance in the direction you are looking."
+}
