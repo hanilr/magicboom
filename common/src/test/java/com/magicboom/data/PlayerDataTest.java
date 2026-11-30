@@ -134,7 +134,7 @@ class PlayerDataTest {
         assertEquals(0, data.wizardXp());
         assertEquals(0, data.forbiddenPoints());
         assertEquals(-1, data.lastForbiddenCheckDay());
-        assertEquals(3, data.dataVersion());
+        assertEquals(PlayerData.CURRENT_DATA_VERSION, data.dataVersion());
     }
 
     @Test
