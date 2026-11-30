@@ -1,0 +1,19 @@
+{
+  "id": "magicboom:diamond_spell_book",
+  "tier": 4,
+  "power_range": [1.3, 1.6],
+  "entries": [
+    { "spell": "magicboom:bolt", "cast_level": "MAX" },
+    { "spell": "magicboom:light", "cast_level": "LOWEST" },
+    { "spell": "magicboom:force_push", "cast_level": "LOWEST" },
+    { "spell": "magicboom:ward", "cast_level": "MAX" },
+    { "spell": "magicboom:mend", "cast_level": "MAX" },
+    { "spell": "magicboom:unlock", "cast_level": "LOWEST" },
+    { "spell": "magicboom:bind", "cast_level": "LOWEST" },
+    { "spell": "magicboom:levitate", "cast_level": "LOWEST" },
+    { "spell": "magicboom:blink", "cast_level": "LOWEST" },
+    { "spell": "magicboom:fire_burst", "cast_level": "MAX" },
+    { "spell": "magicboom:shatter", "cast_level": "MAX" },
+    { "spell": "magicboom:reveal", "cast_level": "MAX" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "magicboom:netherite_spell_book",
+  "tier": 5,
+  "power_range": [1.6, 2.0],
+  "entries": [
+    { "spell": "magicboom:bolt", "cast_level": "MAX" },
+    { "spell": "magicboom:light", "cast_level": "LOWEST" },
+    { "spell": "magicboom:force_push", "cast_level": "LOWEST" },
+    { "spell": "magicboom:ward", "cast_level": "MAX" },
+    { "spell": "magicboom:mend", "cast_level": "MAX" },
+    { "spell": "magicboom:unlock", "cast_level": "LOWEST" },
+    { "spell": "magicboom:bind", "cast_level": "LOWEST" },
+    { "spell": "magicboom:levitate", "cast_level": "LOWEST" },
+    { "spell": "magicboom:blink", "cast_level": "LOWEST" },
+    { "spell": "magicboom:fire_burst", "cast_level": "LOWEST" },
+    { "spell": "magicboom:shatter", "cast_level": "LOWEST" },
+    { "spell": "magicboom:reveal", "cast_level": "LOWEST" },
+    { "spell": "magicboom:thunder", "cast_level": "MAX" },
+    { "spell": "magicboom:veil", "cast_level": "MAX" },
+    { "spell": "magicboom:cleanse", "cast_level": "MAX" }
+  ]
+}

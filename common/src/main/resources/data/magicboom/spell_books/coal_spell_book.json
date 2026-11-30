@@ -1,0 +1,10 @@
+{
+  "id": "magicboom:coal_spell_book",
+  "tier": 1,
+  "power_range": [0.5, 0.8],
+  "entries": [
+    { "spell": "magicboom:bolt", "cast_level": "MAX" },
+    { "spell": "magicboom:light", "cast_level": "LOWEST" },
+    { "spell": "magicboom:force_push", "cast_level": "MAX" }
+  ]
+}

@@ -1,6 +1,7 @@
 package com.magicboom;
 
 import com.magicboom.block.ModBlocks;
+import com.magicboom.book.SpellBookLoader;
 import com.magicboom.command.MagicBoomCommand;
 import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.entity.ModEntities;
@@ -12,6 +13,8 @@ import com.magicboom.spell.SpellDataLoader;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
+
+import java.util.List;
 
 /**
  * Shared constants and entry point for Magic Boom.
@@ -36,6 +39,9 @@ public final class MagicBoom {
         ModEntities.init();
         // Spell data is reloaded from data/magicboom/spells/ on every datapack reload.
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new SpellDataLoader(), id(SpellDataLoader.DIRECTORY));
+        // Spell books load after spells, so their entries can be checked against the loaded spells.
+        ReloadListenerRegistry.register(PackType.SERVER_DATA, new SpellBookLoader(), id(SpellBookLoader.DIRECTORY),
+                List.of(id(SpellDataLoader.DIRECTORY)));
         // Live mana: loaded on join, regenerated every tick, saved on quit and world save.
         ManaService.init();
         // Payloads: the verbal cast request and the feedback and mana sync answers.
