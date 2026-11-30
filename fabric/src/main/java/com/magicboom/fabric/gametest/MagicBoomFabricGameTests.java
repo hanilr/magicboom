@@ -182,4 +182,9 @@ public final class MagicBoomFabricGameTests {
     public void removedSelectionFallsBack(GameTestHelper helper) {
         MagicBoomGameTests.removedSelectionFallsBack(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void everyBookHasARecipe(GameTestHelper helper) {
+        MagicBoomGameTests.everyBookHasARecipe(helper);
+    }
 }

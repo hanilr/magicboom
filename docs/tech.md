@@ -82,6 +82,11 @@ Field notes:
 
 `cast_level` is `MAX` or `LOWEST`.
 
+Books live in `data/<namespace>/spell_books/<name>.json`; the book id is also the book item id. The
+JSON is the only source of a book's power range and contents. An entry whose spell is not loaded
+(or cannot be cast from a book) is hidden in game and shows up once the spell exists; a forbidden
+spell in a book makes the whole file invalid.
+
 ### 1.3 Wand
 
 Wands are generated from a definition plus their three attributes.
@@ -219,7 +224,7 @@ com.magicboom
 │   ├── cast/                   CastCheck (pure validation chain), CastResult
 │   └── effect/                 one class per spell behavior
 ├── mana/                       ManaPool, ManaRegen
-├── book/                       SpellBookItem, BookTier, CastLevel
+├── book/                       SpellBook data, CastLevel, loader, registry, client sync
 ├── wand/                       WandItem, WandSize, WandTexture, WandColor
 ├── learning/                   LearnedSpells, LearningSource
 ├── progression/                WizardLevel, ForbiddenPoints
@@ -229,7 +234,7 @@ com.magicboom
 ├── client/                     client only: cast key and screen, feedback, mana HUD, client config
 ├── particle/                   cast particle types
 ├── gametest/                   GameTest bodies shared by both loaders
-├── item/                       item registration
+├── item/                       item registration, SpellBookItem, data components
 ├── block/                      block registration
 ├── entity/                     mobs, NPCs, bosses
 ├── menu/                       book GUI, wand crafting, repair
@@ -254,7 +259,7 @@ Principles:
 |---|---|
 | `CastSpellPayload(spellName)` | Verbal casting |
 | `SelectWandSpellPayload(slot, spellIndex)` | Radial menu selection |
-| `SelectBookSpellPayload(slot, spellIndex)` | Book GUI selection |
+| `SelectBookSpellPayload(hand, spellId)` | Book GUI selection |
 | `DialogueChoicePayload(npcEntityId, option)` | Dialogue choices for the Keeper and the masters |
 
 Book and wand casts use the vanilla item use (right-click), so they need no payload; the server
@@ -269,6 +274,7 @@ reads the selected spell from the item's data components.
 | `WizardLevelSyncPayload(level, xp)` | Level display |
 | `ForbiddenPointsSyncPayload(points)` | Forbidden counter |
 | `LearnedSpellsSyncPayload(spellIds)` | Book GUI marks, radial menu |
+| `BookDataSyncPayload(books)` | Visible book entries and their numbers, for the book GUI |
 | `CooldownSyncPayload(spellId, endTick)` | Cooldown display |
 | `OpenDialoguePayload(npcEntityId, stage, options)` | Opens the dialogue screen |
 | `QuestSyncPayload(school, stage, progress)` | Quest board and progress display |
@@ -294,7 +300,7 @@ read once during mod initialization.
 - Mana: `base_max_mana` (default 10), `mana_regen_per_second` (default 1),
   `overcharge_drain_per_second` (default 0.2), `max_mana_cap` (default 45).
 - Potion restore ratios.
-- Book power ranges and offhand book bonuses.
+- Offhand book bonuses. Book power ranges live in the book JSON (section 1.2).
 - Wand durability and failed-cast threshold (default 4–6).
 - Wizard level XP values, daily cast XP cap (default 100), and level cap.
 - Daily fight tiers.

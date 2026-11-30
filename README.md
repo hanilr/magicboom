@@ -15,7 +15,8 @@ have original Latin names and are defined as JSON data, so datapacks can tune or
 Verbal casting works: press `~`, type an incantation, and the server casts it. The five v0.1
 spells (`bolt`, `light`, `mend`, `ward`, `blink`) are in, with mana, cooldowns, a mana bar, and
 `/magicboom` operator commands. Until the learning system lands, teach spells with
-`/magicboom learn <players> <spell|all>`. Books and wands (v0.2) are next; see
+`/magicboom learn <players> <spell|all>`. The five spell books are in too: craft a book with coal,
+right-click to cast, sneak + right-click to choose the spell. Wands are next; see
 [`docs/roadmap.md`](docs/roadmap.md) for the full plan.
 
 ## Building

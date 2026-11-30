@@ -188,4 +188,9 @@ public final class MagicBoomNeoForgeGameTests {
     public static void removedSelectionFallsBack(GameTestHelper helper) {
         MagicBoomGameTests.removedSelectionFallsBack(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void everyBookHasARecipe(GameTestHelper helper) {
+        MagicBoomGameTests.everyBookHasARecipe(helper);
+    }
 }
