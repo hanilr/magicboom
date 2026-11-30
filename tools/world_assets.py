@@ -1,0 +1,123 @@
+"""Writes the placeholder art for the world milestone (docs/roadmap.md section 3): the Regnum portal
+surface and the Keeper's skin, plus the portal's block models and blockstate. Standard library only.
+
+    python tools/world_assets.py          write every file
+    python tools/world_assets.py --check  fail if any file is missing
+"""
+import json
+import os
+import struct
+import sys
+import zlib
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'common', 'src', 'main', 'resources', 'assets', 'magicboom')
+
+PORTAL = (0x3A, 0x14, 0x5C, 190)
+PORTAL_LIGHT = (0x7B, 0x3F, 0xA0, 210)
+PORTAL_SPARK = (0xC9, 0x9C, 0xE8, 230)
+
+ROBE = (0x24, 0x1E, 0x2C, 255)
+ROBE_TRIM = (0x7B, 0x3F, 0xA0, 255)
+SKIN = (0xB8, 0x9A, 0x86, 255)
+EYES = (0xC9, 0x9C, 0xE8, 255)
+
+
+def png(path, size, pixels, fill=(0, 0, 0, 0)):
+    """Writes a square RGBA PNG from a dict {(x, y): rgba}."""
+    width, height = size
+    rows = b''
+    for y in range(height):
+        rows += b'\x00' + b''.join(bytes(pixels.get((x, y), fill)) for x in range(width))
+
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+    data = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0))
+    data += chunk(b'IDAT', zlib.compress(rows, 9)) + chunk(b'IEND', b'')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(data)
+
+
+def portal_pixels():
+    """A dark violet pane with a lighter diagonal band and a few sparks."""
+    pixels = {}
+    for y in range(16):
+        for x in range(16):
+            band = (x + y) % 8
+            pixels[(x, y)] = PORTAL_LIGHT if band in (0, 1) else PORTAL
+    for spark in [(3, 5), (11, 2), (7, 12), (13, 10), (1, 14)]:
+        pixels[spark] = PORTAL_SPARK
+    return pixels
+
+
+def keeper_pixels():
+    """The villager texture layout: a dark robe everywhere, a pale face, glowing eyes, and a violet
+    trim along the robe's lower edge."""
+    pixels = {}
+    for y in range(64):
+        for x in range(64):
+            pixels[(x, y)] = ROBE
+    # Head box (uv 0, 0; 8 x 10 x 8): the front face is x 8-15, y 8-17.
+    for y in range(8, 18):
+        for x in range(8, 16):
+            pixels[(x, y)] = SKIN
+    pixels[(9, 12)] = EYES
+    pixels[(14, 12)] = EYES
+    # Nose (uv 24, 0).
+    for y in range(2, 6):
+        for x in range(24, 26):
+            pixels[(x, y)] = SKIN
+    # Robe trim: the bottom rows of the body and the robe layer.
+    for x in range(16, 40):
+        pixels[(x, 37)] = ROBE_TRIM
+    for x in range(0, 24):
+        pixels[(x, 55)] = ROBE_TRIM
+    return pixels
+
+
+def write_json(path, value):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(value, f, indent=2)
+        f.write('\n')
+
+
+def files():
+    """Every file this script writes, as (path, writer)."""
+    portal_texture = 'magicboom:block/regnum_portal'
+    model = lambda parent: {
+        'parent': parent,
+        'render_type': 'minecraft:translucent',
+        'textures': {'particle': portal_texture, 'portal': portal_texture},
+    }
+    return [
+        (os.path.join(ROOT, 'textures', 'block', 'regnum_portal.png'),
+         lambda path: png(path, (16, 16), portal_pixels())),
+        (os.path.join(ROOT, 'textures', 'entity', 'keeper.png'),
+         lambda path: png(path, (64, 64), keeper_pixels())),
+        (os.path.join(ROOT, 'models', 'block', 'regnum_portal_ns.json'),
+         lambda path: write_json(path, model('minecraft:block/nether_portal_ns'))),
+        (os.path.join(ROOT, 'models', 'block', 'regnum_portal_ew.json'),
+         lambda path: write_json(path, model('minecraft:block/nether_portal_ew'))),
+        (os.path.join(ROOT, 'blockstates', 'regnum_portal.json'),
+         lambda path: write_json(path, {'variants': {
+             'axis=x': {'model': 'magicboom:block/regnum_portal_ns'},
+             'axis=z': {'model': 'magicboom:block/regnum_portal_ew'},
+         }})),
+    ]
+
+
+def main():
+    if '--check' in sys.argv:
+        missing = [path for path, _ in files() if not os.path.exists(path)]
+        for path in missing:
+            print('missing: ' + os.path.relpath(path))
+        sys.exit(1 if missing else 0)
+    for path, writer in files():
+        writer(path)
+    print('wrote %d files' % len(files()))
+
+
+if __name__ == '__main__':
+    main()

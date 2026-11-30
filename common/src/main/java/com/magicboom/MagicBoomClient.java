@@ -1,6 +1,10 @@
 package com.magicboom;
 
+import com.magicboom.block.ModBlocks;
 import com.magicboom.client.BookInput;
+import com.magicboom.client.KeeperRenderer;
+import dev.architectury.registry.client.rendering.RenderTypeRegistry;
+import net.minecraft.client.renderer.RenderType;
 import com.magicboom.client.BookScreen;
 import com.magicboom.client.CastKeys;
 import com.magicboom.client.ClientBookData;
@@ -66,6 +70,12 @@ public final class MagicBoomClient {
                     ? FastColor.ARGB32.opaque(item.color().tint()) : -1, wand);
         }
         EntityRendererRegistry.register(ModEntities.SPELL_PROJECTILE, SpellProjectileRenderer::new);
+        EntityRendererRegistry.register(ModEntities.KEEPER, KeeperRenderer::new);
+        // The portal surface is see-through. NeoForge reads this from the block model's
+        // render_type; Fabric needs it registered here.
+        if (Platform.isFabric()) {
+            RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.REGNUM_PORTAL.get());
+        }
         // On Fabric the menu types exist by now; NeoForge registers the screens from its own
         // event in MagicBoomNeoForgeClient, because they are not registered yet at this point.
         if (Platform.isFabric()) {

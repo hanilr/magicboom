@@ -1,6 +1,8 @@
 package com.magicboom.entity;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.npc.KeeperEntity;
+import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.Registries;
@@ -22,10 +24,20 @@ public final class ModEntities {
                     .updateInterval(10)
                     .build("spell_projectile"));
 
+    // The Keeper is villager-sized and stays where the shrine put him.
+    public static final RegistrySupplier<EntityType<KeeperEntity>> KEEPER = ENTITIES.register(
+            "keeper",
+            () -> EntityType.Builder.<KeeperEntity>of(KeeperEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build("keeper"));
+
     private ModEntities() {
     }
 
     public static void init() {
         ENTITIES.register();
+        EntityAttributeRegistry.register(KEEPER, KeeperEntity::createAttributes);
     }
 }

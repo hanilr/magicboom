@@ -15,6 +15,8 @@
   "death.attack.magicboom.mistype.player": "%1$s botched an incantation while fighting %2$s",
   "block.magicboom.magic_light": "Magic Light",
   "entity.magicboom.spell_projectile": "Spell Projectile",
+  "entity.magicboom.keeper": "The Keeper",
+  "block.magicboom.regnum_portal": "Regnum Portal",
   "commands.magicboom.unknown_spell": "No spell with the id %1$s is loaded.",
   "commands.magicboom.learn.success": "Taught %1$s spell(s) to %2$s player(s); %3$s were new.",
   "commands.magicboom.forget.success": "%1$s player(s) forgot %2$s spell(s).",

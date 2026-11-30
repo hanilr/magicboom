@@ -1,0 +1,34 @@
+package com.magicboom.neoforge.gametest;
+
+import com.magicboom.MagicBoom;
+import com.magicboom.gametest.WorldGameTests;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Declares the world milestone's GameTests for NeoForge, on the {@code magicboom:world_test}
+ * template (see {@link MagicBoomNeoForgeGameTests} for how the name resolves). Generated from
+ * {@link WorldGameTests}; keep the two in step.
+ */
+@GameTestHolder(MagicBoom.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class WorldNeoForgeGameTests {
+    private static final String TEMPLATE = "world_test";
+
+    @GameTest(template = TEMPLATE)
+    public static void keeperIsInvulnerable(GameTestHelper helper) {
+        WorldGameTests.keeperIsInvulnerable(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void keeperRegistersItsShrine(GameTestHelper helper) {
+        WorldGameTests.keeperRegistersItsShrine(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
+        WorldGameTests.portalBlockBreaksWithItsFrame(helper);
+    }
+}

@@ -11,7 +11,7 @@ import net.minecraft.world.level.material.PushReaction;
 
 /**
  * Magic Boom blocks ({@code docs/registry.md} section 2). The wand tables have block items in
- * {@code ModItems}; the magic light has none.
+ * {@code ModItems}; the magic light and the Regnum portal have none.
  */
 public final class ModBlocks {
     private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(MagicBoom.MOD_ID, Registries.BLOCK);
@@ -30,6 +30,17 @@ public final class ModBlocks {
             () -> new WandCraftingTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE)));
     public static final RegistrySupplier<Block> WAND_REPAIR_TABLE = BLOCKS.register("wand_repair_table",
             () -> new WandRepairTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE)));
+
+    // The open portal's surface: no item, no drops, unbreakable by hand like a nether portal, and
+    // lit so the frame glows.
+    public static final RegistrySupplier<Block> REGNUM_PORTAL = BLOCKS.register("regnum_portal",
+            () -> new RegnumPortalBlock(BlockBehaviour.Properties.of()
+                    .noCollission()
+                    .noLootTable()
+                    .strength(-1.0F)
+                    .sound(net.minecraft.world.level.block.SoundType.GLASS)
+                    .lightLevel(state -> 11)
+                    .pushReaction(PushReaction.BLOCK)));
 
     private ModBlocks() {
     }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "magicboom:block/regnum_portal_ns"
+    },
+    "axis=z": {
+      "model": "magicboom:block/regnum_portal_ew"
+    }
+  }
+}
