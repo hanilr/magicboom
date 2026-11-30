@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "magicboom:stevia_leaves",
+    "magicboom:genista_leaves",
+    "magicboom:atriplex_leaves",
+    "magicboom:celtis_leaves",
+    "magicboom:fraxinus_leaves",
+    "magicboom:photinia_leaves",
+    "magicboom:vitex_leaves"
+  ]
+}

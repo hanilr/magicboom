@@ -36,6 +36,16 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.DimensionTransition;
+import com.magicboom.plant.EchinaceaBlock;
+import com.magicboom.plant.ModPlants;
+import com.magicboom.plant.RegnumSaplingBlock;
+import com.magicboom.plant.WandPlant;
+import net.minecraft.world.item.Item;
+import com.magicboom.spell.effect.GlideEffect;
+import com.magicboom.block.LaunchPadBlock;
+import com.magicboom.npc.GuardianDialogue;
+import com.magicboom.npc.GuardianService;
+import com.magicboom.npc.IslandGuardianEntity;
 import com.magicboom.world.BlackShrinePiece;
 import com.magicboom.world.BlackShrineStructure;
 import net.minecraft.core.registries.Registries;
@@ -58,7 +68,7 @@ import static com.magicboom.gametest.MagicBoomGameTests.leave;
 
 /**
  * GameTest bodies for the world milestone: the Keeper, the shrine, the portal, and the Regnum.
- * They use the {@code magicboom:world_test} template, a 25x10x25 box with a stone floor; like the
+ * They use the {@code magicboom:world_test} template, a 25x24x25 box with a stone floor; like the
  * empty template it is placed one block up, so the floor is the helper y = 1 layer. It is large
  * enough for a shrine in every rotation with its portal. Each loader declares the tests in its own
  * thin class, like {@link MagicBoomGameTests}.
@@ -648,6 +658,292 @@ public final class WorldGameTests {
         level.setBlockAndUpdate(frame.at(2, 0), Blocks.AIR.defaultBlockState());
 
         expect(helper, portalBlocks(level, frame) == 0, "the surface outlived its frame: " + portalBlocks(level, frame) + " left");
+        helper.succeed();
+    }
+
+    // --- Wand plants ---
+
+    static List<ItemStack> drops(GameTestHelper helper, BlockState state) {
+        return net.minecraft.world.level.block.Block.getDrops(state, helper.getLevel(), helper.absolutePos(new BlockPos(2, 2, 2)), null,
+                null, ItemStack.EMPTY);
+    }
+
+    public static void plantBlocksDropThemselves(GameTestHelper helper) {
+        for (WandPlant plant : WandPlant.values()) {
+            List<Item> expected = new java.util.ArrayList<>(List.of(ModPlants.PLANKS.get(plant).get().asItem()));
+            if (plant.hasWood()) {
+                expected.add(ModPlants.LOGS.get(plant).get().asItem());
+                expected.add(ModPlants.SAPLINGS.get(plant).get().asItem());
+            }
+            for (Item item : expected) {
+                BlockState state = ((net.minecraft.world.item.BlockItem) item).getBlock().defaultBlockState();
+                expect(helper, drops(helper, state).stream().anyMatch(stack -> stack.is(item)), item + " does not drop itself");
+            }
+        }
+        List<ItemStack> byHand = drops(helper, ModPlants.ECHINACEA.get().defaultBlockState());
+        expect(helper, byHand.size() == 1 && byHand.get(0).is(ModPlants.BRANCHES.get(WandPlant.ECHINACEA).get()),
+                "Echinacea broken by hand should drop one branch only: " + byHand);
+        List<ItemStack> sheared = net.minecraft.world.level.block.Block.getDrops(ModPlants.ECHINACEA.get().defaultBlockState(),
+                helper.getLevel(), helper.absolutePos(new BlockPos(2, 2, 2)), null, null, new ItemStack(Items.SHEARS));
+        expect(helper, sheared.size() == 1 && sheared.get(0).is(ModPlants.ECHINACEA.get().asItem()),
+                "sheared Echinacea should drop the flower only: " + sheared);
+        helper.succeed();
+    }
+
+    public static void leavesSometimesDropABranch(GameTestHelper helper) {
+        for (WandPlant plant : WandPlant.values()) {
+            if (!plant.hasWood()) {
+                continue;
+            }
+            Item branch = ModPlants.BRANCHES.get(plant).get();
+            BlockState leaves = ModPlants.LEAVES.get(plant).get().defaultBlockState();
+            int branches = 0;
+            for (int i = 0; i < 300; i++) {
+                branches += (int) drops(helper, leaves).stream().filter(stack -> stack.is(branch)).count();
+            }
+            // One in ten: about 30 in 300 rolls; anything from 8 to 60 is fine.
+            expect(helper, branches >= 8 && branches <= 60, plant.id() + " leaves dropped " + branches + " branches in 300 rolls");
+        }
+        helper.succeed();
+    }
+
+    static ItemStack craft(GameTestHelper helper, int width, int height, ItemStack... items) {
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(width, height, List.of(items));
+        return helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, helper.getLevel())
+                .map(recipe -> recipe.value().assemble(input, helper.getLevel().registryAccess()))
+                .orElse(ItemStack.EMPTY);
+    }
+
+    public static void logsCraftIntoPlanksAndBranches(GameTestHelper helper) {
+        for (WandPlant plant : WandPlant.values()) {
+            Item branch = ModPlants.BRANCHES.get(plant).get();
+            Item planks = ModPlants.PLANKS.get(plant).get().asItem();
+            if (plant.hasWood()) {
+                ItemStack log = new ItemStack(ModPlants.LOGS.get(plant).get());
+                ItemStack fromOne = craft(helper, 1, 1, log.copy());
+                expect(helper, fromOne.is(planks) && fromOne.getCount() == 4, plant.id() + ": one log gave " + fromOne);
+                ItemStack fromTwo = craft(helper, 1, 2, log.copy(), log.copy());
+                expect(helper, fromTwo.is(branch) && fromTwo.getCount() == 4, plant.id() + ": two logs gave " + fromTwo);
+            } else {
+                ItemStack fromBranches = craft(helper, 2, 2, new ItemStack(branch), new ItemStack(branch), new ItemStack(branch), new ItemStack(branch));
+                expect(helper, fromBranches.is(planks) && fromBranches.getCount() == 2, "four Echinacea branches gave " + fromBranches);
+            }
+        }
+        helper.succeed();
+    }
+
+    public static void saplingOutsideTheRegnumNeverGrows(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(6, 2, 6));
+        level.setBlockAndUpdate(pos.below(), Blocks.DIRT.defaultBlockState());
+        RegnumSaplingBlock sapling = (RegnumSaplingBlock) ModPlants.SAPLINGS.get(WandPlant.FRAXINUS).get();
+        level.setBlockAndUpdate(pos, sapling.defaultBlockState());
+
+        expect(helper, !sapling.isValidBonemealTarget(level, pos, level.getBlockState(pos)), "bone meal works outside the Regnum");
+        for (int i = 0; i < 4; i++) {
+            sapling.advanceTree(level, pos, level.getBlockState(pos), level.getRandom());
+            level.getBlockState(pos).randomTick(level, pos, level.getRandom());
+        }
+        expect(helper, level.getBlockState(pos).is(sapling), "the sapling grew outside the Regnum");
+        expect(helper, !((EchinaceaBlock) ModPlants.ECHINACEA.get()).isValidBonemealTarget(level, pos, ModPlants.ECHINACEA.get().defaultBlockState()),
+                "Echinacea takes bone meal outside the Regnum");
+        helper.succeed();
+    }
+
+    static void featureGrows(GameTestHelper helper, WandPlant plant) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(12, 2, 12));
+        level.setBlockAndUpdate(pos.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+        var feature = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getOptional(ModPlants.tree(plant));
+        expect(helper, feature.isPresent(), "no feature for " + plant.id());
+        boolean placed = feature.get().place(level, level.getChunkSource().getGenerator(), level.getRandom(), pos);
+        expect(helper, placed && level.getBlockState(pos).is(ModPlants.LOGS.get(plant).get()),
+                plant.id() + " did not grow: placed " + placed + ", at the root " + level.getBlockState(pos) + ", above " + level.getBlockState(pos.above(9)));
+        helper.succeed();
+    }
+
+    public static void steviaGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.STEVIA);
+    }
+
+    public static void genistaGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.GENISTA);
+    }
+
+    public static void atriplexGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.ATRIPLEX);
+    }
+
+    public static void celtisGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.CELTIS);
+    }
+
+    public static void fraxinusGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.FRAXINUS);
+    }
+
+    public static void photiniaGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.PHOTINIA);
+    }
+
+    public static void vitexGrows(GameTestHelper helper) {
+        featureGrows(helper, WandPlant.VITEX);
+    }
+
+    public static void plantIslandStructureIsRegistered(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE).get(MagicBoom.id("plant_island")) instanceof com.magicboom.world.PlantIslandStructure,
+                "the plant_island structure did not load");
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE_SET).get(MagicBoom.id("plant_islands")) != null,
+                "the plant_islands structure set did not load");
+        helper.succeed();
+    }
+
+    // --- Pervenire ---
+
+    public static void pervenireStartsAGlide(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "glide");
+        player.moveTo(player.getX(), player.getY() + 6.0, player.getZ());
+        player.setOnGround(false);
+
+        CastResult result = SpellCaster.castVerbal(player, "Pervenire");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, GlideEffect.isGliding(player), "the player is not gliding");
+        expect(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "the player does not fall slowly");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void glideEndsOnLanding(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "glide");
+        player.setOnGround(false);
+        GlideEffect.start(player);
+        helper.runAfterDelay(GlideEffect.GROUND_GRACE_TICKS / 2, () -> {
+            player.setOnGround(true);
+            expect(helper, GlideEffect.isGliding(player), "the glide ended inside the grace");
+        });
+        helper.runAfterDelay(GlideEffect.GROUND_GRACE_TICKS + 3, () -> {
+            player.setOnGround(true);
+            helper.runAfterDelay(2, () -> {
+                expect(helper, !GlideEffect.isGliding(player), "the glide outlived the landing");
+                expect(helper, !player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "the slow falling outlived the glide");
+                leave(player);
+                helper.succeed();
+            });
+        });
+    }
+
+    public static void pervenireFailsWhileRiding(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "glide");
+        var boat = helper.spawn(EntityType.BOAT, new BlockPos(1, 2, 6));
+        player.startRiding(boat, true);
+
+        CastResult result = SpellCaster.castVerbal(player, "Pervenire");
+
+        expect(helper, result != CastResult.SUCCESS && !GlideEffect.isGliding(player), "a rider glides");
+        player.stopRiding();
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- Island Guardian, launch pads, void return ---
+
+    public static void guardianTeachesPervenire(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        IslandGuardianEntity guardian = ModEntities.ISLAND_GUARDIAN.get().create(helper.getLevel());
+        BlockPos at = helper.absolutePos(new BlockPos(3, 2, 6));
+        guardian.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+        helper.getLevel().addFreshEntity(guardian);
+
+        GuardianService.interact(player, guardian);
+        expect(helper, GuardianService.openStage(player).equals(Optional.of(GuardianDialogue.Stage.GREETING)), "no greeting");
+        GuardianService.choose(player, guardian.getId(), GuardianDialogue.CONTINUE);
+        GuardianService.choose(player, guardian.getId(), GuardianDialogue.LEARN);
+
+        expect(helper, data(player).hasLearned(GuardianService.GLIDE), "Pervenire was not taught");
+        expect(helper, GuardianService.openStage(player).equals(Optional.of(GuardianDialogue.Stage.TAUGHT)), "no thanks line");
+        GuardianService.interact(player, guardian);
+        expect(helper, GuardianService.openStage(player).equals(Optional.of(GuardianDialogue.Stage.RETURN)), "no return line");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void launchPadThrowsAPlayerWhoKnowsPervenire(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "glide");
+        BlockPos pad = helper.absolutePos(new BlockPos(2, 1, 6));
+
+        boolean thrown = LaunchPadBlock.launch(player, pad);
+
+        expect(helper, thrown, "the pad did not throw");
+        expect(helper, player.getDeltaMovement().y == LaunchPadBlock.UP, "no upward throw: " + player.getDeltaMovement());
+        Vec3 out = LaunchPadBlock.outward(pad);
+        expect(helper, player.getDeltaMovement().horizontalDistance() > 1.0 && player.getDeltaMovement().dot(out) > 0,
+                "the throw does not lead away from the hub");
+        expect(helper, GlideEffect.isGliding(player), "the throw did not start the glide");
+        expect(helper, !LaunchPadBlock.launch(player, pad), "the pad threw twice within its cooldown");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void launchPadIgnoresAStranger(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        player.setDeltaMovement(Vec3.ZERO);
+
+        boolean thrown = LaunchPadBlock.launch(player, helper.absolutePos(new BlockPos(2, 1, 6)));
+
+        expect(helper, !thrown && player.getDeltaMovement().equals(Vec3.ZERO), "a player without Pervenire was thrown");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void voidFallReturnsWithHalfHealth(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PortalFrame.Frame frame = new PortalFrame.Frame(helper.absolutePos(new BlockPos(8, 2, 12)), Direction.Axis.X);
+        buildFrame(level, frame);
+        RegnumPortals.fill(level, frame);
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setLastPortal(level, player.getUUID(), GlobalPos.of(Level.OVERWORLD, frame.at(2, 1)));
+        player.setHealth(20.0F);
+        player.fallDistance = 200.0F;
+
+        // The overworld stands in for the Regnum; the trip home is the same.
+        RegnumTravel.returnFromVoid(level, player);
+
+        expect(helper, player.getHealth() == 10.0F, "health should be half, is " + player.getHealth());
+        expect(helper, player.fallDistance == 0.0F, "the fall was not forgiven");
+        BlockPos at = player.blockPosition();
+        expect(helper, at.equals(frame.at(2, 1).north()) || at.equals(frame.at(2, 1).south()), "not beside the portal: " + at);
+
+        player.setHealth(6.0F);
+        RegnumTravel.returnFromVoid(level, player);
+        expect(helper, player.getHealth() == 6.0F, "a low health was raised to " + player.getHealth());
+        expect(helper, !RegnumTravel.voidReturnApplies(-5.0, true), "creative players are caught by the void");
+        expect(helper, !RegnumTravel.voidReturnApplies(5.0, false), "a player above the void is caught");
+        expect(helper, RegnumTravel.voidReturnApplies(-0.5, false), "a falling player is not caught");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
+        StructureTemplate template = helper.getLevel().getStructureManager().get(RegnumHub.TEMPLATE).orElseThrow();
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        expect(helper, positions(template, settings, ModBlocks.LAUNCH_PAD.get()).size() == 6, "the hub does not have six launch pads");
+        List<StructureTemplate.StructureBlockInfo> markers = template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
+        expect(helper, markers.size() == 1 && RegnumHub.GUARDIAN_MARKER.equals(markers.get(0).nbt().getString("metadata")),
+                "the hub has no Guardian marker");
+        helper.succeed();
+    }
+
+    public static void hubVersionMigratesFromM6a(GameTestHelper helper) {
+        net.minecraft.nbt.CompoundTag m6a = new net.minecraft.nbt.CompoundTag();
+        m6a.putBoolean("hub_placed", true);
+        expect(helper, RegnumHub.versionOf(m6a) == 1, "an M6a hub should read as version 1");
+        expect(helper, RegnumHub.versionOf(new net.minecraft.nbt.CompoundTag()) == 0, "a fresh Regnum should read as version 0");
+        net.minecraft.nbt.CompoundTag current = new net.minecraft.nbt.CompoundTag();
+        current.putInt("hub_version", RegnumHub.CURRENT_VERSION);
+        current.putBoolean("hub_placed", true);
+        expect(helper, RegnumHub.versionOf(current) == RegnumHub.CURRENT_VERSION, "the current version did not round trip");
         helper.succeed();
     }
 }

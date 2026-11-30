@@ -1,0 +1,7 @@
+{
+  "type": "magicboom:plant_island",
+  "biomes": "magicboom:regnum",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

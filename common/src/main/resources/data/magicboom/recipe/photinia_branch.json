@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L",
+    "L"
+  ],
+  "key": {
+    "L": {
+      "item": "magicboom:photinia_log"
+    }
+  },
+  "result": {
+    "id": "magicboom:photinia_branch",
+    "count": 4
+  }
+}

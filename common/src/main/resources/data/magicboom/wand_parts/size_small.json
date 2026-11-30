@@ -2,7 +2,7 @@
   "kind": "size",
   "name": "small",
   "spell": "magicboom:force_push",
-  "ingredient": "minecraft:oak_planks",
+  "ingredient": "magicboom:genista_branch",
   "power": 0.8,
   "cooldown_multiplier": 0.8
 }

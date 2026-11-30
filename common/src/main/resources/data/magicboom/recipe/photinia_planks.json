@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "magicboom:photinia_log"
+    }
+  ],
+  "result": {
+    "id": "magicboom:photinia_planks",
+    "count": 4
+  }
+}

@@ -2,5 +2,5 @@
   "kind": "texture",
   "name": "branchy",
   "spell": "magicboom:levitate",
-  "ingredient": "minecraft:oak_sapling"
+  "ingredient": "magicboom:photinia_branch"
 }

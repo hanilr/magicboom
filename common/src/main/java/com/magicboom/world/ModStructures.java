@@ -22,6 +22,11 @@ public final class ModStructures {
     public static final RegistrySupplier<StructurePieceType> BLACK_SHRINE_PIECE =
             PIECES.register("black_shrine", () -> (StructurePieceType) BlackShrinePiece::new);
 
+    public static final RegistrySupplier<StructureType<PlantIslandStructure>> PLANT_ISLAND =
+            TYPES.register("plant_island", () -> () -> PlantIslandStructure.CODEC);
+    public static final RegistrySupplier<StructurePieceType> PLANT_ISLAND_PIECE =
+            PIECES.register("plant_island", () -> (StructurePieceType) PlantIslandPiece::new);
+
     private ModStructures() {
     }
 

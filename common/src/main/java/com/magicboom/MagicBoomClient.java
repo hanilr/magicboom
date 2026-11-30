@@ -1,7 +1,9 @@
 package com.magicboom;
 
 import com.magicboom.block.ModBlocks;
+import com.magicboom.plant.ModPlants;
 import com.magicboom.client.BookInput;
+import com.magicboom.client.GlideMotion;
 import com.magicboom.client.KeeperRenderer;
 import dev.architectury.registry.client.rendering.RenderTypeRegistry;
 import net.minecraft.client.renderer.RenderType;
@@ -47,6 +49,8 @@ public final class MagicBoomClient {
         ClientConfigLoader.load();
         ClientNetwork.init();
         ClientParticles.init();
+        // Pervenire keeps the glider's speed; players move on their own client.
+        GlideMotion.init();
         CastKeys.init();
         ManaHud.init();
         // Sneak + right-click with a spell book opens its selection screen, from the raw click
@@ -71,10 +75,14 @@ public final class MagicBoomClient {
         }
         EntityRendererRegistry.register(ModEntities.SPELL_PROJECTILE, SpellProjectileRenderer::new);
         EntityRendererRegistry.register(ModEntities.KEEPER, KeeperRenderer::new);
+        EntityRendererRegistry.register(ModEntities.ISLAND_GUARDIAN, KeeperRenderer.Guardian::new);
         // The portal surface is see-through. NeoForge reads this from the block model's
         // render_type; Fabric needs it registered here.
         if (Platform.isFabric()) {
             RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.REGNUM_PORTAL.get());
+            ModPlants.LEAVES.values().forEach(leaves -> RenderTypeRegistry.register(RenderType.cutoutMipped(), leaves.get()));
+            ModPlants.SAPLINGS.values().forEach(sapling -> RenderTypeRegistry.register(RenderType.cutout(), sapling.get()));
+            RenderTypeRegistry.register(RenderType.cutout(), ModPlants.ECHINACEA.get());
         }
         // On Fabric the menu types exist by now; NeoForge registers the screens from its own
         // event in MagicBoomNeoForgeClient, because they are not registered yet at this point.

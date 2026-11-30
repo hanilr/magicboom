@@ -21,4 +21,9 @@ public record LearningSource(ResourceLocation id, boolean grantsXp) {
      * The Keeper teaching {@code Lux} at a black shrine; gives the learn XP.
      */
     public static final LearningSource KEEPER = new LearningSource(MagicBoom.id("keeper"), true);
+
+    /**
+     * The Island Guardian teaching {@code Pervenire} on the Regnum hub; gives the learn XP.
+     */
+    public static final LearningSource ISLAND_GUARDIAN = new LearningSource(MagicBoom.id("island_guardian"), true);
 }

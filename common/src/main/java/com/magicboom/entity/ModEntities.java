@@ -1,7 +1,9 @@
 package com.magicboom.entity;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.npc.IslandGuardianEntity;
 import com.magicboom.npc.KeeperEntity;
+import com.magicboom.npc.StillNpc;
 import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
@@ -33,11 +35,21 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("keeper"));
 
+    // The Island Guardian on the Regnum hub, the Keeper's size.
+    public static final RegistrySupplier<EntityType<IslandGuardianEntity>> ISLAND_GUARDIAN = ENTITIES.register(
+            "island_guardian",
+            () -> EntityType.Builder.<IslandGuardianEntity>of(IslandGuardianEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build("island_guardian"));
+
     private ModEntities() {
     }
 
     public static void init() {
         ENTITIES.register();
-        EntityAttributeRegistry.register(KEEPER, KeeperEntity::createAttributes);
+        EntityAttributeRegistry.register(KEEPER, StillNpc::createAttributes);
+        EntityAttributeRegistry.register(ISLAND_GUARDIAN, StillNpc::createAttributes);
     }
 }

@@ -15,19 +15,22 @@ the output slot. The player fills the slots and takes the finished wand from the
 
 | Slot | Meaning | Options |
 |---|---|---|
-| 1 | Size core | mini = stick, small = oak plank, medium = oak log, large = stripped oak log |
-| 2 | Texture material | thin = flint, thick = iron ingot, branchy = oak sapling, smooth = clay ball |
+| 1 | Size core | mini = Stevia branch, small = Genista branch, medium = Atriplex branch, large = Celtis branch |
+| 2 | Texture material | thin = Fraxinus branch, thick = Vitex branch, branchy = Photinia branch, smooth = Echinacea branch |
 | 3 | Color material | red = redstone, blue = lapis lazuli, green = emerald, yellow = gold ingot, white = bone meal, black = obsidian, purple = amethyst shard |
 
 - The output is a wand with the size, texture, and color of the three inputs.
 - The table does not consume extra fuel or experience.
 - Recipes are defined in JSON so materials can change without code changes.
+- The branches come from the eight wand plants that grow only in the Regnum
+  (`docs/world.md`, section 4.1); vanilla wood makes no wands.
 
 ## 2. Wand Repair Table
 
-A second dedicated block. The player places the **wand** and its **main material (wood plank)**.
+A second dedicated block. The player places the **wand** and its **main material**: planks of
+one of the eight wand plants (item tag `magicboom:wand_planks`).
 
-- Each wood plank restores **1 durability point**.
+- Each plank restores **1 durability point**.
 - A wand holds **3 durability points** maximum.
 - Repairing never changes the wand's size, texture, color, or spell set.
 - A broken wand (0 durability) can still be repaired; it just cannot cast.

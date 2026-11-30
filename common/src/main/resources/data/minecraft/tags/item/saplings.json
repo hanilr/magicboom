@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "magicboom:stevia_sapling",
+    "magicboom:genista_sapling",
+    "magicboom:atriplex_sapling",
+    "magicboom:celtis_sapling",
+    "magicboom:fraxinus_sapling",
+    "magicboom:photinia_sapling",
+    "magicboom:vitex_sapling"
+  ]
+}

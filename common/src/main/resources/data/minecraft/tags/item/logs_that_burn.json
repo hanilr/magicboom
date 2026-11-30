@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "magicboom:stevia_log",
+    "magicboom:genista_log",
+    "magicboom:atriplex_log",
+    "magicboom:celtis_log",
+    "magicboom:fraxinus_log",
+    "magicboom:photinia_log",
+    "magicboom:vitex_log"
+  ]
+}

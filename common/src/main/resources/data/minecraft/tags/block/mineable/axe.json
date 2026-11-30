@@ -2,6 +2,21 @@
   "replace": false,
   "values": [
     "magicboom:wand_crafting_table",
-    "magicboom:wand_repair_table"
+    "magicboom:wand_repair_table",
+    "magicboom:stevia_planks",
+    "magicboom:stevia_log",
+    "magicboom:genista_planks",
+    "magicboom:genista_log",
+    "magicboom:atriplex_planks",
+    "magicboom:atriplex_log",
+    "magicboom:celtis_planks",
+    "magicboom:celtis_log",
+    "magicboom:fraxinus_planks",
+    "magicboom:fraxinus_log",
+    "magicboom:photinia_planks",
+    "magicboom:photinia_log",
+    "magicboom:echinacea_planks",
+    "magicboom:vitex_planks",
+    "magicboom:vitex_log"
   ]
 }

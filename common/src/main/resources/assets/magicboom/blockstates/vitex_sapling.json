@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "magicboom:block/vitex_sapling"
+    },
+    "stage=1": {
+      "model": "magicboom:block/vitex_sapling"
+    }
+  }
+}

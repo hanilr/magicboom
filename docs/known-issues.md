@@ -9,20 +9,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 - **Planned (owner request, 2026-11-30): forbidden wands and forbidden spell books.** Details to be
   settled with the owner before planning; likely tied to the forbidden milestone.
-- **Planned (owner request, 2026-11-30): eight magic trees for wands.** Eight new trees whose
-  wood is the wand material: the crafting table's size and texture inputs (mini, small, medium,
-  large, thin, thick, branchy, smooth) come from them instead of vanilla items, and the repair table
-  takes their planks. The trees grow only in the Regnum (reached through the portal), so they are
-  built with the world milestone, part M6b: blocks, saplings, Regnum generation, recipes, part
-  data. Owner decisions (2026-11-30): the plants and the wand input each one supplies are Stevia
-  (mini, a tiny sugar herb), Genista (small, a little yellowish broom bush), Atriplex (medium, a
-  saltbush), Celtis (large, a big hackberry tree), Fraxinus (thin, a slender ash-family tree),
-  Photinia (branchy, a reddish branchy shrub), Echinacea (smooth, a flower), and Vitex (thick, read
-  as "rough"; a purplish tree). Each plant drops a `<name>_branch` item for the wand crafting
-  table and gives planks for the repair table. Saplings can be planted anywhere but grow only in
-  the Regnum. Each generated island holds a single species.
-- **M6b: floating islands.** The Regnum is void with only the hub (M6a); the island generator, the
-  bridges, and the crystal light come next.
 - **NeoForge manual playtest of books and the ten book spells.** Both are covered by GameTests on
   NeoForge, and the owner played them on Fabric, but the book screen and the new spells have not
   been tried by hand on NeoForge yet.
@@ -32,6 +18,24 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   the unit tests once the repository is pushed to GitHub.
 - **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
   before publishing.
+
+## World (M6b)
+
+- Gliding replaces a slow falling potion the player already had: the glide's endless slow falling
+  takes its place and is removed on landing.
+- The wand plants' logs and leaves are not registered as flammable, so fire does not spread to
+  them; Echinacea has no flower pot, and there are no stripped logs, wood, stairs, or slabs.
+- Launch pad speeds (4.8 up, 3.6 out), the glide's speed keeping (0.99), the void height (y 0),
+  and the island numbers (spacing, sizes, plant counts) are Java or worldgen constants, not config.
+- The Island Guardian's lines are a first draft (`docs/dialogue.md` §1b) for the owner to approve.
+- The Island Guardian has no spawn egg, like the Keeper.
+- Upgrading an M6a hub places the whole hub template again: anything a player built inside its
+  volume at the template's block positions is replaced, and a container there is emptied.
+- Islands come from their seed when a saved piece reloads; changing the plant list or the layout
+  code later changes islands that are saved but not yet generated.
+- Leaves on an island far from its log (a fancy Celtis) may decay like vanilla leaves would.
+- Islands have no launch pads or bridges back: a player gets home from an island only through the
+  void (half health) or by building, or by gliding from higher ground.
 
 ## World (M6a)
 

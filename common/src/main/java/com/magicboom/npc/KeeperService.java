@@ -60,7 +60,12 @@ public final class KeeperService {
         NetworkManager.registerReceiver(NetworkManager.c2s(), DialogueChoicePayload.TYPE, DialogueChoicePayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> {
                     if (context.getPlayer() instanceof ServerPlayer player) {
-                        choose(player, payload.npcEntityId(), payload.option());
+                        // One payload serves every talking NPC; the speaker decides who answers.
+                        if (player.serverLevel().getEntity(payload.npcEntityId()) instanceof IslandGuardianEntity) {
+                            GuardianService.choose(player, payload.npcEntityId(), payload.option());
+                        } else {
+                            choose(player, payload.npcEntityId(), payload.option());
+                        }
                     }
                 }));
         PlayerEvent.PLAYER_QUIT.register(player -> OPEN.remove(player.getUUID()));

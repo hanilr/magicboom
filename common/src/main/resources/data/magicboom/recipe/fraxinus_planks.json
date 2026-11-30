@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "magicboom:fraxinus_log"
+    }
+  ],
+  "result": {
+    "id": "magicboom:fraxinus_planks",
+    "count": 4
+  }
+}

@@ -625,4 +625,14 @@ public final class MagicBoomFabricGameTests {
     public void dawnCheckSurvivesTimeGoingBack(GameTestHelper helper) {
         MagicBoomGameTests.dawnCheckSurvivesTimeGoingBack(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void vanillaWoodNoLongerMakesWands(GameTestHelper helper) {
+        MagicBoomGameTests.vanillaWoodNoLongerMakesWands(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void repairTableRefusesVanillaPlanks(GameTestHelper helper) {
+        MagicBoomGameTests.repairTableRefusesVanillaPlanks(helper);
+    }
 }

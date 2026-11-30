@@ -1,12 +1,14 @@
 package com.magicboom.menu;
 
+import com.magicboom.MagicBoom;
 import com.magicboom.block.ModBlocks;
 import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.item.ModDataComponents;
 import com.magicboom.wand.WandItem;
 import com.magicboom.wand.WandRepair;
 import com.magicboom.wand.WandState;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,14 +17,18 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The wand repair table ({@code docs/systems.md} section 2): a wand and wood planks in, the
+ * The wand repair table ({@code docs/systems.md} section 2): a wand and wand plant planks in, the
  * repaired wand out. Taking it uses one plank per restored point. The table keeps nothing; inputs
  * go back to the player when the menu closes.
  */
 public class WandRepairMenu extends AbstractContainerMenu {
+    /** The planks the table takes: those of the eight wand plants (owner decision, 2026-11-30). */
+    public static final TagKey<Item> WAND_PLANKS = TagKey.create(Registries.ITEM, MagicBoom.id("wand_planks"));
+
     public static final int RESULT_SLOT = 2;
     private static final int WAND_SLOT = 0;
     private static final int PLANK_SLOT = 1;
@@ -64,7 +70,7 @@ public class WandRepairMenu extends AbstractContainerMenu {
         addSlot(new Slot(inputs, PLANK_SLOT, PLANK_X, ROW_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(ItemTags.PLANKS);
+                return stack.is(WAND_PLANKS);
             }
         });
         addSlot(new Slot(result, 0, RESULT_X, ROW_Y) {
@@ -99,7 +105,7 @@ public class WandRepairMenu extends AbstractContainerMenu {
     private ItemStack repairedWand() {
         ItemStack wand = inputs.getItem(WAND_SLOT);
         ItemStack planks = inputs.getItem(PLANK_SLOT);
-        if (!(wand.getItem() instanceof WandItem) || !planks.is(ItemTags.PLANKS)) {
+        if (!(wand.getItem() instanceof WandItem) || !planks.is(WAND_PLANKS)) {
             return ItemStack.EMPTY;
         }
         WandState state = WandItem.state(wand, ServerConfigLoader.get());

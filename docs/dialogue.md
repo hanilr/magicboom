@@ -77,6 +77,36 @@ The Keeper builds the portal.
 
 ---
 
+## 1b. The Island Guardian
+
+He stands on the Regnum hub. A player who does not know `Pervenire` gets `greeting` → `offer`
+(Learn / Leave) → `taught`; a player who knows it gets `return`.
+
+### Stage `greeting`
+
+> "Another one through the gate. Welcome to the Regnum, {player}."
+>
+> "Between the islands there is only the fall. I guard the way across."
+
+### Stage `offer`
+
+> "Learn the word of the wind, Pervenire, and the air will carry you."
+>
+> "Step on a stone at the end of a path and it will throw you high, and the wind will hold you."
+
+### Stage `taught`
+
+> "Pervenire. It holds you until your feet touch ground."
+>
+> "And if you fall, the void will not keep you. It throws you back through the gate you came by,
+> though it takes its toll."
+
+### Stage `return`
+
+> "The wind remembers you. Mind the edge."
+
+---
+
 ## 2. School Masters
 
 Each master has five lines with school-specific wording: a greeting, one line per quest, and a line

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "magicboom:celtis_log"
+    }
+  ],
+  "result": {
+    "id": "magicboom:celtis_planks",
+    "count": 4
+  }
+}

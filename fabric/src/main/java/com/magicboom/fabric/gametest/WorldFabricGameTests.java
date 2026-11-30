@@ -166,4 +166,109 @@ public final class WorldFabricGameTests {
     public void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
         WorldGameTests.portalBlockBreaksWithItsFrame(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void plantBlocksDropThemselves(GameTestHelper helper) {
+        WorldGameTests.plantBlocksDropThemselves(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void leavesSometimesDropABranch(GameTestHelper helper) {
+        WorldGameTests.leavesSometimesDropABranch(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void logsCraftIntoPlanksAndBranches(GameTestHelper helper) {
+        WorldGameTests.logsCraftIntoPlanksAndBranches(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void saplingOutsideTheRegnumNeverGrows(GameTestHelper helper) {
+        WorldGameTests.saplingOutsideTheRegnumNeverGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void steviaGrows(GameTestHelper helper) {
+        WorldGameTests.steviaGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void genistaGrows(GameTestHelper helper) {
+        WorldGameTests.genistaGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void atriplexGrows(GameTestHelper helper) {
+        WorldGameTests.atriplexGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void celtisGrows(GameTestHelper helper) {
+        WorldGameTests.celtisGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void fraxinusGrows(GameTestHelper helper) {
+        WorldGameTests.fraxinusGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void photiniaGrows(GameTestHelper helper) {
+        WorldGameTests.photiniaGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void vitexGrows(GameTestHelper helper) {
+        WorldGameTests.vitexGrows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void plantIslandStructureIsRegistered(GameTestHelper helper) {
+        WorldGameTests.plantIslandStructureIsRegistered(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void pervenireStartsAGlide(GameTestHelper helper) {
+        WorldGameTests.pervenireStartsAGlide(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void glideEndsOnLanding(GameTestHelper helper) {
+        WorldGameTests.glideEndsOnLanding(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void pervenireFailsWhileRiding(GameTestHelper helper) {
+        WorldGameTests.pervenireFailsWhileRiding(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void guardianTeachesPervenire(GameTestHelper helper) {
+        WorldGameTests.guardianTeachesPervenire(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void launchPadThrowsAPlayerWhoKnowsPervenire(GameTestHelper helper) {
+        WorldGameTests.launchPadThrowsAPlayerWhoKnowsPervenire(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void launchPadIgnoresAStranger(GameTestHelper helper) {
+        WorldGameTests.launchPadIgnoresAStranger(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void voidFallReturnsWithHalfHealth(GameTestHelper helper) {
+        WorldGameTests.voidFallReturnsWithHalfHealth(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
+        WorldGameTests.hubTemplateHasPadsAndGuardian(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void hubVersionMigratesFromM6a(GameTestHelper helper) {
+        WorldGameTests.hubVersionMigratesFromM6a(helper);
+    }
 }

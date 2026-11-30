@@ -195,7 +195,7 @@ Spells are classified by **usage area** and by **situation**, plus a moral categ
   mobility, stealth, damage, protection, summon, area).
 - **Moral categories:** good, neutral, dark, **forbidden**.
 
-## 7. Spell Roster (v1: 72 spells)
+## 7. Spell Roster (v1: 73 spells)
 
 The **display name** is the original Latin word the player types; the **ID** is the internal
 identifier used in code and JSON data.
@@ -219,6 +219,7 @@ identifier used in code and JSON data.
 | `veil` | Velum | Invisibility for 5s | utility / stealth | 6 | 25s |
 | `blink` | Nictare | Teleports 8 blocks | movement / mobility | 4 | 6s |
 | `feather` | Penna | Slow falling | movement / mobility | 2 | 10s |
+| `glide` | Pervenire | Glide until touching the ground (Island Guardian) | movement / mobility | 3 | 10s |
 | `soul_drain` | Cloaca | Deals damage and heals the caster | **forbidden** / attack | 8 | 15s |
 | `raise_dead` | Tolle | Summons an undead servant | **forbidden** / summon | 10 | 60s |
 | `curse` | Maledictum | Decay effect in an area | **forbidden** / area | 8 | 20s |

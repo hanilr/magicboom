@@ -1,0 +1,23 @@
+{
+  "id": "magicboom:glide",
+  "display_name": "Pervenire",
+  "effect": "magicboom:glide",
+  "school": "aer",
+  "tags": ["movement", "mobility"],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "self",
+  "mana_cost": 3,
+  "cooldown_ticks": 200,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 0.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "wind_cast",
+  "particle": "minecraft:cloud",
+  "allowed_sources": ["verbal", "book", "wand"]
+}

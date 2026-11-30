@@ -201,7 +201,9 @@ Stored once per world in `SavedData`:
   rotation, `collapsed`, and `portal` (`none`, `built`, `open`); the rest of the shape follows from
   `world/ShrineLayout`. A shrine is added when its Keeper first ticks, because structure placement
   runs on worldgen threads.
-- Whether the Regnum hub has been placed (`magicboom_regnum.dat` in the Regnum).
+- Whether the Regnum hub has been placed and at which version (`magicboom_regnum.dat` in the
+  Regnum: `hub_version`, 1 = M6a plaza and gate, 2 = M6b launch pads and Island Guardian). An
+  older hub is placed again over itself when the server starts.
 - Arena state: last clear time and whether a fight is running.
 - Active temporary blocks (`force_wall`) with their expiry time, so they are cleaned up after a
   crash.
@@ -402,7 +404,7 @@ XP and refuses wand-only variants, which come with their parent spell.
 GameTest limits: the GameTest server only creates the three vanilla dimensions (datapack
 dimensions are not added), so the trip into the Regnum is a manual check; the hub template and the
 travel rules that need no Regnum are GameTests. World tests use the `magicboom:world_test` template
-(25×10×25) and live in `gametest/WorldGameTests`; `tools/world_gametests.py` writes the two loader
+(25×24×25) and live in `gametest/WorldGameTests`; `tools/world_gametests.py` writes the two loader
 classes that declare them.
 
 ### Manual checks

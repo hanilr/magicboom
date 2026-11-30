@@ -2,7 +2,7 @@
   "kind": "size",
   "name": "large",
   "spell": "magicboom:thunder",
-  "ingredient": "minecraft:stripped_oak_log",
+  "ingredient": "magicboom:celtis_branch",
   "power": 1.4,
   "cooldown_multiplier": 1.8
 }

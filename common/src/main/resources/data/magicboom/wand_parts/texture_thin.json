@@ -2,5 +2,5 @@
   "kind": "texture",
   "name": "thin",
   "spell": "magicboom:light",
-  "ingredient": "minecraft:flint"
+  "ingredient": "magicboom:fraxinus_branch"
 }

@@ -1,6 +1,7 @@
 package com.magicboom.client;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.npc.IslandGuardianEntity;
 import com.magicboom.npc.KeeperEntity;
 import net.minecraft.client.model.VillagerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -22,5 +23,21 @@ public final class KeeperRenderer extends MobRenderer<KeeperEntity, VillagerMode
     @Override
     public ResourceLocation getTextureLocation(KeeperEntity entity) {
         return TEXTURE;
+    }
+
+    /**
+     * The Island Guardian: the same model with his own placeholder skin.
+     */
+    public static final class Guardian extends MobRenderer<IslandGuardianEntity, VillagerModel<IslandGuardianEntity>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/island_guardian.png");
+
+        public Guardian(EntityRendererProvider.Context context) {
+            super(context, new VillagerModel<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.5F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(IslandGuardianEntity entity) {
+            return TEXTURE;
+        }
     }
 }

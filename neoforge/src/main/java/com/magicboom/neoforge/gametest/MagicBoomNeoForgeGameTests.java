@@ -646,4 +646,14 @@ public final class MagicBoomNeoForgeGameTests {
     public static void dawnCheckSurvivesTimeGoingBack(GameTestHelper helper) {
         MagicBoomGameTests.dawnCheckSurvivesTimeGoingBack(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void vanillaWoodNoLongerMakesWands(GameTestHelper helper) {
+        MagicBoomGameTests.vanillaWoodNoLongerMakesWands(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void repairTableRefusesVanillaPlanks(GameTestHelper helper) {
+        MagicBoomGameTests.repairTableRefusesVanillaPlanks(helper);
+    }
 }

@@ -2,7 +2,7 @@
 
     black_shrine.nbt   the overworld shrine (docs/world.md section 2)
     regnum_hub.nbt     the Regnum hub island (docs/world.md section 4)
-    world_test.nbt     an empty 25x10x25 GameTest area with a stone floor
+    world_test.nbt     an empty 25x24x25 GameTest area with a stone floor (tall enough for a tree)
 
 The numbers must match world/ShrineLayout.java and world/RegnumHub.java; GameTests check that
 they do. The templates can later be opened and edited in a dev world with structure blocks; until
@@ -172,6 +172,8 @@ HUB_SIZE = (33, 14, 33)
 HUB_CENTER = (16, 6, 16)  # the floor block under the arrival point
 HUB_RADIUS = 12
 GATE_BOTTOM_LEFT = (14, 6, 8)  # the return gate spans x 14-18 at z 8
+GUARDIAN = (19, 7, 16)  # the Island Guardian, three blocks east of the arrival point
+PAD_STEP = 15  # launch pads sit at the end of each path, this far from the center
 PATHS = ['red', 'green', 'yellow', 'white', 'purple', 'black']  # ignis, terra, aer, lumen, arcanum, umbra
 
 
@@ -202,6 +204,13 @@ def regnum_hub():
                 z = round(cz + dz * step - dx * side)
                 if 0 <= x < HUB_SIZE[0] and 0 <= z < HUB_SIZE[2]:
                     t.set((x, fy, z), color + '_concrete')
+    # A launch pad at the end of each path.
+    for i in range(len(PATHS)):
+        angle = math.radians(30 + 60 * i)
+        x = round(cx + math.sin(angle) * PAD_STEP)
+        z = round(cz - math.cos(angle) * PAD_STEP)
+        t.set((x, fy, z), 'magicboom:launch_pad')
+    t.marker(GUARDIAN, 'magicboom:island_guardian')
     # Lantern posts between the paths.
     for i in range(6):
         angle = math.radians(60 * i)
@@ -230,9 +239,9 @@ def regnum_hub():
 # --- GameTest area ------------------------------------------------------------------------------
 
 def world_test():
-    t = Template((25, 10, 25))
+    t = Template((25, 24, 25))
     t.fill((0, 0, 0), (24, 0, 24), 'stone')
-    t.fill((0, 1, 0), (24, 9, 24), 'air')
+    t.fill((0, 1, 0), (24, 23, 24), 'air')
     return t
 
 
