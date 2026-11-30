@@ -10,7 +10,7 @@ authors="Hakkı Anıl Ragıboğlu"
 logoFile="assets/magicboom/icon.png"
 description='''${mod_description}'''
 
-# Generated from magicboom.accesswidener at build time; NeoForge only loads listed files.
+# Mirrors common/src/main/resources/magicboom.accesswidener; NeoForge only loads listed files.
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
 

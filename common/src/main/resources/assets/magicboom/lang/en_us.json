@@ -21,5 +21,9 @@
   "commands.magicboom.mana.success": "Set the mana of %1$s player(s) to %2$s.",
   "commands.magicboom.reset.success": "Reset the Magic Boom data of %1$s player(s).",
   "commands.magicboom.reload.success": "Reloaded the Magic Boom config and spells.",
-  "commands.magicboom.reload.failed": "The reload failed; see the server log."
+  "commands.magicboom.reload.failed": "The reload failed; see the server log.",
+  "key.categories.magicboom": "Magic Boom",
+  "key.magicboom.cast": "Cast a spell",
+  "screen.magicboom.cast": "Speak an incantation",
+  "screen.magicboom.cast.hint": "Letters A to Z, then Enter"
 }
