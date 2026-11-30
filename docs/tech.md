@@ -243,13 +243,18 @@ com.magicboom
 ├── network/                    payload definitions
 ├── data/                       saved player data, JSON loading, codecs
 ├── config/                     server and client config
-└── world/                      shrine, portal, dimension, structures
+└── world/                      shrine, portal, dimension, structures, BlockPermissions
 ```
 
 Principles:
 
 - `spell/effect` classes are small and stateless.
 - `SpellCaster` is the single entry point for every cast, regardless of source.
+- Spell damage uses the `magicboom:spell` damage type, which armor reduces; only effects that do
+  their own armor math (`shatter`) use `magicboom:spell_armor_piercing`.
+- Spells that use or place blocks go through `world/BlockPermissions`: vanilla rules, then the
+  loader's block events (Fabric `UseBlockCallback`; NeoForge `RightClickBlock` and
+  `EntityPlaceEvent`), where land-claim mods refuse access.
 - Loader-specific code lives in `fabric/` and `neoforge/` and only wires entrypoints and
   registrations.
 
