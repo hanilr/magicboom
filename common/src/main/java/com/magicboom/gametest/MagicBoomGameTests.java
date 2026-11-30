@@ -1853,6 +1853,124 @@ public final class MagicBoomGameTests {
         helper.succeed();
     }
 
+    // ---- Spell kills and the peaceful penalty ----
+
+    static DamageSource spellHit(GameTestHelper helper, ServerPlayer player) {
+        return com.magicboom.spell.effect.SpellDamage.spell(helper.getLevel(), player, player);
+    }
+
+    public static void spellKillGivesFiveXp(GameTestHelper helper) {
+        Husk husk = standingHusk(helper, 6.5F, 6.5F);
+        husk.setHealth(1.0F);
+        ServerPlayer player = caster(helper, "thunder");
+
+        CastResult result = SpellCaster.castVerbal(player, "Tonitru");
+
+        expect(helper, result == CastResult.SUCCESS && husk.isDeadOrDying(), "thunder should kill the husk");
+        expect(helper, data(player).wizardXp() == 6, "1 cast XP + 5 kill XP expected, got " + data(player).wizardXp());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void swordKillGivesNoXp(GameTestHelper helper) {
+        Husk husk = standingHusk(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+
+        husk.hurt(helper.getLevel().damageSources().playerAttack(player), 100.0F);
+
+        expect(helper, husk.isDeadOrDying(), "the husk should die");
+        expect(helper, data(player).wizardXp() == 0, "a sword kill gives no wizard XP");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void spellKillOfAPlayerGivesNoXp(GameTestHelper helper) {
+        ServerPlayer target = targetPlayer(helper);
+        ServerPlayer player = caster(helper);
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            target.setHealth(1.0F);
+            target.hurt(spellHit(helper, player), 100.0F);
+            expect(helper, target.isDeadOrDying(), "the target player should die");
+            expect(helper, data(player).wizardXp() == 0, "killing a player gives no kill XP");
+            leave(player);
+            leave(target);
+            helper.succeed();
+        });
+    }
+
+    public static void villagerFirstHitCostsOne(GameTestHelper helper) {
+        Villager villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+
+        villager.hurt(spellHit(helper, player), 2.0F);
+
+        expect(helper, data(player).forbiddenPoints() == 1, "the first spell hit on a villager costs 1, got " + data(player).forbiddenPoints());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void villagerHitTwiceThenKilledCostsTwo(GameTestHelper helper) {
+        Villager villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+
+        villager.hurt(spellHit(helper, player), 2.0F);
+        villager.invulnerableTime = 0;
+        villager.hurt(spellHit(helper, player), 2.0F);
+        villager.invulnerableTime = 0;
+        villager.hurt(spellHit(helper, player), 100.0F);
+
+        expect(helper, villager.isDeadOrDying(), "the villager should die");
+        expect(helper, data(player).forbiddenPoints() == 2, "first hit + kill = 2, got " + data(player).forbiddenPoints());
+        expect(helper, data(player).wizardXp() == 5, "a villager is a mob: 5 kill XP, got " + data(player).wizardXp());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void swordKillAfterSpellHitCostsOne(GameTestHelper helper) {
+        Villager villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+
+        villager.hurt(spellHit(helper, player), 2.0F);
+        villager.invulnerableTime = 0;
+        villager.hurt(helper.getLevel().damageSources().playerAttack(player), 100.0F);
+
+        expect(helper, villager.isDeadOrDying(), "the villager should die");
+        expect(helper, data(player).forbiddenPoints() == 1, "only the spell hit counts, got " + data(player).forbiddenPoints());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void cowKillCostsNothing(GameTestHelper helper) {
+        net.minecraft.world.entity.animal.Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, 6.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+
+        cow.hurt(spellHit(helper, player), 100.0F);
+
+        expect(helper, cow.isDeadOrDying(), "the cow should die");
+        expect(helper, data(player).forbiddenPoints() == 0, "an animal is not villager-type");
+        expect(helper, data(player).wizardXp() == 5, "any mob gives kill XP, got " + data(player).wizardXp());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void forbiddenSpellAddsItsPoints(GameTestHelper helper) {
+        // A stand-in forbidden spell, cast directly so the shared registry stays untouched.
+        JsonObject json = com.google.gson.JsonParser.parseString("""
+                {"id": "magicboom:test_forbidden", "display_name": "Vetitum", "effect": "magicboom:heal",
+                 "school": "umbra", "forbidden": true, "forbidden_points": 2, "target": "self", "mana_cost": 1,
+                 "cooldown_ticks": 20, "heal": 1.0, "sound": "dark_cast", "allowed_sources": ["verbal"]}
+                """).getAsJsonObject();
+        Spell spell = Spell.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        ServerPlayer player = caster(helper);
+
+        CastResult result = SpellCaster.applySpell(player, spell, now(helper), 1.0, 1.0);
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, data(player).forbiddenPoints() == 2, "the spell's 2 points should be added, got " + data(player).forbiddenPoints());
+        leave(player);
+        helper.succeed();
+    }
+
     static final List<String> BOLT_VARIANTS =
             List.of("bolt_fire", "bolt_frost", "bolt_venom", "bolt_lightning", "bolt_light", "bolt_shadow", "bolt_arcane");
 

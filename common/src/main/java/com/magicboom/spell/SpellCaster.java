@@ -16,6 +16,7 @@ import com.magicboom.wand.WandParts;
 import com.magicboom.wand.WandState;
 import com.magicboom.mana.ManaService;
 import com.magicboom.network.CastSpellPayload;
+import com.magicboom.progression.ForbiddenPoints;
 import com.magicboom.progression.WizardXp;
 import com.magicboom.network.MagicBoomNetwork;
 import com.magicboom.network.SpellFeedbackPayload;
@@ -227,6 +228,10 @@ public final class SpellCaster {
         }
         playCastEffects(player, spell);
         WizardXp.castSucceeded(player);
+        // Forbidden magic always leaves its mark (docs/design.md section 8).
+        if (spell.forbidden()) {
+            ForbiddenPoints.add(player, spell.forbiddenPoints());
+        }
         return CastResult.SUCCESS;
     }
 

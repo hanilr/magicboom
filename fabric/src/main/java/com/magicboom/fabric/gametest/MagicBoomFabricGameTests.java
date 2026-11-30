@@ -560,4 +560,44 @@ public final class MagicBoomFabricGameTests {
     public void levelCommandSetsLevel(GameTestHelper helper) {
         MagicBoomGameTests.levelCommandSetsLevel(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void spellKillGivesFiveXp(GameTestHelper helper) {
+        MagicBoomGameTests.spellKillGivesFiveXp(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void swordKillGivesNoXp(GameTestHelper helper) {
+        MagicBoomGameTests.swordKillGivesNoXp(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "kill_pvp")
+    public void spellKillOfAPlayerGivesNoXp(GameTestHelper helper) {
+        MagicBoomGameTests.spellKillOfAPlayerGivesNoXp(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void villagerFirstHitCostsOne(GameTestHelper helper) {
+        MagicBoomGameTests.villagerFirstHitCostsOne(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void villagerHitTwiceThenKilledCostsTwo(GameTestHelper helper) {
+        MagicBoomGameTests.villagerHitTwiceThenKilledCostsTwo(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void swordKillAfterSpellHitCostsOne(GameTestHelper helper) {
+        MagicBoomGameTests.swordKillAfterSpellHitCostsOne(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void cowKillCostsNothing(GameTestHelper helper) {
+        MagicBoomGameTests.cowKillCostsNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void forbiddenSpellAddsItsPoints(GameTestHelper helper) {
+        MagicBoomGameTests.forbiddenSpellAddsItsPoints(helper);
+    }
 }

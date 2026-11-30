@@ -43,6 +43,13 @@ public final class SpellDamage {
     }
 
     /**
+     * Whether the damage came from a spell (either Magic Boom spell damage type).
+     */
+    public static boolean isSpell(DamageSource source) {
+        return source.is(SPELL) || source.is(SPELL_ARMOR_PIERCING);
+    }
+
+    /**
      * What is left of the damage after the victim's armor, when only {@code 1 - pierce} of that
      * armor counts. Worked out with vanilla's armor formula; deal the result as
      * {@link #armorPiercing} damage so the armor is not applied a second time.

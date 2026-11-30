@@ -11,6 +11,7 @@ import com.magicboom.item.ModItems;
 import com.magicboom.mana.ManaService;
 import com.magicboom.menu.ModMenus;
 import com.magicboom.network.MagicBoomNetwork;
+import com.magicboom.progression.SpellKills;
 import com.magicboom.progression.WizardXp;
 import com.magicboom.particle.ModParticles;
 import com.magicboom.spell.effect.WardEffect;
@@ -66,6 +67,8 @@ public final class MagicBoom {
         MagicBoomCommand.init();
         // The wizard level for the client's HUD, sent on join and on every change.
         WizardXp.init();
+        // Spell kills give XP; harming villager-type creatures with spells costs forbidden points.
+        SpellKills.init();
         // Book contents, wand parts, and learned spells for the client's screens and tooltips.
         BookSync.init();
     }
