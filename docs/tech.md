@@ -266,9 +266,14 @@ Rules:
 Per-spell numbers (mana cost, cooldown, damage, range, duration, radius, forbidden points) are
 **not** in the config; they live in the spell JSON and are tuned with datapacks.
 
+The server config is `config/magicboom-server.json`. It is written with defaults on first start and
+read once during mod initialization.
+
 ### Server
 
-- Mana regeneration rate, potion restore ratios, `max_mana_cap` (default 45).
+- Mana: `base_max_mana` (default 10), `mana_regen_per_second` (default 1),
+  `overcharge_drain_per_second` (default 0.2), `max_mana_cap` (default 45).
+- Potion restore ratios.
 - Book power ranges and offhand book bonuses.
 - Wand durability and failed-cast threshold (default 4–6).
 - Wizard level XP values, daily cast XP cap (default 100), and level cap.

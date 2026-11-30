@@ -39,6 +39,8 @@ allprojects {
         // Parchment mappings and NeoForge artifacts are published here; Loom adds the Minecraft repositories itself.
         maven { url = "https://maven.parchmentmc.org" }
         maven { url = "https://maven.neoforged.net/releases/" }
+        // JUnit and other plain Maven dependencies used by the unit tests.
+        mavenCentral()
     }
 
     tasks.withType(JavaCompile).configureEach {

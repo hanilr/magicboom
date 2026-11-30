@@ -1,0 +1,61 @@
+package com.magicboom.config;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import com.magicboom.mana.ManaRegen;
+import com.mojang.serialization.JsonOps;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ServerConfigTest {
+    @Test
+    void defaultsSurviveEncodingAndDecoding() {
+        JsonElement json = ServerConfig.CODEC.encodeStart(JsonOps.INSTANCE, ServerConfig.DEFAULTS)
+                .result()
+                .orElseThrow();
+        assertEquals(ServerConfig.DEFAULTS, ServerConfig.CODEC.parse(JsonOps.INSTANCE, json).result().orElseThrow());
+    }
+
+    @Test
+    void missingFieldsFallBackToDefaults() {
+        JsonElement json = JsonParser.parseString("{}");
+        assertEquals(ServerConfig.DEFAULTS, ServerConfig.CODEC.parse(JsonOps.INSTANCE, json).result().orElseThrow());
+    }
+
+    @Test
+    void everyFieldIsWrittenSoTheFileIsSelfDocumenting() {
+        JsonElement json = ServerConfig.CODEC.encodeStart(JsonOps.INSTANCE, ServerConfig.DEFAULTS)
+                .result()
+                .orElseThrow();
+        assertTrue(json.getAsJsonObject().has("base_max_mana"));
+        assertTrue(json.getAsJsonObject().has("mana_regen_per_second"));
+        assertTrue(json.getAsJsonObject().has("overcharge_drain_per_second"));
+        assertTrue(json.getAsJsonObject().has("max_mana_cap"));
+    }
+
+    @Test
+    void valuesAreReadFromTheFile() {
+        JsonElement json = JsonParser.parseString("{\"base_max_mana\": 12.0, \"max_mana_cap\": 60.0}");
+        ServerConfig config = ServerConfig.CODEC.parse(JsonOps.INSTANCE, json).result().orElseThrow();
+        assertEquals(12.0, config.baseMaxMana());
+        assertEquals(60.0, config.maxManaCap());
+        assertEquals(ServerConfig.DEFAULTS.manaRegenPerSecond(), config.manaRegenPerSecond());
+    }
+
+    @Test
+    void manaRegenUsesTheConfiguredRates() {
+        ServerConfig config = new ServerConfig(10.0, 2.0, 0.4, 45.0);
+        assertEquals(new ManaRegen(2.0, 0.4), config.manaRegen());
+    }
+
+    @Test
+    void negativeValuesAreRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(-1.0, 1.0, 0.2, 45.0));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, -1.0, 0.2, 45.0));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, -0.2, 45.0));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, -45.0));
+    }
+}

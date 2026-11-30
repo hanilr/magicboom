@@ -1,0 +1,61 @@
+package com.magicboom.config;
+
+import com.magicboom.mana.ManaRegen;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+/**
+ * Global values that are not tied to a single spell. Everything here is read from
+ * {@code config/magicboom-server.json}; nothing is duplicated in the spell JSON.
+ *
+ * <p>Per-spell numbers (mana cost, cooldown, damage, range, duration, radius, forbidden points)
+ * stay in {@code data/magicboom/spells/} and are tuned with datapacks.
+ */
+public record ServerConfig(
+        double baseMaxMana,
+        double manaRegenPerSecond,
+        double overchargeDrainPerSecond,
+        double maxManaCap
+) {
+    /**
+     * Values used when the file is missing or a field is absent. The defaults match
+     * {@code docs/design.md} section 1 and {@code docs/tech.md} section 5.
+     */
+    public static final ServerConfig DEFAULTS = new ServerConfig(10.0, 1.0, 0.2, 45.0);
+
+    public static final Codec<ServerConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            // fieldOf plus orElse decodes a missing key as the default but still writes every key,
+            // so the generated file is self-documenting.
+            Codec.DOUBLE.fieldOf("base_max_mana").orElse(DEFAULTS.baseMaxMana())
+                    .forGetter(ServerConfig::baseMaxMana),
+            Codec.DOUBLE.fieldOf("mana_regen_per_second").orElse(DEFAULTS.manaRegenPerSecond())
+                    .forGetter(ServerConfig::manaRegenPerSecond),
+            Codec.DOUBLE.fieldOf("overcharge_drain_per_second").orElse(DEFAULTS.overchargeDrainPerSecond())
+                    .forGetter(ServerConfig::overchargeDrainPerSecond),
+            Codec.DOUBLE.fieldOf("max_mana_cap").orElse(DEFAULTS.maxManaCap())
+                    .forGetter(ServerConfig::maxManaCap)
+    ).apply(instance, ServerConfig::new));
+
+    public ServerConfig {
+        if (baseMaxMana < 0.0) {
+            throw new IllegalArgumentException("base_max_mana must not be negative: " + baseMaxMana);
+        }
+        if (manaRegenPerSecond < 0.0) {
+            throw new IllegalArgumentException("mana_regen_per_second must not be negative: " + manaRegenPerSecond);
+        }
+        if (overchargeDrainPerSecond < 0.0) {
+            throw new IllegalArgumentException(
+                    "overcharge_drain_per_second must not be negative: " + overchargeDrainPerSecond);
+        }
+        if (maxManaCap < 0.0) {
+            throw new IllegalArgumentException("max_mana_cap must not be negative: " + maxManaCap);
+        }
+    }
+
+    /**
+     * Builds the regeneration rules from this config.
+     */
+    public ManaRegen manaRegen() {
+        return new ManaRegen(manaRegenPerSecond, overchargeDrainPerSecond);
+    }
+}
