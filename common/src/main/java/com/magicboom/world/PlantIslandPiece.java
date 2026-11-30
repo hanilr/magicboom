@@ -1,0 +1,100 @@
+package com.magicboom.world;
+
+import com.magicboom.plant.ModPlants;
+import com.magicboom.plant.WandPlant;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+
+/**
+ * One floating plant island, built from its seed ({@link PlantIslandLayout}). It is placed once per
+ * chunk it touches, each time building only that chunk's columns and the plants rooted there.
+ */
+public final class PlantIslandPiece extends StructurePiece {
+    // Room above the top for the tallest tree (a Celtis), so the piece box holds it.
+    private static final int HEADROOM = 18;
+
+    private final long seed;
+    private final PlantIslandLayout layout;
+
+    public PlantIslandPiece(int x, int z, long seed) {
+        this(PlantIslandLayout.roll(x, z, seed), seed);
+    }
+
+    private PlantIslandPiece(PlantIslandLayout layout, long seed) {
+        super(ModStructures.PLANT_ISLAND_PIECE.get(), 0, box(layout));
+        this.seed = seed;
+        this.layout = layout;
+    }
+
+    public PlantIslandPiece(StructurePieceSerializationContext context, CompoundTag tag) {
+        super(ModStructures.PLANT_ISLAND_PIECE.get(), tag);
+        this.seed = tag.getLong("seed");
+        this.layout = PlantIslandLayout.roll(tag.getInt("x"), tag.getInt("z"), seed);
+    }
+
+    private static BoundingBox box(PlantIslandLayout layout) {
+        BlockPos center = layout.center();
+        int radius = layout.radius();
+        int depth = layout.depthAt(0.0, 1.0);
+        return new BoundingBox(center.getX() - radius - 1, center.getY() - depth, center.getZ() - radius - 1,
+                center.getX() + radius + 1, center.getY() + HEADROOM, center.getZ() + radius + 1);
+    }
+
+    public PlantIslandLayout layout() {
+        return layout;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+        tag.putLong("seed", seed);
+        tag.putInt("x", layout.center().getX());
+        tag.putInt("z", layout.center().getZ());
+    }
+
+    @Override
+    public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
+                            BoundingBox chunkBox, ChunkPos chunk, BlockPos pivot) {
+        BlockPos center = layout.center();
+        int radius = layout.radius();
+        for (int x = center.getX() - radius - 1; x <= center.getX() + radius + 1; x++) {
+            for (int z = center.getZ() - radius - 1; z <= center.getZ() + radius + 1; z++) {
+                if (x < chunkBox.minX() || x > chunkBox.maxX() || z < chunkBox.minZ() || z > chunkBox.maxZ()) {
+                    continue;
+                }
+                double distance = Math.hypot(x - center.getX(), z - center.getZ());
+                // The same wobble for a column in every chunk pass: a hash of the column and seed.
+                double wobble = RandomSource.create(seed ^ BlockPos.asLong(x, 0, z)).nextDouble();
+                int depth = layout.depthAt(distance, wobble);
+                for (int down = 0; down < depth; down++) {
+                    BlockState state = down == 0 ? Blocks.GRASS_BLOCK.defaultBlockState()
+                            : down <= 2 ? Blocks.DIRT.defaultBlockState() : Blocks.STONE.defaultBlockState();
+                    level.setBlock(new BlockPos(x, center.getY() - down, z), state, 2);
+                }
+            }
+        }
+        var features = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
+        for (BlockPos root : layout.plants()) {
+            if (!chunkBox.isInside(root)) {
+                continue;
+            }
+            RandomSource plantRandom = RandomSource.create(seed ^ root.asLong());
+            if (layout.species() == WandPlant.ECHINACEA) {
+                level.setBlock(root, ModPlants.ECHINACEA.get().defaultBlockState(), 2);
+            } else {
+                features.getOptional(ModPlants.tree(layout.species()))
+                        .ifPresent(feature -> feature.place(level, generator, plantRandom, root));
+            }
+        }
+    }
+}

@@ -226,4 +226,9 @@ public final class WorldNeoForgeGameTests {
     public static void vitexGrows(GameTestHelper helper) {
         WorldGameTests.vitexGrows(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void plantIslandStructureIsRegistered(GameTestHelper helper) {
+        WorldGameTests.plantIslandStructureIsRegistered(helper);
+    }
 }

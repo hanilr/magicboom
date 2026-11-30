@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "magicboom:plant_island",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 482910577,
+    "spacing": 7,
+    "separation": 3
+  }
+}

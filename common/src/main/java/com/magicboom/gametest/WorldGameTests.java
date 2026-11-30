@@ -781,4 +781,13 @@ public final class WorldGameTests {
     public static void vitexGrows(GameTestHelper helper) {
         featureGrows(helper, WandPlant.VITEX);
     }
+
+    public static void plantIslandStructureIsRegistered(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE).get(MagicBoom.id("plant_island")) instanceof com.magicboom.world.PlantIslandStructure,
+                "the plant_island structure did not load");
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE_SET).get(MagicBoom.id("plant_islands")) != null,
+                "the plant_islands structure set did not load");
+        helper.succeed();
+    }
 }

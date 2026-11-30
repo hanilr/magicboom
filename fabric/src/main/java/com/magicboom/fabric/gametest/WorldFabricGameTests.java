@@ -221,4 +221,9 @@ public final class WorldFabricGameTests {
     public void vitexGrows(GameTestHelper helper) {
         WorldGameTests.vitexGrows(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void plantIslandStructureIsRegistered(GameTestHelper helper) {
+        WorldGameTests.plantIslandStructureIsRegistered(helper);
+    }
 }

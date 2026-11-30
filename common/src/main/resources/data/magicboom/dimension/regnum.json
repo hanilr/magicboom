@@ -7,7 +7,9 @@
       "layers": [],
       "features": false,
       "lakes": false,
-      "structure_overrides": []
+      "structure_overrides": [
+        "magicboom:plant_islands"
+      ]
     }
   }
 }
