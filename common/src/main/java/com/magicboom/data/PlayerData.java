@@ -1,21 +1,28 @@
 package com.magicboom.data;
 
+import com.magicboom.npc.KeeperStage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
  * One player's persistent Magic Boom state. The mana fields, learned spells, spell cooldowns,
- * wizard level and XP, and forbidden points exist so far; later milestones add the rest of the
- * schema described in {@code docs/tech.md} section 2.1.
+ * wizard level and XP, forbidden points, and the Keeper progress exist so far; later milestones
+ * add the rest of the schema described in {@code docs/tech.md} section 2.1.
  *
  * <p>Mutation goes through {@link PlayerDataStore}, which marks the save dirty, so the setters stay
  * package-private.
@@ -24,9 +31,10 @@ public final class PlayerData {
     /**
      * Bumped whenever the stored layout changes, so old saves can be migrated on load.
      * Version 2 added {@code learned_spells} and {@code cooldowns}; version 3 added the wizard level,
-     * XP, daily cast XP, forbidden points, and the last dawn check.
+     * XP, daily cast XP, forbidden points, and the last dawn check; version 4 added the Keeper
+     * fields and the last portal.
      */
-    public static final int CURRENT_DATA_VERSION = 3;
+    public static final int CURRENT_DATA_VERSION = 4;
 
     private static final String CURRENT_MANA = "current_mana";
     private static final String MAX_MANA_BONUS = "max_mana_bonus";
@@ -39,6 +47,11 @@ public final class PlayerData {
     private static final String DAILY_CAST_XP_DAY = "daily_cast_xp_day";
     private static final String FORBIDDEN_POINTS = "forbidden_points";
     private static final String LAST_FORBIDDEN_CHECK_DAY = "last_forbidden_check_day";
+    private static final String JOINED_KEEPER = "joined_keeper";
+    private static final String KEEPER_STAGE = "keeper_stage";
+    private static final String REFUSED_SHRINES = "refused_shrines";
+    private static final String LAST_PORTAL = "last_portal";
+    private static final String SHRINE_BONUS_CLAIMED = "shrine_bonus_claimed";
 
     private double currentMana;
     private int maxManaBonus;
@@ -55,6 +68,13 @@ public final class PlayerData {
     private int forbiddenPoints;
     // The in-game day of the last dawn check; -1 before the first one.
     private long lastForbiddenCheckDay = -1;
+    private boolean joinedKeeper;
+    private KeeperStage keeperStage = KeeperStage.FIRST_MEETING;
+    // Shrine ids (template origins) whose Keeper this player refused.
+    private final Set<BlockPos> refusedShrines = new LinkedHashSet<>();
+    // The shrine portal block the player last entered, where the hub's return gate sends them.
+    private GlobalPos lastPortal;
+    private boolean shrineBonusClaimed;
 
     /**
      * Creates the data for a player who has never been seen before. A new player starts with a
@@ -144,6 +164,47 @@ public final class PlayerData {
         this.lastForbiddenCheckDay = day;
     }
 
+    public boolean joinedKeeper() {
+        return joinedKeeper;
+    }
+
+    public KeeperStage keeperStage() {
+        return keeperStage;
+    }
+
+    void setKeeper(boolean joined, KeeperStage stage) {
+        this.joinedKeeper = joined;
+        this.keeperStage = stage;
+    }
+
+    public Set<BlockPos> refusedShrines() {
+        return Collections.unmodifiableSet(refusedShrines);
+    }
+
+    void addRefusedShrine(BlockPos shrineId) {
+        refusedShrines.add(shrineId.immutable());
+    }
+
+    void clearRefusedShrines() {
+        refusedShrines.clear();
+    }
+
+    public Optional<GlobalPos> lastPortal() {
+        return Optional.ofNullable(lastPortal);
+    }
+
+    void setLastPortal(GlobalPos pos) {
+        this.lastPortal = pos;
+    }
+
+    public boolean shrineBonusClaimed() {
+        return shrineBonusClaimed;
+    }
+
+    void setShrineBonusClaimed(boolean claimed) {
+        this.shrineBonusClaimed = claimed;
+    }
+
     public boolean hasLearned(ResourceLocation spellId) {
         return learnedSpells.contains(spellId);
     }
@@ -204,6 +265,19 @@ public final class PlayerData {
         tag.putLong(DAILY_CAST_XP_DAY, dailyCastXpDay);
         tag.putInt(FORBIDDEN_POINTS, forbiddenPoints);
         tag.putLong(LAST_FORBIDDEN_CHECK_DAY, lastForbiddenCheckDay);
+
+        tag.putBoolean(JOINED_KEEPER, joinedKeeper);
+        tag.putString(KEEPER_STAGE, keeperStage.serializedName());
+        ListTag refused = new ListTag();
+        refusedShrines.forEach(pos -> refused.add(LongTag.valueOf(pos.asLong())));
+        tag.put(REFUSED_SHRINES, refused);
+        if (lastPortal != null) {
+            CompoundTag portal = new CompoundTag();
+            portal.putString("dimension", lastPortal.dimension().location().toString());
+            portal.putLong("pos", lastPortal.pos().asLong());
+            tag.put(LAST_PORTAL, portal);
+        }
+        tag.putBoolean(SHRINE_BONUS_CLAIMED, shrineBonusClaimed);
         return tag;
     }
 
@@ -237,6 +311,21 @@ public final class PlayerData {
         data.dailyCastXpDay = tag.contains(DAILY_CAST_XP_DAY) ? tag.getLong(DAILY_CAST_XP_DAY) : -1;
         data.forbiddenPoints = Math.max(0, tag.getInt(FORBIDDEN_POINTS));
         data.lastForbiddenCheckDay = tag.contains(LAST_FORBIDDEN_CHECK_DAY) ? tag.getLong(LAST_FORBIDDEN_CHECK_DAY) : -1;
+
+        // Version 3 and older saves lack the Keeper fields; not joined, first meeting, and no portal
+        // are their migration.
+        data.joinedKeeper = tag.getBoolean(JOINED_KEEPER);
+        data.keeperStage = KeeperStage.byName(tag.getString(KEEPER_STAGE));
+        ListTag refused = tag.getList(REFUSED_SHRINES, Tag.TAG_LONG);
+        for (int i = 0; i < refused.size(); i++) {
+            data.refusedShrines.add(BlockPos.of(((LongTag) refused.get(i)).getAsLong()));
+        }
+        CompoundTag portal = tag.getCompound(LAST_PORTAL);
+        ResourceLocation portalDimension = ResourceLocation.tryParse(portal.getString("dimension"));
+        if (portal.contains("pos") && portalDimension != null) {
+            data.lastPortal = GlobalPos.of(ResourceKey.create(Registries.DIMENSION, portalDimension), BlockPos.of(portal.getLong("pos")));
+        }
+        data.shrineBonusClaimed = tag.getBoolean(SHRINE_BONUS_CLAIMED);
 
         // Version 1 saves have no learned spells or cooldowns, and version 2 saves no progression;
         // the defaults above are their migration, so the data is simply marked as current.

@@ -18,7 +18,8 @@
       "com.magicboom.fabric.MagicBoomFabricClient"
     ],
     "fabric-gametest": [
-      "com.magicboom.fabric.gametest.MagicBoomFabricGameTests"
+      "com.magicboom.fabric.gametest.MagicBoomFabricGameTests",
+      "com.magicboom.fabric.gametest.WorldFabricGameTests"
     ]
   },
   "depends": {

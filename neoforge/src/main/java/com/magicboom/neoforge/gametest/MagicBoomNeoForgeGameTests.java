@@ -137,7 +137,7 @@ public final class MagicBoomNeoForgeGameTests {
         MagicBoomGameTests.boltHurtsPlayersWithPvp(helper);
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off")
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_ownerless")
     public static void ownerlessBoltIgnoresPlayersWithoutPvp(GameTestHelper helper) {
         MagicBoomGameTests.ownerlessBoltIgnoresPlayersWithoutPvp(helper);
     }

@@ -10,7 +10,8 @@ The story, the schools of magic, the portal, the dimension, and the world conten
 2. A single **NPC (the Keeper)** stands at the altar. He explains magic, the schools, and the
    portal.
 3. He asks the player to **join him**.
-   - **Refuse:** the shrine collapses and the Keeper disappears. No new shrine is generated; the
+   - **Refuse:** the shrine collapses and the Keeper disappears: every block of the shrine is
+     removed without drops, and the chest's contents fall to the ground. No new shrine is generated; the
      player must find another shrine elsewhere in the world. If a portal already stands at the
      shrine (built for another player), the shrine does not collapse, but the Keeper never speaks
      to the refusing player again.
@@ -30,8 +31,11 @@ the Regnum.
 
 ## 2. The Black Shrine
 
-- **Generation:** overworld only, **very rare** (roughly one per 2000×2000 blocks), on flat ground
-  away from villages.
+- **Generation:** overworld only, **very rare** (at most one per 2000×2000-block region; the
+  `random_spread` placement has spacing 125 chunks and separation 50), on flat ground (corners,
+  middle, and the portal spot within 2 blocks of each other, no water) at least 10 chunks from
+  villages, in the overworld land biomes listed in `has_structure/black_shrine`. Each shrine is
+  placed with a random rotation.
 - **Palette:** polished blackstone, blackstone bricks, deepslate tiles, crying obsidian accents.
 - **Size:** 9×9 footprint, 6 blocks tall.
 - **Layout:**
@@ -41,8 +45,9 @@ the Regnum.
   - a **central altar** of polished blackstone with a lectern on top,
   - the Keeper stands two blocks in front of the altar.
 - **Loot:** a chest behind the altar containing a coal spell book, 2–4 amethyst shards, one
-  `potio_minor`, and a lore book describing the schools.
-- **Activation:** interacting with the lectern starts the dialogue.
+  `potio_minor`, and a lore book describing the schools. Until the potions exist the chest has no
+  potion, and the lore book is a vanilla written book with translated pages.
+- **Activation:** right-clicking the Keeper or the altar's lectern starts the dialogue.
 - **Finding one:** the Wandering Mage sells a shrine map (a vanilla explorer map that points to the
   nearest black shrine).
 
@@ -52,15 +57,24 @@ the Regnum.
   **crying obsidian** at the four corners.
 - **Materials:** the Keeper asks the player for **14 polished blackstone**, **4 crying obsidian**,
   and **1 amethyst shard**. The player hands them over through the dialogue.
-- **Builder:** the Keeper builds the portal after receiving the materials.
+- **Builder:** the Keeper builds the portal after receiving the materials, at once, three blocks in
+  front of the shrine's open side, facing the altar. He clears whatever stands in the frame's 5×6
+  area; if an unbreakable block, a block entity, or a creature is in the way he refuses and takes
+  nothing.
 - **Activation:** the player casts `Lux` into the empty frame. When the spell's light lands on a
   block inside a complete, empty frame, the interior fills with `regnum_portal` blocks (a dark
   violet portal surface).
 - **Persistence:** once opened, the portal stays open permanently.
-- **One per shrine:** each shrine has exactly one portal.
+- **One per shrine:** each shrine has exactly one portal. `Lux` opens only a frame the Keeper built
+  for his shrine; a frame a player builds, even on the shrine's portal spot, stays inert. Aiming
+  through the frame's empty middle works as well as aiming at its inner faces.
+- **Travel:** a player who joined the Keeper and stands in the portal for one second (at once in
+  creative) travels; a player who has not joined is told so and pushed back out. Other entities do
+  not pass.
 - **Arrival:** every shrine portal leads to the same place: the Regnum hub.
 - **Return:** the hub's return gate sends each player back to the shrine portal they last entered
-  through (stored per player).
+  through (stored per player), onto the shrine's side of it; a player with no stored portal goes to
+  the world spawn.
 
 ## 4. The Regnum Arcanum
 
@@ -73,6 +87,12 @@ the Regnum.
 - **Mobs:** school-aligned creatures, plus hostile rogue mages that use wands.
 - **Layout:** the hub and the six school islands are fixed structures at fixed coordinates; the
   space between them is void with smaller generated floating islands.
+- **So far (M6a):** the Regnum is void with the hub island only. The hub is centered on
+  0, 100, 0: a plaza of radius 12 on an upside-down blackstone cone, six 3-wide path stubs in the
+  school colors, soul lanterns, and the return gate north of the arrival point (0, 101, 0). It is
+  placed the first time anyone travels there. The time stays at dusk (13000), there is no weather,
+  nothing spawns, and beds and respawn anchors do not work (as in the Nether). The floating islands
+  and the eight wand trees come with M6b.
 
 ## 5. The Schools of Magic
 

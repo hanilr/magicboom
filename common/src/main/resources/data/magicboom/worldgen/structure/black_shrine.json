@@ -1,0 +1,7 @@
+{
+  "type": "magicboom:black_shrine",
+  "biomes": "#magicboom:has_structure/black_shrine",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

@@ -11,6 +11,7 @@ import com.magicboom.item.ModItems;
 import com.magicboom.mana.ManaService;
 import com.magicboom.menu.ModMenus;
 import com.magicboom.network.MagicBoomNetwork;
+import com.magicboom.npc.KeeperService;
 import com.magicboom.progression.ForbiddenPoints;
 import com.magicboom.progression.SpellKills;
 import com.magicboom.progression.WizardXp;
@@ -18,6 +19,7 @@ import com.magicboom.particle.ModParticles;
 import com.magicboom.spell.effect.WardEffect;
 import com.magicboom.spell.SpellDataLoader;
 import com.magicboom.wand.WandPartsLoader;
+import com.magicboom.world.ModStructures;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -45,6 +47,8 @@ public final class MagicBoom {
         // The light placed by Lux and the projectile fired by bolt spells.
         ModBlocks.init();
         ModEntities.init();
+        // The black shrine's structure and piece types; where it generates is worldgen data.
+        ModStructures.init();
         // Spell books and the component that stores their selected spell.
         ModDataComponents.init();
         ModItems.init();
@@ -72,6 +76,8 @@ public final class MagicBoom {
         SpellKills.init();
         // The daily dawn check of forbidden points.
         ForbiddenPoints.init();
+        // The Keeper's dialogue: his right-click, the screens, and the choices sent back.
+        KeeperService.init();
         // Book contents, wand parts, and learned spells for the client's screens and tooltips.
         BookSync.init();
     }

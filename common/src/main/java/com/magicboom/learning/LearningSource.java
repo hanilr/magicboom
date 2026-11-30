@@ -16,4 +16,9 @@ public record LearningSource(ResourceLocation id, boolean grantsXp) {
      * An operator's {@code /magicboom learn}; an admin tool, so it gives no XP.
      */
     public static final LearningSource COMMAND = new LearningSource(MagicBoom.id("command"), false);
+
+    /**
+     * The Keeper teaching {@code Lux} at a black shrine; gives the learn XP.
+     */
+    public static final LearningSource KEEPER = new LearningSource(MagicBoom.id("keeper"), true);
 }

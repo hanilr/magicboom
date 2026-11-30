@@ -1,0 +1,13 @@
+{
+  "type": "magicboom:regnum",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "magicboom:regnum",
+      "layers": [],
+      "features": false,
+      "lakes": false,
+      "structure_overrides": []
+    }
+  }
+}

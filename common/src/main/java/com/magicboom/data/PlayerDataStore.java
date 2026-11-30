@@ -1,6 +1,9 @@
 package com.magicboom.data;
 
 import com.magicboom.config.ServerConfigLoader;
+import com.magicboom.npc.KeeperStage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -118,6 +121,43 @@ public final class PlayerDataStore {
      */
     public static void setLastForbiddenCheckDay(ServerLevel level, UUID playerId, long day) {
         update(level, playerId, data -> data.setLastForbiddenCheckDay(day));
+    }
+
+    /**
+     * Writes whether the player joined the Keeper and how far the dialogue went, and marks the save
+     * dirty.
+     */
+    public static void setKeeper(ServerLevel level, UUID playerId, boolean joined, KeeperStage stage) {
+        update(level, playerId, data -> data.setKeeper(joined, stage));
+    }
+
+    /**
+     * Remembers that the player refused the Keeper of the given shrine, and marks the save dirty.
+     */
+    public static void addRefusedShrine(ServerLevel level, UUID playerId, BlockPos shrineId) {
+        update(level, playerId, data -> data.addRefusedShrine(shrineId));
+    }
+
+    /**
+     * Forgets every refusal of the player, and marks the save dirty.
+     */
+    public static void clearRefusedShrines(ServerLevel level, UUID playerId) {
+        update(level, playerId, PlayerData::clearRefusedShrines);
+    }
+
+    /**
+     * Writes the shrine portal the player last entered, and marks the save dirty.
+     */
+    public static void setLastPortal(ServerLevel level, UUID playerId, GlobalPos pos) {
+        update(level, playerId, data -> data.setLastPortal(pos));
+    }
+
+    /**
+     * Writes whether the player already received the shrine's max mana bonus, and marks the save
+     * dirty.
+     */
+    public static void setShrineBonusClaimed(ServerLevel level, UUID playerId, boolean claimed) {
+        update(level, playerId, data -> data.setShrineBonusClaimed(claimed));
     }
 
     private static void update(ServerLevel level, UUID playerId, java.util.function.Consumer<PlayerData> change) {

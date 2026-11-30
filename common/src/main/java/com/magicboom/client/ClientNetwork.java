@@ -6,7 +6,9 @@ import com.magicboom.network.ManaSyncPayload;
 import com.magicboom.network.SpellFeedbackPayload;
 import com.magicboom.network.WandDataSyncPayload;
 import com.magicboom.network.WizardLevelSyncPayload;
+import com.magicboom.network.OpenDialoguePayload;
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.client.Minecraft;
 
 /**
  * Client receivers for the server-to-client payloads.
@@ -28,5 +30,7 @@ public final class ClientNetwork {
                 (payload, context) -> context.queue(() -> ClientWandData.update(payload)));
         NetworkManager.registerReceiver(NetworkManager.s2c(), WizardLevelSyncPayload.TYPE, WizardLevelSyncPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> ClientWizardState.update(payload.level(), payload.xp(), payload.xpToNext())));
+        NetworkManager.registerReceiver(NetworkManager.s2c(), OpenDialoguePayload.TYPE, OpenDialoguePayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> Minecraft.getInstance().setScreen(new DialogueScreen(payload))));
     }
 }

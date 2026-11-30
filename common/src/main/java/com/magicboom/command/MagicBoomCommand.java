@@ -17,7 +17,9 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.magicboom.npc.KeeperStage;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -53,6 +55,13 @@ public final class MagicBoomCommand {
     private static final SuggestionProvider<CommandSourceStack> SPELLS = (context, builder) ->
             SharedSuggestionProvider.suggestResource(SpellRegistry.INSTANCE.all().stream().map(Spell::id), builder);
 
+    private static final SuggestionProvider<CommandSourceStack> KEEPER_STAGES = (context, builder) ->
+            SharedSuggestionProvider.suggest(java.util.Arrays.stream(KeeperStage.values()).map(KeeperStage::serializedName), builder);
+
+    private static final com.mojang.brigadier.exceptions.DynamicCommandExceptionType UNKNOWN_STAGE =
+            new com.mojang.brigadier.exceptions.DynamicCommandExceptionType(
+                    stage -> Component.translatable("commands.magicboom.keeper.unknown_stage", stage));
+
     private MagicBoomCommand() {
     }
 
@@ -83,6 +92,10 @@ public final class MagicBoomCommand {
                 .then(Commands.literal("forbidden").then(Commands.argument("players", EntityArgument.players())
                         .then(Commands.literal("set").then(Commands.argument("points", IntegerArgumentType.integer(0))
                                 .executes(MagicBoomCommand::setForbidden)))))
+                .then(Commands.literal("keeper").then(Commands.argument("players", EntityArgument.players())
+                        .then(Commands.literal("stage").then(Commands.argument("stage", StringArgumentType.word()).suggests(KEEPER_STAGES)
+                                .executes(MagicBoomCommand::setKeeperStage)))
+                        .then(Commands.literal("reset").executes(MagicBoomCommand::resetKeeper))))
                 .then(Commands.literal("reset").then(Commands.argument("players", EntityArgument.players())
                         .executes(MagicBoomCommand::reset)))
                 .then(Commands.literal("reload").executes(MagicBoomCommand::reload)));
@@ -185,6 +198,42 @@ public final class MagicBoomCommand {
         }
         context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.forbidden.success",
                 players.size(), points), true);
+        return players.size();
+    }
+
+    /**
+     * Sets how far the players are in the Keeper's dialogue. A stage from {@code accept} on (other
+     * than {@code refuse}) also marks them as joined; earlier stages and {@code refuse} do not. For
+     * tests and operators; learned spells and the shrine bonus are left alone.
+     */
+    private static int setKeeperStage(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
+        String name = StringArgumentType.getString(context, "stage");
+        KeeperStage stage = KeeperStage.byName(name);
+        if (!stage.serializedName().equals(name)) {
+            throw UNKNOWN_STAGE.create(name);
+        }
+        boolean joined = stage.ordinal() >= KeeperStage.ACCEPT.ordinal();
+        for (ServerPlayer player : players) {
+            PlayerDataStore.setKeeper(player.serverLevel(), player.getUUID(), joined, stage);
+        }
+        context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.keeper.stage.success",
+                players.size(), stage.serializedName()), true);
+        return players.size();
+    }
+
+    /**
+     * Starts the Keeper's dialogue over: not joined, first meeting, no refused shrines. The shrine
+     * bonus stays claimed, so it cannot be gained twice.
+     */
+    private static int resetKeeper(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
+        for (ServerPlayer player : players) {
+            PlayerDataStore.setKeeper(player.serverLevel(), player.getUUID(), false, KeeperStage.FIRST_MEETING);
+            PlayerDataStore.clearRefusedShrines(player.serverLevel(), player.getUUID());
+        }
+        context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.keeper.reset.success",
+                players.size()), true);
         return players.size();
     }
 

@@ -1,0 +1,174 @@
+package com.magicboom.neoforge.gametest;
+
+import com.magicboom.MagicBoom;
+import com.magicboom.gametest.WorldGameTests;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Declares the world milestone's GameTests for NeoForge, on the {@code magicboom:world_test}
+ * template (see {@link MagicBoomNeoForgeGameTests} for how the name resolves). Generated from
+ * {@link WorldGameTests}; keep the two in step.
+ */
+@GameTestHolder(MagicBoom.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class WorldNeoForgeGameTests {
+    private static final String TEMPLATE = "world_test";
+
+    @GameTest(template = TEMPLATE)
+    public static void keeperIsInvulnerable(GameTestHelper helper) {
+        WorldGameTests.keeperIsInvulnerable(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void keeperRegistersItsShrine(GameTestHelper helper) {
+        WorldGameTests.keeperRegistersItsShrine(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void shrineTemplateMatchesLayout(GameTestHelper helper) {
+        WorldGameTests.shrineTemplateMatchesLayout(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void shrineStructureIsRegistered(GameTestHelper helper) {
+        WorldGameTests.shrineStructureIsRegistered(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void shrineSpanningChunksHasOneKeeper(GameTestHelper helper) {
+        WorldGameTests.shrineSpanningChunksHasOneKeeper(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void keeperOfCollapsedShrineFades(GameTestHelper helper) {
+        WorldGameTests.keeperOfCollapsedShrineFades(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void shrineRotatedClockwise(GameTestHelper helper) {
+        WorldGameTests.shrineRotatedClockwise(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void shrineRotatedHalfway(GameTestHelper helper) {
+        WorldGameTests.shrineRotatedHalfway(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void acceptTeachesLuxAndGivesBonus(GameTestHelper helper) {
+        WorldGameTests.acceptTeachesLuxAndGivesBonus(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void refuseCollapsesShrineWithoutPortal(GameTestHelper helper) {
+        WorldGameTests.refuseCollapsesShrineWithoutPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void refuseKeepsShrineWithPortal(GameTestHelper helper) {
+        WorldGameTests.refuseKeepsShrineWithPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void partialMaterialsTakeNothing(GameTestHelper helper) {
+        WorldGameTests.partialMaterialsTakeNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void materialsAcrossStacksBuildPortal(GameTestHelper helper) {
+        WorldGameTests.materialsAcrossStacksBuildPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void secondPlayerSkipsMaterialStagesWhenPortalBuilt(GameTestHelper helper) {
+        WorldGameTests.secondPlayerSkipsMaterialStagesWhenPortalBuilt(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void lecternStartsTheDialogue(GameTestHelper helper) {
+        WorldGameTests.lecternStartsTheDialogue(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void choiceFromFarAwayIsIgnored(GameTestHelper helper) {
+        WorldGameTests.choiceFromFarAwayIsIgnored(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void optionNotOfferedIsIgnored(GameTestHelper helper) {
+        WorldGameTests.optionNotOfferedIsIgnored(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void keeperCommandSetsStage(GameTestHelper helper) {
+        WorldGameTests.keeperCommandSetsStage(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void luxOpensShrinePortal(GameTestHelper helper) {
+        WorldGameTests.luxOpensShrinePortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void luxThroughTheFrameMiddleOpens(GameTestHelper helper) {
+        WorldGameTests.luxThroughTheFrameMiddleOpens(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void playerFrameOnTheShrineSpotStaysClosed(GameTestHelper helper) {
+        WorldGameTests.playerFrameOnTheShrineSpotStaysClosed(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void keeperWillNotBuildOnAPlayer(GameTestHelper helper) {
+        WorldGameTests.keeperWillNotBuildOnAPlayer(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void luxDoesNotOpenPlayerBuiltFrame(GameTestHelper helper) {
+        WorldGameTests.luxDoesNotOpenPlayerBuiltFrame(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void luxDoesNotOpenBrokenFrame(GameTestHelper helper) {
+        WorldGameTests.luxDoesNotOpenBrokenFrame(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void luxIntoOpenPortalDoesNothing(GameTestHelper helper) {
+        WorldGameTests.luxIntoOpenPortalDoesNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void hubTemplateMatchesLayout(GameTestHelper helper) {
+        WorldGameTests.hubTemplateMatchesLayout(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void strangerCannotTravel(GameTestHelper helper) {
+        WorldGameTests.strangerCannotTravel(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void otherEntitiesDoNotTravel(GameTestHelper helper) {
+        WorldGameTests.otherEntitiesDoNotTravel(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void returnGateSendsBackToLastPortal(GameTestHelper helper) {
+        WorldGameTests.returnGateSendsBackToLastPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void returnWithoutLastPortalGoesToSpawn(GameTestHelper helper) {
+        WorldGameTests.returnWithoutLastPortalGoesToSpawn(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
+        WorldGameTests.portalBlockBreaksWithItsFrame(helper);
+    }
+}

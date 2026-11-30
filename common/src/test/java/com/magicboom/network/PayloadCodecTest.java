@@ -39,6 +39,25 @@ class PayloadCodecTest {
     }
 
     @Test
+    void openDialogueSurvivesTheWire() {
+        OpenDialoguePayload payload = new OpenDialoguePayload(42, "keeper", "join_offer", java.util.List.of("join", "refuse"));
+        assertEquals(payload, roundTrip(OpenDialoguePayload.STREAM_CODEC, payload));
+    }
+
+    @Test
+    void dialogueChoiceSurvivesTheWire() {
+        DialogueChoicePayload payload = new DialogueChoicePayload(42, "join");
+        assertEquals(payload, roundTrip(DialogueChoicePayload.STREAM_CODEC, payload));
+    }
+
+    @Test
+    void tooManyDialogueOptionsAreRefused() {
+        OpenDialoguePayload payload = new OpenDialoguePayload(1, "keeper", "taught",
+                java.util.Collections.nCopies(OpenDialoguePayload.MAX_OPTIONS + 1, "leave"));
+        assertThrows(RuntimeException.class, () -> OpenDialoguePayload.STREAM_CODEC.encode(Unpooled.buffer(), payload));
+    }
+
+    @Test
     void castSpellSurvivesTheWire() {
         CastSpellPayload payload = new CastSpellPayload("Pessulus");
         assertEquals(payload, roundTrip(CastSpellPayload.STREAM_CODEC, payload));

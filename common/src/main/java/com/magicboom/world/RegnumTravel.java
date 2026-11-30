@@ -1,0 +1,126 @@
+package com.magicboom.world;
+
+import com.magicboom.data.PlayerData;
+import com.magicboom.data.PlayerDataStore;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
+
+/**
+ * Where a Regnum portal takes a player ({@code docs/world.md} sections 3 and 13). A shrine portal
+ * in the overworld leads every player who joined the Keeper to the hub's arrival point and
+ * remembers the portal they used; the hub's return gate sends them back in front of that portal,
+ * or to the world spawn when there is none. Other entities never pass.
+ */
+public final class RegnumTravel {
+    /** Ticks a survival player stands in the portal before travelling; one second, like a nether portal's feel. */
+    public static final int TRANSITION_TICKS = 20;
+
+    private RegnumTravel() {
+    }
+
+    /**
+     * The trip from a portal block, or {@code null} for no trip. A player who has not joined the
+     * Keeper is told so and nudged back out of the portal.
+     */
+    @Nullable
+    public static DimensionTransition destination(ServerLevel level, Entity entity, BlockPos portalPos) {
+        if (!(entity instanceof ServerPlayer player)) {
+            return null;
+        }
+        if (level.dimension() == Level.OVERWORLD) {
+            return toHub(level, player, portalPos);
+        }
+        if (level.dimension() == RegnumHub.REGNUM) {
+            return leave(level, player);
+        }
+        return null;
+    }
+
+    private static DimensionTransition toHub(ServerLevel level, ServerPlayer player, BlockPos portalPos) {
+        PlayerData data = PlayerDataStore.get(level, player.getUUID());
+        if (!data.joinedKeeper()) {
+            player.displayClientMessage(Component.translatable("message.magicboom.portal.not_joined"), true);
+            nudgeOut(player, portalPos);
+            return null;
+        }
+        ServerLevel regnum = level.getServer().getLevel(RegnumHub.REGNUM);
+        if (regnum == null) {
+            return null;
+        }
+        PlayerDataStore.setLastPortal(level, player.getUUID(), GlobalPos.of(level.dimension(), portalPos.immutable()));
+        BlockPos arrival = RegnumHub.ensurePlaced(regnum);
+        // Facing south, away from the return gate, toward the paths.
+        return new DimensionTransition(regnum, Vec3.atBottomCenterOf(arrival), Vec3.ZERO, 0.0F, 0.0F,
+                DimensionTransition.PLAY_PORTAL_SOUND.then(DimensionTransition.PLACE_PORTAL_TICKET));
+    }
+
+    /**
+     * The trip back through the hub's return gate: in front of the last shrine portal the player
+     * entered, or to the world spawn when there is none.
+     */
+    public static DimensionTransition leave(ServerLevel regnum, ServerPlayer player) {
+        Optional<GlobalPos> last = PlayerDataStore.get(regnum, player.getUUID()).lastPortal();
+        ServerLevel target = last.map(pos -> regnum.getServer().getLevel(pos.dimension())).orElse(null);
+        if (last.isPresent() && target != null) {
+            BlockPos exit = exitBeside(target, last.get().pos());
+            return new DimensionTransition(target, Vec3.atBottomCenterOf(exit), Vec3.ZERO, player.getYRot(), 0.0F,
+                    DimensionTransition.PLAY_PORTAL_SOUND.then(DimensionTransition.PLACE_PORTAL_TICKET));
+        }
+        ServerLevel overworld = regnum.getServer().overworld();
+        BlockPos spawn = overworld.getSharedSpawnPos();
+        BlockPos ground = overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn);
+        return new DimensionTransition(overworld, Vec3.atBottomCenterOf(ground), Vec3.ZERO, player.getYRot(), 0.0F,
+                DimensionTransition.PLAY_PORTAL_SOUND.then(DimensionTransition.PLACE_PORTAL_TICKET));
+    }
+
+    /**
+     * A free two-block-high spot right beside the portal, on the shrine's side when that side is
+     * free, so the player does not land back inside the portal. Falls back to the portal block.
+     */
+    static BlockPos exitBeside(ServerLevel level, BlockPos portalPos) {
+        Optional<PortalFrame.Frame> frame = PortalFrame.find(portalPos, pos -> RegnumPortals.cell(level, pos));
+        Direction.Axis axis = frame.map(PortalFrame.Frame::axis).orElse(Direction.Axis.X);
+        BlockPos bottom = frame.map(found -> found.at(2, 1)).orElse(portalPos);
+        Direction[] sides = axis == Direction.Axis.X
+                ? new Direction[] {Direction.NORTH, Direction.SOUTH}
+                : new Direction[] {Direction.WEST, Direction.EAST};
+        Optional<ShrineRecord> shrine = frame.flatMap(found -> ShrineRegistry.get(level.getServer()).findByFrame(found));
+        if (shrine.isPresent()) {
+            BlockPos keeper = shrine.get().keeperPos();
+            int toward = axis == Direction.Axis.X ? Integer.compare(keeper.getZ(), bottom.getZ()) : Integer.compare(keeper.getX(), bottom.getX());
+            if (toward > 0) {
+                sides = new Direction[] {sides[1], sides[0]};
+            }
+        }
+        for (Direction side : sides) {
+            BlockPos spot = bottom.relative(side);
+            if (level.getBlockState(spot).getCollisionShape(level, spot).isEmpty()
+                    && level.getBlockState(spot.above()).getCollisionShape(level, spot.above()).isEmpty()) {
+                return spot;
+            }
+        }
+        return bottom;
+    }
+
+    private static void nudgeOut(ServerPlayer player, BlockPos portalPos) {
+        Vec3 away = player.position().subtract(Vec3.atCenterOf(portalPos)).multiply(1.0, 0.0, 1.0);
+        if (away.lengthSqr() < 1.0E-4) {
+            away = player.getLookAngle().reverse().multiply(1.0, 0.0, 1.0);
+        }
+        Vec3 push = away.normalize().scale(0.6).add(0.0, 0.2, 0.0);
+        player.setDeltaMovement(push);
+        player.hurtMarked = true;
+    }
+}
