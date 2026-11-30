@@ -25,7 +25,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   takes its place and is removed on landing.
 - The wand plants' logs and leaves are not registered as flammable, so fire does not spread to
   them; Echinacea has no flower pot, and there are no stripped logs, wood, stairs, or slabs.
-- Launch pad speeds (1.6 up, 1.2 out), the glide's speed keeping (0.99), the void height (y 0),
+- Launch pad speeds (4.8 up, 3.6 out), the glide's speed keeping (0.99), the void height (y 0),
   and the island numbers (spacing, sizes, plant counts) are Java or worldgen constants, not config.
 - The Island Guardian's lines are a first draft (`docs/dialogue.md` §1b) for the owner to approve.
 - The Island Guardian has no spawn egg, like the Keeper.

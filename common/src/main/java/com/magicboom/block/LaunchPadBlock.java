@@ -31,10 +31,13 @@ import java.util.UUID;
 public final class LaunchPadBlock extends Block {
     public static final MapCodec<LaunchPadBlock> CODEC = simpleCodec(LaunchPadBlock::new);
 
-    /** Upward speed of a throw, in blocks per tick; about 14 blocks high. */
-    public static final double UP = 1.6;
-    /** Outward speed of a throw, in blocks per tick. */
-    public static final double OUT = 1.2;
+    /**
+     * Upward speed of a throw, in blocks per tick; about 85 blocks high. Three times the first
+     * draft's 1.6 (owner request, 2026-12-01).
+     */
+    public static final double UP = 4.8;
+    /** Outward speed of a throw, in blocks per tick; three times the first draft's 1.2. */
+    public static final double OUT = 3.6;
     /** Ticks before the same player can be thrown or told again. */
     public static final int COOLDOWN_TICKS = 20;
 
