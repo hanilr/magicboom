@@ -60,7 +60,7 @@ class CastCheckTest {
 
     @Test
     void disabledBeatsNotLearned() {
-        ServerConfig disabled = new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(MagicBoom.id("light")), 1.0);
+        ServerConfig disabled = new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(MagicBoom.id("light")));
         PlayerData nothingLearned = PlayerDataTestData.with(Set.of(), Map.of());
         assertEquals(CastResult.DISABLED, check("Lux", nothingLearned, FULL, disabled, 0).result());
     }
@@ -137,7 +137,7 @@ class CastCheckTest {
 
     @Test
     void bookRespectsDisabledSpells() {
-        ServerConfig disabled = new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(MagicBoom.id("light")), 1.0);
+        ServerConfig disabled = new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(MagicBoom.id("light")));
         assertEquals(CastResult.DISABLED, book(light(), learnedLight(), FULL, disabled, 0).result());
     }
 

@@ -85,7 +85,7 @@ public final class SpellCaster {
             // DamageSources.source(key) is private in vanilla, so the source is built from the holder.
             DamageSource mistype = new DamageSource(
                     level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(MISTYPE_DAMAGE));
-            player.hurt(mistype, (float) config.mistypeDamage());
+            player.hurt(mistype, (float) config.levelRow(data.wizardLevel()).mistypeDamage());
         } else if (result == CastResult.SUCCESS) {
             result = applySpell(player, outcome.spell().orElseThrow(), now, VERBAL_POWER, 1.0);
         }

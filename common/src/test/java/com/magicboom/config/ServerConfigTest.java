@@ -39,7 +39,10 @@ class ServerConfigTest {
         assertTrue(json.getAsJsonObject().has("overcharge_drain_per_second"));
         assertTrue(json.getAsJsonObject().has("max_mana_cap"));
         assertTrue(json.getAsJsonObject().has("disabled_spells"));
-        assertTrue(json.getAsJsonObject().has("mistype_damage"));
+        assertTrue(json.getAsJsonObject().has("wizard_levels"));
+        assertTrue(json.getAsJsonObject().has("xp_cast"));
+        assertTrue(json.getAsJsonObject().has("daily_cast_xp_cap"));
+        assertTrue(json.getAsJsonObject().has("forbidden_fight_tiers"));
     }
 
     @Test
@@ -53,16 +56,16 @@ class ServerConfigTest {
 
     @Test
     void manaRegenUsesTheConfiguredRates() {
-        ServerConfig config = new ServerConfig(10.0, 2.0, 0.4, 45.0, List.of(), 1.0);
+        ServerConfig config = new ServerConfig(10.0, 2.0, 0.4, 45.0, List.of());
         assertEquals(new ManaRegen(2.0, 0.4), config.manaRegen());
     }
 
     @Test
     void negativeValuesAreRejected() {
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(-1.0, 1.0, 0.2, 45.0, List.of(), 1.0));
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, -1.0, 0.2, 45.0, List.of(), 1.0));
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, -0.2, 45.0, List.of(), 1.0));
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, -45.0, List.of(), 1.0));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(-1.0, 1.0, 0.2, 45.0, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, -1.0, 0.2, 45.0, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, -0.2, 45.0, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, -45.0, List.of()));
     }
 
     @Test
@@ -75,13 +78,45 @@ class ServerConfigTest {
 
     @Test
     void mistypeDamageDefaultsToTheLevelOneValue() {
-        assertEquals(1.0, ServerConfig.DEFAULTS.mistypeDamage());
+        assertEquals(1.0, ServerConfig.DEFAULTS.levelRow(1).mistypeDamage());
+    }
+
+    @Test
+    void progressionDefaultsMatchTheBalance() {
+        ServerConfig config = ServerConfig.DEFAULTS;
+        assertEquals(20, config.levelCap());
+        assertEquals(1, config.xpCast());
+        assertEquals(5, config.xpSpellKill());
+        assertEquals(20, config.xpLearn());
+        assertEquals(30, config.xpForbiddenWin());
+        assertEquals(50, config.xpQuest());
+        assertEquals(100, config.xpDiscoverSchool());
+        assertEquals(100, config.dailyCastXpCap());
+        assertEquals(List.of(1, 3, 5, 8), config.forbiddenFightTiers());
     }
 
     @Test
     void negativeMistypeDamageIsRejected() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(), -1.0));
+        assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
+                List.of(new com.magicboom.progression.WizardLevels.Row(100, 0, -1.0)), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8)));
+    }
+
+    @Test
+    void emptyLevelTableIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
+                List.of(), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8)));
+    }
+
+    @Test
+    void fightTiersMustAscend() {
+        assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
+                com.magicboom.progression.ProgressionConfig.DEFAULTS.wizardLevels(), 1, 5, 20, 30, 50, 100, 100, List.of(3, 1)));
+    }
+
+    @Test
+    void anOldMistypeKeyIsIgnored() {
+        JsonElement json = JsonParser.parseString("{\"mistype_damage\": 0.5}");
+        assertEquals(ServerConfig.DEFAULTS, ServerConfig.CODEC.parse(JsonOps.INSTANCE, json).result().orElseThrow());
     }
 
     @Test
@@ -109,17 +144,17 @@ class ServerConfigTest {
 
     @Test
     void failedCastRangeMustBeOrdered() {
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(), 1.0,
-                3, 6, 4, java.util.Map.of()));
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(), 1.0,
-                3, 0, 4, java.util.Map.of()));
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(), 1.0,
-                0, 4, 6, java.util.Map.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(),
+                3, 6, 4, java.util.Map.of(), com.magicboom.progression.ProgressionConfig.DEFAULTS));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(),
+                3, 0, 4, java.util.Map.of(), com.magicboom.progression.ProgressionConfig.DEFAULTS));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(),
+                0, 4, 6, java.util.Map.of(), com.magicboom.progression.ProgressionConfig.DEFAULTS));
     }
 
     @Test
     void capBelowTheBaseMaximumIsRejected() {
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 5.0, List.of(), 1.0));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 5.0, List.of()));
     }
 
     @Test

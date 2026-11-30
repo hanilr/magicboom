@@ -4,6 +4,8 @@ import com.magicboom.MagicBoom;
 import com.magicboom.mana.ManaRegen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.magicboom.progression.ProgressionConfig;
+import com.magicboom.progression.WizardLevels;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,8 +21,8 @@ import java.util.Map;
  * stay in {@code data/magicboom/spells/} and are tuned with datapacks.
  *
  * @param disabledSpells spells that can never be cast on this server, whatever the casting path
- * @param mistypeDamage  damage a player takes for an unknown incantation; the wizard level 1 value
- *                       until wizard levels arrive in v0.2
+ * @param progression    wizard levels (the mistype damage per level replaced the single
+ *                       mistype_damage value of v0.1), XP values, and forbidden fight tiers
  * @param wandDurability     durability points of a new wand, and the most a repair restores
  * @param wandFailedCastsMin fewest failed casts that cost a wand one point (rolled per wand)
  * @param wandFailedCastsMax most failed casts that cost a wand one point
@@ -33,11 +35,11 @@ public record ServerConfig(
         double overchargeDrainPerSecond,
         double maxManaCap,
         List<ResourceLocation> disabledSpells,
-        double mistypeDamage,
         int wandDurability,
         int wandFailedCastsMin,
         int wandFailedCastsMax,
-        Map<ResourceLocation, Double> offhandBookBonuses
+        Map<ResourceLocation, Double> offhandBookBonuses,
+        ProgressionConfig progression
 ) {
     /**
      * Offhand book bonuses from {@code docs/design.md} section 3.
@@ -51,10 +53,11 @@ public record ServerConfig(
 
     /**
      * Values used when the file is missing or a field is absent. The defaults match
-     * {@code docs/design.md} sections 1, 3, and 4 and {@code docs/tech.md} section 5.
+     * {@code docs/design.md} sections 1, 3, and 4, {@code docs/balance.md} sections 2 and 3, and
+     * {@code docs/tech.md} section 5.
      */
-    public static final ServerConfig DEFAULTS = new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(), 1.0,
-            3, 4, 6, DEFAULT_BOOK_BONUSES);
+    public static final ServerConfig DEFAULTS = new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(),
+            3, 4, 6, DEFAULT_BOOK_BONUSES, ProgressionConfig.DEFAULTS);
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/config");
 
@@ -73,8 +76,6 @@ public record ServerConfig(
             ResourceLocation.CODEC.listOf().fieldOf("disabled_spells")
                     .orElse(ServerConfig::logInvalidField, DEFAULTS.disabledSpells())
                     .forGetter(ServerConfig::disabledSpells),
-            Codec.DOUBLE.fieldOf("mistype_damage").orElse(ServerConfig::logInvalidField, DEFAULTS.mistypeDamage())
-                    .forGetter(ServerConfig::mistypeDamage),
             Codec.INT.fieldOf("wand_durability").orElse(ServerConfig::logInvalidField, DEFAULTS.wandDurability())
                     .forGetter(ServerConfig::wandDurability),
             Codec.INT.fieldOf("wand_failed_casts_min").orElse(ServerConfig::logInvalidField, DEFAULTS.wandFailedCastsMin())
@@ -83,16 +84,17 @@ public record ServerConfig(
                     .forGetter(ServerConfig::wandFailedCastsMax),
             Codec.unboundedMap(ResourceLocation.CODEC, Codec.DOUBLE).fieldOf("offhand_book_bonus")
                     .orElse(ServerConfig::logInvalidField, DEFAULTS.offhandBookBonuses())
-                    .forGetter(ServerConfig::offhandBookBonuses)
+                    .forGetter(ServerConfig::offhandBookBonuses),
+            ProgressionConfig.MAP_CODEC.forGetter(ServerConfig::progression)
     ).apply(instance, ServerConfig::new));
 
     /**
-     * A config with the default wand settings; the mana and casting values as given.
+     * A config with the default wand and progression settings; the mana and casting values as given.
      */
     public ServerConfig(double baseMaxMana, double manaRegenPerSecond, double overchargeDrainPerSecond,
-                        double maxManaCap, List<ResourceLocation> disabledSpells, double mistypeDamage) {
-        this(baseMaxMana, manaRegenPerSecond, overchargeDrainPerSecond, maxManaCap, disabledSpells, mistypeDamage,
-                3, 4, 6, DEFAULT_BOOK_BONUSES);
+                        double maxManaCap, List<ResourceLocation> disabledSpells) {
+        this(baseMaxMana, manaRegenPerSecond, overchargeDrainPerSecond, maxManaCap, disabledSpells,
+                3, 4, 6, DEFAULT_BOOK_BONUSES, ProgressionConfig.DEFAULTS);
     }
 
     public ServerConfig {
@@ -113,9 +115,6 @@ public record ServerConfig(
             throw new IllegalArgumentException(
                     "max_mana_cap (" + maxManaCap + ") must not be below base_max_mana (" + baseMaxMana + ")");
         }
-        if (mistypeDamage < 0.0) {
-            throw new IllegalArgumentException("mistype_damage must not be negative: " + mistypeDamage);
-        }
         if (wandDurability < 1) {
             throw new IllegalArgumentException("wand_durability must be at least 1: " + wandDurability);
         }
@@ -128,6 +127,49 @@ public record ServerConfig(
         }
         disabledSpells = List.copyOf(disabledSpells);
         offhandBookBonuses = Map.copyOf(offhandBookBonuses);
+    }
+
+    /**
+     * The level table row for a wizard level, clamped into the table.
+     */
+    public WizardLevels.Row levelRow(int level) {
+        return WizardLevels.row(level, progression.wizardLevels());
+    }
+
+    public int levelCap() {
+        return progression.wizardLevels().size();
+    }
+
+    public int xpCast() {
+        return progression.xpCast();
+    }
+
+    public int xpSpellKill() {
+        return progression.xpSpellKill();
+    }
+
+    public int xpLearn() {
+        return progression.xpLearn();
+    }
+
+    public int xpForbiddenWin() {
+        return progression.xpForbiddenWin();
+    }
+
+    public int xpQuest() {
+        return progression.xpQuest();
+    }
+
+    public int xpDiscoverSchool() {
+        return progression.xpDiscoverSchool();
+    }
+
+    public int dailyCastXpCap() {
+        return progression.dailyCastXpCap();
+    }
+
+    public List<Integer> forbiddenFightTiers() {
+        return progression.forbiddenFightTiers();
     }
 
     /**
