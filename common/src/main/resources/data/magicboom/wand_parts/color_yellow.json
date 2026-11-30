@@ -1,0 +1,6 @@
+{
+  "kind": "color",
+  "name": "yellow",
+  "spell": "magicboom:bolt_lightning",
+  "ingredient": "minecraft:gold_ingot"
+}

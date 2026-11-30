@@ -13,6 +13,7 @@ import com.magicboom.network.MagicBoomNetwork;
 import com.magicboom.particle.ModParticles;
 import com.magicboom.spell.effect.WardEffect;
 import com.magicboom.spell.SpellDataLoader;
+import com.magicboom.wand.WandPartsLoader;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -48,6 +49,9 @@ public final class MagicBoom {
         // Spell books load after spells, so their entries can be checked against the loaded spells.
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new SpellBookLoader(), id(SpellBookLoader.DIRECTORY),
                 List.of(id(SpellDataLoader.DIRECTORY)));
+        // Wand parts load after spells, so a part naming a missing spell can be reported.
+        ReloadListenerRegistry.register(PackType.SERVER_DATA, new WandPartsLoader(), id(WandPartsLoader.DIRECTORY),
+                List.of(id(SpellDataLoader.DIRECTORY)));
         // Live mana: loaded on join, regenerated every tick, saved on quit and world save.
         ManaService.init();
         // Payloads: the verbal cast request and the feedback and mana sync answers.
@@ -56,7 +60,7 @@ public final class MagicBoom {
         WardEffect.init();
         // Operator commands under /magicboom.
         MagicBoomCommand.init();
-        // Book contents and learned spells for the client's book screen.
+        // Book contents, wand parts, and learned spells for the client's screens and tooltips.
         BookSync.init();
     }
 

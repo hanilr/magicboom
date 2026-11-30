@@ -7,6 +7,13 @@ import com.magicboom.client.ClientBookData;
 import com.magicboom.client.ClientConfigLoader;
 import com.magicboom.client.ClientManaState;
 import com.magicboom.client.ClientNetwork;
+import com.magicboom.client.ClientWandData;
+import com.magicboom.item.ModItems;
+import com.magicboom.wand.WandItem;
+import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
+import dev.architectury.registry.registries.RegistrySupplier;
+import net.minecraft.util.FastColor;
+import net.minecraft.world.item.Item;
 import com.magicboom.client.ManaHud;
 import dev.architectury.event.events.client.ClientPlayerEvent;
 import net.minecraft.client.Minecraft;
@@ -39,7 +46,15 @@ public final class MagicBoomClient {
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
             ClientManaState.reset();
             ClientBookData.reset();
+            ClientWandData.reset();
         });
+        // Wand tooltips name the spells from the synced wand parts; the tip layer takes the
+        // wand's color (layer 1 of the generated item models).
+        WandItem.partLookup = ClientWandData::part;
+        for (RegistrySupplier<Item> wand : ModItems.WANDS) {
+            ColorHandlerRegistry.registerItemColors((stack, layer) -> layer == 1 && stack.getItem() instanceof WandItem item
+                    ? FastColor.ARGB32.opaque(item.color().tint()) : -1, wand);
+        }
         EntityRendererRegistry.register(ModEntities.SPELL_PROJECTILE, SpellProjectileRenderer::new);
     }
 }

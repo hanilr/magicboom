@@ -416,4 +416,14 @@ public final class MagicBoomNeoForgeGameTests {
     public static void disarmDropsAPlayersItemWithPvp(GameTestHelper helper) {
         MagicBoomGameTests.disarmDropsAPlayersItemWithPvp(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void every112WandIsRegistered(GameTestHelper helper) {
+        MagicBoomGameTests.every112WandIsRegistered(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void everyWandPartLoads(GameTestHelper helper) {
+        MagicBoomGameTests.everyWandPartLoads(helper);
+    }
 }

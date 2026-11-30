@@ -1,0 +1,6 @@
+{
+  "kind": "texture",
+  "name": "thin",
+  "spell": "magicboom:light",
+  "ingredient": "minecraft:flint"
+}

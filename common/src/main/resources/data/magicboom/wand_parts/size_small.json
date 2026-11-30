@@ -1,0 +1,8 @@
+{
+  "kind": "size",
+  "name": "small",
+  "spell": "magicboom:force_push",
+  "ingredient": "minecraft:oak_planks",
+  "power": 0.8,
+  "cooldown_multiplier": 0.8
+}

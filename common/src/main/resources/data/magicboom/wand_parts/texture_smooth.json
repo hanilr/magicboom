@@ -1,0 +1,6 @@
+{
+  "kind": "texture",
+  "name": "smooth",
+  "spell": "magicboom:disarm",
+  "ingredient": "minecraft:clay_ball"
+}

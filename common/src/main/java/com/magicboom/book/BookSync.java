@@ -4,6 +4,9 @@ import com.magicboom.data.PlayerDataStore;
 import com.magicboom.network.BookDataSyncPayload;
 import com.magicboom.network.LearnedSpellsSyncPayload;
 import com.magicboom.network.MagicBoomNetwork;
+import com.magicboom.network.WandDataSyncPayload;
+import com.magicboom.wand.WandPart;
+import com.magicboom.wand.WandParts;
 import com.magicboom.spell.Spell;
 import com.magicboom.spell.SpellRegistry;
 import dev.architectury.event.events.common.LifecycleEvent;
@@ -14,10 +17,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Keeps clients' copy of the books and their learned spells current. Books go out on join and
+ * Keeps clients' copy of the books, the wand parts, and their learned spells current. Books and
+ * wand parts go out on join and
  * after every datapack reload; the reload is noticed by the registries' version numbers, so no
  * loader-specific reload event is needed. Learned spells go out on join and whenever they change.
  */
@@ -25,6 +31,7 @@ public final class BookSync {
     // Registry versions last sent to everyone; -1 means nothing sent yet.
     private static int sentBookVersion = -1;
     private static int sentSpellVersion = -1;
+    private static int sentWandVersion = -1;
 
     private BookSync() {
     }
@@ -32,12 +39,14 @@ public final class BookSync {
     public static void init() {
         PlayerEvent.PLAYER_JOIN.register(player -> {
             MagicBoomNetwork.sendToPlayer(player, snapshot());
+            MagicBoomNetwork.sendToPlayer(player, wandSnapshot());
             learnedChanged(player);
         });
         TickEvent.SERVER_POST.register(BookSync::sendAfterReload);
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             sentBookVersion = -1;
             sentSpellVersion = -1;
+            sentWandVersion = -1;
         });
     }
 
@@ -63,6 +72,21 @@ public final class BookSync {
     }
 
     /**
+     * The spell every loaded wand part grants, with its incantation for display.
+     */
+    public static WandDataSyncPayload wandSnapshot() {
+        Map<String, WandDataSyncPayload.Part> parts = new LinkedHashMap<>();
+        for (WandPart part : WandParts.INSTANCE.all()) {
+            String name = SpellRegistry.INSTANCE.get(part.spell()).flatMap(Spell::displayName).orElse("");
+            if (name.length() > WandDataSyncPayload.MAX_NAME_LENGTH) {
+                name = name.substring(0, WandDataSyncPayload.MAX_NAME_LENGTH);
+            }
+            parts.put(part.key(), new WandDataSyncPayload.Part(part.spell(), name));
+        }
+        return new WandDataSyncPayload(parts);
+    }
+
+    /**
      * Sends the player's learned spells; call after anything changes them.
      */
     public static void learnedChanged(ServerPlayer player) {
@@ -74,14 +98,18 @@ public final class BookSync {
     private static void sendAfterReload(MinecraftServer server) {
         int books = SpellBookRegistry.INSTANCE.version();
         int spells = SpellRegistry.INSTANCE.version();
-        if (books == sentBookVersion && spells == sentSpellVersion) {
+        int wands = WandParts.INSTANCE.version();
+        if (books == sentBookVersion && spells == sentSpellVersion && wands == sentWandVersion) {
             return;
         }
         sentBookVersion = books;
         sentSpellVersion = spells;
+        sentWandVersion = wands;
         BookDataSyncPayload payload = snapshot();
+        WandDataSyncPayload wandPayload = wandSnapshot();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             MagicBoomNetwork.sendToPlayer(player, payload);
+            MagicBoomNetwork.sendToPlayer(player, wandPayload);
         }
     }
 }

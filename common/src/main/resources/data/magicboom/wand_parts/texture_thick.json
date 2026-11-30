@@ -1,0 +1,6 @@
+{
+  "kind": "texture",
+  "name": "thick",
+  "spell": "magicboom:ward",
+  "ingredient": "minecraft:iron_ingot"
+}

@@ -1,6 +1,7 @@
 package com.magicboom.item;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.wand.WandState;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.component.DataComponentType;
@@ -23,6 +24,17 @@ public final class ModDataComponents {
             () -> DataComponentType.<ResourceLocation>builder()
                     .persistent(ResourceLocation.CODEC)
                     .networkSynchronized(ResourceLocation.STREAM_CODEC)
+                    .build());
+
+    /**
+     * A wand's durability, failed-cast count, and active spell. Saved with the item and sent to
+     * the client for the durability bar, the tooltip, and the radial menu.
+     */
+    public static final RegistrySupplier<DataComponentType<WandState>> WAND = COMPONENTS.register(
+            "wand",
+            () -> DataComponentType.<WandState>builder()
+                    .persistent(WandState.CODEC)
+                    .networkSynchronized(WandState.STREAM_CODEC)
                     .build());
 
     private ModDataComponents() {

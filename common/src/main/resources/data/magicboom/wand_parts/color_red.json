@@ -1,0 +1,6 @@
+{
+  "kind": "color",
+  "name": "red",
+  "spell": "magicboom:bolt_fire",
+  "ingredient": "minecraft:redstone"
+}

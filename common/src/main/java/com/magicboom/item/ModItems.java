@@ -1,6 +1,10 @@
 package com.magicboom.item;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.wand.WandColor;
+import com.magicboom.wand.WandItem;
+import com.magicboom.wand.WandSize;
+import com.magicboom.wand.WandTexture;
 import dev.architectury.registry.CreativeTabRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
@@ -8,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -28,7 +33,26 @@ public final class ModItems {
     public static final List<RegistrySupplier<Item>> SPELL_BOOKS =
             List.of(COAL_SPELL_BOOK, IRON_SPELL_BOOK, GOLD_SPELL_BOOK, DIAMOND_SPELL_BOOK, NETHERITE_SPELL_BOOK);
 
+    /**
+     * All 112 wands, one per size, texture, and color ({@code docs/registry.md}).
+     */
+    public static final List<RegistrySupplier<Item>> WANDS = wands();
+
     private ModItems() {
+    }
+
+    // Wands do not stack and have no vanilla durability; theirs lives in the wand component.
+    private static List<RegistrySupplier<Item>> wands() {
+        List<RegistrySupplier<Item>> wands = new ArrayList<>();
+        for (WandSize size : WandSize.values()) {
+            for (WandTexture texture : WandTexture.values()) {
+                for (WandColor color : WandColor.values()) {
+                    wands.add(ITEMS.register(WandItem.path(size, texture, color),
+                            () -> new WandItem(new Item.Properties().stacksTo(1), size, texture, color)));
+                }
+            }
+        }
+        return List.copyOf(wands);
     }
 
     // Books have no durability and do not stack (docs/design.md section 3). The item id is also
@@ -41,5 +65,7 @@ public final class ModItems {
         ITEMS.register();
         // Listed in the vanilla Tools & Utilities tab, next to the other utility items.
         SPELL_BOOKS.forEach(book -> CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, book));
+        // Wands are weapons first, so they sit in the Combat tab.
+        WANDS.forEach(wand -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, wand));
     }
 }

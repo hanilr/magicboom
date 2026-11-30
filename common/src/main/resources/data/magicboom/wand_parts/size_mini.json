@@ -1,0 +1,8 @@
+{
+  "kind": "size",
+  "name": "mini",
+  "spell": "magicboom:bolt",
+  "ingredient": "minecraft:stick",
+  "power": 0.6,
+  "cooldown_multiplier": 0.6
+}

@@ -19,6 +19,14 @@ class PayloadCodecTest {
     }
 
     @Test
+    void wandDataSurvivesTheWire() {
+        WandDataSyncPayload payload = new WandDataSyncPayload(java.util.Map.of(
+                "size_mini", new WandDataSyncPayload.Part(com.magicboom.MagicBoom.id("bolt"), "Pessulus"),
+                "color_red", new WandDataSyncPayload.Part(com.magicboom.MagicBoom.id("bolt_fire"), "")));
+        assertEquals(payload, roundTrip(WandDataSyncPayload.STREAM_CODEC, payload));
+    }
+
+    @Test
     void castSpellSurvivesTheWire() {
         CastSpellPayload payload = new CastSpellPayload("Pessulus");
         assertEquals(payload, roundTrip(CastSpellPayload.STREAM_CODEC, payload));

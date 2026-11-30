@@ -1348,6 +1348,38 @@ public final class MagicBoomGameTests {
         disarmAtPlayer(helper, true);
     }
 
+    // ---- Wands ----
+
+    public static void every112WandIsRegistered(GameTestHelper helper) {
+        expect(helper, com.magicboom.item.ModItems.WANDS.size() == 112, "expected 112 wands, got " + com.magicboom.item.ModItems.WANDS.size());
+        for (com.magicboom.wand.WandSize size : com.magicboom.wand.WandSize.values()) {
+            for (com.magicboom.wand.WandTexture texture : com.magicboom.wand.WandTexture.values()) {
+                for (com.magicboom.wand.WandColor color : com.magicboom.wand.WandColor.values()) {
+                    String id = "wand_" + size.getSerializedName() + "_" + texture.getSerializedName() + "_" + color.getSerializedName();
+                    Item item = BuiltInRegistries.ITEM.get(MagicBoom.id(id));
+                    expect(helper, item instanceof com.magicboom.wand.WandItem wand
+                            && wand.size() == size && wand.texture() == texture && wand.color() == color, id + " is not the matching wand");
+                    expect(helper, com.magicboom.wand.WandItem.of(size, texture, color).orElseThrow() == item, id + " lookup failed");
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    public static void everyWandPartLoads(GameTestHelper helper) {
+        expect(helper, com.magicboom.wand.WandParts.INSTANCE.all().size() == 15,
+                "expected 15 wand parts, got " + com.magicboom.wand.WandParts.INSTANCE.all().size());
+        for (com.magicboom.wand.WandPart part : com.magicboom.wand.WandParts.INSTANCE.all()) {
+            expect(helper, SpellRegistry.INSTANCE.get(part.spell()).isPresent(), part.key() + " names unloaded spell " + part.spell());
+        }
+        Item wand = BuiltInRegistries.ITEM.get(MagicBoom.id("wand_medium_branchy_purple"));
+        List<ResourceLocation> spells = com.magicboom.wand.WandParts.INSTANCE.spells((com.magicboom.wand.WandItem) wand).stream()
+                .map(java.util.Optional::orElseThrow).toList();
+        expect(helper, spells.equals(List.of(MagicBoom.id("fire_burst"), MagicBoom.id("levitate"), MagicBoom.id("bolt_arcane"))),
+                "wand_medium_branchy_purple casts " + spells);
+        helper.succeed();
+    }
+
     static final List<String> BOLT_VARIANTS =
             List.of("bolt_fire", "bolt_frost", "bolt_venom", "bolt_lightning", "bolt_light", "bolt_shadow", "bolt_arcane");
 

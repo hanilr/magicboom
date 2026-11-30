@@ -1,0 +1,6 @@
+{
+  "kind": "texture",
+  "name": "branchy",
+  "spell": "magicboom:levitate",
+  "ingredient": "minecraft:oak_sapling"
+}

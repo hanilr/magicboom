@@ -395,4 +395,14 @@ public final class MagicBoomFabricGameTests {
     public void disarmDropsAPlayersItemWithPvp(GameTestHelper helper) {
         MagicBoomGameTests.disarmDropsAPlayersItemWithPvp(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void every112WandIsRegistered(GameTestHelper helper) {
+        MagicBoomGameTests.every112WandIsRegistered(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void everyWandPartLoads(GameTestHelper helper) {
+        MagicBoomGameTests.everyWandPartLoads(helper);
+    }
 }
