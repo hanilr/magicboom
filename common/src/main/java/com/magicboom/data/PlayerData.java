@@ -13,9 +13,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * One player's persistent Magic Boom state. The mana fields, learned spells, and spell cooldowns
- * exist so far; later milestones add the rest of the schema described in {@code docs/tech.md}
- * section 2.1.
+ * One player's persistent Magic Boom state. The mana fields, learned spells, spell cooldowns,
+ * wizard level and XP, and forbidden points exist so far; later milestones add the rest of the
+ * schema described in {@code docs/tech.md} section 2.1.
  *
  * <p>Mutation goes through {@link PlayerDataStore}, which marks the save dirty, so the setters stay
  * package-private.
@@ -23,15 +23,22 @@ import java.util.Set;
 public final class PlayerData {
     /**
      * Bumped whenever the stored layout changes, so old saves can be migrated on load.
-     * Version 2 added {@code learned_spells} and {@code cooldowns}.
+     * Version 2 added {@code learned_spells} and {@code cooldowns}; version 3 added the wizard level,
+     * XP, daily cast XP, forbidden points, and the last dawn check.
      */
-    public static final int CURRENT_DATA_VERSION = 2;
+    public static final int CURRENT_DATA_VERSION = 3;
 
     private static final String CURRENT_MANA = "current_mana";
     private static final String MAX_MANA_BONUS = "max_mana_bonus";
     private static final String DATA_VERSION = "data_version";
     private static final String LEARNED_SPELLS = "learned_spells";
     private static final String COOLDOWNS = "cooldowns";
+    private static final String WIZARD_LEVEL = "wizard_level";
+    private static final String WIZARD_XP = "wizard_xp";
+    private static final String DAILY_CAST_XP = "daily_cast_xp";
+    private static final String DAILY_CAST_XP_DAY = "daily_cast_xp_day";
+    private static final String FORBIDDEN_POINTS = "forbidden_points";
+    private static final String LAST_FORBIDDEN_CHECK_DAY = "last_forbidden_check_day";
 
     private double currentMana;
     private int maxManaBonus;
@@ -39,6 +46,15 @@ public final class PlayerData {
     private final Set<ResourceLocation> learnedSpells = new LinkedHashSet<>();
     // Spell id to the overworld game time at which its cooldown ends, so cooldowns survive a relog.
     private final Map<ResourceLocation, Long> cooldownEnds = new HashMap<>();
+    private int wizardLevel = 1;
+    // XP gathered toward the next level; it starts again at 0 after each level-up.
+    private int wizardXp;
+    // Cast XP earned on dailyCastXpDay, the in-game day the daily cap counts against.
+    private int dailyCastXp;
+    private long dailyCastXpDay = -1;
+    private int forbiddenPoints;
+    // The in-game day of the last dawn check; -1 before the first one.
+    private long lastForbiddenCheckDay = -1;
 
     /**
      * Creates the data for a player who has never been seen before. A new player starts with a
@@ -75,7 +91,57 @@ public final class PlayerData {
      * the configured ceiling.
      */
     public double maxMana(double baseMax, double cap) {
-        return Math.min(baseMax + maxManaBonus, cap);
+        return maxMana(baseMax, 0, cap);
+    }
+
+    /**
+     * Computes the maximum mana with the wizard level's bonus added ({@code docs/balance.md}
+     * section 2), still under the configured ceiling.
+     */
+    public double maxMana(double baseMax, int levelBonus, double cap) {
+        return Math.min(baseMax + maxManaBonus + levelBonus, cap);
+    }
+
+    public int wizardLevel() {
+        return wizardLevel;
+    }
+
+    public int wizardXp() {
+        return wizardXp;
+    }
+
+    void setWizard(int level, int xp) {
+        this.wizardLevel = Math.max(1, level);
+        this.wizardXp = Math.max(0, xp);
+    }
+
+    public int dailyCastXp() {
+        return dailyCastXp;
+    }
+
+    public long dailyCastXpDay() {
+        return dailyCastXpDay;
+    }
+
+    void setDailyCastXp(long day, int amount) {
+        this.dailyCastXpDay = day;
+        this.dailyCastXp = Math.max(0, amount);
+    }
+
+    public int forbiddenPoints() {
+        return forbiddenPoints;
+    }
+
+    void setForbiddenPoints(int points) {
+        this.forbiddenPoints = Math.max(0, points);
+    }
+
+    public long lastForbiddenCheckDay() {
+        return lastForbiddenCheckDay;
+    }
+
+    void setLastForbiddenCheckDay(long day) {
+        this.lastForbiddenCheckDay = day;
     }
 
     public boolean hasLearned(ResourceLocation spellId) {
@@ -131,6 +197,13 @@ public final class PlayerData {
         CompoundTag cooldowns = new CompoundTag();
         cooldownEnds.forEach((id, end) -> cooldowns.putLong(id.toString(), end));
         tag.put(COOLDOWNS, cooldowns);
+
+        tag.putInt(WIZARD_LEVEL, wizardLevel);
+        tag.putInt(WIZARD_XP, wizardXp);
+        tag.putInt(DAILY_CAST_XP, dailyCastXp);
+        tag.putLong(DAILY_CAST_XP_DAY, dailyCastXpDay);
+        tag.putInt(FORBIDDEN_POINTS, forbiddenPoints);
+        tag.putLong(LAST_FORBIDDEN_CHECK_DAY, lastForbiddenCheckDay);
         return tag;
     }
 
@@ -156,8 +229,17 @@ public final class PlayerData {
             }
         }
 
-        // Version 1 saves have no learned spells or cooldowns; the empty defaults above are their
-        // migration, so the data is simply marked as current.
+        // Older saves lack these keys; the defaults (level 1, no XP, no points, never checked) are
+        // their migration.
+        data.wizardLevel = tag.contains(WIZARD_LEVEL) ? Math.max(1, tag.getInt(WIZARD_LEVEL)) : 1;
+        data.wizardXp = Math.max(0, tag.getInt(WIZARD_XP));
+        data.dailyCastXp = Math.max(0, tag.getInt(DAILY_CAST_XP));
+        data.dailyCastXpDay = tag.contains(DAILY_CAST_XP_DAY) ? tag.getLong(DAILY_CAST_XP_DAY) : -1;
+        data.forbiddenPoints = Math.max(0, tag.getInt(FORBIDDEN_POINTS));
+        data.lastForbiddenCheckDay = tag.contains(LAST_FORBIDDEN_CHECK_DAY) ? tag.getLong(LAST_FORBIDDEN_CHECK_DAY) : -1;
+
+        // Version 1 saves have no learned spells or cooldowns, and version 2 saves no progression;
+        // the defaults above are their migration, so the data is simply marked as current.
         if (data.dataVersion < CURRENT_DATA_VERSION) {
             data.dataVersion = CURRENT_DATA_VERSION;
         }

@@ -91,7 +91,62 @@ class PlayerDataTest {
 
         assertEquals(4.0, data.currentMana());
         assertTrue(data.learnedSpells().isEmpty());
-        assertEquals(2, data.dataVersion());
+        assertEquals(PlayerData.CURRENT_DATA_VERSION, data.dataVersion());
+    }
+
+    @Test
+    void progressionSurvivesSaveAndLoad() {
+        PlayerData data = PlayerData.newPlayer(10.0, 45.0);
+        data.setWizard(5, 120);
+        data.setDailyCastXp(42, 40);
+        data.setForbiddenPoints(3);
+        data.setLastForbiddenCheckDay(41);
+
+        PlayerData restored = PlayerData.load(data.save());
+
+        assertEquals(5, restored.wizardLevel());
+        assertEquals(120, restored.wizardXp());
+        assertEquals(42, restored.dailyCastXpDay());
+        assertEquals(40, restored.dailyCastXp());
+        assertEquals(3, restored.forbiddenPoints());
+        assertEquals(41, restored.lastForbiddenCheckDay());
+    }
+
+    @Test
+    void version2SaveStartsAtLevelOne() {
+        CompoundTag v2 = new CompoundTag();
+        v2.putDouble("current_mana", 6.0);
+        v2.putInt("data_version", 2);
+
+        PlayerData data = PlayerData.load(v2);
+
+        assertEquals(1, data.wizardLevel());
+        assertEquals(0, data.wizardXp());
+        assertEquals(0, data.forbiddenPoints());
+        assertEquals(-1, data.lastForbiddenCheckDay());
+        assertEquals(3, data.dataVersion());
+    }
+
+    @Test
+    void badProgressionValuesAreClamped() {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("wizard_level", 0);
+        tag.putInt("wizard_xp", -5);
+        tag.putInt("forbidden_points", -2);
+
+        PlayerData data = PlayerData.load(tag);
+
+        assertEquals(1, data.wizardLevel());
+        assertEquals(0, data.wizardXp());
+        assertEquals(0, data.forbiddenPoints());
+    }
+
+    @Test
+    void levelBonusRaisesTheMaximum() {
+        PlayerData data = PlayerData.newPlayer(10.0, 45.0);
+        data.setMaxManaBonus(2);
+        assertEquals(15.0, data.maxMana(10.0, 3, 45.0));
+        assertEquals(14.0, data.maxMana(10.0, 3, 14.0));
     }
 
     @Test

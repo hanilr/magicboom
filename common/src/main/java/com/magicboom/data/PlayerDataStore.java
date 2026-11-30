@@ -93,6 +93,40 @@ public final class PlayerDataStore {
     }
 
     /**
+     * Writes the player's wizard level and XP toward the next level, and marks the save dirty.
+     */
+    public static void setWizard(ServerLevel level, UUID playerId, int wizardLevel, int xp) {
+        update(level, playerId, data -> data.setWizard(wizardLevel, xp));
+    }
+
+    /**
+     * Writes the cast XP earned on the given in-game day, and marks the save dirty.
+     */
+    public static void setDailyCastXp(ServerLevel level, UUID playerId, long day, int amount) {
+        update(level, playerId, data -> data.setDailyCastXp(day, amount));
+    }
+
+    /**
+     * Writes the player's forbidden points (never below 0), and marks the save dirty.
+     */
+    public static void setForbiddenPoints(ServerLevel level, UUID playerId, int points) {
+        update(level, playerId, data -> data.setForbiddenPoints(points));
+    }
+
+    /**
+     * Writes the in-game day of the player's last dawn check, and marks the save dirty.
+     */
+    public static void setLastForbiddenCheckDay(ServerLevel level, UUID playerId, long day) {
+        update(level, playerId, data -> data.setLastForbiddenCheckDay(day));
+    }
+
+    private static void update(ServerLevel level, UUID playerId, java.util.function.Consumer<PlayerData> change) {
+        PlayerDataFile file = file(level);
+        change.accept(file.get(playerId, ServerConfigLoader.get()));
+        file.setDirty();
+    }
+
+    /**
      * Replaces all of the player's Magic Boom data with a fresh entry, as if the player had never
      * been seen, and marks the save dirty.
      */
