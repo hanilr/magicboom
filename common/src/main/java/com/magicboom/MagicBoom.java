@@ -4,6 +4,7 @@ import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.mana.ManaService;
 import com.magicboom.network.MagicBoomNetwork;
 import com.magicboom.particle.ModParticles;
+import com.magicboom.spell.effect.WardEffect;
 import com.magicboom.spell.SpellDataLoader;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.resources.ResourceLocation;
@@ -33,6 +34,8 @@ public final class MagicBoom {
         ManaService.init();
         // Payloads: the verbal cast request and the feedback and mana sync answers.
         MagicBoomNetwork.init();
+        // Wards end on a timer that the effect itself keeps.
+        WardEffect.init();
     }
 
     /**

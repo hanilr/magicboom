@@ -21,6 +21,8 @@ public final class SpellEffects {
     private static Map<ResourceLocation, SpellEffect> effects() {
         Map<ResourceLocation, SpellEffect> effects = new LinkedHashMap<>();
         effects.put(MagicBoom.id("heal"), new HealEffect());
+        effects.put(MagicBoom.id("ward"), new WardEffect());
+        effects.put(MagicBoom.id("teleport"), new TeleportEffect());
         return Map.copyOf(effects);
     }
 

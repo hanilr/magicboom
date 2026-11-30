@@ -36,4 +36,29 @@ public final class MagicBoomNeoForgeGameTests {
     public static void cooldownBlocksSecondCast(GameTestHelper helper) {
         MagicBoomGameTests.cooldownBlocksSecondCast(helper);
     }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void wardAbsorbsThenExpires(GameTestHelper helper) {
+        MagicBoomGameTests.wardAbsorbsThenExpires(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void wardRecastDoesNotStack(GameTestHelper helper) {
+        MagicBoomGameTests.wardRecastDoesNotStack(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void blinkMovesForward(GameTestHelper helper) {
+        MagicBoomGameTests.blinkMovesForward(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void blinkStopsBeforeAWall(GameTestHelper helper) {
+        MagicBoomGameTests.blinkStopsBeforeAWall(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void blinkIntoAdjacentWallFails(GameTestHelper helper) {
+        MagicBoomGameTests.blinkIntoAdjacentWallFails(helper);
+    }
 }

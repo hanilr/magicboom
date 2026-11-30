@@ -30,4 +30,29 @@ public final class MagicBoomFabricGameTests {
     public void cooldownBlocksSecondCast(GameTestHelper helper) {
         MagicBoomGameTests.cooldownBlocksSecondCast(helper);
     }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public void wardAbsorbsThenExpires(GameTestHelper helper) {
+        MagicBoomGameTests.wardAbsorbsThenExpires(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void wardRecastDoesNotStack(GameTestHelper helper) {
+        MagicBoomGameTests.wardRecastDoesNotStack(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void blinkMovesForward(GameTestHelper helper) {
+        MagicBoomGameTests.blinkMovesForward(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void blinkStopsBeforeAWall(GameTestHelper helper) {
+        MagicBoomGameTests.blinkStopsBeforeAWall(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void blinkIntoAdjacentWallFails(GameTestHelper helper) {
+        MagicBoomGameTests.blinkIntoAdjacentWallFails(helper);
+    }
 }
