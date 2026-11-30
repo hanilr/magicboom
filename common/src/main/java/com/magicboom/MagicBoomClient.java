@@ -2,6 +2,9 @@ package com.magicboom;
 
 import com.magicboom.client.ClientNetwork;
 import com.magicboom.client.ClientParticles;
+import com.magicboom.client.SpellProjectileRenderer;
+import com.magicboom.entity.ModEntities;
+import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
 
 /**
  * Client-only entry point. Each loader calls it once on the physical client, after
@@ -14,5 +17,6 @@ public final class MagicBoomClient {
     public static void init() {
         ClientNetwork.init();
         ClientParticles.init();
+        EntityRendererRegistry.register(ModEntities.SPELL_PROJECTILE, SpellProjectileRenderer::new);
     }
 }

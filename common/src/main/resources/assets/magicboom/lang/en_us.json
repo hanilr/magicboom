@@ -12,5 +12,7 @@
   "message.magicboom.cast.no_mana": "Not enough mana for %1$s.",
   "message.magicboom.cast.no_target": "%1$s finds nothing to act on.",
   "death.attack.magicboom.mistype": "%1$s botched an incantation",
-  "death.attack.magicboom.mistype.player": "%1$s botched an incantation while fighting %2$s"
+  "death.attack.magicboom.mistype.player": "%1$s botched an incantation while fighting %2$s",
+  "block.magicboom.magic_light": "Magic Light",
+  "entity.magicboom.spell_projectile": "Spell Projectile"
 }

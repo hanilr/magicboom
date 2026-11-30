@@ -1,15 +1,30 @@
 package com.magicboom.gametest;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.magicboom.MagicBoom;
+import com.magicboom.block.ModBlocks;
 import com.magicboom.data.PlayerDataStore;
+import com.magicboom.entity.ModEntities;
 import com.magicboom.mana.ManaService;
+import com.magicboom.spell.Spell;
 import com.magicboom.spell.SpellCaster;
+import com.magicboom.spell.SpellRegistry;
 import com.magicboom.spell.cast.CastResult;
+import com.magicboom.spell.effect.PlaceLightEffect;
+import com.magicboom.spell.effect.ProjectileDamageEffect;
+import com.magicboom.spell.effect.SpellContext;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.function.Consumer;
 
 /**
  * GameTest bodies shared by both loaders. Each loader declares the tests in its own thin class,
@@ -196,5 +211,121 @@ public final class MagicBoomGameTests {
         expect(helper, ManaService.get(player).current() == 10.0, "a failed blink must not cost mana");
         leave(player);
         helper.succeed();
+    }
+
+    /**
+     * A copy of a loaded spell with some JSON fields changed, so a test can use a short duration
+     * or range without touching the bundled data.
+     */
+    static Spell changed(String spell, Consumer<JsonObject> change) {
+        Spell original = SpellRegistry.INSTANCE.get(MagicBoom.id(spell)).orElseThrow();
+        JsonElement json = Spell.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+        change.accept(json.getAsJsonObject());
+        return Spell.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+    }
+
+    /**
+     * Turns the caster to look at the floor three blocks ahead: with the eye 1.62 above the
+     * floor surface, that is atan(1.62 / 3) below the horizon.
+     */
+    static void lookAtFloorThreeAhead(ServerPlayer player) {
+        player.setXRot((float) Math.toDegrees(Math.atan2(1.62, 3.0)));
+    }
+
+    public static void lightPlacesAndExpires(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "light");
+        lookAtFloorThreeAhead(player);
+        Spell shortLight = changed("light", json -> json.addProperty("duration_ticks", 20));
+
+        boolean placed = new PlaceLightEffect().apply(new SpellContext(player, shortLight, 1.0));
+
+        expect(helper, placed, "the light should find the floor");
+        helper.assertBlockPresent(ModBlocks.MAGIC_LIGHT.get(), 4, 2, 6);
+        helper.runAfterDelay(22, () -> {
+            helper.assertBlockPresent(Blocks.AIR, 4, 2, 6);
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void lightMissFails(GameTestHelper helper) {
+        // Looking straight ahead over open floor: nothing within the 8-block range.
+        ServerPlayer player = caster(helper, "light");
+
+        CastResult result = SpellCaster.castVerbal(player, "Lux");
+
+        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
+        expect(helper, ManaService.get(player).current() == 10.0, "a missed light must not cost mana");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void lightNeedsAir(GameTestHelper helper) {
+        helper.setBlock(4, 2, 6, Blocks.TORCH);
+        ServerPlayer player = caster(helper, "light");
+        lookAtFloorThreeAhead(player);
+
+        CastResult result = SpellCaster.castVerbal(player, "Lux");
+
+        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
+        helper.assertBlockPresent(Blocks.TORCH, 4, 2, 6);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void boltDamagesAMob(GameTestHelper helper) {
+        // A villager is tall enough to stand in the line of a bolt fired straight ahead at eye
+        // height, and centered on that line.
+        Villager target = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
+        float before = target.getHealth();
+        ServerPlayer player = caster(helper, "bolt");
+
+        CastResult result = SpellCaster.castVerbal(player, "Pessulus");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        helper.succeedWhen(() -> {
+            expect(helper, target.getHealth() == before - 4.0F, "the target should lose 4 HP, health " + target.getHealth());
+            leave(player);
+        });
+    }
+
+    public static void boltIgnoresPlayersWithoutPvp(GameTestHelper helper) {
+        helper.getLevel().getServer().setPvpAllowed(false);
+        ServerPlayer target = caster(helper);
+        Vec3 targetPosition = helper.absoluteVec(new Vec3(6.5, 2.0, 6.5));
+        target.moveTo(targetPosition.x, targetPosition.y, targetPosition.z, 90.0F, 0.0F);
+        ServerPlayer player = caster(helper, "bolt");
+
+        SpellCaster.castVerbal(player, "Pessulus");
+
+        helper.runAfterDelay(20, () -> {
+            helper.getLevel().getServer().setPvpAllowed(true);
+            expect(helper, target.getHealth() == target.getMaxHealth(), "PvP is off, the target must not be hurt");
+            expect(helper, projectiles(helper) == 0, "the bolt should be gone");
+            leave(player);
+            leave(target);
+            helper.succeed();
+        });
+    }
+
+    public static void boltExpiresAtRange(GameTestHelper helper) {
+        // The east wall of the test area is about 10 blocks away; a 3-block bolt must vanish long
+        // before it gets there (speed 1.2 blocks per tick, so 6 ticks is 7.2 blocks of flight).
+        ServerPlayer player = caster(helper, "bolt");
+        Spell shortBolt = changed("bolt", json -> json.addProperty("range", 3.0));
+
+        new ProjectileDamageEffect().apply(new SpellContext(player, shortBolt, 1.0));
+
+        expect(helper, projectiles(helper) == 1, "the bolt should be flying");
+        helper.runAfterDelay(6, () -> {
+            expect(helper, projectiles(helper) == 0, "the bolt should have expired at its range");
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    static int projectiles(GameTestHelper helper) {
+        AABB area = new AABB(helper.absoluteVec(Vec3.ZERO), helper.absoluteVec(new Vec3(12, 6, 12))).inflate(2.0);
+        return helper.getLevel().getEntities(ModEntities.SPELL_PROJECTILE.get(), area, entity -> true).size();
     }
 }

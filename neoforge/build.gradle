@@ -68,6 +68,9 @@ shadowJar {
 }
 
 remapJar {
+    // NeoForge has no access wideners; this turns the common one into
+    // META-INF/accesstransformer.cfg in the jar.
+    atAccessWideners.add(loom.accessWidenerPath.get().asFile.name)
     inputFile.set shadowJar.archiveFile
     dependsOn shadowJar
     archiveClassifier = null

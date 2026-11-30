@@ -23,6 +23,8 @@ public final class SpellEffects {
         effects.put(MagicBoom.id("heal"), new HealEffect());
         effects.put(MagicBoom.id("ward"), new WardEffect());
         effects.put(MagicBoom.id("teleport"), new TeleportEffect());
+        effects.put(MagicBoom.id("place_light"), new PlaceLightEffect());
+        effects.put(MagicBoom.id("projectile_damage"), new ProjectileDamageEffect());
         return Map.copyOf(effects);
     }
 

@@ -55,4 +55,34 @@ public final class MagicBoomFabricGameTests {
     public void blinkIntoAdjacentWallFails(GameTestHelper helper) {
         MagicBoomGameTests.blinkIntoAdjacentWallFails(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void lightPlacesAndExpires(GameTestHelper helper) {
+        MagicBoomGameTests.lightPlacesAndExpires(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void lightMissFails(GameTestHelper helper) {
+        MagicBoomGameTests.lightMissFails(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void lightNeedsAir(GameTestHelper helper) {
+        MagicBoomGameTests.lightNeedsAir(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void boltDamagesAMob(GameTestHelper helper) {
+        MagicBoomGameTests.boltDamagesAMob(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void boltIgnoresPlayersWithoutPvp(GameTestHelper helper) {
+        MagicBoomGameTests.boltIgnoresPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void boltExpiresAtRange(GameTestHelper helper) {
+        MagicBoomGameTests.boltExpiresAtRange(helper);
+    }
 }
