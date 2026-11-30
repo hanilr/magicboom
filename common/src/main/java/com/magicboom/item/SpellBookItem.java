@@ -7,6 +7,7 @@ import com.magicboom.data.PlayerDataStore;
 import com.magicboom.spell.Spell;
 import com.magicboom.spell.SpellCaster;
 import com.magicboom.spell.SpellRegistry;
+import com.magicboom.wand.WandItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -49,11 +50,15 @@ public class SpellBookItem extends Item {
 
     /**
      * Right-click casts the selected spell on the server. Sneak + right-click opens the selection
-     * screen on the client instead and never casts.
+     * screen on the client instead and never casts. A book in the offhand while the main hand holds
+     * a wand is passive: it only lends the wand its bonus ({@code docs/design.md} section 3).
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (isPassive(player, hand)) {
+            return InteractionResultHolder.pass(stack);
+        }
         if (player.isShiftKeyDown()) {
             if (level.isClientSide()) {
                 screenOpener.accept(hand, stack);
@@ -64,6 +69,13 @@ public class SpellBookItem extends Item {
             SpellCaster.castBook(serverPlayer, hand);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
+    /**
+     * Whether the book in this hand is only lending its bonus to a wand in the main hand.
+     */
+    public static boolean isPassive(Player player, InteractionHand hand) {
+        return hand == InteractionHand.OFF_HAND && player.getMainHandItem().getItem() instanceof WandItem;
     }
 
     /**

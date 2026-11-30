@@ -167,6 +167,47 @@ class CastCheckTest {
         assertEquals(CastResult.UNAVAILABLE, book(verbalOnly, learnedLight(), FULL, CONFIG, 0).result());
     }
 
+    private static Optional<Spell> fireBolt() {
+        JsonObject json = SpellTestData.baseJson("bolt_fire", "Unused");
+        json.remove("display_name");
+        json.addProperty("variant_of", "magicboom:bolt");
+        com.google.gson.JsonArray sources = new com.google.gson.JsonArray();
+        sources.add("wand");
+        json.add("allowed_sources", sources);
+        return Optional.of(SpellTestData.parse(json).getOrThrow());
+    }
+
+    @Test
+    void wandRefusesAnUnlearnedVariant() {
+        PlayerData nothing = PlayerDataTestData.with(Set.of(), Map.of());
+        assertEquals(CastResult.NOT_LEARNED, CastCheck.wand(fireBolt(), nothing, FULL, CONFIG, 0).result());
+    }
+
+    @Test
+    void wandCastsAVariantOnceItsParentIsLearned() {
+        PlayerData bolt = PlayerDataTestData.with(Set.of(MagicBoom.id("bolt")), Map.of());
+        assertEquals(CastResult.SUCCESS, CastCheck.wand(fireBolt(), bolt, FULL, CONFIG, 0).result());
+    }
+
+    @Test
+    void wandNeedsTheWandSource() {
+        JsonObject json = SpellTestData.baseJson("light", "Lux");
+        com.google.gson.JsonArray sources = new com.google.gson.JsonArray();
+        sources.add("verbal");
+        json.add("allowed_sources", sources);
+        Optional<Spell> verbalOnly = Optional.of(SpellTestData.parse(json).getOrThrow());
+        assertEquals(CastResult.UNAVAILABLE, CastCheck.wand(verbalOnly, learnedLight(), FULL, CONFIG, 0).result());
+        assertEquals(CastResult.UNAVAILABLE, CastCheck.wand(Optional.empty(), learnedLight(), FULL, CONFIG, 0).result());
+    }
+
+    @Test
+    void wandRespectsSharedCooldownAndMana() {
+        PlayerData cooling = PlayerDataTestData.with(Set.of(MagicBoom.id("bolt")), Map.of(MagicBoom.id("bolt"), 100L));
+        assertEquals(CastResult.ON_COOLDOWN, CastCheck.wand(fireBolt(), cooling, FULL, CONFIG, 50).result());
+        PlayerData bolt = PlayerDataTestData.with(Set.of(MagicBoom.id("bolt")), Map.of());
+        assertEquals(CastResult.NO_MANA, CastCheck.wand(fireBolt(), bolt, new ManaPool(0.5, 10.0), CONFIG, 0).result());
+    }
+
     @Test
     void variantUsesItsParentsCooldown() {
         JsonObject json = SpellTestData.baseJson("light_variant", "Luxa");

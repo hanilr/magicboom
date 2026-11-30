@@ -405,4 +405,44 @@ public final class MagicBoomFabricGameTests {
     public void everyWandPartLoads(GameTestHelper helper) {
         MagicBoomGameTests.everyWandPartLoads(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void miniWandBoltDealsSixTenths(GameTestHelper helper) {
+        MagicBoomGameTests.miniWandBoltDealsSixTenths(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void offhandIronBookAddsFivePercent(GameTestHelper helper) {
+        MagicBoomGameTests.offhandIronBookAddsFivePercent(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void largeWandCooldownIsLonger(GameTestHelper helper) {
+        MagicBoomGameTests.largeWandCooldownIsLonger(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void offhandBookIsPassiveWithAWand(GameTestHelper helper) {
+        MagicBoomGameTests.offhandBookIsPassiveWithAWand(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void failedWandCastsWearTheWand(GameTestHelper helper) {
+        MagicBoomGameTests.failedWandCastsWearTheWand(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void brokenWandCannotCast(GameTestHelper helper) {
+        MagicBoomGameTests.brokenWandCannotCast(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void givenWandStartsFull(GameTestHelper helper) {
+        MagicBoomGameTests.givenWandStartsFull(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void wandVariantSharesBoltCooldown(GameTestHelper helper) {
+        MagicBoomGameTests.wandVariantSharesBoltCooldown(helper);
+    }
 }

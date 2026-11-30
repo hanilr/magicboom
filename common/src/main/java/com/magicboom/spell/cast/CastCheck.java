@@ -11,7 +11,7 @@ import com.magicboom.spell.SpellSource;
 import java.util.Optional;
 
 /**
- * Decides whether a verbal cast may go ahead, without touching the world. Every check reads plain
+ * Decides whether a verbal, book, or wand cast may go ahead, without touching the world. Every check reads plain
  * values, so the whole chain is covered by unit tests; {@code SpellCaster} applies the result.
  */
 public final class CastCheck {
@@ -85,6 +85,37 @@ public final class CastCheck {
             return Outcome.of(CastResult.UNAVAILABLE, found);
         }
         // A variant shares its parent's cooldown timer.
+        long cooldownEnd = data.cooldownEnd(found.baseId());
+        if (cooldownEnd > now) {
+            return new Outcome(CastResult.ON_COOLDOWN, Optional.of(found), secondsRemaining(cooldownEnd, now));
+        }
+        if (!mana.canSpend(found.manaCost())) {
+            return Outcome.of(CastResult.NO_MANA, found);
+        }
+        return Outcome.of(CastResult.SUCCESS, found);
+    }
+
+    /**
+     * Runs the wand cast checks: like a book, plus the learned check, since a wand only casts
+     * learned spells ({@code docs/design.md} section 5). A variant counts as learned with its
+     * parent. Durability is checked by the caller before this.
+     *
+     * @param spell the spell of the wand's active slot, empty when it is not loaded
+     */
+    public static Outcome wand(Optional<Spell> spell, PlayerData data, ManaPool mana, ServerConfig config, long now) {
+        if (spell.isEmpty()) {
+            return Outcome.of(CastResult.UNAVAILABLE);
+        }
+        Spell found = spell.get();
+        if (config.isDisabled(found.id())) {
+            return Outcome.of(CastResult.DISABLED, found);
+        }
+        if (!found.castableFrom(SpellSource.WAND)) {
+            return Outcome.of(CastResult.UNAVAILABLE, found);
+        }
+        if (!data.hasLearned(found.baseId())) {
+            return Outcome.of(CastResult.NOT_LEARNED, found);
+        }
         long cooldownEnd = data.cooldownEnd(found.baseId());
         if (cooldownEnd > now) {
             return new Outcome(CastResult.ON_COOLDOWN, Optional.of(found), secondsRemaining(cooldownEnd, now));

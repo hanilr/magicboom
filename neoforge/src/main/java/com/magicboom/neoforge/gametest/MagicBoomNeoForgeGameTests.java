@@ -426,4 +426,44 @@ public final class MagicBoomNeoForgeGameTests {
     public static void everyWandPartLoads(GameTestHelper helper) {
         MagicBoomGameTests.everyWandPartLoads(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void miniWandBoltDealsSixTenths(GameTestHelper helper) {
+        MagicBoomGameTests.miniWandBoltDealsSixTenths(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void offhandIronBookAddsFivePercent(GameTestHelper helper) {
+        MagicBoomGameTests.offhandIronBookAddsFivePercent(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void largeWandCooldownIsLonger(GameTestHelper helper) {
+        MagicBoomGameTests.largeWandCooldownIsLonger(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void offhandBookIsPassiveWithAWand(GameTestHelper helper) {
+        MagicBoomGameTests.offhandBookIsPassiveWithAWand(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void failedWandCastsWearTheWand(GameTestHelper helper) {
+        MagicBoomGameTests.failedWandCastsWearTheWand(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void brokenWandCannotCast(GameTestHelper helper) {
+        MagicBoomGameTests.brokenWandCannotCast(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void givenWandStartsFull(GameTestHelper helper) {
+        MagicBoomGameTests.givenWandStartsFull(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void wandVariantSharesBoltCooldown(GameTestHelper helper) {
+        MagicBoomGameTests.wandVariantSharesBoltCooldown(helper);
+    }
 }

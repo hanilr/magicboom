@@ -21,8 +21,10 @@ public enum CastResult implements StringRepresentable {
     NO_MANA,
     // The spell was allowed but found nothing to act on, so it cost nothing.
     NO_TARGET,
-    // The spell a book was asked to cast is not loaded or cannot be cast from a book.
-    UNAVAILABLE;
+    // The spell a book or wand was asked to cast is not loaded or cannot be cast from it.
+    UNAVAILABLE,
+    // The wand has no durability left; it must be repaired before it casts again.
+    WAND_BROKEN;
 
     public static final Codec<CastResult> CODEC = StringRepresentable.fromEnum(CastResult::values);
 

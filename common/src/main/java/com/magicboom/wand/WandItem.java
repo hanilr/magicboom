@@ -1,16 +1,28 @@
 package com.magicboom.wand;
 
+import com.magicboom.config.ServerConfig;
+import com.magicboom.config.ServerConfigLoader;
+import com.magicboom.data.PlayerDataStore;
 import com.magicboom.item.ModDataComponents;
 import com.magicboom.item.ModItems;
 import com.magicboom.network.WandDataSyncPayload;
+import com.magicboom.spell.Spell;
+import com.magicboom.spell.SpellCaster;
+import com.magicboom.spell.SpellRegistry;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
@@ -79,6 +91,49 @@ public class WandItem extends Item {
      */
     public static Optional<WandState> savedState(ItemStack stack) {
         return Optional.ofNullable(stack.get(ModDataComponents.WAND.get()));
+    }
+
+    /**
+     * The stack's state, or a full wand with the configured durability when it has none yet.
+     */
+    public static WandState state(ItemStack stack, ServerConfig config) {
+        return savedState(stack).orElseGet(() -> WandState.full(config.wandDurability()));
+    }
+
+    /**
+     * Right-click casts the active spell on the server. Sneak + right-click never casts; it opens
+     * the spell menu on the client.
+     */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!player.isShiftKeyDown() && player instanceof ServerPlayer serverPlayer) {
+            SpellCaster.castWand(serverPlayer, hand);
+        }
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
+    /**
+     * Makes the vanilla cooldown overlay on the wand show the active spell's cooldown
+     * ({@code docs/systems.md} section 3), and clears it when the active spell is ready, since
+     * vanilla refuses to use an item on cooldown.
+     */
+    public static void showSelectedCooldown(ServerPlayer player, ItemStack stack) {
+        if (!(stack.getItem() instanceof WandItem wand)) {
+            return;
+        }
+        int slot = state(stack, ServerConfigLoader.get()).selected();
+        Optional<ResourceLocation> spell = WandParts.INSTANCE.spells(wand).get(slot)
+                .map(id -> SpellRegistry.INSTANCE.get(id).map(Spell::baseId).orElse(id));
+        long now = player.server.overworld().getGameTime();
+        long remaining = spell
+                .map(id -> PlayerDataStore.get(player.serverLevel(), player.getUUID()).cooldownEnd(id) - now)
+                .orElse(0L);
+        if (remaining > 0) {
+            player.getCooldowns().addCooldown(wand, (int) Math.min(Integer.MAX_VALUE, remaining));
+        } else {
+            player.getCooldowns().removeCooldown(wand);
+        }
     }
 
     /**

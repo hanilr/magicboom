@@ -1380,6 +1380,136 @@ public final class MagicBoomGameTests {
         helper.succeed();
     }
 
+    // ---- Wand casting ----
+
+    static ItemStack wand(String path) {
+        return new ItemStack(BuiltInRegistries.ITEM.get(MagicBoom.id(path)));
+    }
+
+    static com.magicboom.wand.WandState wandState(ServerPlayer player) {
+        return player.getMainHandItem().get(ModDataComponents.WAND.get());
+    }
+
+    /**
+     * Casts the active spell of a wand at a villager five blocks ahead and checks its health loss.
+     */
+    static void wandBoltAtVillager(GameTestHelper helper, ItemStack offhand, float expectedLoss) {
+        Villager target = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
+        float before = target.getHealth();
+        ServerPlayer player = caster(helper, "bolt");
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand("wand_mini_thin_red"));
+        player.setItemInHand(InteractionHand.OFF_HAND, offhand);
+
+        CastResult result = SpellCaster.castWand(player, InteractionHand.MAIN_HAND);
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        helper.succeedWhen(() -> {
+            float lost = before - target.getHealth();
+            expect(helper, Math.abs(lost - expectedLoss) < 0.001F, "the target should lose " + expectedLoss + " HP, lost " + lost);
+            leave(player);
+        });
+    }
+
+    public static void miniWandBoltDealsSixTenths(GameTestHelper helper) {
+        wandBoltAtVillager(helper, ItemStack.EMPTY, 2.4F);
+    }
+
+    public static void offhandIronBookAddsFivePercent(GameTestHelper helper) {
+        wandBoltAtVillager(helper, new ItemStack(com.magicboom.item.ModItems.IRON_SPELL_BOOK.get()), 4.0F * 0.6F * 1.05F);
+    }
+
+    public static void largeWandCooldownIsLonger(GameTestHelper helper) {
+        helper.spawnWithNoFreeWill(EntityType.HUSK, 6.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper, "thunder");
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand("wand_large_thin_red"));
+
+        CastResult result = SpellCaster.castWand(player, InteractionHand.MAIN_HAND);
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        long end = PlayerDataStore.get(player.serverLevel(), player.getUUID()).cooldownEnd(MagicBoom.id("thunder"));
+        expect(helper, end == now(helper) + 360, "thunder from a large wand should cool 360 ticks, ends in " + (end - now(helper)));
+        expect(helper, player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem()), "the wand should show the cooldown");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void offhandBookIsPassiveWithAWand(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand("wand_mini_thin_red"));
+        ItemStack book = new ItemStack(com.magicboom.item.ModItems.IRON_SPELL_BOOK.get());
+        book.set(ModDataComponents.SELECTED_SPELL.get(), MagicBoom.id("bolt"));
+        player.setItemInHand(InteractionHand.OFF_HAND, book);
+
+        net.minecraft.world.InteractionResultHolder<ItemStack> used = book.use(helper.getLevel(), player, InteractionHand.OFF_HAND);
+
+        expect(helper, used.getResult() == net.minecraft.world.InteractionResult.PASS, "the offhand book should pass, got " + used.getResult());
+        expect(helper, ManaService.get(player).current() == 10.0, "a passive book must not cast");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void failedWandCastsWearTheWand(GameTestHelper helper) {
+        // Nothing learned, so every cast is refused.
+        ServerPlayer player = caster(helper);
+        ItemStack stack = wand("wand_mini_thin_red");
+        stack.set(ModDataComponents.WAND.get(), new com.magicboom.wand.WandState(3, 3, 0, 4, 0));
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+
+        for (int i = 0; i < 3; i++) {
+            SpellCaster.castWand(player, InteractionHand.MAIN_HAND);
+        }
+        expect(helper, wandState(player).equals(new com.magicboom.wand.WandState(3, 3, 3, 4, 0)), "three failures: " + wandState(player));
+        CastResult result = SpellCaster.castWand(player, InteractionHand.MAIN_HAND);
+        expect(helper, result == CastResult.NOT_LEARNED, "expected NOT_LEARNED, got " + result);
+        expect(helper, wandState(player).equals(new com.magicboom.wand.WandState(2, 3, 0, 4, 0)), "four failures: " + wandState(player));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void brokenWandCannotCast(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "bolt");
+        ItemStack stack = wand("wand_mini_thin_red");
+        com.magicboom.wand.WandState broken = new com.magicboom.wand.WandState(0, 3, 1, 4, 0);
+        stack.set(ModDataComponents.WAND.get(), broken);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+
+        CastResult result = SpellCaster.castWand(player, InteractionHand.MAIN_HAND);
+
+        expect(helper, result == CastResult.WAND_BROKEN, "expected WAND_BROKEN, got " + result);
+        expect(helper, ManaService.get(player).current() == 10.0, "a broken wand must not cost mana");
+        expect(helper, wandState(player).equals(broken), "a broken wand's state must not change: " + wandState(player));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void givenWandStartsFull(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand("wand_small_thick_blue"));
+
+        SpellCaster.castWand(player, InteractionHand.MAIN_HAND);
+
+        com.magicboom.wand.WandState state = wandState(player);
+        expect(helper, state != null && state.durability() == 3 && state.maxDurability() == 3 && state.failedCasts() == 1,
+                "a fresh wand should be full with one failure: " + state);
+        expect(helper, state.failThreshold() >= 4 && state.failThreshold() <= 6, "threshold should be rolled in 4-6: " + state);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void wandVariantSharesBoltCooldown(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "bolt");
+        ItemStack stack = wand("wand_mini_thin_red");
+        stack.set(ModDataComponents.WAND.get(), com.magicboom.wand.WandState.full(3).withSelected(2));
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+
+        expect(helper, SpellCaster.castVerbal(player, "Pessulus") == CastResult.SUCCESS, "the verbal bolt should cast");
+        CastResult result = SpellCaster.castWand(player, InteractionHand.MAIN_HAND);
+
+        expect(helper, result == CastResult.ON_COOLDOWN, "bolt_fire should share bolt's cooldown, got " + result);
+        leave(player);
+        helper.succeed();
+    }
+
     static final List<String> BOLT_VARIANTS =
             List.of("bolt_fire", "bolt_frost", "bolt_venom", "bolt_lightning", "bolt_light", "bolt_shadow", "bolt_arcane");
 

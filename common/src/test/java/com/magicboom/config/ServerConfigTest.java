@@ -85,6 +85,39 @@ class ServerConfigTest {
     }
 
     @Test
+    void wandDefaultsMatchTheDesign() {
+        ServerConfig config = ServerConfig.DEFAULTS;
+        assertEquals(3, config.wandDurability());
+        assertEquals(4, config.wandFailedCastsMin());
+        assertEquals(6, config.wandFailedCastsMax());
+        assertEquals(0.0, config.offhandBookBonus(MagicBoom.id("coal_spell_book")));
+        assertEquals(0.05, config.offhandBookBonus(MagicBoom.id("iron_spell_book")));
+        assertEquals(0.10, config.offhandBookBonus(MagicBoom.id("gold_spell_book")));
+        assertEquals(0.15, config.offhandBookBonus(MagicBoom.id("diamond_spell_book")));
+        assertEquals(0.20, config.offhandBookBonus(MagicBoom.id("netherite_spell_book")));
+        assertEquals(0.0, config.offhandBookBonus(MagicBoom.id("unknown_book")));
+    }
+
+    @Test
+    void wandKeysAreWritten() {
+        JsonElement json = ServerConfig.CODEC.encodeStart(JsonOps.INSTANCE, ServerConfig.DEFAULTS).result().orElseThrow();
+        assertTrue(json.getAsJsonObject().has("wand_durability"));
+        assertTrue(json.getAsJsonObject().has("wand_failed_casts_min"));
+        assertTrue(json.getAsJsonObject().has("wand_failed_casts_max"));
+        assertTrue(json.getAsJsonObject().has("offhand_book_bonus"));
+    }
+
+    @Test
+    void failedCastRangeMustBeOrdered() {
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(), 1.0,
+                3, 6, 4, java.util.Map.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(), 1.0,
+                3, 0, 4, java.util.Map.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(), 1.0,
+                0, 4, 6, java.util.Map.of()));
+    }
+
+    @Test
     void capBelowTheBaseMaximumIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 5.0, List.of(), 1.0));
     }

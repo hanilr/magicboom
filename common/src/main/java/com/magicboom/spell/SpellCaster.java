@@ -7,7 +7,13 @@ import com.magicboom.config.ServerConfig;
 import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataStore;
+import com.magicboom.item.ModDataComponents;
 import com.magicboom.item.SpellBookItem;
+import com.magicboom.wand.WandDurability;
+import com.magicboom.wand.WandItem;
+import com.magicboom.wand.WandPart;
+import com.magicboom.wand.WandParts;
+import com.magicboom.wand.WandState;
 import com.magicboom.mana.ManaService;
 import com.magicboom.network.CastSpellPayload;
 import com.magicboom.network.MagicBoomNetwork;
@@ -32,6 +38,7 @@ import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -125,6 +132,70 @@ public final class SpellCaster {
                 .orElse("");
         sendFeedback(player, new SpellFeedbackPayload(result, shorten(name), outcome.cooldownSeconds()));
         return result;
+    }
+
+    /**
+     * Casts the active spell of the wand in the given hand and returns what happened
+     * ({@code docs/design.md} section 4). The power is the wand size's power, times the bonus of a
+     * spell book held in the offhand while the wand is in the main hand; the cooldown is stretched
+     * by the size's multiplier. Every refused cast except a broken wand counts as a failed cast and
+     * wears the wand.
+     */
+    public static CastResult castWand(ServerPlayer player, InteractionHand hand) {
+        if (player.isSpectator() || !player.isAlive()) {
+            return CastResult.INVALID_INPUT;
+        }
+        ItemStack stack = player.getItemInHand(hand);
+        if (!(stack.getItem() instanceof WandItem wand)) {
+            return CastResult.UNAVAILABLE;
+        }
+        ServerLevel level = player.serverLevel();
+        ServerConfig config = ServerConfigLoader.get();
+        long now = level.getServer().overworld().getGameTime();
+        WandState state = WandItem.state(stack, config);
+
+        List<Optional<WandPart>> parts = WandParts.INSTANCE.parts(wand);
+        Optional<WandPart> part = parts.get(state.selected());
+        Optional<Spell> spell = part.flatMap(found -> SpellRegistry.INSTANCE.get(found.spell()));
+        String name = spell.map(found -> found.displayName().orElse(found.id().getPath()))
+                .or(() -> part.map(found -> found.spell().getPath()))
+                .orElse("");
+
+        if (state.broken()) {
+            sendFeedback(player, new SpellFeedbackPayload(CastResult.WAND_BROKEN, shorten(name), 0));
+            return CastResult.WAND_BROKEN;
+        }
+
+        PlayerData data = PlayerDataStore.get(level, player.getUUID());
+        CastCheck.Outcome outcome = CastCheck.wand(spell, data, ManaService.get(player), config, now);
+        CastResult result = outcome.result();
+        if (result == CastResult.SUCCESS) {
+            Optional<WandPart> size = parts.get(0);
+            double power = size.map(WandPart::power).orElse(1.0) * offhandBookBonus(player, hand, config);
+            double cooldownMultiplier = size.map(WandPart::cooldownMultiplier).orElse(1.0);
+            result = applySpell(player, spell.orElseThrow(), now, power, cooldownMultiplier);
+        }
+        if (result == CastResult.SUCCESS) {
+            WandItem.showSelectedCooldown(player, stack);
+        } else {
+            WandState worn = WandDurability.afterFailure(state,
+                    () -> player.getRandom().nextIntBetweenInclusive(config.wandFailedCastsMin(), config.wandFailedCastsMax()));
+            stack.set(ModDataComponents.WAND.get(), worn);
+        }
+
+        sendFeedback(player, new SpellFeedbackPayload(result, shorten(name), outcome.cooldownSeconds()));
+        return result;
+    }
+
+    /**
+     * The power multiplier of a spell book in the offhand: {@code 1 + bonus} for a wand cast from
+     * the main hand, otherwise 1 ({@code docs/design.md} section 3).
+     */
+    private static double offhandBookBonus(ServerPlayer player, InteractionHand hand, ServerConfig config) {
+        if (hand != InteractionHand.MAIN_HAND || !(player.getOffhandItem().getItem() instanceof SpellBookItem book)) {
+            return 1.0;
+        }
+        return 1.0 + config.offhandBookBonus(book.bookId());
     }
 
     /**
