@@ -1,0 +1,34 @@
+package com.magicboom.item;
+
+import com.magicboom.MagicBoom;
+import dev.architectury.registry.registries.DeferredRegister;
+import dev.architectury.registry.registries.RegistrySupplier;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * Item data components added by Magic Boom.
+ */
+public final class ModDataComponents {
+    private static final DeferredRegister<DataComponentType<?>> COMPONENTS =
+            DeferredRegister.create(MagicBoom.MOD_ID, Registries.DATA_COMPONENT_TYPE);
+
+    /**
+     * The spell a spell book casts on right-click. Saved with the item and sent to the client, so
+     * the selection screen can mark it.
+     */
+    public static final RegistrySupplier<DataComponentType<ResourceLocation>> SELECTED_SPELL = COMPONENTS.register(
+            "selected_spell",
+            () -> DataComponentType.<ResourceLocation>builder()
+                    .persistent(ResourceLocation.CODEC)
+                    .networkSynchronized(ResourceLocation.STREAM_CODEC)
+                    .build());
+
+    private ModDataComponents() {
+    }
+
+    public static void init() {
+        COMPONENTS.register();
+    }
+}

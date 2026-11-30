@@ -1,0 +1,71 @@
+package com.magicboom.item;
+
+import com.magicboom.book.BookEntry;
+import com.magicboom.book.SpellBook;
+import com.magicboom.book.SpellBookRegistry;
+import com.magicboom.spell.SpellRegistry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * A spell book ({@code docs/design.md} section 3). The item only knows which book it is; what is
+ * written in it comes from the book JSON, and the spell it casts is stored on the stack.
+ */
+public class SpellBookItem extends Item {
+    private final ResourceLocation bookId;
+
+    public SpellBookItem(Properties properties, ResourceLocation bookId) {
+        super(properties);
+        this.bookId = bookId;
+    }
+
+    public ResourceLocation bookId() {
+        return bookId;
+    }
+
+    public Optional<SpellBook> book() {
+        return SpellBookRegistry.INSTANCE.get(bookId);
+    }
+
+    /**
+     * The entry the book casts: the selected spell while it is still visible in the book, otherwise
+     * the first visible entry. Empty only when the book shows no spell at all.
+     */
+    public static Optional<BookEntry> selectedEntry(ItemStack stack, SpellBook book, SpellRegistry registry) {
+        List<BookEntry> visible = book.visibleEntries(registry);
+        ResourceLocation selected = stack.get(ModDataComponents.SELECTED_SPELL.get());
+        if (selected != null) {
+            Optional<BookEntry> entry = visible.stream().filter(candidate -> candidate.spell().equals(selected)).findFirst();
+            if (entry.isPresent()) {
+                return entry;
+            }
+        }
+        return visible.stream().findFirst();
+    }
+
+    /**
+     * Selects a spell in the book the player holds in the given hand. Refused, with nothing
+     * changed, when that hand no longer holds a spell book or the spell is not visible in it; the
+     * client only sends its intent.
+     */
+    public static boolean select(ServerPlayer player, InteractionHand hand, ResourceLocation spell) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!(stack.getItem() instanceof SpellBookItem item)) {
+            return false;
+        }
+        Optional<SpellBook> book = item.book();
+        boolean visible = book.isPresent() && book.get().visibleEntries(SpellRegistry.INSTANCE).stream()
+                .anyMatch(entry -> entry.spell().equals(spell));
+        if (!visible) {
+            return false;
+        }
+        stack.set(ModDataComponents.SELECTED_SPELL.get(), spell);
+        return true;
+    }
+}

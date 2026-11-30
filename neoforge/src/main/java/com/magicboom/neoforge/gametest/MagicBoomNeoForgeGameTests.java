@@ -133,4 +133,24 @@ public final class MagicBoomNeoForgeGameTests {
     public static void blinkDoesNotPassThroughAHole(GameTestHelper helper) {
         MagicBoomGameTests.blinkDoesNotPassThroughAHole(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void selectSetsTheComponent(GameTestHelper helper) {
+        MagicBoomGameTests.selectSetsTheComponent(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void selectRefusesSpellNotInBook(GameTestHelper helper) {
+        MagicBoomGameTests.selectRefusesSpellNotInBook(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void selectChecksTheCurrentHand(GameTestHelper helper) {
+        MagicBoomGameTests.selectChecksTheCurrentHand(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void defaultSelectionIsFirstVisibleEntry(GameTestHelper helper) {
+        MagicBoomGameTests.defaultSelectionIsFirstVisibleEntry(helper);
+    }
 }

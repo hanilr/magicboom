@@ -17,6 +17,16 @@ import com.magicboom.spell.effect.ProjectileDamageEffect;
 import com.magicboom.spell.effect.SpellContext;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import com.magicboom.item.SpellBookItem;
+import com.magicboom.item.ModDataComponents;
+import com.magicboom.book.SpellBook;
+import com.magicboom.book.SpellBookRegistry;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -452,6 +462,66 @@ public final class MagicBoomGameTests {
         expect(helper, PlayerDataStore.get(player.serverLevel(), player.getUUID()).learnedSpells().isEmpty(),
                 "reset should forget every spell");
         expect(helper, SpellCaster.castVerbal(player, "Emenda") == CastResult.NOT_LEARNED, "reset should clear cooldowns and spells");
+        leave(player);
+        helper.succeed();
+    }
+
+    /**
+     * Puts a fresh spell book of the given tier into the player's main hand.
+     */
+    static ItemStack holdBook(ServerPlayer player, String tier) {
+        Item item = BuiltInRegistries.ITEM.get(MagicBoom.id(tier + "_spell_book"));
+        ItemStack stack = new ItemStack(item);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        return stack;
+    }
+
+    public static void selectSetsTheComponent(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        ItemStack book = holdBook(player, "coal");
+
+        boolean selected = SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("light"));
+
+        expect(helper, selected, "selecting light in a coal book should work");
+        expect(helper, MagicBoom.id("light").equals(book.get(ModDataComponents.SELECTED_SPELL.get())),
+                "the book should remember light, has " + book.get(ModDataComponents.SELECTED_SPELL.get()));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void selectRefusesSpellNotInBook(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        ItemStack book = holdBook(player, "coal");
+
+        boolean selected = SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("mend"));
+
+        expect(helper, !selected, "mend is not written in the coal book");
+        expect(helper, book.get(ModDataComponents.SELECTED_SPELL.get()) == null, "the selection must not change");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void selectChecksTheCurrentHand(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        holdBook(player, "coal");
+        // The book was swapped out after the screen opened.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+
+        boolean selected = SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("light"));
+
+        expect(helper, !selected, "a stick is not a spell book");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void defaultSelectionIsFirstVisibleEntry(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        ItemStack book = holdBook(player, "coal");
+        SpellBook coal = SpellBookRegistry.INSTANCE.get(MagicBoom.id("coal_spell_book")).orElseThrow();
+
+        ResourceLocation selected = SpellBookItem.selectedEntry(book, coal, SpellRegistry.INSTANCE).orElseThrow().spell();
+
+        expect(helper, MagicBoom.id("bolt").equals(selected), "an untouched coal book should select bolt, got " + selected);
         leave(player);
         helper.succeed();
     }

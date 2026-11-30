@@ -127,4 +127,24 @@ public final class MagicBoomFabricGameTests {
     public void blinkDoesNotPassThroughAHole(GameTestHelper helper) {
         MagicBoomGameTests.blinkDoesNotPassThroughAHole(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void selectSetsTheComponent(GameTestHelper helper) {
+        MagicBoomGameTests.selectSetsTheComponent(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void selectRefusesSpellNotInBook(GameTestHelper helper) {
+        MagicBoomGameTests.selectRefusesSpellNotInBook(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void selectChecksTheCurrentHand(GameTestHelper helper) {
+        MagicBoomGameTests.selectChecksTheCurrentHand(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void defaultSelectionIsFirstVisibleEntry(GameTestHelper helper) {
+        MagicBoomGameTests.defaultSelectionIsFirstVisibleEntry(helper);
+    }
 }

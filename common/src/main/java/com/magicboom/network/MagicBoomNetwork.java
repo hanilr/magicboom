@@ -1,5 +1,6 @@
 package com.magicboom.network;
 
+import com.magicboom.item.SpellBookItem;
 import com.magicboom.spell.SpellCaster;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
@@ -21,6 +22,14 @@ public final class MagicBoomNetwork {
                 (payload, context) -> context.queue(() -> {
                     if (context.getPlayer() instanceof ServerPlayer player) {
                         SpellCaster.castVerbal(player, payload.text());
+                    }
+                }));
+
+        // Selecting a spell in a book: the server re-checks the hand and the book's contents.
+        NetworkManager.registerReceiver(NetworkManager.c2s(), SelectBookSpellPayload.TYPE, SelectBookSpellPayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> {
+                    if (context.getPlayer() instanceof ServerPlayer player) {
+                        SpellBookItem.select(player, payload.hand(), payload.spell());
                     }
                 }));
 
