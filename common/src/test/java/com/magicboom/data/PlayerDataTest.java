@@ -1,11 +1,18 @@
 package com.magicboom.data;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.npc.KeeperStage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerDataTest {
+    private static final ResourceKey<net.minecraft.world.level.Level> OVERWORLD =
+            ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("overworld"));
+
     @Test
     void survivesSaveAndLoad() {
         PlayerData original = PlayerData.load(new CompoundTag());
@@ -165,6 +175,47 @@ class PlayerDataTest {
 
         assertEquals(Set.of(MagicBoom.id("light")), data.learnedSpells());
         assertEquals(60L, data.cooldownEnd(MagicBoom.id("bolt")));
+    }
+
+    @Test
+    void keeperFieldsSurviveSaveAndLoad() {
+        PlayerData data = PlayerData.newPlayer(10.0, 45.0);
+        data.setKeeper(true, KeeperStage.PORTAL_BUILT);
+        data.addRefusedShrine(new BlockPos(1, 64, -3));
+        data.setLastPortal(GlobalPos.of(OVERWORLD, new BlockPos(120, 64, -340)));
+        data.setShrineBonusClaimed(true);
+
+        PlayerData restored = PlayerData.load(data.save());
+
+        assertTrue(restored.joinedKeeper());
+        assertEquals(KeeperStage.PORTAL_BUILT, restored.keeperStage());
+        assertEquals(Set.of(new BlockPos(1, 64, -3)), restored.refusedShrines());
+        assertEquals(Optional.of(GlobalPos.of(OVERWORLD, new BlockPos(120, 64, -340))), restored.lastPortal());
+        assertTrue(restored.shrineBonusClaimed());
+    }
+
+    @Test
+    void versionThreeSaveLoadsWithoutKeeperProgress() {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("data_version", 3);
+        tag.putInt("wizard_level", 4);
+
+        PlayerData data = PlayerData.load(tag);
+
+        assertEquals(PlayerData.CURRENT_DATA_VERSION, data.dataVersion());
+        assertEquals(4, data.wizardLevel());
+        assertFalse(data.joinedKeeper());
+        assertEquals(KeeperStage.FIRST_MEETING, data.keeperStage());
+        assertTrue(data.refusedShrines().isEmpty());
+        assertTrue(data.lastPortal().isEmpty());
+        assertFalse(data.shrineBonusClaimed());
+    }
+
+    @Test
+    void unknownKeeperStageFallsBackToFirstMeeting() {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("keeper_stage", "dancing");
+        assertEquals(KeeperStage.FIRST_MEETING, PlayerData.load(tag).keeperStage());
     }
 
     @Test
