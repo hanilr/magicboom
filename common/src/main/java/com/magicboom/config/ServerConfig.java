@@ -4,8 +4,11 @@ import com.magicboom.MagicBoom;
 import com.magicboom.mana.ManaRegen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 /**
  * Global values that are not tied to a single spell. Everything here is read from
@@ -13,18 +16,24 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Per-spell numbers (mana cost, cooldown, damage, range, duration, radius, forbidden points)
  * stay in {@code data/magicboom/spells/} and are tuned with datapacks.
+ *
+ * @param disabledSpells spells that can never be cast on this server, whatever the casting path
+ * @param mistypeDamage  damage a player takes for an unknown incantation; the wizard level 1 value
+ *                       until wizard levels arrive in v0.2
  */
 public record ServerConfig(
         double baseMaxMana,
         double manaRegenPerSecond,
         double overchargeDrainPerSecond,
-        double maxManaCap
+        double maxManaCap,
+        List<ResourceLocation> disabledSpells,
+        double mistypeDamage
 ) {
     /**
      * Values used when the file is missing or a field is absent. The defaults match
      * {@code docs/design.md} section 1 and {@code docs/tech.md} section 5.
      */
-    public static final ServerConfig DEFAULTS = new ServerConfig(10.0, 1.0, 0.2, 45.0);
+    public static final ServerConfig DEFAULTS = new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(), 1.0);
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/config");
 
@@ -39,7 +48,12 @@ public record ServerConfig(
             Codec.DOUBLE.fieldOf("overcharge_drain_per_second").orElse(ServerConfig::logInvalidField, DEFAULTS.overchargeDrainPerSecond())
                     .forGetter(ServerConfig::overchargeDrainPerSecond),
             Codec.DOUBLE.fieldOf("max_mana_cap").orElse(ServerConfig::logInvalidField, DEFAULTS.maxManaCap())
-                    .forGetter(ServerConfig::maxManaCap)
+                    .forGetter(ServerConfig::maxManaCap),
+            ResourceLocation.CODEC.listOf().fieldOf("disabled_spells")
+                    .orElse(ServerConfig::logInvalidField, DEFAULTS.disabledSpells())
+                    .forGetter(ServerConfig::disabledSpells),
+            Codec.DOUBLE.fieldOf("mistype_damage").orElse(ServerConfig::logInvalidField, DEFAULTS.mistypeDamage())
+                    .forGetter(ServerConfig::mistypeDamage)
     ).apply(instance, ServerConfig::new));
 
     public ServerConfig {
@@ -60,6 +74,17 @@ public record ServerConfig(
             throw new IllegalArgumentException(
                     "max_mana_cap (" + maxManaCap + ") must not be below base_max_mana (" + baseMaxMana + ")");
         }
+        if (mistypeDamage < 0.0) {
+            throw new IllegalArgumentException("mistype_damage must not be negative: " + mistypeDamage);
+        }
+        disabledSpells = List.copyOf(disabledSpells);
+    }
+
+    /**
+     * Returns whether the server owner turned the spell off.
+     */
+    public boolean isDisabled(ResourceLocation spellId) {
+        return disabledSpells.contains(spellId);
     }
 
     private static void logInvalidField(String message) {

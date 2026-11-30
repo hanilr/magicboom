@@ -282,7 +282,9 @@ read once during mod initialization.
 - Wand durability and failed-cast threshold (default 4–6).
 - Wizard level XP values, daily cast XP cap (default 100), and level cap.
 - Daily fight tiers.
-- Disabled spells list.
+- Disabled spells list: `disabled_spells` (default empty), a list of spell IDs.
+- Mistype damage: `mistype_damage` (default 1.0), the wizard level 1 value until wizard levels
+  arrive in v0.2.
 - `spell_block_damage` (default true).
 - PvP behaviour.
 

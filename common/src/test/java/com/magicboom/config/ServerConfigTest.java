@@ -2,11 +2,15 @@ package com.magicboom.config;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.magicboom.MagicBoom;
 import com.magicboom.mana.ManaRegen;
 import com.mojang.serialization.JsonOps;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,6 +38,8 @@ class ServerConfigTest {
         assertTrue(json.getAsJsonObject().has("mana_regen_per_second"));
         assertTrue(json.getAsJsonObject().has("overcharge_drain_per_second"));
         assertTrue(json.getAsJsonObject().has("max_mana_cap"));
+        assertTrue(json.getAsJsonObject().has("disabled_spells"));
+        assertTrue(json.getAsJsonObject().has("mistype_damage"));
     }
 
     @Test
@@ -47,21 +53,40 @@ class ServerConfigTest {
 
     @Test
     void manaRegenUsesTheConfiguredRates() {
-        ServerConfig config = new ServerConfig(10.0, 2.0, 0.4, 45.0);
+        ServerConfig config = new ServerConfig(10.0, 2.0, 0.4, 45.0, List.of(), 1.0);
         assertEquals(new ManaRegen(2.0, 0.4), config.manaRegen());
     }
 
     @Test
     void negativeValuesAreRejected() {
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(-1.0, 1.0, 0.2, 45.0));
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, -1.0, 0.2, 45.0));
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, -0.2, 45.0));
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, -45.0));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(-1.0, 1.0, 0.2, 45.0, List.of(), 1.0));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, -1.0, 0.2, 45.0, List.of(), 1.0));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, -0.2, 45.0, List.of(), 1.0));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, -45.0, List.of(), 1.0));
+    }
+
+    @Test
+    void disabledSpellsAreRead() {
+        JsonElement json = JsonParser.parseString("{\"disabled_spells\": [\"magicboom:blink\"]}");
+        ServerConfig config = ServerConfig.CODEC.parse(JsonOps.INSTANCE, json).result().orElseThrow();
+        assertTrue(config.isDisabled(MagicBoom.id("blink")));
+        assertFalse(config.isDisabled(MagicBoom.id("bolt")));
+    }
+
+    @Test
+    void mistypeDamageDefaultsToTheLevelOneValue() {
+        assertEquals(1.0, ServerConfig.DEFAULTS.mistypeDamage());
+    }
+
+    @Test
+    void negativeMistypeDamageIsRejected() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(), -1.0));
     }
 
     @Test
     void capBelowTheBaseMaximumIsRejected() {
-        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 5.0));
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 5.0, List.of(), 1.0));
     }
 
     @Test
