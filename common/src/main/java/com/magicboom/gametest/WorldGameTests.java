@@ -15,6 +15,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import com.magicboom.MagicBoom;
+import com.magicboom.data.PlayerData;
+import com.magicboom.data.PlayerDataStore;
+import com.magicboom.npc.KeeperDialogue;
+import com.magicboom.npc.KeeperService;
+import com.magicboom.npc.KeeperStage;
+import com.magicboom.world.RegnumPortals;
+import com.magicboom.world.ShrineRecord;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import com.magicboom.world.BlackShrinePiece;
 import com.magicboom.world.BlackShrineStructure;
 import net.minecraft.core.registries.Registries;
@@ -166,6 +176,212 @@ public final class WorldGameTests {
             expect(helper, record.isPresent() && record.get().rotation() == rotation, "the shrine was not registered with its rotation");
             helper.succeed();
         });
+    }
+
+    // --- Keeper dialogue ---
+
+    /** A placed, unrotated shrine with its Keeper, registered in the shrine registry. */
+    record TestShrine(KeeperEntity keeper, ShrineRecord record) {
+    }
+
+    static TestShrine shrine(GameTestHelper helper, KeeperDialogue.Portal portal) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(SHRINE_ORIGIN);
+        BlackShrinePiece piece = new BlackShrinePiece(level.getStructureManager(), origin, Rotation.NONE);
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                piece.getBoundingBox(), new ChunkPos(origin), origin);
+        KeeperEntity keeper = level.getEntitiesOfClass(KeeperEntity.class, new AABB(piece.getBoundingBox().getCenter()).inflate(8)).get(0);
+        ShrineRegistry registry = ShrineRegistry.get(level.getServer());
+        ShrineRecord record = keeper.shrine().orElseThrow().withPortal(portal);
+        registry.update(record);
+        return new TestShrine(keeper, record);
+    }
+
+    /** A survival player standing two blocks in front of the Keeper, with the given progress. */
+    static ServerPlayer visitor(GameTestHelper helper, TestShrine shrine, boolean joined, KeeperStage stage) {
+        ServerPlayer player = caster(helper);
+        BlockPos pos = shrine.keeper().blockPosition().south(2);
+        player.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180.0F, 0.0F);
+        PlayerDataStore.setKeeper(player.serverLevel(), player.getUUID(), joined, stage);
+        return player;
+    }
+
+    static PlayerData data(ServerPlayer player) {
+        return PlayerDataStore.get(player.serverLevel(), player.getUUID());
+    }
+
+    static void say(ServerPlayer player, TestShrine shrine, String option) {
+        KeeperService.choose(player, shrine.keeper().getId(), option);
+    }
+
+    static boolean shown(ServerPlayer player, KeeperStage stage) {
+        return KeeperService.openStage(player).equals(Optional.of(stage));
+    }
+
+    static void giveMaterials(ServerPlayer player, int... polishedBlackstoneStacks) {
+        for (int count : polishedBlackstoneStacks) {
+            player.getInventory().add(new ItemStack(Items.POLISHED_BLACKSTONE, count));
+        }
+        player.getInventory().add(new ItemStack(Items.CRYING_OBSIDIAN, 4));
+        player.getInventory().add(new ItemStack(Items.AMETHYST_SHARD, 1));
+    }
+
+    public static void acceptTeachesLuxAndGivesBonus(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.NONE);
+        ServerPlayer player = visitor(helper, shrine, false, KeeperStage.FIRST_MEETING);
+
+        KeeperService.interact(player, shrine.keeper());
+        expect(helper, shown(player, KeeperStage.FIRST_MEETING), "expected the first meeting");
+        say(player, shrine, KeeperDialogue.CONTINUE);
+        say(player, shrine, KeeperDialogue.CONTINUE);
+        expect(helper, shown(player, KeeperStage.JOIN_OFFER), "expected the offer");
+        say(player, shrine, KeeperDialogue.JOIN);
+
+        expect(helper, shown(player, KeeperStage.ACCEPT), "expected the accept lines");
+        expect(helper, data(player).joinedKeeper(), "the player did not join");
+        expect(helper, data(player).hasLearned(MagicBoom.id("light")), "Lux was not taught");
+        expect(helper, data(player).maxManaBonus() == 1, "bonus should be 1, was " + data(player).maxManaBonus());
+        expect(helper, data(player).shrineBonusClaimed(), "the bonus was not marked as claimed");
+
+        // Joining again (after an operator reset) gives no second bonus.
+        PlayerDataStore.setKeeper(player.serverLevel(), player.getUUID(), false, KeeperStage.JOIN_OFFER);
+        KeeperService.interact(player, shrine.keeper());
+        say(player, shrine, KeeperDialogue.JOIN);
+        expect(helper, data(player).maxManaBonus() == 1, "a second join gave a second bonus");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void refuseCollapsesShrineWithoutPortal(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.NONE);
+        ServerPlayer player = visitor(helper, shrine, false, KeeperStage.JOIN_OFFER);
+        ServerLevel level = helper.getLevel();
+
+        KeeperService.interact(player, shrine.keeper());
+        say(player, shrine, KeeperDialogue.REFUSE);
+
+        BlockPos lectern = ShrineLayout.transform(ShrineLayout.LECTERN, Rotation.NONE, shrine.record().origin());
+        expect(helper, level.getBlockState(lectern).isAir(), "the shrine still stands");
+        expect(helper, !shrine.keeper().isAlive(), "the Keeper is still there");
+        expect(helper, ShrineRegistry.get(level.getServer()).find(shrine.record().id()).orElseThrow().collapsed(),
+                "the shrine is not marked as collapsed");
+        expect(helper, data(player).refusedShrines().contains(shrine.record().id()), "the refusal was not stored");
+        expect(helper, !data(player).joinedKeeper(), "a refusing player joined");
+        List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, AABB.of(shrine.record().bounds()).inflate(1));
+        expect(helper, drops.stream().anyMatch(item -> item.getItem().is(Items.AMETHYST_SHARD)), "the chest's loot did not drop");
+        drops.forEach(ItemEntity::discard);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void refuseKeepsShrineWithPortal(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.BUILT);
+        ServerPlayer player = visitor(helper, shrine, false, KeeperStage.JOIN_OFFER);
+
+        KeeperService.interact(player, shrine.keeper());
+        say(player, shrine, KeeperDialogue.REFUSE);
+
+        BlockPos lectern = ShrineLayout.transform(ShrineLayout.LECTERN, Rotation.NONE, shrine.record().origin());
+        expect(helper, helper.getLevel().getBlockState(lectern).is(Blocks.LECTERN), "the shrine collapsed despite its portal");
+        expect(helper, shrine.keeper().isAlive(), "the Keeper left");
+        KeeperService.interact(player, shrine.keeper());
+        expect(helper, KeeperService.openStage(player).isEmpty(), "the Keeper still speaks to the refusing player");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void partialMaterialsTakeNothing(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.NONE);
+        ServerPlayer player = visitor(helper, shrine, true, KeeperStage.TAUGHT);
+        player.getInventory().add(new ItemStack(Items.POLISHED_BLACKSTONE, 14));
+        player.getInventory().add(new ItemStack(Items.CRYING_OBSIDIAN, 3));
+        player.getInventory().add(new ItemStack(Items.AMETHYST_SHARD, 1));
+
+        KeeperService.interact(player, shrine.keeper());
+        expect(helper, shown(player, KeeperStage.TAUGHT), "expected the material request");
+        say(player, shrine, KeeperDialogue.GIVE);
+
+        expect(helper, shown(player, KeeperStage.MATERIALS_PARTIAL), "expected the partial line");
+        expect(helper, player.getInventory().countItem(Items.POLISHED_BLACKSTONE) == 14
+                && player.getInventory().countItem(Items.CRYING_OBSIDIAN) == 3
+                && player.getInventory().countItem(Items.AMETHYST_SHARD) == 1, "materials were taken");
+        expect(helper, !PortalFrame.isFrameIntact(shrine.record().portalFrame(), pos -> RegnumPortals.cell(helper.getLevel(), pos)),
+                "a frame was built");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void materialsAcrossStacksBuildPortal(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.NONE);
+        ServerPlayer player = visitor(helper, shrine, true, KeeperStage.TAUGHT);
+        giveMaterials(player, 10, 4);
+
+        KeeperService.interact(player, shrine.keeper());
+        say(player, shrine, KeeperDialogue.GIVE);
+
+        expect(helper, shown(player, KeeperStage.MATERIALS_DELIVERED), "expected the delivery line");
+        expect(helper, player.getInventory().countItem(Items.POLISHED_BLACKSTONE) == 0
+                && player.getInventory().countItem(Items.CRYING_OBSIDIAN) == 0
+                && player.getInventory().countItem(Items.AMETHYST_SHARD) == 0, "materials were not all taken");
+        expect(helper, PortalFrame.isComplete(shrine.record().portalFrame(), pos -> RegnumPortals.cell(helper.getLevel(), pos)),
+                "the frame was not built");
+        expect(helper, ShrineRegistry.get(helper.getLevel().getServer()).find(shrine.record().id()).orElseThrow().portal()
+                == KeeperDialogue.Portal.BUILT, "the shrine's portal is not marked as built");
+        expect(helper, data(player).keeperStage() == KeeperStage.PORTAL_BUILT, "stage " + data(player).keeperStage());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void secondPlayerSkipsMaterialStagesWhenPortalBuilt(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.BUILT);
+        ServerPlayer player = visitor(helper, shrine, false, KeeperStage.JOIN_OFFER);
+
+        KeeperService.interact(player, shrine.keeper());
+        say(player, shrine, KeeperDialogue.JOIN);
+        say(player, shrine, KeeperDialogue.CONTINUE);
+
+        expect(helper, shown(player, KeeperStage.PORTAL_BUILT), "expected the portal_built line, got " + KeeperService.openStage(player));
+        expect(helper, data(player).keeperStage() == KeeperStage.PORTAL_BUILT, "stage " + data(player).keeperStage());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void choiceFromFarAwayIsIgnored(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.NONE);
+        ServerPlayer player = visitor(helper, shrine, false, KeeperStage.JOIN_OFFER);
+
+        KeeperService.interact(player, shrine.keeper());
+        player.moveTo(player.getX() - 10.0, player.getY(), player.getZ());
+        say(player, shrine, KeeperDialogue.JOIN);
+
+        expect(helper, !data(player).joinedKeeper(), "a far-away choice was accepted");
+        expect(helper, KeeperService.openStage(player).isEmpty(), "the screen was kept open");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void optionNotOfferedIsIgnored(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.NONE);
+        ServerPlayer player = visitor(helper, shrine, false, KeeperStage.FIRST_MEETING);
+
+        KeeperService.interact(player, shrine.keeper());
+        say(player, shrine, KeeperDialogue.JOIN);
+
+        expect(helper, !data(player).joinedKeeper(), "join was accepted on the first screen");
+        expect(helper, shown(player, KeeperStage.FIRST_MEETING), "the screen changed");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void keeperCommandSetsStage(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        MagicBoomGameTests.command(player, "magicboom keeper @s stage taught");
+        expect(helper, data(player).keeperStage() == KeeperStage.TAUGHT && data(player).joinedKeeper(), "stage taught not set");
+
+        MagicBoomGameTests.command(player, "magicboom keeper @s reset");
+        expect(helper, data(player).keeperStage() == KeeperStage.FIRST_MEETING && !data(player).joinedKeeper(), "reset failed");
+        leave(player);
+        helper.succeed();
     }
 
     public static void portalBlockBreaksWithItsFrame(GameTestHelper helper) {

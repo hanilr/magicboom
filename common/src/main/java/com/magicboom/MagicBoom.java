@@ -11,6 +11,7 @@ import com.magicboom.item.ModItems;
 import com.magicboom.mana.ManaService;
 import com.magicboom.menu.ModMenus;
 import com.magicboom.network.MagicBoomNetwork;
+import com.magicboom.npc.KeeperService;
 import com.magicboom.progression.ForbiddenPoints;
 import com.magicboom.progression.SpellKills;
 import com.magicboom.progression.WizardXp;
@@ -75,6 +76,8 @@ public final class MagicBoom {
         SpellKills.init();
         // The daily dawn check of forbidden points.
         ForbiddenPoints.init();
+        // The Keeper's dialogue: his right-click, the screens, and the choices sent back.
+        KeeperService.init();
         // Book contents, wand parts, and learned spells for the client's screens and tooltips.
         BookSync.init();
     }

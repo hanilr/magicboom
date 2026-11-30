@@ -43,6 +43,51 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void acceptTeachesLuxAndGivesBonus(GameTestHelper helper) {
+        WorldGameTests.acceptTeachesLuxAndGivesBonus(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void refuseCollapsesShrineWithoutPortal(GameTestHelper helper) {
+        WorldGameTests.refuseCollapsesShrineWithoutPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void refuseKeepsShrineWithPortal(GameTestHelper helper) {
+        WorldGameTests.refuseKeepsShrineWithPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void partialMaterialsTakeNothing(GameTestHelper helper) {
+        WorldGameTests.partialMaterialsTakeNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void materialsAcrossStacksBuildPortal(GameTestHelper helper) {
+        WorldGameTests.materialsAcrossStacksBuildPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void secondPlayerSkipsMaterialStagesWhenPortalBuilt(GameTestHelper helper) {
+        WorldGameTests.secondPlayerSkipsMaterialStagesWhenPortalBuilt(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void choiceFromFarAwayIsIgnored(GameTestHelper helper) {
+        WorldGameTests.choiceFromFarAwayIsIgnored(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void optionNotOfferedIsIgnored(GameTestHelper helper) {
+        WorldGameTests.optionNotOfferedIsIgnored(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void keeperCommandSetsStage(GameTestHelper helper) {
+        WorldGameTests.keeperCommandSetsStage(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
         WorldGameTests.portalBlockBreaksWithItsFrame(helper);
     }

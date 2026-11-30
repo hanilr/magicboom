@@ -48,6 +48,51 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void acceptTeachesLuxAndGivesBonus(GameTestHelper helper) {
+        WorldGameTests.acceptTeachesLuxAndGivesBonus(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void refuseCollapsesShrineWithoutPortal(GameTestHelper helper) {
+        WorldGameTests.refuseCollapsesShrineWithoutPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void refuseKeepsShrineWithPortal(GameTestHelper helper) {
+        WorldGameTests.refuseKeepsShrineWithPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void partialMaterialsTakeNothing(GameTestHelper helper) {
+        WorldGameTests.partialMaterialsTakeNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void materialsAcrossStacksBuildPortal(GameTestHelper helper) {
+        WorldGameTests.materialsAcrossStacksBuildPortal(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void secondPlayerSkipsMaterialStagesWhenPortalBuilt(GameTestHelper helper) {
+        WorldGameTests.secondPlayerSkipsMaterialStagesWhenPortalBuilt(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void choiceFromFarAwayIsIgnored(GameTestHelper helper) {
+        WorldGameTests.choiceFromFarAwayIsIgnored(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void optionNotOfferedIsIgnored(GameTestHelper helper) {
+        WorldGameTests.optionNotOfferedIsIgnored(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void keeperCommandSetsStage(GameTestHelper helper) {
+        WorldGameTests.keeperCommandSetsStage(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void portalBlockBreaksWithItsFrame(GameTestHelper helper) {
         WorldGameTests.portalBlockBreaksWithItsFrame(helper);
     }
