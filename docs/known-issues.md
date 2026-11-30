@@ -1,0 +1,57 @@
+# Magic Boom — Known Issues
+
+Small problems found in reviews and playtests that were deliberately left for later. Each line says
+what happens and, where one was suggested, the fix. Remove a line when it is fixed.
+
+---
+
+## Open work
+
+- **NeoForge manual playtest of books and the ten book spells.** Both are covered by GameTests on
+  NeoForge, and the owner played them on Fabric, but the book screen and the new spells have not
+  been tried by hand on NeoForge yet.
+- **No remote, so CI has never run.** `.github/workflows/build.yml` builds both loaders and runs
+  the unit tests once the repository is pushed to GitHub.
+- **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
+  before publishing.
+
+## Verbal casting and mana (M2)
+
+- The world-save mana write lands one save behind: `SERVER_LEVEL_SAVE` fires after the level data is
+  written. Mana regenerates, so a crash loses little. Fix: copy live mana in `PlayerDataFile.save()`.
+- `blink` while riding: the caster is snapped back to the mount but mana and cooldown are paid. Fix:
+  dismount first or fail when `isPassenger()`.
+- `mend` at full health still costs mana. Fix: return false from `HealEffect` at full health.
+- `ProjectileDamageEffect.DEFAULT_FLIGHT` repeats the `ProjectileSpec` codec defaults, and a spell
+  projectile has no lifetime cap in ticks.
+- Projectile gravity is not synced to the client (latent: `bolt` has gravity 0).
+- When a ward ends it subtracts the whole ward amount, so after damage used up the ward's share it
+  can take absorption from another source (a golden apple).
+
+## Spell books (M3)
+
+- The book screen shows the clicked spell before the server confirms it; if the server refuses
+  (a reload in between), the screen shows the wrong spell. Fix: read the stack component every frame.
+- The feedback name is empty when a book item's JSON is missing. Fix: fall back to the item name.
+- The client swings the arm even for a cast the server will refuse.
+- Changing the selection changes the held stack, so the item visibly re-equips behind the screen.
+- `BookDataSyncPayload` stores `CastLevel` as a boolean and has no size cap; a huge datapack could
+  exceed the custom payload limit.
+- A player who joins right after a reload receives the book data twice (harmless).
+- Upgrading a book through its recipe drops the selected spell.
+
+## Book spells
+
+- The cone half-angle (30°) and the knockback conversion are Java constants; a datapack cannot tune
+  them. Suggested: an optional `cone_angle` spell field.
+- `bind`, `levitate`, `reveal`, and `veil` store the duration both in `duration_ticks` and in
+  `status_effects[].duration_ticks`; only the second is used.
+- Spells can hit the caster's own mount. Fix: skip entities with the caster's root vehicle.
+- A PvP-protected player standing in the line blocks `thunder`, `shatter`, and `bind` at a mob
+  behind them. Fix: apply `Targets.mayAffect` inside the hit search.
+- `unlock` on trapdoors and fence gates skips the vanilla open/close sound, the water tick of a
+  waterlogged trapdoor, and the gate turning to face away from the caster.
+- The visual-only lightning of `thunder` may still scrape copper or power a lightning rod under the
+  target.
+- The block permission check fires the loader's real "use block" event, so any mod listening to it
+  sees a synthetic right-click, not only claim mods.
