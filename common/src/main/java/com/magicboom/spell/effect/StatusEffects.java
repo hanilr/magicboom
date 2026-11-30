@@ -63,16 +63,18 @@ public final class StatusEffects {
 
     /**
      * {@code magicboom:levitate}: the entity the caster looks at, or the caster when nothing is in
-     * reach ({@code docs/design.md} section 7: "lifts the target or the caster").
+     * reach ({@code docs/design.md} section 7: "lifts the target or the caster"). Aiming at a player
+     * the caster may not affect is a miss, not a reason to lift the caster.
      */
     public static final class Levitate implements SpellEffect {
         @Override
         public boolean apply(SpellContext context) {
             ServerPlayer caster = context.caster();
-            LivingEntity target = Targets.entityInSight(caster, context.scaled(context.spell().range()))
-                    .filter(entity -> Targets.mayAffect(caster, entity))
-                    .orElse(caster);
-            StatusEffects.apply(context, target);
+            Optional<LivingEntity> aimed = Targets.entityInSight(caster, context.scaled(context.spell().range()));
+            if (aimed.isPresent() && !Targets.mayAffect(caster, aimed.get())) {
+                return false;
+            }
+            StatusEffects.apply(context, aimed.orElse(caster));
             return true;
         }
     }

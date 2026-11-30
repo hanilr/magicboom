@@ -297,4 +297,19 @@ public final class MagicBoomFabricGameTests {
     public void everyBookShowsItsFullContents(GameTestHelper helper) {
         MagicBoomGameTests.everyBookShowsItsFullContents(helper);
     }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_cone")
+    public void forcePushSparesPlayersWithoutPvp(GameTestHelper helper) {
+        MagicBoomGameTests.forcePushSparesPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_cone")
+    public void bindSparesPlayersWithoutPvp(GameTestHelper helper) {
+        MagicBoomGameTests.bindSparesPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_cone")
+    public void levitateAtProtectedPlayerFails(GameTestHelper helper) {
+        MagicBoomGameTests.levitateAtProtectedPlayerFails(helper);
+    }
 }

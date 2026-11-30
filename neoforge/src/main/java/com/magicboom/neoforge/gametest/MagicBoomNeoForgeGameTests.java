@@ -303,4 +303,19 @@ public final class MagicBoomNeoForgeGameTests {
     public static void everyBookShowsItsFullContents(GameTestHelper helper) {
         MagicBoomGameTests.everyBookShowsItsFullContents(helper);
     }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_cone")
+    public static void forcePushSparesPlayersWithoutPvp(GameTestHelper helper) {
+        MagicBoomGameTests.forcePushSparesPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_cone")
+    public static void bindSparesPlayersWithoutPvp(GameTestHelper helper) {
+        MagicBoomGameTests.bindSparesPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_cone")
+    public static void levitateAtProtectedPlayerFails(GameTestHelper helper) {
+        MagicBoomGameTests.levitateAtProtectedPlayerFails(helper);
+    }
 }

@@ -1032,4 +1032,48 @@ public final class MagicBoomGameTests {
         }
         helper.succeed();
     }
+
+    /**
+     * Casts at a second player standing 5 blocks east with PvP off, once spawn protection is over,
+     * and hands both players to the check. Everything runs within one tick, so PvP is back on before
+     * any other test in the batch runs.
+     */
+    static void castAtPlayerWithoutPvp(GameTestHelper helper, String spell, String incantation,
+                                       java.util.function.BiConsumer<ServerPlayer, CastResult> check) {
+        ServerPlayer target = casterAt(helper, 6.5, 6.5, 90.0F);
+        ServerPlayer player = caster(helper, spell);
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            helper.getLevel().getServer().setPvpAllowed(false);
+            CastResult result = SpellCaster.castVerbal(player, incantation);
+            helper.getLevel().getServer().setPvpAllowed(true);
+            check.accept(target, result);
+            expect(helper, !player.hasEffect(MobEffects.LEVITATION), "the caster must not be lifted instead");
+            leave(player);
+            leave(target);
+            helper.succeed();
+        });
+    }
+
+    public static void forcePushSparesPlayersWithoutPvp(GameTestHelper helper) {
+        castAtPlayerWithoutPvp(helper, "force_push", "Impelle", (target, result) -> {
+            Vec3 motion = target.getDeltaMovement();
+            expect(helper, Math.abs(motion.x) < 0.01 && Math.abs(motion.z) < 0.01,
+                    "PvP is off, the player must not be pushed; motion " + motion);
+            expect(helper, result == CastResult.NO_TARGET, "a cone holding only a protected player finds nothing, got " + result);
+        });
+    }
+
+    public static void bindSparesPlayersWithoutPvp(GameTestHelper helper) {
+        castAtPlayerWithoutPvp(helper, "bind", "Vincire", (target, result) -> {
+            expect(helper, !target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "PvP is off, the player must not be rooted");
+            expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
+        });
+    }
+
+    public static void levitateAtProtectedPlayerFails(GameTestHelper helper) {
+        castAtPlayerWithoutPvp(helper, "levitate", "Subvolo", (target, result) -> {
+            expect(helper, !target.hasEffect(MobEffects.LEVITATION), "PvP is off, the player must not be lifted");
+            expect(helper, result == CastResult.NO_TARGET, "aiming at a protected player is a miss, got " + result);
+        });
+    }
 }
