@@ -318,4 +318,19 @@ public final class MagicBoomNeoForgeGameTests {
     public static void levitateAtProtectedPlayerFails(GameTestHelper helper) {
         MagicBoomGameTests.levitateAtProtectedPlayerFails(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void thunderIsReducedByArmor(GameTestHelper helper) {
+        MagicBoomGameTests.thunderIsReducedByArmor(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void boltIsReducedByArmor(GameTestHelper helper) {
+        MagicBoomGameTests.boltIsReducedByArmor(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void shatterBeatsThunderOnHeavyArmor(GameTestHelper helper) {
+        MagicBoomGameTests.shatterBeatsThunderOnHeavyArmor(helper);
+    }
 }

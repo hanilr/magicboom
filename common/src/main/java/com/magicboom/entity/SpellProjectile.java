@@ -1,5 +1,6 @@
 package com.magicboom.entity;
 
+import com.magicboom.spell.effect.SpellDamage;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -8,6 +9,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -92,7 +94,7 @@ public class SpellProjectile extends Projectile {
         Entity owner = getOwner();
         boolean blockedByPvp = target instanceof Player player && !mayHarm(owner, player);
         if (!blockedByPvp && damage > 0.0) {
-            target.hurt(damageSources().indirectMagic(this, owner), (float) damage);
+            target.hurt(SpellDamage.spell((ServerLevel) level(), this, owner), (float) damage);
         }
         discard();
     }

@@ -826,7 +826,10 @@ public final class MagicBoomGameTests {
         CastResult result = SpellCaster.castVerbal(player, "Tonitru");
 
         expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
-        expect(helper, husk.getHealth() == before - 10.0F, "thunder should deal 10, health " + before + " -> " + husk.getHealth());
+        // A husk has 2 points of natural armor, which spell damage now respects.
+        float expected = afterFullArmor(helper, husk, player, 10.0F);
+        expect(helper, Math.abs(before - husk.getHealth() - expected) < 0.01F,
+                "thunder should deal " + expected + ", health " + before + " -> " + husk.getHealth());
         helper.runAfterDelay(10, () -> {
             expect(helper, !husk.isOnFire(), "the lightning is only a visual; the target must not burn");
             for (BlockPos pos : BlockPos.betweenClosed(4, 2, 4, 9, 3, 9)) {
@@ -1074,6 +1077,77 @@ public final class MagicBoomGameTests {
         castAtPlayerWithoutPvp(helper, "levitate", "Subvolo", (target, result) -> {
             expect(helper, !target.hasEffect(MobEffects.LEVITATION), "PvP is off, the player must not be lifted");
             expect(helper, result == CastResult.NO_TARGET, "aiming at a protected player is a miss, got " + result);
+        });
+    }
+
+    static Husk armoredHusk(GameTestHelper helper, float x, float z) {
+        Husk husk = standingHusk(helper, x, z);
+        husk.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+        husk.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        husk.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+        husk.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
+        return husk;
+    }
+
+    /**
+     * What vanilla's armor formula leaves of the given damage against the husk's full armor.
+     */
+    static float afterFullArmor(GameTestHelper helper, Husk husk, ServerPlayer player, float damage) {
+        DamageSource source = helper.getLevel().damageSources().indirectMagic(player, player);
+        return CombatRules.getDamageAfterAbsorb(husk, damage, source, husk.getArmorValue(),
+                (float) husk.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
+    }
+
+    public static void thunderIsReducedByArmor(GameTestHelper helper) {
+        // Spells take armor into account; only shatter pierces part of it.
+        Husk husk = armoredHusk(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper, "thunder");
+        helper.runAfterDelay(1, () -> {
+            float before = husk.getHealth();
+            float expected = afterFullArmor(helper, husk, player, 10.0F);
+
+            SpellCaster.castVerbal(player, "Tonitru");
+
+            float dealt = before - husk.getHealth();
+            expect(helper, Math.abs(dealt - expected) < 0.01F, "thunder through diamond armor should deal " + expected + ", dealt " + dealt);
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void boltIsReducedByArmor(GameTestHelper helper) {
+        Husk husk = armoredHusk(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper, "bolt");
+        helper.runAfterDelay(1, () -> {
+            float before = husk.getHealth();
+            float expected = afterFullArmor(helper, husk, player, 4.0F);
+
+            SpellCaster.castVerbal(player, "Pessulus");
+
+            helper.runAfterDelay(10, () -> {
+                float dealt = before - husk.getHealth();
+                expect(helper, Math.abs(dealt - expected) < 0.01F, "bolt through diamond armor should deal " + expected + ", dealt " + dealt);
+                leave(player);
+                helper.succeed();
+            });
+        });
+    }
+
+    public static void shatterBeatsThunderOnHeavyArmor(GameTestHelper helper) {
+        // The point of shatter: per point of base damage it gets through armor better.
+        Husk husk = armoredHusk(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper, "shatter");
+        helper.runAfterDelay(1, () -> {
+            float thunderShare = afterFullArmor(helper, husk, player, 10.0F) / 10.0F;
+            float before = husk.getHealth();
+
+            SpellCaster.castVerbal(player, "Comminuere");
+
+            float shatterShare = (before - husk.getHealth()) / 8.0F;
+            expect(helper, shatterShare > thunderShare, "shatter should keep more of its damage than an armor-bound spell: "
+                    + shatterShare + " vs " + thunderShare);
+            leave(player);
+            helper.succeed();
         });
     }
 }

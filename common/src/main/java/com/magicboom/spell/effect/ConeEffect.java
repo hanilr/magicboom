@@ -28,7 +28,7 @@ public abstract class ConeEffect implements SpellEffect {
         if (targets.isEmpty()) {
             return false;
         }
-        DamageSource source = context.level().damageSources().indirectMagic(caster, caster);
+        DamageSource source = SpellDamage.spell(context.level(), caster, caster);
         for (LivingEntity target : targets) {
             if (context.spell().damage() > 0.0) {
                 target.hurt(source, (float) context.scaled(context.spell().damage()));

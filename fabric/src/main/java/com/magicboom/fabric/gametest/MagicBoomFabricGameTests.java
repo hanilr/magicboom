@@ -312,4 +312,19 @@ public final class MagicBoomFabricGameTests {
     public void levitateAtProtectedPlayerFails(GameTestHelper helper) {
         MagicBoomGameTests.levitateAtProtectedPlayerFails(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void thunderIsReducedByArmor(GameTestHelper helper) {
+        MagicBoomGameTests.thunderIsReducedByArmor(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void boltIsReducedByArmor(GameTestHelper helper) {
+        MagicBoomGameTests.boltIsReducedByArmor(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void shatterBeatsThunderOnHeavyArmor(GameTestHelper helper) {
+        MagicBoomGameTests.shatterBeatsThunderOnHeavyArmor(helper);
+    }
 }

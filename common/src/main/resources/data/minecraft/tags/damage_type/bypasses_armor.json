@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "magicboom:mistype"
+    "magicboom:mistype",
+    "magicboom:spell_armor_piercing"
   ]
 }

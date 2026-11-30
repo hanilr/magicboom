@@ -28,7 +28,7 @@ public final class LightningStrikeEffect implements SpellEffect {
             bolt.setVisualOnly(true);
             context.level().addFreshEntity(bolt);
         }
-        victim.hurt(context.level().damageSources().indirectMagic(caster, caster), (float) context.scaled(context.spell().damage()));
+        victim.hurt(SpellDamage.spell(context.level(), caster, caster), (float) context.scaled(context.spell().damage()));
         return true;
     }
 }
