@@ -23,6 +23,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 public final class PlantIslandPiece extends StructurePiece {
     // Room above the top for the tallest tree (a Celtis), so the piece box holds it.
     private static final int HEADROOM = 18;
+    // Room beside the rim for wide crowns (a Celtis or a Vitex) that reach past the ground.
+    private static final int CROWN_REACH = 4;
 
     private final long seed;
     private final PlantIslandLayout layout;
@@ -47,8 +49,9 @@ public final class PlantIslandPiece extends StructurePiece {
         BlockPos center = layout.center();
         int radius = layout.radius();
         int depth = layout.depthAt(0.0, 1.0);
-        return new BoundingBox(center.getX() - radius - 1, center.getY() - depth, center.getZ() - radius - 1,
-                center.getX() + radius + 1, center.getY() + HEADROOM, center.getZ() + radius + 1);
+        int reach = radius + 1 + CROWN_REACH;
+        return new BoundingBox(center.getX() - reach, center.getY() - depth, center.getZ() - reach,
+                center.getX() + reach, center.getY() + HEADROOM, center.getZ() + reach);
     }
 
     public PlantIslandLayout layout() {

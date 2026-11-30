@@ -122,8 +122,9 @@ the Regnum.
 - Trees and bushes have a log, planks, leaves, and a sapling. Leaves drop a branch one time in ten
   (and a sapling now and then, like oak). Two logs stacked craft into 4 branches; one log into 4
   planks.
-- Echinacea has no log or sapling: breaking it drops the flower and one branch; 4 branches craft
-  into 2 planks; bone meal on it drops another flower.
+- Echinacea has no log or sapling: broken by hand it drops one branch, with shears or silk touch
+  the flower itself; 4 branches craft into 2 planks; in the Regnum, bone meal on it drops another
+  flower.
 - Saplings can be planted anywhere, but they (and Echinacea's bone meal) work only in the Regnum.
 
 ## 5. The Schools of Magic

@@ -11,6 +11,9 @@ import dev.architectury.event.events.common.PlayerEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -29,6 +32,7 @@ public final class GuardianService {
     }
 
     private static final Map<UUID, OpenScreen> OPEN = new HashMap<>();
+    private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/guardian");
 
     private GuardianService() {
     }
@@ -58,7 +62,8 @@ public final class GuardianService {
             return;
         }
         if (chosen.get().teach()) {
-            SpellRegistry.INSTANCE.get(GLIDE).ifPresent(glide -> Learning.learn(player, glide, LearningSource.ISLAND_GUARDIAN));
+            SpellRegistry.INSTANCE.get(GLIDE).ifPresentOrElse(glide -> Learning.learn(player, glide, LearningSource.ISLAND_GUARDIAN),
+                    () -> LOGGER.warn("The Island Guardian cannot teach {}: the spell is not loaded", GLIDE));
         }
         chosen.get().next().ifPresentOrElse(stage -> show(player, guardianId, stage), () -> OPEN.remove(player.getUUID()));
     }

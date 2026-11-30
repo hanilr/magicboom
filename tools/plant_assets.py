@@ -188,12 +188,13 @@ def leaves_loot(name):
 
 
 def flower_loot(name):
-    """The flower itself and always one branch."""
+    """The flower itself with shears or silk touch; otherwise one branch instead of the flower, so
+    placing and breaking a flower cannot make branches without end."""
     return {'type': 'minecraft:block', 'pools': [
-        {'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': item(name)}],
-         'conditions': [{'condition': 'minecraft:survives_explosion'}]},
-        {'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': item(name + '_branch')}],
-         'conditions': [{'condition': 'minecraft:survives_explosion'}]},
+        {'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:alternatives', 'children': [
+            {'type': 'minecraft:item', 'name': item(name), 'conditions': [SHEARS_OR_SILK]},
+            {'type': 'minecraft:item', 'name': item(name + '_branch')},
+        ]}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]},
     ]}
 
 

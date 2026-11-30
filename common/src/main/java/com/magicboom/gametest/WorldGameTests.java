@@ -674,16 +674,19 @@ public final class WorldGameTests {
             if (plant.hasWood()) {
                 expected.add(ModPlants.LOGS.get(plant).get().asItem());
                 expected.add(ModPlants.SAPLINGS.get(plant).get().asItem());
-            } else {
-                expected.add(ModPlants.ECHINACEA.get().asItem());
             }
             for (Item item : expected) {
                 BlockState state = ((net.minecraft.world.item.BlockItem) item).getBlock().defaultBlockState();
                 expect(helper, drops(helper, state).stream().anyMatch(stack -> stack.is(item)), item + " does not drop itself");
             }
         }
-        expect(helper, drops(helper, ModPlants.ECHINACEA.get().defaultBlockState()).stream()
-                .anyMatch(stack -> stack.is(ModPlants.BRANCHES.get(WandPlant.ECHINACEA).get())), "Echinacea drops no branch");
+        List<ItemStack> byHand = drops(helper, ModPlants.ECHINACEA.get().defaultBlockState());
+        expect(helper, byHand.size() == 1 && byHand.get(0).is(ModPlants.BRANCHES.get(WandPlant.ECHINACEA).get()),
+                "Echinacea broken by hand should drop one branch only: " + byHand);
+        List<ItemStack> sheared = net.minecraft.world.level.block.Block.getDrops(ModPlants.ECHINACEA.get().defaultBlockState(),
+                helper.getLevel(), helper.absolutePos(new BlockPos(2, 2, 2)), null, null, new ItemStack(Items.SHEARS));
+        expect(helper, sheared.size() == 1 && sheared.get(0).is(ModPlants.ECHINACEA.get().asItem()),
+                "sheared Echinacea should drop the flower only: " + sheared);
         helper.succeed();
     }
 
@@ -928,6 +931,18 @@ public final class WorldGameTests {
         List<StructureTemplate.StructureBlockInfo> markers = template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
         expect(helper, markers.size() == 1 && RegnumHub.GUARDIAN_MARKER.equals(markers.get(0).nbt().getString("metadata")),
                 "the hub has no Guardian marker");
+        helper.succeed();
+    }
+
+    public static void hubVersionMigratesFromM6a(GameTestHelper helper) {
+        net.minecraft.nbt.CompoundTag m6a = new net.minecraft.nbt.CompoundTag();
+        m6a.putBoolean("hub_placed", true);
+        expect(helper, RegnumHub.versionOf(m6a) == 1, "an M6a hub should read as version 1");
+        expect(helper, RegnumHub.versionOf(new net.minecraft.nbt.CompoundTag()) == 0, "a fresh Regnum should read as version 0");
+        net.minecraft.nbt.CompoundTag current = new net.minecraft.nbt.CompoundTag();
+        current.putInt("hub_version", RegnumHub.CURRENT_VERSION);
+        current.putBoolean("hub_placed", true);
+        expect(helper, RegnumHub.versionOf(current) == RegnumHub.CURRENT_VERSION, "the current version did not round trip");
         helper.succeed();
     }
 }

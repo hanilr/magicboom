@@ -29,7 +29,9 @@ public record PlantIslandLayout(BlockPos center, int radius, WandPlant species, 
      * Whether an island of this radius centered at x, z keeps clear of the hub.
      */
     public static boolean clearOfHub(int x, int z, int radius) {
-        double distance = Math.sqrt((double) x * x + (double) z * z);
+        double dx = x - RegnumHub.CENTER.getX();
+        double dz = z - RegnumHub.CENTER.getZ();
+        double distance = Math.sqrt(dx * dx + dz * dz);
         return distance - radius >= HUB_CLEARANCE;
     }
 

@@ -89,7 +89,8 @@ public final class RegnumHub {
         }
     }
 
-    // One Guardian: an upgrade never adds a second next to the first.
+    // The hub version is what keeps this to one Guardian (he is only placed on the way to version
+    // 2). This look around is a safety net only: the hub's entities may not be loaded yet.
     private static void spawnGuardian(ServerLevel regnum, BlockPos pos) {
         if (!regnum.getEntitiesOfClass(IslandGuardianEntity.class, new AABB(pos).inflate(8.0)).isEmpty()) {
             return;
@@ -107,6 +108,13 @@ public final class RegnumHub {
     /**
      * Whether the hub has been placed in this Regnum.
      */
+    /**
+     * The hub version stored in a saved tag. M6a saves have only {@code hub_placed}: version 1.
+     */
+    public static int versionOf(CompoundTag tag) {
+        return tag.contains("hub_version") ? tag.getInt("hub_version") : (tag.getBoolean("hub_placed") ? 1 : 0);
+    }
+
     public static boolean isPlaced(ServerLevel regnum) {
         return regnum.getDataStorage().computeIfAbsent(HubData.FACTORY, FILE_ID).version > 0;
     }
@@ -127,8 +135,7 @@ public final class RegnumHub {
 
         static HubData load(CompoundTag tag, HolderLookup.Provider registries) {
             HubData data = new HubData();
-            // M6a saves have only hub_placed: version 1.
-            data.version = tag.contains("hub_version") ? tag.getInt("hub_version") : (tag.getBoolean("hub_placed") ? 1 : 0);
+            data.version = versionOf(tag);
             return data;
         }
     }

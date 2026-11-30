@@ -271,4 +271,9 @@ public final class WorldNeoForgeGameTests {
     public static void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
         WorldGameTests.hubTemplateHasPadsAndGuardian(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void hubVersionMigratesFromM6a(GameTestHelper helper) {
+        WorldGameTests.hubVersionMigratesFromM6a(helper);
+    }
 }

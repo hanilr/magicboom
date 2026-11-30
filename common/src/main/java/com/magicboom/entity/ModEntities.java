@@ -4,7 +4,6 @@ import com.magicboom.MagicBoom;
 import com.magicboom.npc.IslandGuardianEntity;
 import com.magicboom.npc.KeeperEntity;
 import com.magicboom.npc.StillNpc;
-import com.magicboom.npc.StillNpc;
 import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;

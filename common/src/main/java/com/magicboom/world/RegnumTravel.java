@@ -49,7 +49,7 @@ public final class RegnumTravel {
                 return;
             }
             for (ServerPlayer player : List.copyOf(regnum.players())) {
-                if (voidReturnApplies(player.getY(), player.isCreative() || player.isSpectator())) {
+                if (player.isAlive() && voidReturnApplies(player.getY(), player.isCreative() || player.isSpectator())) {
                     returnFromVoid(regnum, player);
                 }
             }
@@ -79,7 +79,9 @@ public final class RegnumTravel {
         DimensionTransition trip = leave(regnum, player);
         player.resetFallDistance();
         player.setDeltaMovement(Vec3.ZERO);
-        player.changeDimension(trip);
+        if (player.changeDimension(trip) == null) {
+            return trip;
+        }
         player.resetFallDistance();
         player.setHealth(Math.min(player.getHealth(), player.getMaxHealth() / 2.0F));
         player.displayClientMessage(Component.translatable("message.magicboom.void.returned"), true);

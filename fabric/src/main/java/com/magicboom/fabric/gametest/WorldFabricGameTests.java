@@ -266,4 +266,9 @@ public final class WorldFabricGameTests {
     public void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
         WorldGameTests.hubTemplateHasPadsAndGuardian(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void hubVersionMigratesFromM6a(GameTestHelper helper) {
+        WorldGameTests.hubVersionMigratesFromM6a(helper);
+    }
 }

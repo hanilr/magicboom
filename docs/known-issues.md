@@ -29,6 +29,10 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   and the island numbers (spacing, sizes, plant counts) are Java or worldgen constants, not config.
 - The Island Guardian's lines are a first draft (`docs/dialogue.md` §1b) for the owner to approve.
 - The Island Guardian has no spawn egg, like the Keeper.
+- Upgrading an M6a hub places the whole hub template again: anything a player built inside its
+  volume at the template's block positions is replaced, and a container there is emptied.
+- Islands come from their seed when a saved piece reloads; changing the plant list or the layout
+  code later changes islands that are saved but not yet generated.
 - Leaves on an island far from its log (a fancy Celtis) may decay like vanilla leaves would.
 - Islands have no launch pads or bridges back: a player gets home from an island only through the
   void (half health) or by building, or by gliding from higher ground.
