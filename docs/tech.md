@@ -308,9 +308,9 @@ read once during mod initialization.
 
 The client config is `config/magicboom-client.json`, written with defaults on first start.
 
-- HUD position: `hud_position` (default `above_hotbar`; also `top_left`, `top_center`,
-  `bottom_left`, `bottom_center`). `above_hotbar` draws over the experience bar while the mana bar
-  is showing, because the hearts row sits directly above it.
+- HUD position: `hud_position` (default `beside_hotbar`, a short bar right of the hotbar; also
+  `top_left`, `top_center`, `bottom_left`, `bottom_center`, and `above_hotbar`). `above_hotbar`
+  draws over the experience bar, which hearts and absorption rows crowd in survival.
 - Particle density.
 - Sound volume.
 

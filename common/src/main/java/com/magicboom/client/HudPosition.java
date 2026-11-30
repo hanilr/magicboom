@@ -13,8 +13,10 @@ public enum HudPosition implements StringRepresentable {
     TOP_CENTER,
     BOTTOM_LEFT,
     BOTTOM_CENTER,
-    // One row above the vanilla experience bar.
-    ABOVE_HOTBAR;
+    // Over the vanilla experience bar while the mana bar shows.
+    ABOVE_HOTBAR,
+    // Right of the hotbar; clear of hearts, hunger, and experience in survival.
+    BESIDE_HOTBAR;
 
     public static final Codec<HudPosition> CODEC = StringRepresentable.fromEnum(HudPosition::values);
 

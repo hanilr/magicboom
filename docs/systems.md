@@ -38,8 +38,8 @@ A second dedicated block. The player places the **wand** and its **main material
 - Hidden by default.
 - Appears when mana is spent and fades out **3 seconds** after the last spend.
 - Shows current mana as a filled portion of the bar.
-- Position is configurable: `top_left`, `top_center`, `bottom_left`, `bottom_center`,
-  `above_hotbar`.
+- Position is configurable: `beside_hotbar` (default, a short bar right of the hotbar),
+  `top_left`, `top_center`, `bottom_left`, `bottom_center`, `above_hotbar`.
 - The bar is client-side only; the server owns the actual mana value.
 - While the bar is visible it also shows the **wizard level** and XP progress, and the **forbidden
   points** when they are above 0.

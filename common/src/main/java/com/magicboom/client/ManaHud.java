@@ -13,11 +13,6 @@ import net.minecraft.client.gui.GuiGraphics;
  * {@link ClientManaState}.
  */
 public final class ManaHud {
-    // Same size as the vanilla experience bar.
-    private static final int WIDTH = 182;
-    private static final int HEIGHT = 5;
-    private static final int MARGIN = 4;
-
     private static final int BACKGROUND = 0x000000;
     private static final int BACKGROUND_ALPHA = 0xA0;
     private static final int FILL = 0x3B7BFF;
@@ -40,28 +35,19 @@ public final class ManaHud {
             return;
         }
 
-        int screenWidth = graphics.guiWidth();
-        int screenHeight = graphics.guiHeight();
-        int x = switch (ClientConfigLoader.get().hudPosition()) {
-            case TOP_LEFT, BOTTOM_LEFT -> MARGIN;
-            case TOP_CENTER, BOTTOM_CENTER, ABOVE_HOTBAR -> (screenWidth - WIDTH) / 2;
-        };
-        int y = switch (ClientConfigLoader.get().hudPosition()) {
-            case TOP_LEFT, TOP_CENTER -> MARGIN;
-            case BOTTOM_LEFT -> screenHeight - MARGIN - HEIGHT;
-            // Above the hearts, hunger, and armor rows.
-            case BOTTOM_CENTER -> screenHeight - 56;
-            // Over the experience bar while the mana bar is showing; the hearts sit directly
-            // above the experience bar, so there is no free row there.
-            case ABOVE_HOTBAR -> screenHeight - 29;
-        };
+        // The position rules, including why each spot was chosen, live in HudLayout.
+        HudLayout.Bar bar = HudLayout.place(ClientConfigLoader.get().hudPosition(), graphics.guiWidth(), graphics.guiHeight());
+        int x = bar.x();
+        int y = bar.y();
+        int width = bar.width();
+        int height = bar.height();
 
-        int filled = (int) Math.round(ClientManaState.fill() * WIDTH);
-        int overcharge = (int) Math.round(ClientManaState.overchargeFill() * WIDTH);
-        graphics.fill(x - 1, y - 1, x + WIDTH + 1, y + HEIGHT + 1, argb(BACKGROUND, BACKGROUND_ALPHA * alpha));
-        graphics.fill(x, y, x + filled, y + HEIGHT, argb(FILL, 255 * alpha));
+        int filled = (int) Math.round(ClientManaState.fill() * width);
+        int overcharge = (int) Math.round(ClientManaState.overchargeFill() * width);
+        graphics.fill(x - 1, y - 1, x + width + 1, y + height + 1, argb(BACKGROUND, BACKGROUND_ALPHA * alpha));
+        graphics.fill(x, y, x + filled, y + height, argb(FILL, 255 * alpha));
         if (overcharge > 0) {
-            graphics.fill(x + WIDTH + 1, y, x + WIDTH + 1 + overcharge, y + HEIGHT, argb(OVERCHARGE, 255 * alpha));
+            graphics.fill(x + width + 1, y, x + width + 1 + overcharge, y + height, argb(OVERCHARGE, 255 * alpha));
         }
     }
 

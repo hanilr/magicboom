@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
  * and sound volume ({@code docs/tech.md} section 5) join this file when something uses them.
  */
 public record ClientConfig(HudPosition hudPosition) {
-    public static final ClientConfig DEFAULTS = new ClientConfig(HudPosition.ABOVE_HOTBAR);
+    public static final ClientConfig DEFAULTS = new ClientConfig(HudPosition.BESIDE_HOTBAR);
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/config");
 
