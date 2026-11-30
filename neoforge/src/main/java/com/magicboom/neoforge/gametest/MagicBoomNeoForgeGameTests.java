@@ -91,4 +91,24 @@ public final class MagicBoomNeoForgeGameTests {
     public static void boltExpiresAtRange(GameTestHelper helper) {
         MagicBoomGameTests.boltExpiresAtRange(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void learnAllThenCast(GameTestHelper helper) {
+        MagicBoomGameTests.learnAllThenCast(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void manaSetChangesLiveValue(GameTestHelper helper) {
+        MagicBoomGameTests.manaSetChangesLiveValue(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void forgetBlocksCasting(GameTestHelper helper) {
+        MagicBoomGameTests.forgetBlocksCasting(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void resetRestoresFullMana(GameTestHelper helper) {
+        MagicBoomGameTests.resetRestoresFullMana(helper);
+    }
 }

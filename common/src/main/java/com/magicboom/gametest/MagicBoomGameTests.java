@@ -15,6 +15,7 @@ import com.magicboom.spell.effect.PlaceLightEffect;
 import com.magicboom.spell.effect.ProjectileDamageEffect;
 import com.magicboom.spell.effect.SpellContext;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -327,5 +328,65 @@ public final class MagicBoomGameTests {
     static int projectiles(GameTestHelper helper) {
         AABB area = new AABB(helper.absoluteVec(Vec3.ZERO), helper.absoluteVec(new Vec3(12, 6, 12))).inflate(2.0);
         return helper.getLevel().getEntities(ModEntities.SPELL_PROJECTILE.get(), area, entity -> true).size();
+    }
+
+    /**
+     * Runs a command as the player with operator rights. Mock players all share one name, and the
+     * players argument rejects a UUID, so tests target the player with {@code @s}.
+     */
+    static void command(ServerPlayer player, String command) {
+        MinecraftServer server = player.server;
+        server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(2), command);
+    }
+
+    public static void learnAllThenCast(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+
+        command(player, "magicboom learn @s all");
+        CastResult result = SpellCaster.castVerbal(player, "Emenda");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS after learn all, got " + result);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void manaSetChangesLiveValue(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+
+        command(player, "magicboom mana @s set 3");
+        expect(helper, ManaService.get(player).current() == 3.0, "live mana should be 3, was " + ManaService.get(player).current());
+        // Write the live value, drop it, and read it back from the saved data.
+        ManaService.saveNow(player);
+        ManaService.reload(player);
+
+        expect(helper, ManaService.get(player).current() == 3.0, "saved mana should be 3, was " + ManaService.get(player).current());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void forgetBlocksCasting(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "mend");
+
+        command(player, "magicboom forget @s magicboom:mend");
+        CastResult result = SpellCaster.castVerbal(player, "Emenda");
+
+        expect(helper, result == CastResult.NOT_LEARNED, "expected NOT_LEARNED after forget, got " + result);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void resetRestoresFullMana(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "mend");
+        player.setHealth(10.0F);
+        SpellCaster.castVerbal(player, "Emenda");
+
+        command(player, "magicboom reset @s");
+
+        expect(helper, ManaService.get(player).current() == 10.0, "reset should refill mana, was " + ManaService.get(player).current());
+        expect(helper, PlayerDataStore.get(player.serverLevel(), player.getUUID()).learnedSpells().isEmpty(),
+                "reset should forget every spell");
+        expect(helper, SpellCaster.castVerbal(player, "Emenda") == CastResult.NOT_LEARNED, "reset should clear cooldowns and spells");
+        leave(player);
+        helper.succeed();
     }
 }

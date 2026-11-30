@@ -1,6 +1,7 @@
 package com.magicboom;
 
 import com.magicboom.block.ModBlocks;
+import com.magicboom.command.MagicBoomCommand;
 import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.entity.ModEntities;
 import com.magicboom.mana.ManaService;
@@ -41,6 +42,8 @@ public final class MagicBoom {
         MagicBoomNetwork.init();
         // Wards end on a timer that the effect itself keeps.
         WardEffect.init();
+        // Operator commands under /magicboom.
+        MagicBoomCommand.init();
     }
 
     /**
