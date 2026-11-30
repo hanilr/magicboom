@@ -38,6 +38,16 @@ public final class PlayerDataFile extends SavedData {
         return data;
     }
 
+    /**
+     * Replaces a player's entry with the data of a brand-new player. The caller marks the save
+     * dirty.
+     */
+    PlayerData reset(UUID playerId, ServerConfig config) {
+        PlayerData data = PlayerData.newPlayer(config.baseMaxMana(), config.maxManaCap());
+        players.put(playerId, data);
+        return data;
+    }
+
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         CompoundTag playersTag = new CompoundTag();

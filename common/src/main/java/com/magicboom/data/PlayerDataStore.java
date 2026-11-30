@@ -1,6 +1,7 @@
 package com.magicboom.data;
 
 import com.magicboom.config.ServerConfigLoader;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -50,6 +51,54 @@ public final class PlayerDataStore {
     public static void setMaxManaBonus(ServerLevel level, UUID playerId, int value) {
         PlayerDataFile file = file(level);
         file.get(playerId, ServerConfigLoader.get()).setMaxManaBonus(value);
+        file.setDirty();
+    }
+
+    /**
+     * Adds a spell to the player's learned set. Returns whether anything changed; the save is
+     * marked dirty only then.
+     */
+    public static boolean learn(ServerLevel level, UUID playerId, ResourceLocation spellId) {
+        PlayerDataFile file = file(level);
+        boolean changed = file.get(playerId, ServerConfigLoader.get()).learn(spellId);
+        if (changed) {
+            file.setDirty();
+        }
+        return changed;
+    }
+
+    /**
+     * Removes a spell from the player's learned set. Returns whether anything changed; the save is
+     * marked dirty only then.
+     */
+    public static boolean forget(ServerLevel level, UUID playerId, ResourceLocation spellId) {
+        PlayerDataFile file = file(level);
+        boolean changed = file.get(playerId, ServerConfigLoader.get()).forget(spellId);
+        if (changed) {
+            file.setDirty();
+        }
+        return changed;
+    }
+
+    /**
+     * Starts a spell cooldown that ends at the given overworld game time and marks the save dirty.
+     * Cooldowns that have already ended are dropped at the same time.
+     */
+    public static void setCooldownEnd(ServerLevel level, UUID playerId, ResourceLocation spellId, long gameTime) {
+        PlayerDataFile file = file(level);
+        PlayerData data = file.get(playerId, ServerConfigLoader.get());
+        data.clearExpiredCooldowns(level.getServer().overworld().getGameTime());
+        data.setCooldownEnd(spellId, gameTime);
+        file.setDirty();
+    }
+
+    /**
+     * Replaces all of the player's Magic Boom data with a fresh entry, as if the player had never
+     * been seen, and marks the save dirty.
+     */
+    public static void reset(ServerLevel level, UUID playerId) {
+        PlayerDataFile file = file(level);
+        file.reset(playerId, ServerConfigLoader.get());
         file.setDirty();
     }
 
