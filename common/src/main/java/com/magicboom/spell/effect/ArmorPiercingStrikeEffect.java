@@ -1,10 +1,8 @@
 package com.magicboom.spell.effect;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.util.Optional;
 
@@ -24,9 +22,8 @@ public final class ArmorPiercingStrikeEffect implements SpellEffect {
         }
         LivingEntity victim = target.get();
         DamageSource source = SpellDamage.spell(context.level(), caster, caster);
-        float armor = (float) (victim.getArmorValue() * (1.0 - context.spell().armorPierce()));
-        float toughness = (float) victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-        float damage = CombatRules.getDamageAfterAbsorb(victim, (float) context.scaled(context.spell().damage()), source, armor, toughness);
+        float damage = SpellDamage.damageAfterPartialArmor(victim, (float) context.scaled(context.spell().damage()),
+                context.spell().armorPierce(), source);
         victim.hurt(SpellDamage.armorPiercing(context.level(), caster, caster), damage);
         return true;
     }

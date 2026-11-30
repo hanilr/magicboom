@@ -366,4 +366,34 @@ public final class MagicBoomNeoForgeGameTests {
     public static void lightRespectsClaimedPlace(GameTestHelper helper) {
         MagicBoomGameTests.lightRespectsClaimedPlace(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void boltFireIgnites(GameTestHelper helper) {
+        MagicBoomGameTests.boltFireIgnites(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void boltFrostSlows(GameTestHelper helper) {
+        MagicBoomGameTests.boltFrostSlows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void boltLightningDealsFive(GameTestHelper helper) {
+        MagicBoomGameTests.boltLightningDealsFive(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void boltArcanePiercesQuarterArmor(GameTestHelper helper) {
+        MagicBoomGameTests.boltArcanePiercesQuarterArmor(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_variant")
+    public static void boltVariantSparesPlayersWithoutPvp(GameTestHelper helper) {
+        MagicBoomGameTests.boltVariantSparesPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void variantsAreWandOnly(GameTestHelper helper) {
+        MagicBoomGameTests.variantsAreWandOnly(helper);
+    }
 }

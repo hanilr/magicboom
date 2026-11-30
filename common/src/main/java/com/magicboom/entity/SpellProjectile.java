@@ -1,6 +1,13 @@
 package com.magicboom.entity;
 
+import com.magicboom.spell.StatusEffectSpec;
 import com.magicboom.spell.effect.SpellDamage;
+import com.magicboom.spell.effect.StatusEffects;
+import com.mojang.serialization.Codec;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,6 +29,8 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+
 /**
  * Every projectile spell ({@code docs/registry.md} section 3). The spell's numbers are copied in
  * when it is fired; only the particle id is synced, because the client only draws the trail.
@@ -38,6 +47,11 @@ public class SpellProjectile extends Projectile {
     private double range;
     private double gravity;
     private double travelled;
+    private List<StatusEffectSpec> effects = List.of();
+    private int igniteTicks;
+    private double armorPierce;
+
+    private static final Codec<List<StatusEffectSpec>> EFFECTS_CODEC = StatusEffectSpec.CODEC.listOf();
 
     public SpellProjectile(EntityType<? extends SpellProjectile> type, Level level) {
         super(type, level);
@@ -46,10 +60,14 @@ public class SpellProjectile extends Projectile {
     /**
      * Sets up a freshly created projectile before it is added to the level.
      */
-    public void configure(double damage, double range, double gravity, ResourceLocation particle) {
+    public void configure(double damage, double range, double gravity, ResourceLocation particle,
+                          List<StatusEffectSpec> effects, int igniteTicks, double armorPierce) {
         this.damage = damage;
         this.range = range;
         this.gravity = gravity;
+        this.effects = List.copyOf(effects);
+        this.igniteTicks = igniteTicks;
+        this.armorPierce = armorPierce;
         this.entityData.set(PARTICLE, particle.toString());
     }
 
@@ -93,10 +111,33 @@ public class SpellProjectile extends Projectile {
         Entity target = result.getEntity();
         Entity owner = getOwner();
         boolean blockedByPvp = target instanceof Player player && !mayHarm(owner, player);
-        if (!blockedByPvp && damage > 0.0) {
-            target.hurt(SpellDamage.spell((ServerLevel) level(), this, owner), (float) damage);
+        if (!blockedByPvp) {
+            hit(target, owner);
         }
         discard();
+    }
+
+    /**
+     * Deals the damage, then fire and status effects. Armor counts in full unless the spell pierces
+     * part of it, in which case the reduction is worked out here (as {@code shatter} does).
+     */
+    private void hit(Entity target, Entity owner) {
+        ServerLevel level = (ServerLevel) level();
+        if (damage > 0.0) {
+            DamageSource source = SpellDamage.spell(level, this, owner);
+            if (armorPierce > 0.0 && target instanceof LivingEntity living) {
+                float reduced = SpellDamage.damageAfterPartialArmor(living, (float) damage, armorPierce, source);
+                target.hurt(SpellDamage.armorPiercing(level, this, owner), reduced);
+            } else {
+                target.hurt(source, (float) damage);
+            }
+        }
+        if (igniteTicks > 0) {
+            target.igniteForTicks(igniteTicks);
+        }
+        if (target instanceof LivingEntity living && living.isAlive()) {
+            StatusEffects.applyAll(effects, living, owner);
+        }
     }
 
     /**
@@ -133,6 +174,9 @@ public class SpellProjectile extends Projectile {
         tag.putDouble("gravity", gravity);
         tag.putDouble("travelled", travelled);
         tag.putString("particle", entityData.get(PARTICLE));
+        tag.putInt("ignite_ticks", igniteTicks);
+        tag.putDouble("armor_pierce", armorPierce);
+        EFFECTS_CODEC.encodeStart(NbtOps.INSTANCE, effects).result().ifPresent(effectsTag -> tag.put("effects", effectsTag));
     }
 
     @Override
@@ -143,5 +187,10 @@ public class SpellProjectile extends Projectile {
         gravity = tag.getDouble("gravity");
         travelled = tag.getDouble("travelled");
         entityData.set(PARTICLE, tag.getString("particle"));
+        igniteTicks = tag.getInt("ignite_ticks");
+        armorPierce = tag.getDouble("armor_pierce");
+        effects = tag.contains("effects", Tag.TAG_LIST)
+                ? EFFECTS_CODEC.parse(NbtOps.INSTANCE, tag.get("effects")).result().orElse(List.of())
+                : List.of();
     }
 }

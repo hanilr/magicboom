@@ -36,6 +36,17 @@ public final class StatusEffects {
         }
     }
 
+    /**
+     * Gives the entity the listed status effects, credited to the source (the caster, or empty for
+     * a projectile whose caster is gone). Used by spell projectiles, which carry their own copy.
+     */
+    public static void applyAll(List<StatusEffectSpec> specs, LivingEntity target, net.minecraft.world.entity.Entity source) {
+        for (StatusEffectSpec spec : specs) {
+            lookup(spec).ifPresent(effect ->
+                    target.addEffect(new MobEffectInstance(effect, spec.durationTicks(), spec.amplifier()), source));
+        }
+    }
+
     static Optional<Holder.Reference<MobEffect>> lookup(StatusEffectSpec spec) {
         return BuiltInRegistries.MOB_EFFECT.getHolder(ResourceKey.create(Registries.MOB_EFFECT, spec.id()));
     }

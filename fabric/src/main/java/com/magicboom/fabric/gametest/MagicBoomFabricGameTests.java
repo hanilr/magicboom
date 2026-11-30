@@ -345,4 +345,34 @@ public final class MagicBoomFabricGameTests {
     public void lightRespectsClaimedUse(GameTestHelper helper) {
         MagicBoomGameTests.lightRespectsClaimedUse(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void boltFireIgnites(GameTestHelper helper) {
+        MagicBoomGameTests.boltFireIgnites(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void boltFrostSlows(GameTestHelper helper) {
+        MagicBoomGameTests.boltFrostSlows(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void boltLightningDealsFive(GameTestHelper helper) {
+        MagicBoomGameTests.boltLightningDealsFive(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void boltArcanePiercesQuarterArmor(GameTestHelper helper) {
+        MagicBoomGameTests.boltArcanePiercesQuarterArmor(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_variant")
+    public void boltVariantSparesPlayersWithoutPvp(GameTestHelper helper) {
+        MagicBoomGameTests.boltVariantSparesPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void variantsAreWandOnly(GameTestHelper helper) {
+        MagicBoomGameTests.variantsAreWandOnly(helper);
+    }
 }

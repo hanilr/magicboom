@@ -346,7 +346,7 @@ public final class MagicBoomGameTests {
                 Spell bolt = SpellRegistry.INSTANCE.get(MagicBoom.id("bolt")).orElseThrow();
                 SpellProjectile projectile = new SpellProjectile(ModEntities.SPELL_PROJECTILE.get(), helper.getLevel());
                 projectile.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
-                projectile.configure(bolt.damage(), bolt.range(), 0.0, MagicBoom.id("arcane"));
+                projectile.configure(bolt.damage(), bolt.range(), 0.0, MagicBoom.id("arcane"), List.of(), 0, 0.0);
                 projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.2F, 0.0F);
                 helper.getLevel().addFreshEntity(projectile);
             }
@@ -1205,6 +1205,104 @@ public final class MagicBoomGameTests {
         helper.assertBlockPresent(Blocks.AIR, 4, 2, 6);
         expect(helper, ManaService.get(player).current() == 10.0, "a refused light must not cost mana");
         leave(player);
+        helper.succeed();
+    }
+
+    // ---- Wand-only bolt variants ----
+
+    /**
+     * Casts a loaded spell straight through {@link SpellCaster#applySpell}, skipping the checks of
+     * a casting path; used for wand-only spells before wands exist in a test.
+     */
+    static CastResult castSpellDirect(GameTestHelper helper, ServerPlayer player, String id, double power) {
+        Spell spell = SpellRegistry.INSTANCE.get(MagicBoom.id(id)).orElseThrow();
+        return SpellCaster.applySpell(player, spell, now(helper), power, 1.0);
+    }
+
+    /**
+     * Fires a variant at a villager five blocks ahead and checks it once the bolt has landed.
+     */
+    static void variantAtVillager(GameTestHelper helper, String id, Consumer<Villager> check) {
+        Villager target = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        CastResult result = castSpellDirect(helper, player, id, 1.0);
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        helper.succeedWhen(() -> {
+            check.accept(target);
+            leave(player);
+        });
+    }
+
+    public static void boltFireIgnites(GameTestHelper helper) {
+        variantAtVillager(helper, "bolt_fire", target ->
+                expect(helper, target.getRemainingFireTicks() > 0, "bolt_fire should set the target on fire"));
+    }
+
+    public static void boltFrostSlows(GameTestHelper helper) {
+        variantAtVillager(helper, "bolt_frost", target ->
+                expect(helper, target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "bolt_frost should slow the target"));
+    }
+
+    public static void boltLightningDealsFive(GameTestHelper helper) {
+        variantAtVillager(helper, "bolt_lightning", target ->
+                expect(helper, target.getHealth() == target.getMaxHealth() - 5.0F, "bolt_lightning should deal 5, health " + target.getHealth()));
+    }
+
+    public static void boltArcanePiercesQuarterArmor(GameTestHelper helper) {
+        Husk husk = armoredHusk(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+        helper.runAfterDelay(1, () -> {
+            float before = husk.getHealth();
+            DamageSource source = helper.getLevel().damageSources().indirectMagic(player, player);
+            float expected = CombatRules.getDamageAfterAbsorb(husk, 4.0F, source, husk.getArmorValue() * 0.75F,
+                    (float) husk.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
+            float fullArmor = afterFullArmor(helper, husk, player, 4.0F);
+
+            castSpellDirect(helper, player, "bolt_arcane", 1.0);
+
+            helper.runAfterDelay(10, () -> {
+                float dealt = before - husk.getHealth();
+                expect(helper, Math.abs(dealt - expected) < 0.01F, "bolt_arcane should deal " + expected + ", dealt " + dealt);
+                expect(helper, dealt > fullArmor, "bolt_arcane should beat a plain bolt's " + fullArmor);
+                leave(player);
+                helper.succeed();
+            });
+        });
+    }
+
+    public static void boltVariantSparesPlayersWithoutPvp(GameTestHelper helper) {
+        ServerPlayer target = targetPlayer(helper);
+        ServerPlayer player = caster(helper);
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            helper.getLevel().getServer().setPvpAllowed(false);
+            float before = target.getHealth();
+            castSpellDirect(helper, player, "bolt_frost", 1.0);
+            helper.runAfterDelay(8, () -> {
+                helper.getLevel().getServer().setPvpAllowed(true);
+                expect(helper, target.getHealth() == before, "a protected player must not be hurt, " + before + " -> " + target.getHealth() + " by " + target.getLastDamageSource());
+                expect(helper, !target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "a protected player must not be slowed");
+                leave(player);
+                leave(target);
+                helper.succeed();
+            });
+        });
+    }
+
+    static final List<String> BOLT_VARIANTS =
+            List.of("bolt_fire", "bolt_frost", "bolt_venom", "bolt_lightning", "bolt_light", "bolt_shadow", "bolt_arcane");
+
+    public static void variantsAreWandOnly(GameTestHelper helper) {
+        for (String id : BOLT_VARIANTS) {
+            Spell spell = SpellRegistry.INSTANCE.get(MagicBoom.id(id)).orElse(null);
+            expect(helper, spell != null, id + " should be loaded");
+            expect(helper, spell.displayName().isEmpty(), id + " must have no incantation");
+            expect(helper, spell.allowedSources().equals(List.of(com.magicboom.spell.SpellSource.WAND)), id + " must be wand-only");
+            expect(helper, spell.baseId().equals(MagicBoom.id("bolt")), id + " must be a bolt variant");
+            for (SpellBook book : SpellBookRegistry.INSTANCE.all()) {
+                expect(helper, book.visibleEntries(SpellRegistry.INSTANCE).stream().noneMatch(entry -> entry.spell().equals(spell.id())),
+                        id + " must not appear in " + book.id());
+            }
+        }
         helper.succeed();
     }
 }

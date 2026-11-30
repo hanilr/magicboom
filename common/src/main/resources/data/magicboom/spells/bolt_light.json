@@ -1,0 +1,41 @@
+{
+  "id": "magicboom:bolt_light",
+  "effect": "magicboom:projectile_damage",
+  "variant_of": "magicboom:bolt",
+  "school": "arcanum",
+  "tags": [
+    "attack",
+    "combat"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "projectile",
+  "mana_cost": 2,
+  "cooldown_ticks": 20,
+  "damage": 4.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 24.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "armor_pierce": 0.0,
+  "status_effects": [
+    {
+      "id": "minecraft:glowing",
+      "duration_ticks": 100,
+      "amplifier": 0
+    }
+  ],
+  "sound": "light_cast",
+  "particle": "minecraft:end_rod",
+  "projectile": {
+    "speed": 1.2,
+    "gravity": 0.0,
+    "homing": false,
+    "ignite_ticks": 0
+  },
+  "allowed_sources": [
+    "wand"
+  ]
+}

@@ -4,9 +4,12 @@ import com.magicboom.MagicBoom;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
  * Damage sources for spells. Vanilla's magic damage ignores armor entirely, so spells use their own
@@ -37,6 +40,17 @@ public final class SpellDamage {
      */
     public static DamageSource armorPiercing(ServerLevel level, Entity direct, Entity attacker) {
         return source(level, SPELL_ARMOR_PIERCING, direct, attacker);
+    }
+
+    /**
+     * What is left of the damage after the victim's armor, when only {@code 1 - pierce} of that
+     * armor counts. Worked out with vanilla's armor formula; deal the result as
+     * {@link #armorPiercing} damage so the armor is not applied a second time.
+     */
+    public static float damageAfterPartialArmor(LivingEntity victim, float damage, double pierce, DamageSource source) {
+        float armor = (float) (victim.getArmorValue() * (1.0 - pierce));
+        float toughness = (float) victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+        return CombatRules.getDamageAfterAbsorb(victim, damage, source, armor, toughness);
     }
 
     // DamageSources.source(key, ...) is private in vanilla, so the source is built from the holder.

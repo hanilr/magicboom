@@ -51,5 +51,19 @@
   "spell.magicboom.unlock.desc": "Opens or closes the door, trapdoor, or gate you look at, even one made of iron.",
   "death.attack.magicboom.spell": "%1$s was struck down by a spell",
   "death.attack.magicboom.spell.player": "%1$s was struck down by a spell from %2$s",
-  "death.attack.magicboom.spell.item": "%1$s was struck down by a spell from %2$s using %3$s"
+  "death.attack.magicboom.spell.item": "%1$s was struck down by a spell from %2$s using %3$s",
+  "spell.magicboom.bolt_fire": "Fire Bolt",
+  "spell.magicboom.bolt_fire.desc": "A wand bolt wrapped in flame that sets what it hits on fire.",
+  "spell.magicboom.bolt_frost": "Frost Bolt",
+  "spell.magicboom.bolt_frost.desc": "A wand bolt of cold that slows what it hits.",
+  "spell.magicboom.bolt_venom": "Venom Bolt",
+  "spell.magicboom.bolt_venom.desc": "A wand bolt laced with venom that poisons what it hits.",
+  "spell.magicboom.bolt_lightning": "Lightning Bolt",
+  "spell.magicboom.bolt_lightning.desc": "A crackling wand bolt that hits harder than a plain one.",
+  "spell.magicboom.bolt_light": "Light Bolt",
+  "spell.magicboom.bolt_light.desc": "A shining wand bolt that makes what it hits glow.",
+  "spell.magicboom.bolt_shadow": "Shadow Bolt",
+  "spell.magicboom.bolt_shadow.desc": "A wand bolt of shadow that blinds what it hits for a moment.",
+  "spell.magicboom.bolt_arcane": "Arcane Bolt",
+  "spell.magicboom.bolt_arcane.desc": "A wand bolt of pure arcane force that slips past a quarter of the armor it hits."
 }
