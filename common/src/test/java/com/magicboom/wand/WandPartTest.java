@@ -77,7 +77,7 @@ class WandPartTest {
         assertEquals("magicboom:thunder", large.spell().toString());
         assertEquals(1.4, large.power());
         assertEquals(1.8, large.cooldownMultiplier());
-        assertEquals("minecraft:stripped_oak_log", large.ingredient().id().toString());
+        assertEquals("magicboom:celtis_branch", large.ingredient().id().toString());
     }
 
     @Test
