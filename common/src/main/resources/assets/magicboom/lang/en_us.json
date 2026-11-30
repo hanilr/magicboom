@@ -28,6 +28,7 @@
   "commands.magicboom.reload.success": "Reloaded the Magic Boom config and spells.",
   "commands.magicboom.reload.failed": "The reload failed; see the server log.",
   "key.categories.magicboom": "Magic Boom",
+  "hud.magicboom.level": "Lv %1$s",
   "key.magicboom.cast": "Cast a spell",
   "screen.magicboom.cast": "Speak an incantation",
   "screen.magicboom.cast.hint": "Letters A to Z, then Enter",

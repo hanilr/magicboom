@@ -1,8 +1,9 @@
 package com.magicboom.client;
 
 /**
- * Where the mana bar goes on screen for each {@link HudPosition}. It only does arithmetic, so the
- * layout is unit tested without a running client.
+ * Where the mana bar, the wizard level label, and the XP line go on screen for each
+ * {@link HudPosition}. It only does arithmetic, so the layout is unit tested without a running
+ * client.
  */
 public final class HudLayout {
     /**
@@ -31,6 +32,39 @@ public final class HudLayout {
      * Top-left corner and width of the bar. Overcharge is drawn past the right end.
      */
     public record Bar(int x, int y, int width, int height) {
+    }
+
+    /**
+     * Height of the wizard level label, the vanilla font's line height.
+     */
+    public static final int LABEL_HEIGHT = 9;
+
+    // Gap between the label and the bar or the XP line.
+    private static final int LABEL_GAP = 1;
+
+    /**
+     * Top-left corner of the wizard level label.
+     */
+    public record Label(int x, int y) {
+    }
+
+    /**
+     * The row of the 1-pixel XP line, just under the bar.
+     */
+    public static int xpLineY(Bar bar) {
+        return bar.y() + bar.height() + 1;
+    }
+
+    /**
+     * The level label sits above the bar, lined up with its left end; at the top of the screen
+     * there is no room above, so it goes under the XP line instead.
+     */
+    public static Label label(Bar bar) {
+        int above = bar.y() - LABEL_GAP - LABEL_HEIGHT;
+        if (above >= 0) {
+            return new Label(bar.x(), above);
+        }
+        return new Label(bar.x(), xpLineY(bar) + 1 + LABEL_GAP);
     }
 
     public static Bar place(HudPosition position, int screenWidth, int screenHeight) {

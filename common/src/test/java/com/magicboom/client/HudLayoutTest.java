@@ -36,6 +36,24 @@ class HudLayoutTest {
 
     @ParameterizedTest
     @EnumSource(HudPosition.class)
+    void levelLabelStaysOnScreenClearOfTheBar(HudPosition position) {
+        HudLayout.Bar bar = HudLayout.place(position, WIDTH, HEIGHT);
+        HudLayout.Label label = HudLayout.label(bar);
+        assertTrue(label.y() >= 0 && label.y() + HudLayout.LABEL_HEIGHT <= HEIGHT, position + " label off screen, y " + label.y());
+        int barBottom = HudLayout.xpLineY(bar) + 1;
+        assertTrue(label.y() + HudLayout.LABEL_HEIGHT <= bar.y() || label.y() >= barBottom,
+                position + " label overlaps the bar or the XP line");
+        assertEquals(bar.x(), label.x(), position + " label should line up with the bar");
+    }
+
+    @Test
+    void xpLineSitsJustUnderTheBar() {
+        HudLayout.Bar bar = HudLayout.place(HudPosition.TOP_LEFT, WIDTH, HEIGHT);
+        assertEquals(bar.y() + bar.height() + 1, HudLayout.xpLineY(bar));
+    }
+
+    @ParameterizedTest
+    @EnumSource(HudPosition.class)
     void everyPositionStaysOnScreenWithRoomForOvercharge(HudPosition position) {
         HudLayout.Bar bar = HudLayout.place(position, WIDTH, HEIGHT);
         assertTrue(bar.x() >= 0 && bar.y() >= 0, position + " starts off screen");
