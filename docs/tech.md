@@ -184,16 +184,24 @@ Rules:
   player leaves, when the world saves, and when the server stops.
 - A player seen for the first time starts with a full mana bar.
 
-Implemented so far (data version 3): `current_mana`, `max_mana_bonus`, `data_version`,
+Implemented so far (data version 4): `current_mana`, `max_mana_bonus`, `data_version`,
 `learned_spells`, `cooldowns`, `wizard_level`, `wizard_xp` (XP toward the next level),
-`daily_cast_xp`, `daily_cast_xp_day`, `forbidden_points`, and `last_forbidden_check_day`. The other
-fields arrive with their systems. Version 2 saves load at level 1 with no XP or points.
+`daily_cast_xp`, `daily_cast_xp_day`, `forbidden_points`, `last_forbidden_check_day`,
+`joined_keeper`, `keeper_stage` (the furthest dialogue stage reached), `refused_shrines` (shrine ids,
+the template origins), `last_portal` (`dimension` and packed `pos`), and `shrine_bonus_claimed`. The
+other fields arrive with their systems. Version 2 saves load at level 1 with no XP or points;
+version 3 saves load as not joined, at `first_meeting`, with no portal and no bonus.
 
 ### 2.2 World data
 
 Stored once per world in `SavedData`:
 
 - Every generated black shrine: position, collapsed or not, and its portal (built, activated).
+  Implemented as `world/ShrineRegistry` (`magicboom_shrines.dat` in the overworld): origin,
+  rotation, `collapsed`, and `portal` (`none`, `built`, `open`); the rest of the shape follows from
+  `world/ShrineLayout`. A shrine is added when its Keeper first ticks, because structure placement
+  runs on worldgen threads.
+- Whether the Regnum hub has been placed (`magicboom_regnum.dat` in the Regnum).
 - Arena state: last clear time and whether a fight is running.
 - Active temporary blocks (`force_wall`) with their expiry time, so they are cleaned up after a
   crash.
@@ -295,7 +303,7 @@ reads the selected spell from the item's data components.
 | `LearnedSpellsSyncPayload(spellIds)` | Book GUI marks, radial menu |
 | `BookDataSyncPayload(books)` | Visible book entries and their numbers, for the book GUI |
 | `CooldownSyncPayload(spellId, endTick)` | Cooldown display |
-| `OpenDialoguePayload(npcEntityId, stage, options)` | Opens the dialogue screen |
+| `OpenDialoguePayload(npcEntityId, npc, stage, options)` | Opens the dialogue screen (`npc` picks the language keys) |
 | `QuestSyncPayload(school, stage, progress)` | Quest board and progress display |
 
 Rules:
@@ -352,7 +360,7 @@ Keybinds live in the vanilla controls menu.
 ## 6. Commands
 
 All under `/magicboom`, permission level 2 (operators). Implemented: `learn`, `forget`, `mana`,
-`level`, `xp`, `forbidden`, `reset`, and `reload`; `quest` arrives with its system. `learn` gives no
+`level`, `xp`, `forbidden`, `keeper`, `reset`, and `reload`; `quest` arrives with its system. `learn` gives no
 XP and refuses wand-only variants, which come with their parent spell.
 
 | Command | Purpose |
@@ -363,6 +371,8 @@ XP and refuses wand-only variants, which come with their parent spell.
 | `level <player> set <level>` | Set wizard level |
 | `xp <player> add <amount>` | Give wizard XP |
 | `forbidden <player> set <points>` | Set forbidden points |
+| `keeper <player> stage <stage>` | Set the Keeper dialogue stage (from `accept` on, except `refuse`, also marks the player as joined) |
+| `keeper <player> reset` | Start the Keeper dialogue over (not joined, no refused shrines; the shrine bonus stays claimed) |
 | `quest <player> <school> set <stage>` | Set quest progress |
 | `reset <player>` | Reset all Magic Boom player data |
 | `reload` | Reload spell JSON and config |
@@ -388,6 +398,12 @@ XP and refuses wand-only variants, which come with their parent spell.
 - Craft a wand for every size, texture, and color combination.
 - Learn a spell and confirm it persists after a relog.
 - Trigger the forbidden daily check at dawn.
+
+GameTest limits: the GameTest server only creates the three vanilla dimensions (datapack
+dimensions are not added), so the trip into the Regnum is a manual check; the hub template and the
+travel rules that need no Regnum are GameTests. World tests use the `magicboom:world_test` template
+(25×10×25) and live in `gametest/WorldGameTests`; `tools/world_gametests.py` writes the two loader
+classes that declare them.
 
 ### Manual checks
 

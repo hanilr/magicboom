@@ -60,7 +60,7 @@ Pattern: `school_key_<school>` — opens the school's `school_vault`.
 
 | ID | Purpose |
 |---|---|
-| `lore_book` | Written book in the black shrine chest describing the schools |
+| `lore_book` | Written book in the black shrine chest describing the schools (for now a vanilla written book from the loot table) |
 | `nether_star_fragment` | `potio_growth` ingredient; 1 nether star crafts into 4 |
 
 ### Spawn eggs (37)

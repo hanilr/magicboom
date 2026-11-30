@@ -351,6 +351,19 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    public static void lecternStartsTheDialogue(GameTestHelper helper) {
+        TestShrine shrine = shrine(helper, KeeperDialogue.Portal.NONE);
+        ServerPlayer player = visitor(helper, shrine, false, KeeperStage.FIRST_MEETING);
+
+        boolean used = KeeperService.useLectern(player, shrine.record().lecternPos());
+
+        expect(helper, used, "the lectern did not answer");
+        expect(helper, shown(player, KeeperStage.FIRST_MEETING), "the Keeper did not speak");
+        expect(helper, !KeeperService.useLectern(player, shrine.record().chestPos()), "the chest started the dialogue");
+        leave(player);
+        helper.succeed();
+    }
+
     public static void choiceFromFarAwayIsIgnored(GameTestHelper helper) {
         TestShrine shrine = shrine(helper, KeeperDialogue.Portal.NONE);
         ServerPlayer player = visitor(helper, shrine, false, KeeperStage.JOIN_OFFER);

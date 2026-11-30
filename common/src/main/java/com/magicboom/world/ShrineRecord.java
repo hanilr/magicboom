@@ -32,6 +32,10 @@ public record ShrineRecord(BlockPos origin, Rotation rotation, boolean collapsed
         return ShrineLayout.transform(ShrineLayout.KEEPER, rotation, origin);
     }
 
+    public BlockPos lecternPos() {
+        return ShrineLayout.transform(ShrineLayout.LECTERN, rotation, origin);
+    }
+
     public BlockPos chestPos() {
         return ShrineLayout.transform(ShrineLayout.CHEST, rotation, origin);
     }

@@ -73,6 +73,11 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void lecternStartsTheDialogue(GameTestHelper helper) {
+        WorldGameTests.lecternStartsTheDialogue(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void choiceFromFarAwayIsIgnored(GameTestHelper helper) {
         WorldGameTests.choiceFromFarAwayIsIgnored(helper);
     }

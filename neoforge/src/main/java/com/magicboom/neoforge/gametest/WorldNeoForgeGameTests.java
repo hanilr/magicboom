@@ -78,6 +78,11 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void lecternStartsTheDialogue(GameTestHelper helper) {
+        WorldGameTests.lecternStartsTheDialogue(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void choiceFromFarAwayIsIgnored(GameTestHelper helper) {
         WorldGameTests.choiceFromFarAwayIsIgnored(helper);
     }

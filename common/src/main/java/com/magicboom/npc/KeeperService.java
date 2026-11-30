@@ -14,7 +14,14 @@ import com.magicboom.world.PortalBuilder;
 import com.magicboom.world.ShrineCollapse;
 import com.magicboom.world.ShrineRecord;
 import com.magicboom.world.ShrineRegistry;
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.InteractionEvent;
 import dev.architectury.event.events.common.PlayerEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -57,6 +64,35 @@ public final class KeeperService {
                     }
                 }));
         PlayerEvent.PLAYER_QUIT.register(player -> OPEN.remove(player.getUUID()));
+        // The shrine's lectern starts the dialogue too (docs/world.md section 2).
+        InteractionEvent.RIGHT_CLICK_BLOCK.register((player, hand, pos, face) -> {
+            if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer serverPlayer && useLectern(serverPlayer, pos)) {
+                return EventResult.interruptTrue();
+            }
+            return EventResult.pass();
+        });
+    }
+
+    /**
+     * A player used a block: when it is the lectern of a standing shrine whose Keeper is near,
+     * that Keeper speaks. Returns whether it was such a lectern.
+     */
+    public static boolean useLectern(ServerPlayer player, BlockPos pos) {
+        ServerLevel level = player.serverLevel();
+        if (level.dimension() != Level.OVERWORLD || !level.getBlockState(pos).is(Blocks.LECTERN)) {
+            return false;
+        }
+        Optional<ShrineRecord> shrine = ShrineRegistry.get(level.getServer()).all().stream()
+                .filter(record -> !record.collapsed() && record.lecternPos().equals(pos))
+                .findFirst();
+        if (shrine.isEmpty()) {
+            return false;
+        }
+        AABB area = AABB.of(shrine.get().bounds()).inflate(4.0);
+        Optional<KeeperEntity> keeper = level.getEntitiesOfClass(KeeperEntity.class, area,
+                found -> found.shrineId().equals(Optional.of(shrine.get().id()))).stream().findFirst();
+        keeper.ifPresent(found -> interact(player, found));
+        return keeper.isPresent();
     }
 
     /**

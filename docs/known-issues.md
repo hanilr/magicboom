@@ -13,7 +13,10 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   wood is the wand material: the crafting table's size and texture inputs (mini, small, medium,
   large, thin, thick, branchy, smooth) come from them instead of vanilla items, and the repair table
   takes their planks. The trees grow only in the Regnum (reached through the portal), so they are
-  built with the world milestone (M6): blocks, saplings, Regnum generation, recipes, part data.
+  built with the world milestone, part M6b: blocks, saplings, Regnum generation, recipes, part
+  data.
+- **M6b: floating islands.** The Regnum is void with only the hub (M6a); the island generator, the
+  bridges, and the crystal light come next.
 - **NeoForge manual playtest of books and the ten book spells.** Both are covered by GameTests on
   NeoForge, and the owner played them on Fabric, but the book screen and the new spells have not
   been tried by hand on NeoForge yet.
@@ -23,6 +26,29 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   the unit tests once the repository is pushed to GitHub.
 - **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
   before publishing.
+
+## World (M6a)
+
+- The Regnum sky is the overworld sky in the biome's violet colors; the dark violet sky with
+  drifting crystal lights needs client sky effects (one registration per loader).
+- The shrine chest has no `potio_minor` yet (potions do not exist), and the lore book is a vanilla
+  written book, not the `lore_book` item; its title ("Regnum Arcanum") and author ("Custos") are
+  plain Latin strings, since a book cover cannot be translated.
+- The Keeper has no spawn egg (registry lists one); `/summon magicboom:keeper` makes a Keeper
+  without a shrine, who talks but cannot build or collapse anything.
+- The GameTest server does not create datapack dimensions, so the trip into the Regnum (hub
+  placement, arrival, `last_portal`) is only checked by hand.
+- The hub and the shrine are not protected: players can break them, and a broken gate frame closes
+  the return gate (Lux cannot reopen it, since only shrine frames open). Suggested: make the
+  frames unbreakable or let the gate rebuild itself.
+- Beds explode in the Regnum (`bed_works` false, as in the Nether); the docs do not say what beds
+  should do there.
+- A player who has not joined gets the "portal does not answer" line and a push every tick while
+  they stay in the portal after the first second.
+- A collapsed shrine leaves its record in the registry for good (marked collapsed); harmless, but
+  the file grows by one entry per refused shrine.
+- `tools/structures.py` writes the templates; once they are edited in-game with structure blocks
+  the script and the edited files will disagree.
 
 ## Verbal casting and mana (M2)
 

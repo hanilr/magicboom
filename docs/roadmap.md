@@ -54,7 +54,7 @@ Scope, milestones, and the placeholder asset plan.
 | M3 | Books | Five tiers, GUI, cast levels (done) |
 | M4 | Wands | Crafting, repair, 112 variants, radial menu (done) |
 | M5 | Progression | Learning, wizard level, forbidden points (done) |
-| M6 | World | Shrine, Keeper, portal, dimension, hub |
+| M6 | World | M6a: shrine, Keeper, portal, dimension, hub (done); M6b: floating islands, wand trees |
 | M7 | First school | Arcanum tower, quests, mobs, arena, boss |
 | M8 | Remaining schools | Five more towers and bosses |
 | M9 | Polish | Assets, sounds, balance, docs |
