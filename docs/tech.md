@@ -58,6 +58,10 @@ Field notes:
 - `duration_ticks` — 0 for instant spells.
 - `radius` — only used by `area` and `ground` spells.
 - `absorb` — damage absorbed by protection spells such as `ward`; 0 when the spell does not absorb.
+- `variant_of` — optional; the spell this one is a variant of. A variant counts as learned when its
+  parent is learned and shares its parent's cooldown timer (the wand-only `bolt` variants).
+- `projectile.ignite_ticks` — optional, default 0; how long a projectile sets what it hits on fire.
+  A projectile also applies the spell's `status_effects` and `armor_pierce` to what it hits.
 - `knockback` — knockback strength in blocks for spells that push their target; 0 when the spell
   does not push.
 - `projectile` — only present for `projectile` spells.
@@ -91,25 +95,31 @@ spell in a book makes the whole file invalid.
 
 ### 1.3 Wand
 
-Wands are generated from a definition plus their three attributes.
+The 112 wand items are fixed (one per size, texture, and color); what each attribute means is
+data. Each of the 15 attribute values has one part file,
+`data/<namespace>/wand_parts/<kind>_<name>.json`:
 
 ```json
 {
-  "size": "medium",
-  "texture": "branchy",
-  "color": "purple",
+  "kind": "size",
+  "name": "medium",
+  "spell": "magicboom:fire_burst",
+  "ingredient": "minecraft:oak_log",
   "power": 1.1,
-  "cooldown_multiplier": 1.2,
-  "durability": 3,
-  "spells": [
-    "magicboom:fire_burst",
-    "magicboom:levitate",
-    "magicboom:bolt_arcane"
-  ]
+  "cooldown_multiplier": 1.2
 }
 ```
 
-The third spell is the wand-only `bolt` variant for the color (`docs/design.md`, section 4).
+- `kind` — `size`, `texture`, or `color`; `name` must be one of that kind's values.
+- `spell` — the spell the attribute grants. A wand's spells are its size, texture, and color parts'
+  spells, in that order; the color's is the wand-only `bolt` variant (`docs/design.md`, section 4).
+- `ingredient` — the wand crafting table input for this attribute: an item id, or `#namespace:path`
+  for an item tag.
+- `power`, `cooldown_multiplier` — optional, default 1.0, positive; only read from size parts.
+
+Durability and the failed-cast threshold are server config (section 5), not part data. A wand
+stack keeps its state in the `magicboom:wand` item component: durability, maximum, failed casts,
+the rolled threshold, and the active slot.
 
 ### 1.4 Mob
 
@@ -227,7 +237,7 @@ com.magicboom
 │   └── effect/                 one class per spell behavior
 ├── mana/                       ManaPool, ManaRegen
 ├── book/                       SpellBook data, CastLevel, loader, registry, client sync
-├── wand/                       WandItem, WandSize, WandTexture, WandColor
+├── wand/                       WandItem, attributes, parts data, durability, recipe, repair
 ├── learning/                   LearnedSpells, LearningSource
 ├── progression/                WizardLevel, ForbiddenPoints
 ├── quest/                      school quests and progress
@@ -239,7 +249,7 @@ com.magicboom
 ├── item/                       item registration, SpellBookItem, data components
 ├── block/                      block registration
 ├── entity/                     mobs, NPCs, bosses
-├── menu/                       book GUI, wand crafting, repair
+├── menu/                       wand crafting and repair table menus
 ├── network/                    payload definitions
 ├── data/                       saved player data, JSON loading, codecs
 ├── config/                     server and client config
@@ -307,8 +317,11 @@ read once during mod initialization.
 - Mana: `base_max_mana` (default 10), `mana_regen_per_second` (default 1),
   `overcharge_drain_per_second` (default 0.2), `max_mana_cap` (default 45).
 - Potion restore ratios.
-- Offhand book bonuses. Book power ranges live in the book JSON (section 1.2).
-- Wand durability and failed-cast threshold (default 4–6).
+- Offhand book bonuses: `offhand_book_bonus`, a map from book id to the extra power share
+  (defaults coal 0, iron 0.05, gold 0.10, diamond 0.15, netherite 0.20). Book power ranges live in
+  the book JSON (section 1.2).
+- Wand durability: `wand_durability` (default 3). Failed-cast threshold: `wand_failed_casts_min`
+  and `wand_failed_casts_max` (default 4 and 6), rolled once per wand.
 - Wizard level XP values, daily cast XP cap (default 100), and level cap.
 - Daily fight tiers.
 - Disabled spells list: `disabled_spells` (default empty), a list of spell IDs.

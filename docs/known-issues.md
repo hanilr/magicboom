@@ -10,6 +10,8 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - **NeoForge manual playtest of books and the ten book spells.** Both are covered by GameTests on
   NeoForge, and the owner played them on Fabric, but the book screen and the new spells have not
   been tried by hand on NeoForge yet.
+- **NeoForge manual playtest of wands and the wand tables.** Covered by GameTests on both loaders;
+  not yet tried by hand on NeoForge.
 - **No remote, so CI has never run.** `.github/workflows/build.yml` builds both loaders and runs
   the unit tests once the repository is pushed to GitHub.
 - **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
@@ -39,6 +41,14 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   exceed the custom payload limit.
 - A player who joins right after a reload receives the book data twice (harmless).
 - Upgrading a book through its recipe drops the selected spell.
+
+## Wands (M4)
+
+- Feedback for a wand-only variant names it by its id (`bolt_fire`), since the feedback payload
+  carries a plain name. Fix: send the lang key for spells without an incantation.
+- The menu screens for NeoForge are listed twice (`MagicBoomClient.registerMenuScreens` for
+  Fabric, `MagicBoomNeoForgeClient` for NeoForge); a new table must be added to both.
+- Table screens are flat placeholder fills, with no GUI texture yet.
 
 ## Book spells
 

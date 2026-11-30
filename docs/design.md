@@ -129,7 +129,10 @@ Fast casting with a small, fixed spell set.
 - **Durability:** every wand has **3 durability points**, regardless of material.
 - **Failed casts damage the wand:** a failed cast is any wand cast the server rejects (spell not
   learned, not enough mana, on cooldown, no valid target, or silenced). Every 4–6 failed casts
-  (randomized per wand) remove 1 durability point. Spells cannot be cast once durability reaches 0.
+  (randomized per wand) remove 1 durability point. Every rejected use counts, including repeats
+  from a held right-click. Spells cannot be cast once durability reaches 0; a cast with a broken
+  wand is refused but does not count. The wand shows its active spell's cooldown like a book, and
+  vanilla does not use an item during its cooldown, so clicks then never reach the server.
 - **Repair:** wands can be repaired.
 - **Total variants:** 4 sizes × 4 textures × 7 colors = **112 wands**.
 
@@ -166,7 +169,8 @@ The color grants an elemental variant of `bolt` (Pessulus). The color comes from
 | purple | amethyst shard | `bolt_arcane` | Ignores 25% armor |
 
 - Variants are **wand-only**: they have no incantation and never appear in a book.
-- A variant counts as learned once the player has learned `bolt`.
+- A variant counts as learned once the player has learned `bolt`, and shares `bolt`'s cooldown
+  timer: casting any of them puts `bolt` and every variant on cooldown.
 - Variants are not part of the 72-spell roster.
 
 ## 5. Spell Learning
