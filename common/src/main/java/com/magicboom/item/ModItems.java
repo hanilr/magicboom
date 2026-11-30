@@ -1,9 +1,11 @@
 package com.magicboom.item;
 
 import com.magicboom.MagicBoom;
+import dev.architectury.registry.CreativeTabRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 
 import java.util.List;
@@ -37,5 +39,7 @@ public final class ModItems {
 
     public static void init() {
         ITEMS.register();
+        // Listed in the vanilla Tools & Utilities tab, next to the other utility items.
+        SPELL_BOOKS.forEach(book -> CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, book));
     }
 }

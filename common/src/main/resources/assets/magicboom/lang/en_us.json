@@ -33,5 +33,10 @@
   "screen.magicboom.book.cast_level": "Cast level: %1$s (×%2$s)",
   "screen.magicboom.book.level.max": "MAX",
   "screen.magicboom.book.level.lowest": "LOWEST",
-  "screen.magicboom.book.learned": "Learned: can also be cast by voice"
+  "screen.magicboom.book.learned": "Learned: can also be cast by voice",
+  "item.magicboom.coal_spell_book": "Coal Spell Book",
+  "item.magicboom.iron_spell_book": "Iron Spell Book",
+  "item.magicboom.gold_spell_book": "Gold Spell Book",
+  "item.magicboom.diamond_spell_book": "Diamond Spell Book",
+  "item.magicboom.netherite_spell_book": "Netherite Spell Book"
 }

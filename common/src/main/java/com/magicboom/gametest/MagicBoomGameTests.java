@@ -27,6 +27,8 @@ import com.magicboom.item.SpellBookItem;
 import com.magicboom.item.ModDataComponents;
 import com.magicboom.book.SpellBook;
 import com.magicboom.book.SpellBookRegistry;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -36,6 +38,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -622,6 +625,32 @@ public final class MagicBoomGameTests {
         long boltCooldown = PlayerDataStore.get(player.serverLevel(), player.getUUID()).cooldownEnd(MagicBoom.id("bolt"));
         expect(helper, boltCooldown > now(helper), "bolt should have been cast");
         leave(player);
+        helper.succeed();
+    }
+
+    public static void everyBookHasARecipe(GameTestHelper helper) {
+        // docs/books.md section 2: book + coal, then each tier from the one below plus a material.
+        String[][] recipes = {
+                {"coal", "minecraft:book", "minecraft:coal"},
+                {"iron", "magicboom:coal_spell_book", "minecraft:iron_ingot"},
+                {"gold", "magicboom:iron_spell_book", "minecraft:gold_ingot"},
+                {"diamond", "magicboom:gold_spell_book", "minecraft:diamond"},
+                {"netherite", "magicboom:diamond_spell_book", "minecraft:netherite_ingot"},
+        };
+        for (String[] recipe : recipes) {
+            ResourceLocation id = MagicBoom.id(recipe[0] + "_spell_book");
+            RecipeHolder<?> holder = helper.getLevel().getRecipeManager().byKey(id).orElse(null);
+            expect(helper, holder != null, "missing recipe " + id);
+            ItemStack result = holder.value().getResultItem(helper.getLevel().registryAccess());
+            expect(helper, BuiltInRegistries.ITEM.getKey(result.getItem()).equals(id), id + " makes " + result);
+            List<Ingredient> ingredients = holder.value().getIngredients();
+            expect(helper, ingredients.size() == 2, id + " should take two ingredients");
+            for (int i = 1; i < 3; i++) {
+                Item needed = BuiltInRegistries.ITEM.get(ResourceLocation.parse(recipe[i]));
+                expect(helper, ingredients.stream().anyMatch(ingredient -> ingredient.test(new ItemStack(needed))),
+                        id + " should take " + recipe[i]);
+            }
+        }
         helper.succeed();
     }
 }
