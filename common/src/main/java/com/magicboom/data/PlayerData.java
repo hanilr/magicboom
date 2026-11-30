@@ -23,6 +23,16 @@ public final class PlayerData {
     private int maxManaBonus;
     private int dataVersion = CURRENT_DATA_VERSION;
 
+    /**
+     * Creates the data for a player who has never been seen before. A new player starts with a
+     * full mana bar, so the first cast does not have to wait for regeneration.
+     */
+    static PlayerData newPlayer(double baseMax, double cap) {
+        PlayerData data = new PlayerData();
+        data.currentMana = data.maxMana(baseMax, cap);
+        return data;
+    }
+
     public double currentMana() {
         return currentMana;
     }

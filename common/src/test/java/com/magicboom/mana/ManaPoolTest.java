@@ -35,6 +35,18 @@ class ManaPoolTest {
     }
 
     @Test
+    void changingTheMaximumKeepsOvercharge() {
+        ManaPool pool = new ManaPool(14.0, 10.0).withMax(12.0);
+        assertEquals(14.0, pool.current());
+        assertEquals(12.0, pool.max());
+    }
+
+    @Test
+    void loweringTheMaximumNeverCreatesOvercharge() {
+        assertEquals(8.0, ManaPool.full(10.0).withMax(8.0).current());
+    }
+
+    @Test
     void withCurrentClampsAtZero() {
         assertEquals(0.0, new ManaPool(5.0, 10.0).withCurrent(-3.0).current());
     }

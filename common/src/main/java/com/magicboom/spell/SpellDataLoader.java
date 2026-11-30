@@ -35,10 +35,13 @@ public final class SpellDataLoader extends SimpleJsonResourceReloadListener {
         Map<ResourceLocation, Spell> loaded = new LinkedHashMap<>();
 
         // Sorting by file name keeps duplicate handling deterministic across reloads.
+        // A file with any error is skipped as a whole: result() drops the partial value that
+        // resultOrPartial would keep, so a half-read spell never reaches the registry.
         files.entrySet().stream()
                 .sorted(Comparator.comparing(entry -> entry.getKey().toString()))
                 .forEach(entry -> Spell.CODEC.parse(JsonOps.INSTANCE, entry.getValue())
-                        .resultOrPartial(message -> LOGGER.error("Skipping spell file {}: {}", entry.getKey(), message))
+                        .ifError(error -> LOGGER.error("Skipping spell file {}: {}", entry.getKey(), error.message()))
+                        .result()
                         .ifPresent(spell -> {
                             if (!spell.id().equals(entry.getKey())) {
                                 LOGGER.warn("Spell file {} declares id {}; registering it under the declared id.",

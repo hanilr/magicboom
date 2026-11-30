@@ -58,4 +58,17 @@ class ServerConfigTest {
         assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, -0.2, 45.0));
         assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, -45.0));
     }
+
+    @Test
+    void capBelowTheBaseMaximumIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 5.0));
+    }
+
+    @Test
+    void wrongTypeFallsBackToTheDefault() {
+        JsonElement json = JsonParser.parseString("{\"base_max_mana\": \"twelve\", \"max_mana_cap\": 60.0}");
+        ServerConfig config = ServerConfig.CODEC.parse(JsonOps.INSTANCE, json).result().orElseThrow();
+        assertEquals(ServerConfig.DEFAULTS.baseMaxMana(), config.baseMaxMana());
+        assertEquals(60.0, config.maxManaCap());
+    }
 }

@@ -76,8 +76,15 @@ public record ManaPool(double current, double max) {
     /**
      * Returns a pool with a new maximum, keeping the current value in range. Used when the maximum
      * changes while the player is logged in.
+     *
+     * <p>Overcharge is kept: a pool that was already above its old maximum keeps its current value
+     * and drains on its own (see {@link ManaRegen}). Otherwise the current value is pulled down to
+     * the new maximum, so lowering the maximum never creates overcharge.
      */
     public ManaPool withMax(double value) {
+        if (current > max) {
+            return new ManaPool(current, value);
+        }
         return new ManaPool(Math.min(current, value), value);
     }
 }

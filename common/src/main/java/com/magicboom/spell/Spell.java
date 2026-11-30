@@ -1,10 +1,12 @@
 package com.magicboom.spell;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -77,7 +79,13 @@ public record Spell(
         ).apply(instance, Numbers::new));
     }
 
-    public static final Codec<Spell> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    /**
+     * Highest status effect amplifier vanilla stores; effect levels above it wrap around.
+     */
+    private static final int MAX_AMPLIFIER = 255;
+
+    // Decodes the fields only; CODEC adds the value checks on top.
+    private static final Codec<Spell> FIELDS_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ResourceLocation.CODEC.fieldOf("id").forGetter(Spell::id),
             Codec.STRING.optionalFieldOf("display_name").forGetter(Spell::displayName),
             ResourceLocation.CODEC.fieldOf("effect").forGetter(Spell::effect),
@@ -102,6 +110,75 @@ public record Spell(
             cooldownTicks, numbers.damage(), numbers.heal(), numbers.absorb(), numbers.range(),
             numbers.durationTicks(), numbers.radius(), numbers.knockback(), statusEffects, sound,
             particle, projectile, allowedSources)));
+
+    /**
+     * Reads and writes a spell. A file that decodes but breaks a rule in {@link #validate()} is
+     * rejected with every problem listed, so the loader can skip it and log one clear message.
+     */
+    public static final Codec<Spell> CODEC = FIELDS_CODEC.validate(Spell::validate);
+
+    /**
+     * Checks the rules the field types cannot express. Returns the spell unchanged when it is valid.
+     */
+    public DataResult<Spell> validate() {
+        List<String> problems = new ArrayList<>();
+
+        requireNotNegative(problems, "mana_cost", manaCost);
+        requireNotNegative(problems, "cooldown_ticks", cooldownTicks);
+        requireNotNegative(problems, "forbidden_points", forbiddenPoints);
+        requireNotNegative(problems, "damage", damage);
+        requireNotNegative(problems, "heal", heal);
+        requireNotNegative(problems, "absorb", absorb);
+        requireNotNegative(problems, "range", range);
+        requireNotNegative(problems, "duration_ticks", durationTicks);
+        requireNotNegative(problems, "radius", radius);
+        requireNotNegative(problems, "knockback", knockback);
+
+        // A spell without any casting path could never be cast, which is always a data mistake.
+        if (allowedSources.isEmpty()) {
+            problems.add("allowed_sources must name at least one casting path");
+        }
+        // The incantation must survive the same normalization the verbal cast uses, or it could
+        // never be typed.
+        displayName.ifPresent(name -> {
+            if (SpellRegistry.normalizeIncantation(name).isEmpty()) {
+                problems.add("display_name must be Latin letters A-Z only: '" + name + "'");
+            }
+        });
+        if (castableFrom(SpellSource.VERBAL) && displayName.isEmpty()) {
+            problems.add("a spell with the verbal source needs a display_name");
+        }
+
+        if (projectile.isPresent() && target != SpellTarget.PROJECTILE) {
+            problems.add("projectile is only allowed when target is projectile");
+        }
+        projectile.ifPresent(flight -> {
+            if (flight.speed() <= 0.0) {
+                problems.add("projectile.speed must be positive: " + flight.speed());
+            }
+        });
+
+        for (StatusEffectSpec effectSpec : statusEffects) {
+            if (effectSpec.durationTicks() < 0) {
+                problems.add("status effect " + effectSpec.id() + " has a negative duration_ticks");
+            }
+            if (effectSpec.amplifier() < 0 || effectSpec.amplifier() > MAX_AMPLIFIER) {
+                problems.add("status effect " + effectSpec.id() + " amplifier must be 0-" + MAX_AMPLIFIER);
+            }
+        }
+
+        if (problems.isEmpty()) {
+            return DataResult.success(this);
+        }
+        String message = "Invalid spell " + id + ": " + String.join("; ", problems);
+        return DataResult.error(() -> message);
+    }
+
+    private static void requireNotNegative(List<String> problems, String field, double value) {
+        if (value < 0.0) {
+            problems.add(field + " must not be negative: " + value);
+        }
+    }
 
     /**
      * Returns whether the given casting path may cast this spell.

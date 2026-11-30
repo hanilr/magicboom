@@ -1,6 +1,7 @@
 package com.magicboom.data;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.config.ServerConfig;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -24,13 +25,13 @@ public final class PlayerDataFile extends SavedData {
     private final Map<UUID, PlayerData> players = new HashMap<>();
 
     /**
-     * Returns the stored data for a player, creating an empty entry the first time the player is
-     * seen.
+     * Returns the stored data for a player, creating a new entry with a full mana bar the first
+     * time the player is seen. The config supplies the maximum used for that first fill.
      */
-    public PlayerData get(UUID playerId) {
+    public PlayerData get(UUID playerId, ServerConfig config) {
         PlayerData data = players.get(playerId);
         if (data == null) {
-            data = new PlayerData();
+            data = PlayerData.newPlayer(config.baseMaxMana(), config.maxManaCap());
             players.put(playerId, data);
             setDirty();
         }

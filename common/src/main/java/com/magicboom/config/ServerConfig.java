@@ -1,8 +1,11 @@
 package com.magicboom.config;
 
+import com.magicboom.MagicBoom;
 import com.magicboom.mana.ManaRegen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Global values that are not tied to a single spell. Everything here is read from
@@ -23,16 +26,19 @@ public record ServerConfig(
      */
     public static final ServerConfig DEFAULTS = new ServerConfig(10.0, 1.0, 0.2, 45.0);
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/config");
+
     public static final Codec<ServerConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             // fieldOf plus orElse decodes a missing key as the default but still writes every key,
-            // so the generated file is self-documenting.
-            Codec.DOUBLE.fieldOf("base_max_mana").orElse(DEFAULTS.baseMaxMana())
+            // so the generated file is self-documenting. A key with a value of the wrong type also
+            // falls back to its default, and the problem is logged instead of passing silently.
+            Codec.DOUBLE.fieldOf("base_max_mana").orElse(ServerConfig::logInvalidField, DEFAULTS.baseMaxMana())
                     .forGetter(ServerConfig::baseMaxMana),
-            Codec.DOUBLE.fieldOf("mana_regen_per_second").orElse(DEFAULTS.manaRegenPerSecond())
+            Codec.DOUBLE.fieldOf("mana_regen_per_second").orElse(ServerConfig::logInvalidField, DEFAULTS.manaRegenPerSecond())
                     .forGetter(ServerConfig::manaRegenPerSecond),
-            Codec.DOUBLE.fieldOf("overcharge_drain_per_second").orElse(DEFAULTS.overchargeDrainPerSecond())
+            Codec.DOUBLE.fieldOf("overcharge_drain_per_second").orElse(ServerConfig::logInvalidField, DEFAULTS.overchargeDrainPerSecond())
                     .forGetter(ServerConfig::overchargeDrainPerSecond),
-            Codec.DOUBLE.fieldOf("max_mana_cap").orElse(DEFAULTS.maxManaCap())
+            Codec.DOUBLE.fieldOf("max_mana_cap").orElse(ServerConfig::logInvalidField, DEFAULTS.maxManaCap())
                     .forGetter(ServerConfig::maxManaCap)
     ).apply(instance, ServerConfig::new));
 
@@ -50,6 +56,14 @@ public record ServerConfig(
         if (maxManaCap < 0.0) {
             throw new IllegalArgumentException("max_mana_cap must not be negative: " + maxManaCap);
         }
+        if (maxManaCap < baseMaxMana) {
+            throw new IllegalArgumentException(
+                    "max_mana_cap (" + maxManaCap + ") must not be below base_max_mana (" + baseMaxMana + ")");
+        }
+    }
+
+    private static void logInvalidField(String message) {
+        LOGGER.error("Invalid server config value, using its default: {}", message);
     }
 
     /**
