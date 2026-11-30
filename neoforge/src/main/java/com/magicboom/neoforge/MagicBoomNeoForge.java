@@ -2,6 +2,7 @@ package com.magicboom.neoforge;
 
 import com.magicboom.MagicBoom;
 import com.magicboom.MagicBoomClient;
+import com.magicboom.world.BlockPermissions;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -14,6 +15,8 @@ import net.neoforged.fml.loading.FMLEnvironment;
 public final class MagicBoomNeoForge {
     public MagicBoomNeoForge(IEventBus modEventBus) {
         MagicBoom.init();
+        // Spells that touch blocks ask NeoForge's block events, where claim mods listen.
+        BlockPermissions.install(new NeoForgeBlockPermissions());
         // Client-only setup must never load on a dedicated server.
         if (FMLEnvironment.dist == Dist.CLIENT) {
             MagicBoomClient.init();

@@ -1,8 +1,11 @@
 package com.magicboom.fabric.gametest;
 
+import com.magicboom.gametest.ClaimDenial;
 import com.magicboom.gametest.MagicBoomGameTests;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionResult;
 
 /**
  * Declares the shared GameTests for Fabric (the {@code fabric-gametest} entrypoint). Fabric uses
@@ -10,6 +13,11 @@ import net.minecraft.gametest.framework.GameTestHelper;
  */
 public final class MagicBoomFabricGameTests {
     private static final String TEMPLATE = "magicboom:empty";
+
+    // A stand-in claim mod for the claim tests, listening to the same event real ones do.
+    static {
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> ClaimDenial.use ? InteractionResult.FAIL : InteractionResult.PASS);
+    }
 
     @GameTest(template = TEMPLATE)
     public void mendHealsALearnedCaster(GameTestHelper helper) {
@@ -326,5 +334,15 @@ public final class MagicBoomFabricGameTests {
     @GameTest(template = TEMPLATE)
     public void shatterBeatsThunderOnHeavyArmor(GameTestHelper helper) {
         MagicBoomGameTests.shatterBeatsThunderOnHeavyArmor(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100, batch = "claims")
+    public void unlockRespectsClaims(GameTestHelper helper) {
+        MagicBoomGameTests.unlockRespectsClaims(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100, batch = "claims")
+    public void lightRespectsClaimedUse(GameTestHelper helper) {
+        MagicBoomGameTests.lightRespectsClaimedUse(helper);
     }
 }

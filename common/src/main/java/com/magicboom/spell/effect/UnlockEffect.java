@@ -1,5 +1,6 @@
 package com.magicboom.spell.effect;
 
+import com.magicboom.world.BlockPermissions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +19,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * {@code magicboom:unlock} ({@code unlock}): opens or closes the door, trapdoor, or fence gate the
  * caster looks at within {@code range}, including iron ones that need redstone by hand. Only where
- * the caster may build; vanilla container lock codes are never touched.
+ * the caster may use the block, claim mods included ({@link BlockPermissions}); vanilla container
+ * lock codes are never touched.
  */
 public final class UnlockEffect implements SpellEffect {
     @Override
@@ -33,11 +35,13 @@ public final class UnlockEffect implements SpellEffect {
             return false;
         }
         BlockPos pos = hit.getBlockPos();
-        if (!caster.mayBuild() || !level.mayInteract(caster, pos)) {
-            return false;
-        }
         BlockState state = level.getBlockState(pos);
         Block block = state.getBlock();
+        boolean toggles = block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock;
+        // Only ask about blocks the spell would change, so other blocks never reach claim mods.
+        if (!toggles || !BlockPermissions.mayUse(caster, hit)) {
+            return false;
+        }
         if (block instanceof DoorBlock door) {
             door.setOpen(caster, level, state, pos, !door.isOpen(state));
             return true;

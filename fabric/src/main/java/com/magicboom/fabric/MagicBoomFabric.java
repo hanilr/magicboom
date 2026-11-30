@@ -1,6 +1,7 @@
 package com.magicboom.fabric;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.world.BlockPermissions;
 import net.fabricmc.api.ModInitializer;
 
 /**
@@ -10,5 +11,7 @@ public final class MagicBoomFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         MagicBoom.init();
+        // Spells that touch blocks ask Fabric's block events, where claim mods listen.
+        BlockPermissions.install(new FabricBlockPermissions());
     }
 }

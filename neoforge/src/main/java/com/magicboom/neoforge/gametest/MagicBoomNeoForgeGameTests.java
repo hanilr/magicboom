@@ -1,9 +1,13 @@
 package com.magicboom.neoforge.gametest;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.gametest.ClaimDenial;
 import com.magicboom.gametest.MagicBoomGameTests;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -16,6 +20,20 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class MagicBoomNeoForgeGameTests {
     private static final String TEMPLATE = "empty";
+
+    // A stand-in claim mod for the claim tests, listening to the same events real ones do.
+    static {
+        NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) -> {
+            if (ClaimDenial.use) {
+                event.setCanceled(true);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent event) -> {
+            if (ClaimDenial.place) {
+                event.setCanceled(true);
+            }
+        });
+    }
 
     @GameTest(template = TEMPLATE)
     public static void mendHealsALearnedCaster(GameTestHelper helper) {
@@ -332,5 +350,20 @@ public final class MagicBoomNeoForgeGameTests {
     @GameTest(template = TEMPLATE)
     public static void shatterBeatsThunderOnHeavyArmor(GameTestHelper helper) {
         MagicBoomGameTests.shatterBeatsThunderOnHeavyArmor(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100, batch = "claims")
+    public static void unlockRespectsClaims(GameTestHelper helper) {
+        MagicBoomGameTests.unlockRespectsClaims(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100, batch = "claims")
+    public static void lightRespectsClaimedUse(GameTestHelper helper) {
+        MagicBoomGameTests.lightRespectsClaimedUse(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100, batch = "claims")
+    public static void lightRespectsClaimedPlace(GameTestHelper helper) {
+        MagicBoomGameTests.lightRespectsClaimedPlace(helper);
     }
 }

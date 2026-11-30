@@ -1150,4 +1150,61 @@ public final class MagicBoomGameTests {
             helper.succeed();
         });
     }
+
+    public static void unlockRespectsClaims(GameTestHelper helper) {
+        ironDoor(helper, false);
+        ServerPlayer player = caster(helper, "unlock");
+        faceDoorPanel(helper, player);
+
+        ClaimDenial.use = true;
+        CastResult result;
+        try {
+            result = SpellCaster.castVerbal(player, "Resera");
+        } finally {
+            ClaimDenial.use = false;
+        }
+
+        expect(helper, result == CastResult.NO_TARGET, "a claimed door must not open by magic, got " + result);
+        expect(helper, !doorOpen(helper), "the door must stay closed");
+        expect(helper, ManaService.get(player).current() == 10.0, "a refused unlock must not cost mana");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void lightRespectsClaimedUse(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "light");
+        lookAtFloorThreeAhead(player);
+
+        ClaimDenial.use = true;
+        CastResult result;
+        try {
+            result = SpellCaster.castVerbal(player, "Lux");
+        } finally {
+            ClaimDenial.use = false;
+        }
+
+        expect(helper, result == CastResult.NO_TARGET, "no light in a claim, got " + result);
+        helper.assertBlockPresent(Blocks.AIR, 4, 2, 6);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void lightRespectsClaimedPlace(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "light");
+        lookAtFloorThreeAhead(player);
+
+        ClaimDenial.place = true;
+        CastResult result;
+        try {
+            result = SpellCaster.castVerbal(player, "Lux");
+        } finally {
+            ClaimDenial.place = false;
+        }
+
+        expect(helper, result == CastResult.NO_TARGET, "a refused placement is a miss, got " + result);
+        helper.assertBlockPresent(Blocks.AIR, 4, 2, 6);
+        expect(helper, ManaService.get(player).current() == 10.0, "a refused light must not cost mana");
+        leave(player);
+        helper.succeed();
+    }
 }
