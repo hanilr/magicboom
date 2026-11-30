@@ -49,6 +49,16 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - A player who joins right after a reload receives the book data twice (harmless).
 - Upgrading a book through its recipe drops the selected spell.
 
+## Progression (M5)
+
+- The daily forbidden fight is only logged (`ForbiddenPoints.fightHook`); the dread enemies come
+  with the forbidden milestone.
+- Hitting a player with a forbidden spell does not double the points yet; it needs the forbidden
+  spell effects to report who they hit.
+- The first-hit penalty mark is an entity tag per caster (`magicboom.harmed.<uuid>`); a creature
+  hit by many players carries one tag each.
+- `/magicboom learn` with a variant id now fails with a message (the M4 known issue is fixed).
+
 ## Wands (M4)
 
 - Feedback for a wand-only variant names it by its id (`bolt_fire`), since the feedback payload
@@ -56,8 +66,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - The menu screens for NeoForge are listed twice (`MagicBoomClient.registerMenuScreens` for
   Fabric, `MagicBoomNeoForgeClient` for NeoForge); a new table must be added to both.
 - Table screens are flat placeholder fills, with no GUI texture yet.
-- `/magicboom learn` accepts a variant id (stored, but checks read `bolt`), and `learn all` also
-  teaches the seven variants. Fix: map to the parent or refuse variants.
 - A `magicboom:wand` component missing `durability` or `max_durability` fails to load. Fix:
   optional fields with defaults.
 - A spell projectile's fire and status effects land even when the hit itself is blocked (shield,

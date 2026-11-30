@@ -183,7 +183,7 @@ The color grants an elemental variant of `bolt` (Pessulus). The color comes from
 - **Learning sources:** school masters through quests (`docs/books.md`), the Wandering Mage
   (`docs/world.md`), and the dark pact ritual for forbidden spells (`docs/world.md`).
 - The learning system must be pluggable so new sources can be added without changing spell
-  definitions.
+  definitions: every source goes through `learning/Learning` with its own `LearningSource`.
 - A wand can only cast a spell that is both in its fixed set and learned by the player.
 
 ## 6. Spell Tags and Classification
@@ -284,6 +284,7 @@ Casting forbidden magic has consequences.
 - Casting a forbidden spell adds **forbidden points**.
 - Points are evaluated **once per in-game day**, at the start of the day.
 - **The higher the points, the stronger the evil mob** that appears.
+- Harming villager-type creatures with magic also adds points (`docs/balance.md` section 3).
 - **Win the fight:** the player loses 1 point.
 - **Lose the fight (die):** the player **gains 1 point**. Dying is never a way out.
 - Full numbers are in `docs/balance.md`.
@@ -293,6 +294,8 @@ Casting forbidden magic has consequences.
 - Gained through quests, mob kills, spell usage, and similar activities.
 - **Maximum mana** can be raised by leveling up.
 - **Wrong-spelling damage** decreases as the wizard level rises.
+- The level shows beside the mana bar with a thin line of XP toward the next level; a level-up is
+  announced in chat with a sound.
 
 ## 10. Audio and Visuals
 

@@ -112,6 +112,10 @@ Levels 1–20. XP is earned by playing, not by the vanilla experience bar.
 | Discover a school of magic | +100 |
 
 - A cast only counts as successful when it hits a target or produces its effect.
+- A spell kill is a death dealt by spell damage (`magicboom:spell` or
+  `magicboom:spell_armor_piercing`) with a player caster. Any mob counts, villagers and animals
+  included; players do not. A burn or fall after a spell is not a spell kill.
+- An operator's `/magicboom learn` gives no learn XP.
 - The daily cap on cast XP stops idle farming with cheap spells such as `light`.
 - Total XP from level 1 to 20: **10,450**.
 
@@ -150,6 +154,10 @@ Each forbidden spell adds points when cast. Points are checked **once per in-gam
   day cycle). Sleeping through the night counts as a new day.
 - The enemy spawns near the player in whatever dimension they are in.
 - Hitting a player with a forbidden spell adds double points (`docs/world.md`).
+- **Harming villager-type creatures** (entity type tag `magicboom:peaceful`: villager, wandering
+  trader, iron golem, allay) with spells: the caster's first damaging spell hit on a creature adds
+  1 point, later hits on it add none, and killing it with a spell adds 1 more.
+- A player who is offline at dawn is checked once when they next join.
 
 | Spell | Points |
 |---|---|

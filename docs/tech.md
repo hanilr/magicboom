@@ -184,8 +184,10 @@ Rules:
   player leaves, when the world saves, and when the server stops.
 - A player seen for the first time starts with a full mana bar.
 
-Implemented in v0.1 (data version 2): `current_mana`, `max_mana_bonus`, `data_version`,
-`learned_spells`, and `cooldowns`. The other fields arrive with their systems.
+Implemented so far (data version 3): `current_mana`, `max_mana_bonus`, `data_version`,
+`learned_spells`, `cooldowns`, `wizard_level`, `wizard_xp` (XP toward the next level),
+`daily_cast_xp`, `daily_cast_xp_day`, `forbidden_points`, and `last_forbidden_check_day`. The other
+fields arrive with their systems. Version 2 saves load at level 1 with no XP or points.
 
 ### 2.2 World data
 
@@ -322,11 +324,16 @@ read once during mod initialization.
   the book JSON (section 1.2).
 - Wand durability: `wand_durability` (default 3). Failed-cast threshold: `wand_failed_casts_min`
   and `wand_failed_casts_max` (default 4 and 6), rolled once per wand.
-- Wizard level XP values, daily cast XP cap (default 100), and level cap.
-- Daily fight tiers.
+- Wizard levels: `wizard_levels`, one row per level
+  (`{ "xp_to_next", "max_mana_bonus", "mistype_damage" }`, defaults from `docs/balance.md` §2); the
+  level cap is the number of rows.
+- XP values: `xp_cast` 1, `xp_spell_kill` 5, `xp_learn` 20, `xp_forbidden_win` 30, `xp_quest` 50,
+  `xp_discover_school` 100; daily cast XP cap `daily_cast_xp_cap` 100.
+- Daily fight tiers: `forbidden_fight_tiers`, the points at which tiers 1-4 start (default
+  `[1, 3, 5, 8]`).
 - Disabled spells list: `disabled_spells` (default empty), a list of spell IDs.
-- Mistype damage: `mistype_damage` (default 1.0), the wizard level 1 value until wizard levels
-  arrive in v0.2.
+- Mistype damage comes from the player's row in `wizard_levels`; the single `mistype_damage` key of
+  v0.1 is no longer read.
 - `spell_block_damage` (default true).
 - PvP behaviour.
 
@@ -344,8 +351,9 @@ Keybinds live in the vanilla controls menu.
 
 ## 6. Commands
 
-All under `/magicboom`, permission level 2 (operators). v0.1 has `learn`, `forget`, `mana`,
-`reset`, and `reload`; the others arrive with their systems.
+All under `/magicboom`, permission level 2 (operators). Implemented: `learn`, `forget`, `mana`,
+`level`, `xp`, `forbidden`, `reset`, and `reload`; `quest` arrives with its system. `learn` gives no
+XP and refuses wand-only variants, which come with their parent spell.
 
 | Command | Purpose |
 |---|---|
@@ -353,6 +361,7 @@ All under `/magicboom`, permission level 2 (operators). v0.1 has `learn`, `forge
 | `forget <player> <spell\|all>` | Remove a learned spell |
 | `mana <player> set <amount>` | Set current mana |
 | `level <player> set <level>` | Set wizard level |
+| `xp <player> add <amount>` | Give wizard XP |
 | `forbidden <player> set <points>` | Set forbidden points |
 | `quest <player> <school> set <stage>` | Set quest progress |
 | `reset <player>` | Reset all Magic Boom player data |
