@@ -1,0 +1,52 @@
+package com.magicboom.network;
+
+import com.magicboom.spell.cast.CastResult;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.codec.StreamCodec;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class PayloadCodecTest {
+    private static <T> T roundTrip(StreamCodec<ByteBuf, T> codec, T value) {
+        ByteBuf buffer = Unpooled.buffer();
+        codec.encode(buffer, value);
+        T decoded = codec.decode(buffer);
+        assertEquals(0, buffer.readableBytes(), "every written byte is read back");
+        return decoded;
+    }
+
+    @Test
+    void castSpellSurvivesTheWire() {
+        CastSpellPayload payload = new CastSpellPayload("Pessulus");
+        assertEquals(payload, roundTrip(CastSpellPayload.STREAM_CODEC, payload));
+    }
+
+    @Test
+    void overlongIncantationIsRefused() {
+        CastSpellPayload payload = new CastSpellPayload("a".repeat(CastSpellPayload.MAX_LENGTH + 1));
+        assertThrows(RuntimeException.class, () -> CastSpellPayload.STREAM_CODEC.encode(Unpooled.buffer(), payload));
+    }
+
+    @Test
+    void feedbackSurvivesTheWire() {
+        SpellFeedbackPayload payload = new SpellFeedbackPayload(CastResult.ON_COOLDOWN, "Lux", 3);
+        assertEquals(payload, roundTrip(SpellFeedbackPayload.STREAM_CODEC, payload));
+    }
+
+    @Test
+    void everyResultSurvivesTheWire() {
+        for (CastResult result : CastResult.values()) {
+            SpellFeedbackPayload payload = new SpellFeedbackPayload(result, "", 0);
+            assertEquals(payload, roundTrip(SpellFeedbackPayload.STREAM_CODEC, payload));
+        }
+    }
+
+    @Test
+    void manaSyncSurvivesTheWire() {
+        ManaSyncPayload payload = new ManaSyncPayload(12.5, 10.0);
+        assertEquals(payload, roundTrip(ManaSyncPayload.STREAM_CODEC, payload));
+    }
+}
