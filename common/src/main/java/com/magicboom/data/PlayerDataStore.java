@@ -186,6 +186,33 @@ public final class PlayerDataStore {
         return added[0];
     }
 
+    /**
+     * Records a defeated boss and marks the save dirty. Returns whether it was new.
+     */
+    public static boolean addBossKill(ServerLevel level, UUID playerId, ResourceLocation boss) {
+        boolean[] added = new boolean[1];
+        update(level, playerId, data -> added[0] = data.addBossKill(boss));
+        return added[0];
+    }
+
+    /**
+     * Records a cleared arena and marks the save dirty. Returns whether it was new.
+     */
+    public static boolean addClearedArea(ServerLevel level, UUID playerId, String area) {
+        boolean[] added = new boolean[1];
+        update(level, playerId, data -> added[0] = data.addClearedArea(area));
+        return added[0];
+    }
+
+    /**
+     * Records an opened school vault and marks the save dirty. Returns whether it was new.
+     */
+    public static boolean openVault(ServerLevel level, UUID playerId, SpellSchool school) {
+        boolean[] added = new boolean[1];
+        update(level, playerId, data -> added[0] = data.openVault(school));
+        return added[0];
+    }
+
     private static void update(ServerLevel level, UUID playerId, java.util.function.Consumer<PlayerData> change) {
         PlayerDataFile file = file(level);
         change.accept(file.get(playerId, ServerConfigLoader.get()));

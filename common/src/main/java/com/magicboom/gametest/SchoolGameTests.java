@@ -36,6 +36,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 
 import static com.magicboom.gametest.MagicBoomGameTests.SPAWN_PROTECTION_TICKS;
+import static com.magicboom.gametest.MagicBoomGameTests.now;
 import static com.magicboom.gametest.MagicBoomGameTests.caster;
 import static com.magicboom.gametest.MagicBoomGameTests.casterAt;
 import static com.magicboom.gametest.MagicBoomGameTests.expect;
@@ -100,6 +101,55 @@ public final class SchoolGameTests {
         expect(helper, !knows(player, "repair"), "the second group is not taught yet");
         MasterService.choose(player, master.getId(), MasterDialogue.CONTINUE);
         expect(helper, MasterService.openStage(player).orElseThrow() == MasterDialogue.Stage.KNOWLEDGE, "then the next trial is shown");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void masteryTurnsInAfterAetheron(GameTestHelper helper) {
+        SchoolMasterEntity master = master(helper);
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.ARCANUM, new QuestProgress(QuestStage.MASTERY, 0, 0));
+        expect(helper, !MasterService.ready(player, SpellSchool.ARCANUM), "the Trial of Mastery needs Aetheron's defeat");
+
+        PlayerDataStore.addBossKill(player.serverLevel(), player.getUUID(), MagicBoom.id("aetheron"));
+        expect(helper, MasterService.ready(player, SpellSchool.ARCANUM), "Aetheron's defeat makes the trial ready");
+        MasterService.interact(player, master);
+        MasterService.choose(player, master.getId(), MasterDialogue.TURN_IN);
+
+        expect(helper, arcanum(player).stage() == QuestStage.MASTERED, "the school is mastered, was " + arcanum(player).stage());
+        expect(helper, player.getInventory().countItem(SchoolItems.ARCANUM_LEGGINGS.get()) == 1, "the leggings are a reward");
+        expect(helper, player.getInventory().countItem(SchoolItems.ARCANUM_BOOTS.get()) == 1, "the boots are a reward");
+        expect(helper, player.getInventory().countItem(SchoolItems.SCHOOL_KEY_ARCANUM.get()) == 1, "the school key is a reward");
+        for (String spell : List.of("swap", "mirror_ward", "recall", "portal", "pocket", "enchant", "sentry")) {
+            expect(helper, knows(player, spell), "the Trial of Mastery teaches " + spell);
+        }
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void artifactShortensCooldowns(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "mend");
+        player.getInventory().setItem(4, new ItemStack(SchoolItems.ARTIFACT_ARCANUM.get()));
+        player.setHealth(10.0F);
+
+        CastResult result = SpellCaster.castVerbal(player, "Emenda");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        long end = data(player).cooldownEnd(MagicBoom.id("mend"));
+        expect(helper, end == now(helper) + 180, "the artifact cuts mend's 200 ticks to 180, ends in " + (end - now(helper)));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void artifactOutsideTheHotbarDoesNothing(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "mend");
+        player.getInventory().setItem(20, new ItemStack(SchoolItems.ARTIFACT_ARCANUM.get()));
+        player.setHealth(10.0F);
+
+        SpellCaster.castVerbal(player, "Emenda");
+
+        long end = data(player).cooldownEnd(MagicBoom.id("mend"));
+        expect(helper, end == now(helper) + 200, "an artifact in the backpack gives nothing, ends in " + (end - now(helper)));
         leave(player);
         helper.succeed();
     }

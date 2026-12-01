@@ -270,6 +270,35 @@ class PlayerDataTest {
     }
 
     @Test
+    void bossKillsAreasAndVaultsSurviveSaveAndLoad() {
+        PlayerData original = PlayerData.newPlayer(10.0, 40.0);
+        assertTrue(original.addBossKill(MagicBoom.id("aetheron")));
+        assertFalse(original.addBossKill(MagicBoom.id("aetheron")));
+        assertTrue(original.addClearedArea("arena_arcanum"));
+        assertFalse(original.addClearedArea("arena_arcanum"));
+        assertTrue(original.openVault(com.magicboom.spell.SpellSchool.ARCANUM));
+        assertFalse(original.openVault(com.magicboom.spell.SpellSchool.ARCANUM));
+
+        PlayerData restored = PlayerData.load(original.save());
+
+        assertEquals(Set.of(MagicBoom.id("aetheron")), restored.bossKills());
+        assertEquals(Set.of("arena_arcanum"), restored.clearedAreas());
+        assertTrue(restored.hasOpenedVault(com.magicboom.spell.SpellSchool.ARCANUM));
+        assertFalse(restored.hasOpenedVault(com.magicboom.spell.SpellSchool.IGNIS));
+    }
+
+    @Test
+    void version6SaveHasNoBossKillsAreasOrVaults() {
+        CompoundTag v6 = new CompoundTag();
+        v6.putInt("data_version", 6);
+        PlayerData data = PlayerData.load(v6);
+        assertTrue(data.bossKills().isEmpty());
+        assertTrue(data.clearedAreas().isEmpty());
+        assertFalse(data.hasOpenedVault(com.magicboom.spell.SpellSchool.ARCANUM));
+        assertEquals(7, data.dataVersion());
+    }
+
+    @Test
     void emptyTagUsesDefaults() {
         PlayerData data = PlayerData.load(new CompoundTag());
         assertEquals(0.0, data.currentMana());

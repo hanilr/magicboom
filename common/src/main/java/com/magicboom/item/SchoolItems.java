@@ -18,8 +18,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The items of the schools of magic ({@code docs/registry.md} section 1): school materials and
- * uniforms. Only the Arcanum ones exist so far (M7b).
+ * The items of the schools of magic ({@code docs/registry.md} section 1): school materials,
+ * uniforms, artifacts, and keys. Only the Arcanum ones exist so far (M7b).
  *
  * <p>A uniform piece has the armor points and durability of the matching leather piece
  * ({@code docs/world.md} section 5.2); its bonuses are in {@link SchoolUniform}.
@@ -40,6 +40,13 @@ public final class SchoolItems {
 
     /** The Arcanum school material, dropped by its creatures. */
     public static final RegistrySupplier<Item> RUNE_FRAGMENT = ITEMS.register("rune_fragment", () -> new Item(new Item.Properties()));
+
+    /** The Arcanum artifact, Aetheron's first-kill reward: spell cooldowns −10% (see {@link SchoolArtifacts}). */
+    public static final RegistrySupplier<Item> ARTIFACT_ARCANUM = ITEMS.register("artifact_arcanum",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** The Arcanum school key, the Trial of Mastery's reward: opens the tower's vault. */
+    public static final RegistrySupplier<Item> SCHOOL_KEY_ARCANUM = ITEMS.register("school_key_arcanum",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
 
     public static final RegistrySupplier<Item> ARCANUM_HOOD = uniform("uniform_arcanum_hood", ArmorItem.Type.HELMET);
     public static final RegistrySupplier<Item> ARCANUM_ROBE = uniform("uniform_arcanum_robe", ArmorItem.Type.CHESTPLATE);
@@ -81,6 +88,8 @@ public final class SchoolItems {
         MATERIALS.register();
         ITEMS.register();
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, RUNE_FRAGMENT);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_ARCANUM);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_ARCANUM);
         ARCANUM_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
         CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, QUEST_BOARD);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, RUNE_CONSTRUCT_SPAWN_EGG);

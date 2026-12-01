@@ -18,6 +18,21 @@ public final class SchoolFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void masteryTurnsInAfterAetheron(GameTestHelper helper) {
+        SchoolGameTests.masteryTurnsInAfterAetheron(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void artifactShortensCooldowns(GameTestHelper helper) {
+        SchoolGameTests.artifactShortensCooldowns(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void artifactOutsideTheHotbarDoesNothing(GameTestHelper helper) {
+        SchoolGameTests.artifactOutsideTheHotbarDoesNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void aCreatureKnockedIntoTheVoidCounts(GameTestHelper helper) {
         SchoolGameTests.aCreatureKnockedIntoTheVoidCounts(helper);
     }
