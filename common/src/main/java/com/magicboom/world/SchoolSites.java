@@ -304,6 +304,6 @@ public final class SchoolSites {
 
     /** The school creatures' entity types, for tests. */
     public static List<EntityType<? extends Mob>> arcanumCreatures() {
-        return List.of(ModEntities.RUNE_CONSTRUCT.get(), ModEntities.MIRROR_WISP.get());
+        return List.of(ModEntities.RUNE_CONSTRUCT.get(), ModEntities.MIRROR_WISP.get(), ModEntities.THREAD_WEAVER.get());
     }
 }

@@ -982,7 +982,7 @@ public final class WorldGameTests {
         }
         List<net.minecraft.world.entity.Mob> creatures = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
                 player.getBoundingBox().inflate(com.magicboom.world.SchoolSites.COUNT_RADIUS),
-                mob -> mob instanceof com.magicboom.entity.RuneConstruct || mob instanceof com.magicboom.entity.MirrorWisp);
+                mob -> mob.getType().is(com.magicboom.world.SchoolSites.creatures(com.magicboom.spell.SpellSchool.ARCANUM)));
         expect(helper, spawned > 0, "the spawner should place creatures around a player on the island");
         expect(helper, creatures.size() == spawned && spawned <= com.magicboom.world.SchoolSites.CREATURE_CAP,
                 "never more than the cap: spawned " + spawned + ", found " + creatures.size());
