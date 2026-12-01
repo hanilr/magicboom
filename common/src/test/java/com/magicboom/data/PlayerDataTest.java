@@ -243,6 +243,33 @@ class PlayerDataTest {
     }
 
     @Test
+    void questsAndDiscoveriesSurviveSaveAndLoad() {
+        PlayerData original = PlayerData.load(new CompoundTag());
+        original.setQuest(com.magicboom.spell.SpellSchool.ARCANUM,
+                new com.magicboom.quest.QuestProgress(com.magicboom.quest.QuestStage.ENTRY, 7, 0));
+        assertTrue(original.discover(com.magicboom.spell.SpellSchool.ARCANUM));
+        assertFalse(original.discover(com.magicboom.spell.SpellSchool.ARCANUM));
+
+        PlayerData restored = PlayerData.load(original.save());
+
+        assertEquals(new com.magicboom.quest.QuestProgress(com.magicboom.quest.QuestStage.ENTRY, 7, 0),
+                restored.quest(com.magicboom.spell.SpellSchool.ARCANUM));
+        assertEquals(com.magicboom.quest.QuestProgress.NOT_STARTED, restored.quest(com.magicboom.spell.SpellSchool.IGNIS));
+        assertTrue(restored.hasDiscovered(com.magicboom.spell.SpellSchool.ARCANUM));
+        assertFalse(restored.hasDiscovered(com.magicboom.spell.SpellSchool.IGNIS));
+    }
+
+    @Test
+    void version5SaveHasNoQuests() {
+        CompoundTag v5 = new CompoundTag();
+        v5.putInt("data_version", 5);
+        PlayerData data = PlayerData.load(v5);
+        assertEquals(com.magicboom.quest.QuestProgress.NOT_STARTED, data.quest(com.magicboom.spell.SpellSchool.ARCANUM));
+        assertFalse(data.hasDiscovered(com.magicboom.spell.SpellSchool.ARCANUM));
+        assertEquals(PlayerData.CURRENT_DATA_VERSION, data.dataVersion());
+    }
+
+    @Test
     void emptyTagUsesDefaults() {
         PlayerData data = PlayerData.load(new CompoundTag());
         assertEquals(0.0, data.currentMana());
