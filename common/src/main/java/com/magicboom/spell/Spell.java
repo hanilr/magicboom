@@ -32,6 +32,8 @@ import java.util.Optional;
  * @param radius          area radius in blocks; used by area and ground spells
  * @param knockback       knockback strength in blocks
  * @param armorPierce     share of the target's armor the spell ignores, 0 to 1
+ * @param amount          a share or count only some effects use (repair's share of durability,
+ *                        mark's extra damage share); 0 when unused
  * @param statusEffects   status effects applied on hit
  * @param sound           key of the cast sound in the vanilla sound palette
  * @param particle        id of the cast particle
@@ -59,6 +61,7 @@ public record Spell(
         double radius,
         double knockback,
         double armorPierce,
+        double amount,
         List<StatusEffectSpec> statusEffects,
         String sound,
         Optional<ResourceLocation> particle,
@@ -67,12 +70,13 @@ public record Spell(
         Optional<ResourceLocation> variantOf
 ) {
     /**
-     * The eight numeric effect values, grouped only so the record codec stays inside the
+     * The nine numeric effect values, grouped only so the record codec stays inside the
      * sixteen-field limit of {@link RecordCodecBuilder}. The JSON keeps them as flat sibling
      * fields; this record never leaves the codec.
      */
     private record Numbers(double damage, double heal, double absorb, double range,
-                           int durationTicks, double radius, double knockback, double armorPierce) {
+                           int durationTicks, double radius, double knockback, double armorPierce,
+                           double amount) {
         private static final MapCodec<Numbers> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.DOUBLE.optionalFieldOf("damage", 0.0).forGetter(Numbers::damage),
                 Codec.DOUBLE.optionalFieldOf("heal", 0.0).forGetter(Numbers::heal),
@@ -81,7 +85,8 @@ public record Spell(
                 Codec.INT.optionalFieldOf("duration_ticks", 0).forGetter(Numbers::durationTicks),
                 Codec.DOUBLE.optionalFieldOf("radius", 0.0).forGetter(Numbers::radius),
                 Codec.DOUBLE.optionalFieldOf("knockback", 0.0).forGetter(Numbers::knockback),
-                Codec.DOUBLE.optionalFieldOf("armor_pierce", 0.0).forGetter(Numbers::armorPierce)
+                Codec.DOUBLE.optionalFieldOf("armor_pierce", 0.0).forGetter(Numbers::armorPierce),
+                Codec.DOUBLE.optionalFieldOf("amount", 0.0).forGetter(Numbers::amount)
         ).apply(instance, Numbers::new));
     }
 
@@ -119,13 +124,15 @@ public record Spell(
             ProjectileSpec.CODEC.optionalFieldOf("projectile").forGetter(Spell::projectile),
             Casting.MAP_CODEC.forGetter(spell -> new Casting(spell.allowedSources(), spell.variantOf())),
             Numbers.MAP_CODEC.forGetter(spell -> new Numbers(spell.damage(), spell.heal(), spell.absorb(),
-                    spell.range(), spell.durationTicks(), spell.radius(), spell.knockback(), spell.armorPierce()))
+                    spell.range(), spell.durationTicks(), spell.radius(), spell.knockback(), spell.armorPierce(),
+                    spell.amount()))
     ).apply(instance, (id, displayName, effect, school, tags, forbidden, forbiddenPoints, target,
                        manaCost, cooldownTicks, statusEffects, sound, particle, projectile,
                        casting, numbers) -> new Spell(
             id, displayName, effect, school, tags, forbidden, forbiddenPoints, target, manaCost,
             cooldownTicks, numbers.damage(), numbers.heal(), numbers.absorb(), numbers.range(),
-            numbers.durationTicks(), numbers.radius(), numbers.knockback(), numbers.armorPierce(), statusEffects, sound,
+            numbers.durationTicks(), numbers.radius(), numbers.knockback(), numbers.armorPierce(), numbers.amount(),
+            statusEffects, sound,
             particle, projectile, casting.allowedSources(), casting.variantOf())));
 
     /**
@@ -150,6 +157,7 @@ public record Spell(
         requireNotNegative(problems, "duration_ticks", durationTicks);
         requireNotNegative(problems, "radius", radius);
         requireNotNegative(problems, "knockback", knockback);
+        requireNotNegative(problems, "amount", amount);
         if (armorPierce < 0.0 || armorPierce > 1.0) {
             problems.add("armor_pierce must be a share from 0 to 1: " + armorPierce);
         }
@@ -178,6 +186,15 @@ public record Spell(
             }
             if (flight.igniteTicks() < 0) {
                 problems.add("projectile.ignite_ticks must not be negative: " + flight.igniteTicks());
+            }
+            if (flight.count() < 1) {
+                problems.add("projectile.count must be at least 1: " + flight.count());
+            }
+            if (flight.spread() < 0.0) {
+                problems.add("projectile.spread must not be negative: " + flight.spread());
+            }
+            if (flight.bounces() < 0) {
+                problems.add("projectile.bounces must not be negative: " + flight.bounces());
             }
         });
 

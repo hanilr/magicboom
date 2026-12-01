@@ -37,6 +37,17 @@ public final class ModDataComponents {
                     .networkSynchronized(WandState.STREAM_CODEC)
                     .build());
 
+    /**
+     * The enchantment Capio lent the item and when it is taken back
+     * ({@code spell/effect/EnchantEffect}).
+     */
+    public static final RegistrySupplier<DataComponentType<TemporaryEnchantment>> TEMPORARY_ENCHANTMENT = COMPONENTS.register(
+            "temporary_enchantment",
+            () -> DataComponentType.<TemporaryEnchantment>builder()
+                    .persistent(TemporaryEnchantment.CODEC)
+                    .networkSynchronized(TemporaryEnchantment.STREAM_CODEC)
+                    .build());
+
     private ModDataComponents() {
     }
 

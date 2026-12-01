@@ -135,6 +135,35 @@ class SpellCodecTest {
     }
 
     @Test
+    void amountDefaultsToZeroAndIsRead() {
+        assertEquals(0.0, SpellTestData.parseWith(json -> { }).getOrThrow().amount());
+        assertEquals(0.3, SpellTestData.parseWith(json -> json.addProperty("amount", 0.3)).getOrThrow().amount());
+        assertInvalid(json -> json.addProperty("amount", -1.0), "amount");
+    }
+
+    @Test
+    void volleyFieldsDefaultToOneStraightShot() throws IOException {
+        ProjectileSpec flight = SpellTestData.parse(SpellTestData.bundled("bolt")).getOrThrow().projectile().orElseThrow();
+        assertEquals(1, flight.count());
+        assertEquals(0.0, flight.spread());
+        assertEquals(0, flight.bounces());
+    }
+
+    @Test
+    void volleyFieldsAreChecked() {
+        assertInvalid(json -> withFlight(json, "count", 0), "count");
+        assertInvalid(json -> withFlight(json, "spread", -1), "spread");
+        assertInvalid(json -> withFlight(json, "bounces", -1), "bounces");
+    }
+
+    private static void withFlight(JsonObject json, String field, int value) {
+        json.addProperty("target", "projectile");
+        JsonObject flight = new JsonObject();
+        flight.addProperty(field, value);
+        json.add("projectile", flight);
+    }
+
+    @Test
     void everyProblemIsReportedAtOnce() {
         String message = SpellTestData.parseWith(json -> {
             json.addProperty("mana_cost", -1);

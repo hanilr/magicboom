@@ -219,6 +219,30 @@ class PlayerDataTest {
     }
 
     @Test
+    void pocketSurvivesSaveAndLoad() {
+        PlayerData original = PlayerData.load(new CompoundTag());
+        CompoundTag item = new CompoundTag();
+        item.putString("id", "minecraft:stone");
+        item.putByte("Slot", (byte) 3);
+        ListTag pocket = new ListTag();
+        pocket.add(item);
+        original.setPocket(pocket);
+
+        PlayerData restored = PlayerData.load(original.save());
+
+        assertEquals(pocket, restored.pocket());
+    }
+
+    @Test
+    void version4SaveHasAnEmptyPocket() {
+        CompoundTag v4 = new CompoundTag();
+        v4.putInt("data_version", 4);
+        PlayerData data = PlayerData.load(v4);
+        assertTrue(data.pocket().isEmpty());
+        assertEquals(PlayerData.CURRENT_DATA_VERSION, data.dataVersion());
+    }
+
+    @Test
     void emptyTagUsesDefaults() {
         PlayerData data = PlayerData.load(new CompoundTag());
         assertEquals(0.0, data.currentMana());

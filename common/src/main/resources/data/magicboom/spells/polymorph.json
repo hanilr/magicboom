@@ -1,0 +1,28 @@
+{
+  "id": "magicboom:polymorph",
+  "display_name": "Pullus",
+  "effect": "magicboom:polymorph",
+  "school": "arcanum",
+  "tags": [
+    "control",
+    "utility"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "target",
+  "mana_cost": 6,
+  "cooldown_ticks": 500,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 12.0,
+  "duration_ticks": 160,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "arcane_cast",
+  "particle": "magicboom:arcane",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

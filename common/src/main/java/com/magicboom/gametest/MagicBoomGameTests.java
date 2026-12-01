@@ -358,7 +358,7 @@ public final class MagicBoomGameTests {
                 Spell bolt = SpellRegistry.INSTANCE.get(MagicBoom.id("bolt")).orElseThrow();
                 SpellProjectile projectile = new SpellProjectile(ModEntities.SPELL_PROJECTILE.get(), helper.getLevel());
                 projectile.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
-                projectile.configure(bolt.damage(), bolt.range(), 0.0, MagicBoom.id("arcane"), List.of(), 0, 0.0);
+                projectile.configure(bolt.id(), bolt.damage(), bolt.range(), 0.0, MagicBoom.id("arcane"), List.of(), 0, 0.0);
                 projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.2F, 0.0F);
                 helper.getLevel().addFreshEntity(projectile);
             }

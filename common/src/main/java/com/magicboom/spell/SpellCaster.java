@@ -238,7 +238,7 @@ public final class SpellCaster {
     /**
      * Plays the spell's sound for everyone nearby and puts its particles around the caster.
      */
-    private static void playCastEffects(ServerPlayer player, Spell spell) {
+    public static void playCastEffects(ServerPlayer player, Spell spell) {
         ServerLevel level = player.serverLevel();
         SpellSounds.resolve(spell.sound())
                 .map(BuiltInRegistries.SOUND_EVENT::get)

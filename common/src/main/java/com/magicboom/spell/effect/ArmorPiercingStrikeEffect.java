@@ -25,6 +25,7 @@ public final class ArmorPiercingStrikeEffect implements SpellEffect {
         float damage = SpellDamage.damageAfterPartialArmor(victim, (float) context.scaled(context.spell().damage()),
                 context.spell().armorPierce(), source);
         SpellDamage.deal(victim, SpellDamage.armorPiercing(context.level(), caster, caster), damage);
+        context.landed(victim);
         return true;
     }
 }

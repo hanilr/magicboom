@@ -14,6 +14,10 @@ description='''${mod_description}'''
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
 
+# Shared mixins from common/src/main/resources (Arcanum spells: mark, confuse, enchant).
+[[mixins]]
+config="magicboom.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

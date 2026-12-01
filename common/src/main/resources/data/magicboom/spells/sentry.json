@@ -1,0 +1,28 @@
+{
+  "id": "magicboom:sentry",
+  "display_name": "Vigil",
+  "effect": "magicboom:sentry",
+  "school": "arcanum",
+  "tags": [
+    "summon",
+    "combat"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "ground",
+  "mana_cost": 8,
+  "cooldown_ticks": 1200,
+  "damage": 3.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 6.0,
+  "duration_ticks": 600,
+  "radius": 16.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "summon_cast",
+  "particle": "magicboom:arcane",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

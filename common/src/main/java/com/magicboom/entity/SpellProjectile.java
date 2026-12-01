@@ -1,6 +1,7 @@
 package com.magicboom.entity;
 
 import com.magicboom.spell.StatusEffectSpec;
+import com.magicboom.spell.effect.MirrorWard;
 import com.magicboom.spell.effect.SpellDamage;
 import com.magicboom.spell.effect.StatusEffects;
 import com.mojang.serialization.Codec;
@@ -23,13 +24,21 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Every projectile spell ({@code docs/registry.md} section 3). The spell's numbers are copied in
@@ -38,10 +47,21 @@ import java.util.List;
  * <p>The projectile disappears when it hits a block or an entity, or once it has flown its range.
  * It never hits its owner, and it only hurts another player when that player may be harmed (PvP
  * on, not on the same team), following {@code docs/world.md} section 10.
+ *
+ * <p>A homing projectile ({@code seeker}) turns a little each tick toward the nearest creature
+ * ahead of it. A bouncing one ({@code ricochet}) flies on from each creature it hits to the nearest
+ * one it has not hit yet, until its bounces are used up.
  */
 public class SpellProjectile extends Projectile {
     private static final EntityDataAccessor<String> PARTICLE =
             SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.STRING);
+
+    // How far a homing or bouncing projectile looks for its next creature, in blocks.
+    private static final double SEARCH_RADIUS = 8.0;
+    // How much of the turn toward its creature a homing projectile makes each tick (0 to 1).
+    private static final double HOMING_TURN = 0.25;
+    // A homing projectile only turns toward creatures within this cone ahead of it (cosine of 60°).
+    private static final double HOMING_MIN_COS = 0.5;
 
     private double damage;
     private double range;
@@ -50,6 +70,13 @@ public class SpellProjectile extends Projectile {
     private List<StatusEffectSpec> effects = List.of();
     private int igniteTicks;
     private double armorPierce;
+    // The spell that fired this projectile, for Reddo; absent in projectiles saved before M7a.
+    private Optional<ResourceLocation> spell = Optional.empty();
+    private boolean homing;
+    private int bounces;
+    // Creatures this projectile has already hit; a bouncing projectile never hits one twice.
+    // Not saved: after a reload the projectile may hit an earlier target again.
+    private final Set<UUID> alreadyHit = new HashSet<>();
 
     private static final Codec<List<StatusEffectSpec>> EFFECTS_CODEC = StatusEffectSpec.CODEC.listOf();
 
@@ -60,8 +87,9 @@ public class SpellProjectile extends Projectile {
     /**
      * Sets up a freshly created projectile before it is added to the level.
      */
-    public void configure(double damage, double range, double gravity, ResourceLocation particle,
+    public void configure(ResourceLocation spell, double damage, double range, double gravity, ResourceLocation particle,
                           List<StatusEffectSpec> effects, int igniteTicks, double armorPierce) {
+        this.spell = Optional.of(spell);
         this.damage = damage;
         this.range = range;
         this.gravity = gravity;
@@ -69,6 +97,14 @@ public class SpellProjectile extends Projectile {
         this.igniteTicks = igniteTicks;
         this.armorPierce = armorPierce;
         this.entityData.set(PARTICLE, particle.toString());
+    }
+
+    /**
+     * Makes the projectile homing and gives it bounces; call after {@link #configure}.
+     */
+    public void configureFlight(boolean homing, int bounces) {
+        this.homing = homing;
+        this.bounces = bounces;
     }
 
     @Override
@@ -82,6 +118,9 @@ public class SpellProjectile extends Projectile {
         Vec3 motion = getDeltaMovement();
 
         if (!level().isClientSide()) {
+            if (homing) {
+                motion = steer(motion);
+            }
             HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
             if (hit.getType() != HitResult.Type.MISS) {
                 onHit(hit);
@@ -103,7 +142,54 @@ public class SpellProjectile extends Projectile {
 
     @Override
     protected boolean canHitEntity(Entity target) {
-        return super.canHitEntity(target) && target != getOwner();
+        // A Vigil sentry fires from inside its own body, so spell projectiles pass through sentries.
+        return super.canHitEntity(target) && target != getOwner() && !(target instanceof Sentry)
+                && !alreadyHit.contains(target.getUUID());
+    }
+
+    /**
+     * Turns the flight part of the way toward the nearest creature ahead, keeping the speed.
+     */
+    private Vec3 steer(Vec3 motion) {
+        double speed = motion.length();
+        if (speed == 0.0) {
+            return motion;
+        }
+        Vec3 heading = motion.normalize();
+        Vec3 here = position();
+        Optional<LivingEntity> target = nearestTarget(here, candidate -> {
+            Vec3 toTarget = candidate.getBoundingBox().getCenter().subtract(here);
+            return toTarget.lengthSqr() > 0.0 && toTarget.normalize().dot(heading) >= HOMING_MIN_COS;
+        });
+        if (target.isEmpty()) {
+            return motion;
+        }
+        Vec3 wanted = target.get().getBoundingBox().getCenter().subtract(here).normalize();
+        Vec3 turned = heading.add(wanted.subtract(heading).scale(HOMING_TURN)).normalize().scale(speed);
+        setDeltaMovement(turned);
+        hasImpulse = true;
+        return turned;
+    }
+
+    /**
+     * The closest living creature around a point that this projectile could hit and may harm, in
+     * plain view of that point, and that passes the filter.
+     */
+    private Optional<LivingEntity> nearestTarget(Vec3 from, Predicate<LivingEntity> filter) {
+        Entity owner = getOwner();
+        return level().getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(SEARCH_RADIUS),
+                        candidate -> candidate.isAlive() && !candidate.isSpectator() && canHitEntity(candidate)
+                                && !(candidate instanceof Player player && !mayHarm(owner, player))
+                                && candidate.getBoundingBox().getCenter().distanceTo(from) <= SEARCH_RADIUS
+                                && clearPath(from, candidate.getBoundingBox().getCenter())
+                                && filter.test(candidate))
+                .stream()
+                .min(Comparator.comparingDouble(candidate -> candidate.getBoundingBox().getCenter().distanceToSqr(from)));
+    }
+
+    private boolean clearPath(Vec3 from, Vec3 to) {
+        return level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
+                .getType() == HitResult.Type.MISS;
     }
 
     @Override
@@ -113,8 +199,32 @@ public class SpellProjectile extends Projectile {
         boolean blockedByPvp = target instanceof Player player && !mayHarm(owner, player);
         if (!blockedByPvp) {
             hit(target, owner);
+            alreadyHit.add(target.getUUID());
+            if (bounces > 0 && bounceFrom(target)) {
+                return;
+            }
         }
         discard();
+    }
+
+    /**
+     * Sends the projectile on from the creature it just hit to the nearest one it has not hit,
+     * with a fresh range. Returns false when there is none.
+     */
+    private boolean bounceFrom(Entity hitTarget) {
+        Vec3 from = hitTarget.getBoundingBox().getCenter();
+        Optional<LivingEntity> next = nearestTarget(from, candidate -> candidate != hitTarget);
+        if (next.isEmpty()) {
+            return false;
+        }
+        bounces--;
+        double speed = getDeltaMovement().length();
+        Vec3 direction = next.get().getBoundingBox().getCenter().subtract(from).normalize();
+        setPos(from.x, from.y, from.z);
+        setDeltaMovement(direction.scale(speed));
+        hasImpulse = true;
+        travelled = 0.0;
+        return true;
     }
 
     /**
@@ -137,6 +247,9 @@ public class SpellProjectile extends Projectile {
         }
         if (target instanceof LivingEntity living && living.isAlive()) {
             StatusEffects.applyAll(effects, living, owner);
+        }
+        if (target instanceof LivingEntity living) {
+            spell.ifPresent(id -> MirrorWard.landed(living, owner, id));
         }
     }
 
@@ -176,6 +289,9 @@ public class SpellProjectile extends Projectile {
         tag.putString("particle", entityData.get(PARTICLE));
         tag.putInt("ignite_ticks", igniteTicks);
         tag.putDouble("armor_pierce", armorPierce);
+        spell.ifPresent(id -> tag.putString("spell", id.toString()));
+        tag.putBoolean("homing", homing);
+        tag.putInt("bounces", bounces);
         EFFECTS_CODEC.encodeStart(NbtOps.INSTANCE, effects).result().ifPresent(effectsTag -> tag.put("effects", effectsTag));
     }
 
@@ -189,6 +305,9 @@ public class SpellProjectile extends Projectile {
         entityData.set(PARTICLE, tag.getString("particle"));
         igniteTicks = tag.getInt("ignite_ticks");
         armorPierce = tag.getDouble("armor_pierce");
+        spell = tag.contains("spell", Tag.TAG_STRING) ? Optional.ofNullable(ResourceLocation.tryParse(tag.getString("spell"))) : Optional.empty();
+        homing = tag.getBoolean("homing");
+        bounces = tag.getInt("bounces");
         effects = tag.contains("effects", Tag.TAG_LIST)
                 ? EFFECTS_CODEC.parse(NbtOps.INSTANCE, tag.get("effects")).result().orElse(List.of())
                 : List.of();

@@ -1,0 +1,29 @@
+{
+  "id": "magicboom:repair",
+  "display_name": "Refectio",
+  "effect": "magicboom:repair",
+  "school": "arcanum",
+  "tags": [
+    "utility",
+    "support"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "self",
+  "mana_cost": 5,
+  "cooldown_ticks": 600,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 0.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "arcane_cast",
+  "particle": "magicboom:arcane",
+  "amount": 0.25,
+  "allowed_sources": [
+    "verbal"
+  ]
+}
