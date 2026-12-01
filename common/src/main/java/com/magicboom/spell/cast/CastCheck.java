@@ -9,6 +9,7 @@ import com.magicboom.spell.SpellRegistry;
 import com.magicboom.spell.SpellSource;
 
 import java.util.Optional;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Decides whether a verbal, book, or wand cast may go ahead, without touching the world. Every check reads plain
@@ -39,6 +40,15 @@ public final class CastCheck {
      */
     public static Outcome verbal(String typed, SpellRegistry registry, PlayerData data, ManaPool mana,
                                  ServerConfig config, long now) {
+        return verbal(typed, registry, data, mana, config, now, Spell::manaCost);
+    }
+
+    /**
+     * Like {@link #verbal(String, SpellRegistry, PlayerData, ManaPool, ServerConfig, long)}, with what
+     * each spell costs this caster (worn uniform discounts).
+     */
+    public static Outcome verbal(String typed, SpellRegistry registry, PlayerData data, ManaPool mana,
+                                 ServerConfig config, long now, ToDoubleFunction<Spell> cost) {
         if (SpellRegistry.normalizeIncantation(typed).isEmpty()) {
             return Outcome.of(CastResult.INVALID_INPUT);
         }
@@ -61,7 +71,7 @@ public final class CastCheck {
         if (cooldownEnd > now) {
             return new Outcome(CastResult.ON_COOLDOWN, Optional.of(spell), secondsRemaining(cooldownEnd, now));
         }
-        if (!mana.canSpend(spell.manaCost())) {
+        if (!mana.canSpend(cost.applyAsDouble(spell))) {
             return Outcome.of(CastResult.NO_MANA, spell);
         }
         return Outcome.of(CastResult.SUCCESS, spell);
@@ -74,6 +84,15 @@ public final class CastCheck {
      * @param spell the spell of the selected entry, empty when it is not loaded
      */
     public static Outcome book(Optional<Spell> spell, PlayerData data, ManaPool mana, ServerConfig config, long now) {
+        return book(spell, data, mana, config, now, Spell::manaCost);
+    }
+
+    /**
+     * Like {@link #book(Optional, PlayerData, ManaPool, ServerConfig, long)}, with what the spell
+     * costs this caster.
+     */
+    public static Outcome book(Optional<Spell> spell, PlayerData data, ManaPool mana, ServerConfig config, long now,
+                               ToDoubleFunction<Spell> cost) {
         if (spell.isEmpty()) {
             return Outcome.of(CastResult.UNAVAILABLE);
         }
@@ -89,7 +108,7 @@ public final class CastCheck {
         if (cooldownEnd > now) {
             return new Outcome(CastResult.ON_COOLDOWN, Optional.of(found), secondsRemaining(cooldownEnd, now));
         }
-        if (!mana.canSpend(found.manaCost())) {
+        if (!mana.canSpend(cost.applyAsDouble(found))) {
             return Outcome.of(CastResult.NO_MANA, found);
         }
         return Outcome.of(CastResult.SUCCESS, found);
@@ -103,6 +122,15 @@ public final class CastCheck {
      * @param spell the spell of the wand's active slot, empty when it is not loaded
      */
     public static Outcome wand(Optional<Spell> spell, PlayerData data, ManaPool mana, ServerConfig config, long now) {
+        return wand(spell, data, mana, config, now, Spell::manaCost);
+    }
+
+    /**
+     * Like {@link #wand(Optional, PlayerData, ManaPool, ServerConfig, long)}, with what the spell
+     * costs this caster.
+     */
+    public static Outcome wand(Optional<Spell> spell, PlayerData data, ManaPool mana, ServerConfig config, long now,
+                               ToDoubleFunction<Spell> cost) {
         if (spell.isEmpty()) {
             return Outcome.of(CastResult.UNAVAILABLE);
         }
@@ -120,7 +148,7 @@ public final class CastCheck {
         if (cooldownEnd > now) {
             return new Outcome(CastResult.ON_COOLDOWN, Optional.of(found), secondsRemaining(cooldownEnd, now));
         }
-        if (!mana.canSpend(found.manaCost())) {
+        if (!mana.canSpend(cost.applyAsDouble(found))) {
             return Outcome.of(CastResult.NO_MANA, found);
         }
         return Outcome.of(CastResult.SUCCESS, found);

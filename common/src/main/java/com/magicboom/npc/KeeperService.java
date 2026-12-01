@@ -63,6 +63,8 @@ public final class KeeperService {
                         // One payload serves every talking NPC; the speaker decides who answers.
                         if (player.serverLevel().getEntity(payload.npcEntityId()) instanceof IslandGuardianEntity) {
                             GuardianService.choose(player, payload.npcEntityId(), payload.option());
+                        } else if (player.serverLevel().getEntity(payload.npcEntityId()) instanceof SchoolMasterEntity) {
+                            com.magicboom.quest.MasterService.choose(player, payload.npcEntityId(), payload.option());
                         } else {
                             choose(player, payload.npcEntityId(), payload.option());
                         }

@@ -2,6 +2,8 @@
 
     black_shrine.nbt   the overworld shrine (docs/world.md section 2)
     regnum_hub.nbt     the Regnum hub island (docs/world.md section 4)
+    school_arcanum.nbt the Arcanum island and tower (docs/world.md section 5.1)
+    bridge_arcanum.nbt the bridge from the hub to the Arcanum island
     world_test.nbt     an empty 25x24x25 GameTest area with a stone floor (tall enough for a tree)
 
 The numbers must match world/ShrineLayout.java and world/RegnumHub.java; GameTests check that
@@ -236,6 +238,157 @@ def regnum_hub():
     return t
 
 
+# --- Arcanum school (SchoolSite.java) -----------------------------------------------------------
+
+SCHOOL_SIZE = (31, 31, 31)
+SCHOOL_CENTER = (15, 8, 15)  # the island's middle floor block, under the tower's center
+SCHOOL_RADIUS = 14
+TOWER_HALF = 5
+LEVEL_HEIGHT = 5
+LEVELS = 4  # ground and three floors; the roof is on top of them
+MASTER_LEVEL = 3
+BRIDGE_SIZE = (79, 3, 5)  # from the island's rim (x -95) to the end of the hub's purple path (x -17)
+
+TOWER_WALL = 'deepslate_bricks'
+TOWER_CORNER = ('purpur_pillar', {'axis': 'y'})
+TOWER_FLOOR = 'polished_blackstone_bricks'
+
+
+def _stair_run(level):
+    """The five blocks of the staircase that climbs from this level to the next, as (dx, dz, facing).
+    Each level's run follows the next wall, so the stairs spiral up the tower. Level -1 is the
+    basement's run up to the ground floor."""
+    runs = {
+        -1: [(-4, 4 - i, 'north') for i in range(5)],
+        0: [(-4 + i, -4, 'east') for i in range(5)],
+        1: [(4, -4 + i, 'south') for i in range(5)],
+        2: [(4 - i, 4, 'west') for i in range(5)],
+        3: [(-4, 4 - i, 'north') for i in range(5)],
+    }
+    return runs[level]
+
+
+def school_arcanum():
+    t = Template(SCHOOL_SIZE)
+    cx, fy, cz = SCHOOL_CENTER
+    top = SCHOOL_SIZE[1] - 1
+    # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
+    # so whatever stood there before (a floating plant island) is gone.
+    radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
+    for depth, radius in enumerate(radii):
+        y = fy - depth
+        for x in range(SCHOOL_SIZE[0]):
+            for z in range(SCHOOL_SIZE[2]):
+                d = math.hypot(x - cx, z - cz)
+                if d <= radius + 0.5:
+                    if depth == 0:
+                        block = 'deepslate_tiles' if d > SCHOOL_RADIUS - 1.5 else 'polished_blackstone_bricks'
+                    else:
+                        block = 'blackstone'
+                    t.set((x, y, z), block)
+                    if depth == 0:
+                        for above in range(fy + 1, top + 1):
+                            t.set((x, above, z), 'air')
+    # A purple path from the rim (east, toward the bridge) to the tower door.
+    for x in range(cx + TOWER_HALF + 1, SCHOOL_SIZE[0]):
+        for z in (cz - 1, cz, cz + 1):
+            if math.hypot(x - cx, z - cz) <= SCHOOL_RADIUS + 0.5:
+                t.set((x, fy, z), 'purple_concrete')
+    # The tower shell: basement under the island top, ground and three floors, and the roof floor.
+    bottom = fy - LEVEL_HEIGHT
+    roof = fy + LEVEL_HEIGHT * LEVELS
+    for y in range(bottom, roof + 1):
+        for dx in range(-TOWER_HALF, TOWER_HALF + 1):
+            for dz in range(-TOWER_HALF, TOWER_HALF + 1):
+                pos = (cx + dx, y, cz + dz)
+                edge = abs(dx) == TOWER_HALF or abs(dz) == TOWER_HALF
+                corner = abs(dx) == TOWER_HALF and abs(dz) == TOWER_HALF
+                is_floor = (y - bottom) % LEVEL_HEIGHT == 0
+                if corner:
+                    t.set(pos, *TOWER_CORNER)
+                elif edge:
+                    # Purple glass windows in the middle of each wall, one level up from each floor.
+                    window = (y - bottom) % LEVEL_HEIGHT == 2 and max(abs(dx), abs(dz)) == TOWER_HALF \
+                        and min(abs(dx), abs(dz)) <= 1 and y > fy
+                    t.set(pos, 'purple_stained_glass' if window else TOWER_WALL)
+                elif is_floor:
+                    t.set(pos, TOWER_FLOOR)
+                else:
+                    t.set(pos, 'air')
+    # Lights set into every floor, away from the stairs.
+    for level in range(-1, LEVELS + 1):
+        y = fy + LEVEL_HEIGHT * level
+        for dx, dz in [(-2, 2), (2, -2), (2, 2)]:
+            t.set((cx + dx, y, cz + dz), 'pearlescent_froglight', {'axis': 'y'})
+    # The spiral staircase: each run climbs one level along the next wall, with the floor above
+    # opened over its first four steps.
+    for level in range(-1, LEVELS):
+        base = fy + LEVEL_HEIGHT * level
+        for step, (dx, dz, facing) in enumerate(_stair_run(level)):
+            if step < 4:
+                t.set((cx + dx, base + 1 + step, cz + dz), 'deepslate_brick_stairs',
+                      {'facing': facing, 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
+                t.set((cx + dx, base + LEVEL_HEIGHT, cz + dz), 'air')
+    # The door: a two-high opening in the east wall, toward the bridge.
+    for y in (fy + 1, fy + 2):
+        t.set((cx + TOWER_HALF, y, cz), 'air')
+    # Basement: the vault room (the vault itself comes with the school key, M7c).
+    t.set((cx, fy - LEVEL_HEIGHT + 1, cz), 'amethyst_block')
+    # Ground floor: the entrance hall, with two braziers and the school's banners.
+    g = fy + 1
+    t.set((cx + 3, g, cz - 3), 'soul_campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
+    t.set((cx + 3, g, cz + 3), 'soul_campfire', {'facing': 'south', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
+    t.set((cx - TOWER_HALF + 1, g + 2, cz - 1), 'purple_wall_banner', {'facing': 'east'})
+    t.set((cx - TOWER_HALF + 1, g + 2, cz + 1), 'purple_wall_banner', {'facing': 'east'})
+    # Floor 1: the study hall, with bookshelves along the south wall and two lecterns.
+    s = fy + LEVEL_HEIGHT + 1
+    for dx in range(-3, 4):
+        for up in range(2):
+            t.set((cx + dx, s + up, cz + TOWER_HALF - 1), 'bookshelf')
+    t.set((cx, s, cz - 1), 'lectern', {'facing': 'south', 'has_book': 'false', 'powered': 'false'})
+    t.set((cx - 2, s, cz - 1), 'lectern', {'facing': 'south', 'has_book': 'false', 'powered': 'false'})
+    # Floor 2: the training room, with target blocks on the west wall.
+    r = fy + 2 * LEVEL_HEIGHT + 1
+    for dz in (-2, 0, 2):
+        t.set((cx - TOWER_HALF + 1, r + 1, cz + dz), 'target', {'power': '0'})
+    # Floor 3: the master's chamber, with the master and the quest board.
+    m = fy + MASTER_LEVEL * LEVEL_HEIGHT + 1
+    t.marker((cx, m, cz), 'magicboom:master_arcanum')
+    t.set((cx + 1, m, cz - TOWER_HALF + 1), 'magicboom:quest_board', {'facing': 'south'})
+    # Roof: a parapet, and a purple beacon beam from the middle.
+    p = roof + 1
+    for dx in range(-TOWER_HALF, TOWER_HALF + 1):
+        for dz in range(-TOWER_HALF, TOWER_HALF + 1):
+            if abs(dx) == TOWER_HALF or abs(dz) == TOWER_HALF:
+                t.set((cx + dx, p, cz + dz), 'deepslate_brick_wall',
+                      {'east': 'none', 'north': 'none', 'south': 'none', 'up': 'true', 'waterlogged': 'false', 'west': 'none'})
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            t.set((cx + dx, roof, cz + dz), 'iron_block')
+    t.set((cx, p, cz), 'beacon')
+    t.set((cx, p + 1, cz), 'purple_stained_glass')
+    return t
+
+
+def bridge_arcanum():
+    t = Template(BRIDGE_SIZE)
+    for x in range(BRIDGE_SIZE[0]):
+        # The deck: purple down the middle, deepslate on either side.
+        t.set((x, 0, 2), 'purple_concrete')
+        t.set((x, 0, 1), 'deepslate_tiles')
+        t.set((x, 0, 3), 'deepslate_tiles')
+        for z in (1, 2, 3):
+            t.set((x, 1, z), 'air')
+            t.set((x, 2, z), 'air')
+        # Low walls on both sides, with a soul lantern every eight blocks.
+        for z in (0, 4):
+            t.set((x, 0, z), 'polished_deepslate')
+            t.set((x, 1, z), 'polished_deepslate')
+            if x % 8 == 4:
+                t.set((x, 2, z), 'soul_lantern', {'hanging': 'false', 'waterlogged': 'false'})
+    return t
+
+
 # --- GameTest area ------------------------------------------------------------------------------
 
 def world_test():
@@ -245,7 +398,8 @@ def world_test():
     return t
 
 
-TEMPLATES = {'black_shrine': black_shrine, 'regnum_hub': regnum_hub, 'world_test': world_test}
+TEMPLATES = {'black_shrine': black_shrine, 'regnum_hub': regnum_hub, 'school_arcanum': school_arcanum,
+             'bridge_arcanum': bridge_arcanum, 'world_test': world_test}
 
 
 def main():

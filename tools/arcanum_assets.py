@@ -1,6 +1,8 @@
-"""Writes the placeholder art for the Arcanum spells (docs/roadmap.md section 3): the icons of the
-Marked, Confused, and Mirror Ward effects. Standard library only; the PNG writer is shared with
-tools/world_assets.py.
+"""Writes the placeholder art and data for the Arcanum spells and school (docs/roadmap.md section 3):
+the icons of the Marked, Confused, and Mirror Ward effects (M7a); the rune fragment, the Arcanum
+uniform (item icons, armor layers, models, recipes), the Rune Construct, Mirror Wisp, and Master of
+Threads skins, the quest board block, and the creatures' loot tables (M7b). Standard library only;
+the PNG writer is shared with tools/world_assets.py.
 
     python tools/arcanum_assets.py          write every file
     python tools/arcanum_assets.py --check  fail if any file is missing
@@ -9,11 +11,20 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from world_assets import ROOT, png  # noqa: E402
+from world_assets import ROOT, png, keeper_pixels, write_json  # noqa: E402
+
+DATA = os.path.join(ROOT, '..', '..', 'data', 'magicboom')
 
 ARCANUM = (0x7B, 0x3F, 0xA0, 255)
+ARCANUM_DARK = (0x4A, 0x22, 0x63, 255)
 ARCANUM_LIGHT = (0xC9, 0x9C, 0xE8, 255)
 PALE = (0xE8, 0xE0, 0xF4, 255)
+STONE = (0x3A, 0x30, 0x48, 255)
+STONE_DARK = (0x26, 0x1F, 0x30, 255)
+GOLD = (0xF2, 0xC3, 0x00, 255)
+
+UNIFORM_PIECES = [('hood', 'leather_helmet'), ('robe', 'leather_chestplate'),
+                  ('leggings', 'leather_leggings'), ('boots', 'leather_boots')]
 
 
 def marked_pixels():
@@ -58,14 +69,173 @@ def mirror_ward_pixels():
     return pixels
 
 
+def rune_fragment_pixels():
+    """A dark violet shard with a glowing rune line (16x16)."""
+    pixels = {}
+    for y in range(3, 14):
+        half = min(y - 2, 14 - y, 4)
+        for x in range(8 - half, 8 + half + 1):
+            pixels[(x, y)] = ARCANUM_DARK if x in (8 - half, 8 + half) else ARCANUM
+    for y in range(5, 12):
+        pixels[(8, y)] = ARCANUM_LIGHT
+    pixels[(7, 6)] = pixels[(9, 9)] = ARCANUM_LIGHT
+    return pixels
+
+
+def uniform_pixels(piece):
+    """A simple purple silhouette of a hood, robe, leggings, or boots, with gold trim (16x16)."""
+    shapes = {
+        'hood': [(4, 11, 3, 10), (3, 12, 6, 12)],
+        'robe': [(3, 12, 3, 5), (5, 10, 5, 14), (2, 4, 5, 9), (11, 13, 5, 9)],
+        'leggings': [(4, 11, 3, 5), (4, 7, 5, 14), (8, 11, 5, 14)],
+        'boots': [(3, 6, 8, 13), (9, 12, 8, 13), (2, 6, 12, 13), (9, 13, 12, 13)],
+    }
+    pixels = {}
+    for x0, x1, y0, y1 in shapes[piece]:
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                pixels[(x, y)] = ARCANUM
+    bottom = max(y for (_, y) in pixels)
+    for (x, y) in list(pixels):
+        if y == bottom:
+            pixels[(x, y)] = GOLD
+    if piece == 'hood':
+        for x in range(6, 10):
+            for y in range(6, 10):
+                pixels[(x, y)] = ARCANUM_DARK
+    return pixels
+
+
+def armor_layer_pixels():
+    """An armor layer (64x32): purple cloth everywhere the model reads, with darker seams."""
+    pixels = {}
+    for y in range(32):
+        for x in range(64):
+            pixels[(x, y)] = ARCANUM_DARK if x % 8 == 0 or y % 8 == 0 else ARCANUM
+    return pixels
+
+
+def construct_pixels():
+    """The zombie layout (64x64): dark rune stone with glowing seams and two violet eyes."""
+    pixels = {}
+    for y in range(64):
+        for x in range(64):
+            seam = (x + 2 * y) % 11 == 0
+            pixels[(x, y)] = ARCANUM_LIGHT if seam else (STONE_DARK if (x // 4 + y // 4) % 2 else STONE)
+    for x in (9, 10, 13, 14):
+        pixels[(x, 12)] = ARCANUM_LIGHT
+    return pixels
+
+
+def wisp_pixels():
+    """The ghast layout (64x32): a pale lavender spirit with a violet core."""
+    pixels = {}
+    for y in range(32):
+        for x in range(64):
+            pixels[(x, y)] = PALE if (x + y) % 6 else ARCANUM_LIGHT
+    for x in range(20, 28):
+        for y in range(20, 26):
+            pixels[(x, y)] = ARCANUM
+    return pixels
+
+
+def quest_board_pixels(side):
+    """A dark oak board with pinned purple notes (16x16)."""
+    pixels = {}
+    wood = (0x4B, 0x33, 0x1F, 255)
+    wood_dark = (0x33, 0x22, 0x14, 255)
+    for y in range(16):
+        for x in range(16):
+            pixels[(x, y)] = wood_dark if x in (0, 15) or y in (0, 15) or y % 5 == 0 else wood
+    if side:
+        for x0, y0 in [(2, 2), (9, 3), (4, 9)]:
+            for y in range(y0, y0 + 5):
+                for x in range(x0, x0 + 5):
+                    pixels[(x, y)] = PALE
+            pixels[(x0 + 2, y0)] = ARCANUM
+    return pixels
+
+
+def item_model(name, parent='minecraft:item/generated'):
+    return {'parent': parent, 'textures': {'layer0': 'magicboom:item/' + name}}
+
+
+def uniform_recipe(piece, leather):
+    return {
+        'type': 'minecraft:crafting_shapeless',
+        'category': 'equipment',
+        'ingredients': [
+            {'item': 'minecraft:' + leather},
+            {'item': 'minecraft:purple_wool'},
+            {'item': 'minecraft:purple_wool'},
+            {'item': 'minecraft:amethyst_shard'},
+        ],
+        'result': {'id': 'magicboom:uniform_arcanum_' + piece, 'count': 1},
+    }
+
+
+def creature_loot(name):
+    """0-1 rune fragments, half the time (docs/world.md section 11, drops)."""
+    return {
+        'type': 'minecraft:entity',
+        'pools': [{
+            'rolls': 1,
+            'entries': [{'type': 'minecraft:item', 'name': 'magicboom:rune_fragment'}],
+            'conditions': [{'condition': 'minecraft:random_chance', 'chance': 0.5}],
+        }],
+        'random_sequence': 'magicboom:entities/' + name,
+    }
+
+
 def files():
     """Every file this script writes, as (path, writer)."""
     icon = lambda name: os.path.join(ROOT, 'textures', 'mob_effect', name + '.png')
-    return [
+    item_texture = lambda name: os.path.join(ROOT, 'textures', 'item', name + '.png')
+    model = lambda name: os.path.join(ROOT, 'models', 'item', name + '.json')
+    out = [
         (icon('marked'), lambda path: png(path, (18, 18), marked_pixels())),
         (icon('confused'), lambda path: png(path, (18, 18), confused_pixels())),
         (icon('mirror_ward'), lambda path: png(path, (18, 18), mirror_ward_pixels())),
+        (item_texture('rune_fragment'), lambda path: png(path, (16, 16), rune_fragment_pixels())),
+        (model('rune_fragment'), lambda path: write_json(path, item_model('rune_fragment'))),
+        (os.path.join(ROOT, 'textures', 'models', 'armor', 'uniform_arcanum_layer_1.png'),
+         lambda path: png(path, (64, 32), armor_layer_pixels())),
+        (os.path.join(ROOT, 'textures', 'models', 'armor', 'uniform_arcanum_layer_2.png'),
+         lambda path: png(path, (64, 32), armor_layer_pixels())),
+        (os.path.join(ROOT, 'textures', 'entity', 'rune_construct.png'), lambda path: png(path, (64, 64), construct_pixels())),
+        (os.path.join(ROOT, 'textures', 'entity', 'mirror_wisp.png'), lambda path: png(path, (64, 32), wisp_pixels())),
+        (os.path.join(ROOT, 'textures', 'entity', 'master_arcanum.png'),
+         lambda path: png(path, (64, 64), keeper_pixels(ARCANUM, GOLD))),
+        (os.path.join(ROOT, 'textures', 'block', 'quest_board_front.png'), lambda path: png(path, (16, 16), quest_board_pixels(True))),
+        (os.path.join(ROOT, 'textures', 'block', 'quest_board_side.png'), lambda path: png(path, (16, 16), quest_board_pixels(False))),
+        (os.path.join(ROOT, 'models', 'block', 'quest_board.json'),
+         lambda path: write_json(path, {'parent': 'minecraft:block/orientable', 'textures': {
+             'front': 'magicboom:block/quest_board_front', 'side': 'magicboom:block/quest_board_side',
+             'top': 'magicboom:block/quest_board_side'}})),
+        (os.path.join(ROOT, 'blockstates', 'quest_board.json'),
+         lambda path: write_json(path, {'variants': {
+             'facing=north': {'model': 'magicboom:block/quest_board'},
+             'facing=east': {'model': 'magicboom:block/quest_board', 'y': 90},
+             'facing=south': {'model': 'magicboom:block/quest_board', 'y': 180},
+             'facing=west': {'model': 'magicboom:block/quest_board', 'y': 270},
+         }})),
+        (model('quest_board'), lambda path: write_json(path, {'parent': 'magicboom:block/quest_board'})),
+        (os.path.join(DATA, 'loot_table', 'blocks', 'quest_board.json'),
+         lambda path: write_json(path, {'type': 'minecraft:block', 'pools': [{
+             'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'magicboom:quest_board'}],
+             'conditions': [{'condition': 'minecraft:survives_explosion'}]}],
+             'random_sequence': 'magicboom:blocks/quest_board'})),
     ]
+    for creature in ('rune_construct', 'mirror_wisp'):
+        out.append((os.path.join(DATA, 'loot_table', 'entities', creature + '.json'),
+                    lambda path, c=creature: write_json(path, creature_loot(c))))
+    for piece, leather in UNIFORM_PIECES:
+        name = 'uniform_arcanum_' + piece
+        out.append((item_texture(name), lambda path, p=piece: png(path, (16, 16), uniform_pixels(p))))
+        out.append((model(name), lambda path, n=name: write_json(path, item_model(n))))
+        out.append((os.path.join(DATA, 'recipe', name + '.json'),
+                    lambda path, p=piece, l=leather: write_json(path, uniform_recipe(p, l))))
+    return out
 
 
 def main():

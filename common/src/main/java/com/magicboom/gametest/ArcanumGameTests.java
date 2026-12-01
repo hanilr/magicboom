@@ -182,11 +182,10 @@ public final class ArcanumGameTests {
         CastResult result = SpellCaster.castVerbal(player, "Perturbo");
 
         expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
-        helper.runAfterDelay(2, () -> {
+        helper.succeedWhen(() -> {
             expect(helper, husk.hasEffect(ArcaneEffects.confused()), "the husk should be confused");
             expect(helper, husk.getTarget() == null, "a confused mob forgets its target, target " + husk.getTarget());
             leave(player);
-            helper.succeed();
         });
     }
 

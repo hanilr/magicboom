@@ -256,11 +256,15 @@ public class SpellProjectile extends Projectile {
     /**
      * A player may only be hurt when the caster may harm them. Without a known caster (it logged
      * out, or the projectile was loaded from a saved chunk) the server's PvP setting decides, so a
-     * logout never turns a bolt into a PvP bypass.
+     * logout never turns a bolt into a PvP bypass. A creature's bolt always may.
      */
     private boolean mayHarm(Entity owner, Player target) {
         if (owner instanceof ServerPlayer caster) {
             return caster.canHarmPlayer(target);
+        }
+        // A creature's bolt (a Mirror Wisp's): PvP rules are about players, so it always may.
+        if (owner instanceof LivingEntity) {
+            return true;
         }
         return target.getServer() != null && target.getServer().isPvpAllowed();
     }

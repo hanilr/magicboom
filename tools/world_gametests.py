@@ -1,6 +1,6 @@
-"""Regenerates the loader classes that declare the WorldGameTests and the ArcanumGameTests, from
-their public static methods. A test that needs more annotation arguments gets a comment in its
-class:
+"""Regenerates the loader classes that declare the WorldGameTests, ArcanumGameTests, and
+SchoolGameTests, from their public static methods. A test that needs more annotation arguments gets
+a comment in its class:
 
     // gametest: <name> timeoutTicks = 200, batch = "x"
 
@@ -15,6 +15,7 @@ root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SUITES = [
     ('World', "the world milestone's", 'magicboom:world_test', 'world_test', '{@code magicboom:world_test}'),
     ('Arcanum', "the Arcanum spells'", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
+    ('School', "the Arcanum school's", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
 ]
 
 

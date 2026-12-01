@@ -1,0 +1,89 @@
+package com.magicboom.item;
+
+import com.magicboom.MagicBoom;
+import dev.architectury.registry.CreativeTabRegistry;
+import dev.architectury.registry.registries.DeferredRegister;
+import dev.architectury.registry.registries.RegistrySupplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The items of the schools of magic ({@code docs/registry.md} section 1): school materials and
+ * uniforms. Only the Arcanum ones exist so far (M7b).
+ *
+ * <p>A uniform piece has the armor points and durability of the matching leather piece
+ * ({@code docs/world.md} section 5.2); its bonuses are in {@link SchoolUniform}.
+ */
+public final class SchoolItems {
+    private static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(MagicBoom.MOD_ID, Registries.ARMOR_MATERIAL);
+    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(MagicBoom.MOD_ID, Registries.ITEM);
+
+    // Leather's numbers: defense per piece, enchantability, and durability multiplier.
+    private static final Map<ArmorItem.Type, Integer> LEATHER_DEFENSE = leatherDefense();
+    private static final int LEATHER_ENCHANTABILITY = 15;
+    private static final int LEATHER_DURABILITY = 5;
+
+    public static final RegistrySupplier<ArmorMaterial> ARCANUM_UNIFORM = MATERIALS.register("uniform_arcanum",
+            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_arcanum"))),
+                    0.0F, 0.0F));
+
+    /** The Arcanum school material, dropped by its creatures. */
+    public static final RegistrySupplier<Item> RUNE_FRAGMENT = ITEMS.register("rune_fragment", () -> new Item(new Item.Properties()));
+
+    public static final RegistrySupplier<Item> ARCANUM_HOOD = uniform("uniform_arcanum_hood", ArmorItem.Type.HELMET);
+    public static final RegistrySupplier<Item> ARCANUM_ROBE = uniform("uniform_arcanum_robe", ArmorItem.Type.CHESTPLATE);
+    public static final RegistrySupplier<Item> ARCANUM_LEGGINGS = uniform("uniform_arcanum_leggings", ArmorItem.Type.LEGGINGS);
+    public static final RegistrySupplier<Item> ARCANUM_BOOTS = uniform("uniform_arcanum_boots", ArmorItem.Type.BOOTS);
+
+    public static final RegistrySupplier<Item> QUEST_BOARD = ITEMS.register("quest_board",
+            () -> new net.minecraft.world.item.BlockItem(com.magicboom.block.ModBlocks.QUEST_BOARD.get(), new Item.Properties()));
+
+    public static final RegistrySupplier<Item> RUNE_CONSTRUCT_SPAWN_EGG = ITEMS.register("rune_construct_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.RUNE_CONSTRUCT,
+                    0x3A3048, 0xC99CE8, new Item.Properties()));
+    public static final RegistrySupplier<Item> MIRROR_WISP_SPAWN_EGG = ITEMS.register("mirror_wisp_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.MIRROR_WISP,
+                    0xE8E0F4, 0x7B3FA0, new Item.Properties()));
+
+    /** The four Arcanum uniform pieces, hood to boots. */
+    public static final List<RegistrySupplier<Item>> ARCANUM_UNIFORM_PIECES = List.of(ARCANUM_HOOD, ARCANUM_ROBE, ARCANUM_LEGGINGS, ARCANUM_BOOTS);
+
+    private SchoolItems() {
+    }
+
+    private static Map<ArmorItem.Type, Integer> leatherDefense() {
+        Map<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+        defense.put(ArmorItem.Type.HELMET, 1);
+        defense.put(ArmorItem.Type.CHESTPLATE, 3);
+        defense.put(ArmorItem.Type.LEGGINGS, 2);
+        defense.put(ArmorItem.Type.BOOTS, 1);
+        defense.put(ArmorItem.Type.BODY, 3);
+        return defense;
+    }
+
+    private static RegistrySupplier<Item> uniform(String name, ArmorItem.Type type) {
+        return ITEMS.register(name, () -> new ArmorItem(ARCANUM_UNIFORM, type,
+                new Item.Properties().durability(type.getDurability(LEATHER_DURABILITY))));
+    }
+
+    public static void init() {
+        MATERIALS.register();
+        ITEMS.register();
+        CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, RUNE_FRAGMENT);
+        ARCANUM_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
+        CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, QUEST_BOARD);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, RUNE_CONSTRUCT_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, MIRROR_WISP_SPAWN_EGG);
+    }
+}

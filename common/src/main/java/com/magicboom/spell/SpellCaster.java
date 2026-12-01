@@ -8,6 +8,7 @@ import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataStore;
 import com.magicboom.item.ModDataComponents;
+import com.magicboom.item.SchoolUniform;
 import com.magicboom.item.SpellBookItem;
 import com.magicboom.wand.WandDurability;
 import com.magicboom.wand.WandItem;
@@ -80,7 +81,7 @@ public final class SpellCaster {
         PlayerData data = PlayerDataStore.get(level, player.getUUID());
 
         CastCheck.Outcome outcome = CastCheck.verbal(typed, SpellRegistry.INSTANCE, data, ManaService.get(player),
-                config, now);
+                config, now, spell -> SchoolUniform.manaCost(player, spell));
         CastResult result = outcome.result();
 
         if (result == CastResult.MISTYPE) {
@@ -117,7 +118,8 @@ public final class SpellCaster {
         Optional<SpellBook> book = item.book();
         Optional<BookEntry> entry = book.flatMap(found -> SpellBookItem.selectedEntry(stack, found, SpellRegistry.INSTANCE));
         Optional<Spell> spell = entry.flatMap(found -> SpellRegistry.INSTANCE.get(found.spell()));
-        CastCheck.Outcome outcome = CastCheck.book(spell, data, ManaService.get(player), ServerConfigLoader.get(), now);
+        CastCheck.Outcome outcome = CastCheck.book(spell, data, ManaService.get(player), ServerConfigLoader.get(), now,
+                found -> SchoolUniform.manaCost(player, found));
         CastResult result = outcome.result();
 
         if (result == CastResult.SUCCESS) {
@@ -169,7 +171,8 @@ public final class SpellCaster {
         }
 
         PlayerData data = PlayerDataStore.get(level, player.getUUID());
-        CastCheck.Outcome outcome = CastCheck.wand(spell, data, ManaService.get(player), config, now);
+        CastCheck.Outcome outcome = CastCheck.wand(spell, data, ManaService.get(player), config, now,
+                found -> SchoolUniform.manaCost(player, found));
         CastResult result = outcome.result();
         if (result == CastResult.SUCCESS) {
             Optional<WandPart> size = parts.get(0);
@@ -221,13 +224,16 @@ public final class SpellCaster {
             return CastResult.NO_TARGET;
         }
 
-        ManaService.spend(player, spell.manaCost());
+        // A worn Arcanum uniform takes part of an Arcanum spell's cost off.
+        ManaService.spend(player, SchoolUniform.manaCost(player, spell));
         long cooldown = Math.round(spell.cooldownTicks() * cooldownMultiplier);
         if (cooldown > 0) {
             PlayerDataStore.setCooldownEnd(player.serverLevel(), player.getUUID(), spell.baseId(), now + cooldown);
         }
         playCastEffects(player, spell);
         WizardXp.castSucceeded(player);
+        // The school's basic spell counts for its Trial of Knowledge, from any casting path.
+        com.magicboom.quest.MasterService.spellCast(player, spell);
         // Forbidden magic always leaves its mark (docs/design.md section 8).
         if (spell.forbidden()) {
             ForbiddenPoints.add(player, spell.forbiddenPoints());

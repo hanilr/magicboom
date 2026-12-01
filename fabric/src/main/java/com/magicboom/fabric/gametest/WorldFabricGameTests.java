@@ -271,4 +271,14 @@ public final class WorldFabricGameTests {
     public void hubVersionMigratesFromM6a(GameTestHelper helper) {
         WorldGameTests.hubVersionMigratesFromM6a(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void masterIsPutInHisChamberOnce(GameTestHelper helper) {
+        WorldGameTests.masterIsPutInHisChamberOnce(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void schoolSpawnerKeepsItsCapOutsideTheTower(GameTestHelper helper) {
+        WorldGameTests.schoolSpawnerKeepsItsCapOutsideTheTower(helper);
+    }
 }

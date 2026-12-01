@@ -26,7 +26,7 @@ public final class PlantIslandStructure extends Structure {
         int z = context.chunkPos().getMiddleBlockZ();
         long seed = context.random().nextLong();
         PlantIslandPiece piece = new PlantIslandPiece(x, z, seed);
-        if (!PlantIslandLayout.clearOfHub(x, z, piece.layout().radius())) {
+        if (!PlantIslandLayout.clearOfHub(x, z, piece.layout().radius()) || !PlantIslandLayout.clearOfSchools(x, z, piece.layout().radius())) {
             return Optional.empty();
         }
         return Optional.of(new GenerationStub(new BlockPos(x, piece.layout().center().getY(), z), builder -> builder.addPiece(piece)));

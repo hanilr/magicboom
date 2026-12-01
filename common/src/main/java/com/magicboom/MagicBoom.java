@@ -8,6 +8,10 @@ import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.entity.ModEntities;
 import com.magicboom.item.ModDataComponents;
 import com.magicboom.item.ModItems;
+import com.magicboom.item.SchoolItems;
+import com.magicboom.item.SchoolUniform;
+import com.magicboom.quest.MasterService;
+import com.magicboom.world.SchoolSites;
 import com.magicboom.mana.ManaService;
 import com.magicboom.menu.ModMenus;
 import com.magicboom.network.MagicBoomNetwork;
@@ -62,6 +66,8 @@ public final class MagicBoom {
         // Spell books and the component that stores their selected spell.
         ModDataComponents.init();
         ModItems.init();
+        // School materials, uniforms, the quest board's item, and the school creatures' spawn eggs.
+        SchoolItems.init();
         // The wand tables' menus.
         ModMenus.init();
         // Spell data is reloaded from data/magicboom/spells/ on every datapack reload.
@@ -100,6 +106,10 @@ public final class MagicBoom {
         GuardianService.init();
         // The void below the Regnum's islands sends players home; older hubs get the new parts.
         RegnumTravel.init();
+        // The schools: their masters' quests, the uniform's bonuses, discovery, and creatures.
+        MasterService.init();
+        SchoolUniform.init();
+        SchoolSites.init();
         // Book contents, wand parts, and learned spells for the client's screens and tooltips.
         BookSync.init();
     }

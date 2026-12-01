@@ -172,6 +172,18 @@ public record ServerConfig(
         return progression.forbiddenFightTiers();
     }
 
+    public int schoolDiscoveryMaxMana() {
+        return progression.schoolDiscoveryMaxMana();
+    }
+
+    public double uniformPieceManaDiscount() {
+        return progression.uniformPieceManaDiscount();
+    }
+
+    public int uniformSetMaxMana() {
+        return progression.uniformSetMaxMana();
+    }
+
     /**
      * The extra power share the given book gives a wand cast from the offhand; 0 when unlisted.
      */

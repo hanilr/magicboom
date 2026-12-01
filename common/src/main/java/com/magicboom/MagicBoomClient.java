@@ -32,6 +32,7 @@ import dev.architectury.event.events.client.ClientPlayerEvent;
 import net.minecraft.client.Minecraft;
 import com.magicboom.client.ClientParticles;
 import com.magicboom.client.PolymorphChickenRenderer;
+import com.magicboom.client.SchoolRenderers;
 import com.magicboom.client.SentryRenderer;
 import com.magicboom.client.SpellProjectileRenderer;
 import com.magicboom.entity.ModEntities;
@@ -82,6 +83,10 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.POLYMORPH_CHICKEN, PolymorphChickenRenderer::new);
         EntityRendererRegistry.register(ModEntities.SPELL_PORTAL, net.minecraft.client.renderer.entity.NoopRenderer::new);
         EntityRendererRegistry.register(ModEntities.SENTRY, SentryRenderer::new);
+        // The Arcanum school: its two creatures and its master.
+        EntityRendererRegistry.register(ModEntities.RUNE_CONSTRUCT, SchoolRenderers.Construct::new);
+        EntityRendererRegistry.register(ModEntities.MIRROR_WISP, SchoolRenderers.Wisp::new);
+        EntityRendererRegistry.register(ModEntities.MASTER_ARCANUM, SchoolRenderers.Master::new);
         // The portal surface is see-through. NeoForge reads this from the block model's
         // render_type; Fabric needs it registered here.
         if (Platform.isFabric()) {
