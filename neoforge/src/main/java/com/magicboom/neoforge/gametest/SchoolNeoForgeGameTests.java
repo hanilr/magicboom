@@ -141,4 +141,29 @@ public final class SchoolNeoForgeGameTests {
     public static void islandSpawnerRarelyPicksAWeaver(GameTestHelper helper) {
         SchoolGameTests.islandSpawnerRarelyPicksAWeaver(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronHasBossStatsAndCannotBeMoved(GameTestHelper helper) {
+        SchoolGameTests.aetheronHasBossStatsAndCannotBeMoved(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronPhaseChangeIsInvulnerable(GameTestHelper helper) {
+        SchoolGameTests.aetheronPhaseChangeIsInvulnerable(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronMirrorReflectsSpellDamage(GameTestHelper helper) {
+        SchoolGameTests.aetheronMirrorReflectsSpellDamage(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronSwapTradesPlaces(GameTestHelper helper) {
+        SchoolGameTests.aetheronSwapTradesPlaces(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronBarrageFiresFive(GameTestHelper helper) {
+        SchoolGameTests.aetheronBarrageFiresFive(helper);
+    }
 }

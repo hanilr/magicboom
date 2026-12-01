@@ -41,6 +41,15 @@ public final class ArenaService {
     }
 
     /**
+     * Turns the arena's rift spots into rift pads, from the boss's second phase on.
+     */
+    public static void openRifts(ServerLevel level, ArenaSite site) {
+        for (BlockPos spot : site.riftSpots()) {
+            level.setBlock(spot, com.magicboom.block.ModBlocks.ARENA_RIFT.get().defaultBlockState(), Block.UPDATE_ALL);
+        }
+    }
+
+    /**
      * A rift pad throws the player to a random free spot on the arena floor, at most once every
      * {@link #RIFT_WAIT} ticks per player. Returns whether it moved them.
      */

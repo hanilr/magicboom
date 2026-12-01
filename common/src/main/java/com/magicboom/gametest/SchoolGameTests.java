@@ -470,4 +470,85 @@ public final class SchoolGameTests {
         expect(helper, SchoolSites.pick(0.80, false) == SchoolSites.Creature.WISP, "an 80% roll is a wisp");
         helper.succeed();
     }
+
+    // --- Aetheron (M7c) -----------------------------------------------------------------------
+
+    private static com.magicboom.entity.Aetheron aetheron(GameTestHelper helper, float x, float z) {
+        return helper.spawnWithNoFreeWill(ModEntities.AETHERON.get(), x, 2.0F, z);
+    }
+
+    public static void aetheronHasBossStatsAndCannotBeMoved(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 8.5F, 6.5F);
+        expect(helper, boss.getMaxHealth() == 300.0F, "Aetheron has 300 health");
+        expect(helper, boss.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 10.0, "and hits for 10");
+        expect(helper, com.magicboom.spell.effect.Targets.isBoss(boss), "he is a boss");
+        expect(helper, boss.phase() == 1, "he starts in phase 1");
+        helper.succeed();
+    }
+
+    public static void aetheronPhaseChangeIsInvulnerable(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 8.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+        boss.setHealth(190.0F);
+
+        boss.bossTick();
+
+        expect(helper, boss.phase() == 2, "below 66% he enters phase 2, is in " + boss.phase());
+        expect(helper, boss.changingPhase(), "the change takes a moment");
+        expect(helper, !boss.hurt(helper.getLevel().damageSources().playerAttack(player), 5.0F) && boss.getHealth() == 190.0F,
+                "he cannot be hurt while the phase changes");
+        for (int i = 0; i < com.magicboom.entity.BossPhases.PHASE_CHANGE_TICKS; i++) {
+            boss.bossTick();
+        }
+        expect(helper, !boss.changingPhase(), "after 2 s the change is over");
+        expect(helper, boss.hurt(helper.getLevel().damageSources().playerAttack(player), 5.0F), "then he can be hurt again");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void aetheronMirrorReflectsSpellDamage(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            boss.useAbility(com.magicboom.entity.BossPhases.Ability.MIRROR);
+            expect(helper, boss.mirroring(), "the mirror is up");
+            float bossBefore = boss.getHealth();
+            float playerBefore = player.getHealth();
+
+            boolean took = boss.hurt(com.magicboom.spell.effect.SpellDamage.spell(helper.getLevel(), player, player), 6.0F);
+
+            expect(helper, !took && boss.getHealth() == bossBefore, "the mirror turns spell damage away");
+            expect(helper, player.getHealth() < playerBefore, "and sends it back to the caster");
+            expect(helper, boss.hurt(helper.getLevel().damageSources().playerAttack(player), 3.0F), "melee still hurts him");
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void aetheronSwapTradesPlaces(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+        net.minecraft.world.phys.Vec3 bossBefore = boss.position();
+        net.minecraft.world.phys.Vec3 playerBefore = player.position();
+
+        boss.swapWith(player);
+
+        expect(helper, player.position().distanceTo(bossBefore) < 0.5, "the player stands where Aetheron stood");
+        expect(helper, boss.position().distanceTo(playerBefore) < 0.5, "Aetheron stands where the player stood");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void aetheronBarrageFiresFive(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+
+        boss.useAbility(com.magicboom.entity.BossPhases.Ability.BARRAGE);
+
+        long bolts = helper.getLevel().getEntitiesOfClass(com.magicboom.entity.SpellProjectile.class, boss.getBoundingBox().inflate(4.0),
+                bolt -> bolt.getOwner() == boss).size();
+        expect(helper, bolts == 5, "the barrage fires five bolts, fired " + bolts);
+        leave(player);
+        helper.succeed();
+    }
 }

@@ -136,4 +136,29 @@ public final class SchoolFabricGameTests {
     public void islandSpawnerRarelyPicksAWeaver(GameTestHelper helper) {
         SchoolGameTests.islandSpawnerRarelyPicksAWeaver(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronHasBossStatsAndCannotBeMoved(GameTestHelper helper) {
+        SchoolGameTests.aetheronHasBossStatsAndCannotBeMoved(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronPhaseChangeIsInvulnerable(GameTestHelper helper) {
+        SchoolGameTests.aetheronPhaseChangeIsInvulnerable(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronMirrorReflectsSpellDamage(GameTestHelper helper) {
+        SchoolGameTests.aetheronMirrorReflectsSpellDamage(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronSwapTradesPlaces(GameTestHelper helper) {
+        SchoolGameTests.aetheronSwapTradesPlaces(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronBarrageFiresFive(GameTestHelper helper) {
+        SchoolGameTests.aetheronBarrageFiresFive(helper);
+    }
 }

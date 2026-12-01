@@ -86,6 +86,7 @@ public final class MagicBoomClient {
         // The Arcanum school: its two creatures and its master.
         EntityRendererRegistry.register(ModEntities.RUNE_CONSTRUCT, SchoolRenderers.Construct::new);
         EntityRendererRegistry.register(ModEntities.THREAD_WEAVER, SchoolRenderers.Weaver::new);
+        EntityRendererRegistry.register(ModEntities.AETHERON, SchoolRenderers.AetheronRenderer::new);
         EntityRendererRegistry.register(ModEntities.MIRROR_WISP, SchoolRenderers.Wisp::new);
         EntityRendererRegistry.register(ModEntities.MASTER_ARCANUM, SchoolRenderers.Master::new);
         // The portal surface is see-through. NeoForge reads this from the block model's

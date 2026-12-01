@@ -67,6 +67,10 @@ public final class SchoolItems {
             () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.THREAD_WEAVER,
                     0x4A2263, 0xE8E0F4, new Item.Properties()));
 
+    public static final RegistrySupplier<Item> AETHERON_SPAWN_EGG = ITEMS.register("aetheron_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.AETHERON,
+                    0xE8E0F4, 0x7B3FA0, new Item.Properties()));
+
     /** The four Arcanum uniform pieces, hood to boots. */
     public static final List<RegistrySupplier<Item>> ARCANUM_UNIFORM_PIECES = List.of(ARCANUM_HOOD, ARCANUM_ROBE, ARCANUM_LEGGINGS, ARCANUM_BOOTS);
 
@@ -99,5 +103,6 @@ public final class SchoolItems {
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, RUNE_CONSTRUCT_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, MIRROR_WISP_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, THREAD_WEAVER_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, AETHERON_SPAWN_EGG);
     }
 }
