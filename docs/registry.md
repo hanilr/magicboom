@@ -203,6 +203,7 @@ The shrine, towers, and arenas are built from vanilla blocks.
 | `temporary_enchantment` | Item component | The enchantment `enchant` lent the item and when it ends |
 | `peaceful` | Entity type tag | Villager-type creatures; harming them costs forbidden points |
 | `bosses` | Entity type tag | Creatures spells cannot swap, polymorph, or confuse |
+| `school_mobs/arcanum` | Entity type tag | The Arcanum creatures, for the Trial of Entry and the spawner |
 | `wand_planks` | Item tag | Planks the wand repair table accepts |
 
 ## 4. Dimension

@@ -193,11 +193,12 @@ public final class MasterService {
     }
 
     /**
-     * A school creature killed by a player (directly, or by their spell, projectile, or turret)
-     * counts for that player's Trial of Entry of its school.
+     * A school creature killed by a player (directly, by their spell, projectile, or turret, or by a
+     * fall or the void after they hit it, the way vanilla credits kills) counts for that player's
+     * Trial of Entry of its school.
      */
     private static EventResult onDeath(LivingEntity entity, DamageSource source) {
-        if (entity.level().isClientSide() || !(source.getEntity() instanceof ServerPlayer killer)) {
+        if (entity.level().isClientSide() || !(entity.getKillCredit() instanceof ServerPlayer killer)) {
             return EventResult.pass();
         }
         for (SpellSchool school : SpellSchool.values()) {

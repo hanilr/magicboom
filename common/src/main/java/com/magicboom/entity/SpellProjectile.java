@@ -144,7 +144,9 @@ public class SpellProjectile extends Projectile {
     protected boolean canHitEntity(Entity target) {
         // A Vigil sentry fires from inside its own body, so spell projectiles pass through sentries.
         return super.canHitEntity(target) && target != getOwner() && !(target instanceof Sentry)
-                && !alreadyHit.contains(target.getUUID());
+                && !alreadyHit.contains(target.getUUID())
+                // A creature's bolt (a Mirror Wisp's) passes through other hostile creatures.
+                && !(getOwner() instanceof net.minecraft.world.entity.Mob && target instanceof net.minecraft.world.entity.monster.Enemy);
     }
 
     /**

@@ -104,6 +104,27 @@ public final class SchoolGameTests {
         helper.succeed();
     }
 
+    public static void aCreatureKnockedIntoTheVoidCounts(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.ARCANUM, new QuestProgress(QuestStage.ENTRY, 0, 0));
+        RuneConstruct construct = helper.spawnWithNoFreeWill(ModEntities.RUNE_CONSTRUCT.get(), 8.5F, 2.0F, 8.5F);
+
+        construct.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
+        construct.hurt(helper.getLevel().damageSources().fellOutOfWorld(), 1000.0F);
+
+        expect(helper, arcanum(player).kills() == 1, "a creature the player hit counts when the void finishes it");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void schoolBlocksAreOnlyProtectedInTheRegnum(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        expect(helper, !SchoolSites.isProtected(helper.getLevel(), SchoolSite.ARCANUM.center(), player),
+                "the same coordinates in another dimension are not the school");
+        leave(player);
+        helper.succeed();
+    }
+
     public static void killsBeforeTheTrialDoNotCount(GameTestHelper helper) {
         ServerPlayer player = caster(helper);
         RuneConstruct construct = helper.spawnWithNoFreeWill(ModEntities.RUNE_CONSTRUCT.get(), 8.5F, 2.0F, 8.5F);
@@ -266,8 +287,8 @@ public final class SchoolGameTests {
         expect(helper, level.getBlockState(site.masterSpot().below()).isSolid(), "the chamber has a floor");
         BlockPos deck = site.bridgeOrigin().offset(site.bridgeLength() / 2, 0, 2);
         expect(helper, level.getBlockState(deck).is(Blocks.PURPLE_CONCRETE), "the bridge's purple middle is at " + deck);
-        expect(helper, level.getBlockState(new BlockPos(site.center().getX() + SchoolSite.TOWER_HALF, site.floorY() + 1, site.center().getZ())).isAir(),
-                "the tower door faces the bridge");
+        expect(helper, level.getBlockState(new BlockPos(site.center().getX() + SchoolSite.TOWER_HALF, site.floorY() + 1, site.center().getZ()))
+                .is(Blocks.DARK_OAK_DOOR), "the tower door faces the bridge");
         helper.succeed();
     }
 }

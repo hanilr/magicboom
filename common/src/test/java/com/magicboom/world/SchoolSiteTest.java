@@ -45,6 +45,17 @@ class SchoolSiteTest {
     }
 
     @Test
+    void protectsTheIslandTowerAndBridgeOnly() {
+        assertTrue(ARCANUM.protects(new net.minecraft.core.BlockPos(-110, 100, 0)), "the island top");
+        assertTrue(ARCANUM.protects(new net.minecraft.core.BlockPos(-110, 121, 0)), "the roof's beacon");
+        assertTrue(ARCANUM.protects(new net.minecraft.core.BlockPos(-110, 93, 0)), "the cone");
+        assertTrue(ARCANUM.protects(new net.minecraft.core.BlockPos(-50, 100, 2)), "the bridge wall");
+        assertFalse(ARCANUM.protects(new net.minecraft.core.BlockPos(-50, 104, 0)), "high above the bridge");
+        assertFalse(ARCANUM.protects(new net.minecraft.core.BlockPos(-10, 100, 0)), "the hub");
+        assertFalse(ARCANUM.protects(new net.minecraft.core.BlockPos(-110, 100, 20)), "beside the island");
+    }
+
+    @Test
     void templateOriginPutsTheCenterInPlace() {
         assertEquals(ARCANUM.center(), ARCANUM.origin().offset(ARCANUM.templateCenter()));
     }

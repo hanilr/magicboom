@@ -23,6 +23,16 @@ public final class SchoolNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void aCreatureKnockedIntoTheVoidCounts(GameTestHelper helper) {
+        SchoolGameTests.aCreatureKnockedIntoTheVoidCounts(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void schoolBlocksAreOnlyProtectedInTheRegnum(GameTestHelper helper) {
+        SchoolGameTests.schoolBlocksAreOnlyProtectedInTheRegnum(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void killsBeforeTheTrialDoNotCount(GameTestHelper helper) {
         SchoolGameTests.killsBeforeTheTrialDoNotCount(helper);
     }

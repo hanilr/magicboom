@@ -155,6 +155,11 @@ shared line below.
 - Trial of Knowledge: "Cast `Pessulus` twenty-five times. Speak clearly."
 - Trial of Mastery: "Aetheron wrote himself. Erase him."
 - Mastered: "The threads answer to you."
+- Turned in (draft, M7b): "Good. The threads hold. Take what you have earned."
+
+In game (M7b) the greeting is shown once, on the first meeting, with the player's name ("Every
+spell is a sentence, %1$s."); then the current trial's line, with "Turn in" once it is ready, and
+the turned-in line after each turn-in. The Trial of Knowledge line ends with the shared line.
 
 ### `master_umbra`
 

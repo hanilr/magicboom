@@ -18,6 +18,16 @@ public final class SchoolFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void aCreatureKnockedIntoTheVoidCounts(GameTestHelper helper) {
+        SchoolGameTests.aCreatureKnockedIntoTheVoidCounts(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void schoolBlocksAreOnlyProtectedInTheRegnum(GameTestHelper helper) {
+        SchoolGameTests.schoolBlocksAreOnlyProtectedInTheRegnum(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void killsBeforeTheTrialDoNotCount(GameTestHelper helper) {
         SchoolGameTests.killsBeforeTheTrialDoNotCount(helper);
     }

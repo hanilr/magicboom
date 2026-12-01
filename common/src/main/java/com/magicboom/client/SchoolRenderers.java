@@ -45,7 +45,8 @@ public final class SchoolRenderers {
     /** The Mirror Wisp: a small, pale ghast. */
     public static final class Wisp extends MobRenderer<MirrorWisp, GhastModel<MirrorWisp>> {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/mirror_wisp.png");
-        private static final float SCALE = 0.45F;
+        // The ghast model fills its hitbox at 4.5 for 4 blocks; this fits the wisp's 0.8.
+        private static final float SCALE = 0.9F;
 
         public Wisp(EntityRendererProvider.Context context) {
             super(context, new GhastModel<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);

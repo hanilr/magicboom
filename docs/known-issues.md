@@ -19,6 +19,34 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
   before publishing.
 
+## Arcanum school (M7b)
+
+- The Trial of Mastery can be given but not finished until Aetheron and his arena exist (M7c); the
+  school key, vault, `training_dummy`, and `banner_arcanum` block come later too (the tower uses
+  vanilla purple banners).
+- The Master of Threads' "turned in" line is a draft (`docs/dialogue.md` §2) for the owner to
+  approve.
+- Survival players cannot break blocks on the school's site (the island up to the roof, and the
+  bridge), which also means blocks they place there themselves cannot be broken again outside
+  creative. Explosions and pistons are not stopped. Worlds that generated floating islands where the
+  school now stands get the school's blocks placed over them (trees cut through, half islands left
+  beside it).
+- Nothing spawns on the 16 bridge blocks next to the hub, but a creature chasing a player can still
+  follow them onto the plaza. The tower's wooden door keeps creatures out unless a player leaves it
+  open.
+- The hub's purple launch pad sits in the middle of the path to the bridge: a player who knows
+  Pervenire and walks straight over it is thrown into a glide. Walking past it on either side of the
+  3-wide path avoids it.
+- The master is put back whenever a player is near the tower and none stands in it, so killing him
+  with `/kill` brings a new one; there is never more than one in the tower.
+- The spawner's numbers (cap 6, radius 32, distance 16–28, every 5s, 60/40 split), the creatures'
+  stats, and the quest numbers (10 kills, 4 and 8 fragments, 25 casts) are Java constants, not
+  config or data.
+- The quest board lists only the school whose tower it stands in (Arcanum anywhere else).
+- Uniform armor layers are flat purple placeholders; the uniform cannot be dyed.
+- The Mirror Wisp's bolt is a spell projectile named `bolt`; it does not count for anyone's Trial of
+  Knowledge (only player casts do) and Reddo does not copy it (only player spells).
+
 ## Arcanum spells (M7a)
 
 - The new spells are verbal only: no book or wand lists them. Until the M7b quests teach them, they

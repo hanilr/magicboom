@@ -162,7 +162,15 @@ decorated in the school's color and theme.
 | Roof | Ritual circle | School-colored beacon beam, observation deck |
 
 - Towers are 11×11 blocks with a spiral staircase along the walls.
-- Each tower sits on its own floating island, connected to the hub by a bridge.
+- Each tower sits on its own floating island, connected to the hub by a bridge (owner decision,
+  2026-12-01: the hub's launch pads stay as well).
+- **So far (M7b):** the Arcanum island is centered on (−110, 100, 0), radius 14, with its tower in
+  the middle; a 3-wide bridge with low walls and soul lanterns runs from the end of the hub's purple
+  (west) path at x −17 to the island's rim at x −95, and a purple path leads on to the tower door
+  (east side). The stairs spiral up the walls, one run per level, from the basement to the roof. The
+  basement holds no vault yet, and the training room has target blocks but no `training_dummy`
+  (both later). Plant islands keep 24 blocks clear of the island and the bridge. A Regnum whose hub
+  is older gets the school when the server next starts.
 
 ### 5.2 School Uniforms
 
@@ -197,6 +205,12 @@ Each school has three quests, given by its master.
 - The basic spell is the one named in the master's dialogue (`docs/dialogue.md`). Casts from any
   source count.
 - Completing all three quests marks the school as mastered.
+- Progress counts only during its own trial: kills of the school's creatures (by any means, the
+  player's spells, projectiles, and turrets included) during the Trial of Entry, and casts of the
+  basic spell (wand variants included) during the Trial of Knowledge. Materials are taken from the
+  inventory when the trial is turned in; rewards that do not fit drop at the player's feet. Spells
+  already known are skipped.
+- The quest board in the master's chamber shows the player's progress.
 - Each quest also grants +50 wizard XP.
 
 ### School materials
@@ -356,7 +370,12 @@ The Rogue Mage lives only in the Regnum (section 7).
 ### Spawning
 
 - Normal mobs spawn on their school's island and the paths leading to it, at any light level
-  (the Regnum has no day cycle).
+  (the Regnum has no day cycle). So far (M7b) a spawner keeps up to 6 of them within 32 blocks of
+  each player on the Arcanum island or bridge, placing each 16–28 blocks away (60% Rune Constructs,
+  40% Mirror Wisps), never in the tower and never in peaceful.
+- The Rune Construct is a slow, heavy melee golem; the Mirror Wisp a small flying spirit that
+  shoots 4-damage arcane bolts from up to 16 blocks, which hurt players whatever the PvP setting
+  (owner decision, 2026-12-01).
 - Elites appear in arenas and, rarely (5% of spawns), on school islands.
 - Bosses appear only in arenas.
 - Rogue mages spawn anywhere in the Regnum outside towers and the hub.

@@ -255,15 +255,15 @@ TOWER_FLOOR = 'polished_blackstone_bricks'
 
 
 def _stair_run(level):
-    """The five blocks of the staircase that climbs from this level to the next, as (dx, dz, facing).
-    Each level's run follows the next wall, so the stairs spiral up the tower. Level -1 is the
-    basement's run up to the ground floor."""
+    """The five steps of the staircase that climbs from this level to the next, as (dx, dz, facing).
+    Each level's run follows the next wall, starting one block from the corner (the landing), so the
+    stairs spiral up the tower. Level -1 is the basement's run up to the ground floor."""
     runs = {
-        -1: [(-4, 4 - i, 'north') for i in range(5)],
-        0: [(-4 + i, -4, 'east') for i in range(5)],
-        1: [(4, -4 + i, 'south') for i in range(5)],
-        2: [(4 - i, 4, 'west') for i in range(5)],
-        3: [(-4, 4 - i, 'north') for i in range(5)],
+        -1: [(-4, 3 - i, 'north') for i in range(5)],
+        0: [(-3 + i, -4, 'east') for i in range(5)],
+        1: [(4, -3 + i, 'south') for i in range(5)],
+        2: [(3 - i, 4, 'west') for i in range(5)],
+        3: [(-4, 3 - i, 'north') for i in range(5)],
     }
     return runs[level]
 
@@ -320,18 +320,21 @@ def school_arcanum():
         y = fy + LEVEL_HEIGHT * level
         for dx, dz in [(-2, 2), (2, -2), (2, 2)]:
             t.set((cx + dx, y, cz + dz), 'pearlescent_froglight', {'axis': 'y'})
-    # The spiral staircase: each run climbs one level along the next wall, with the floor above
-    # opened over its first four steps.
+    # The spiral staircase: each run climbs one level along the next wall, one block per step, so
+    # it is walked without jumping. Its fifth step takes the place of a floor block above, and the
+    # floor above is opened over the first four.
     for level in range(-1, LEVELS):
         base = fy + LEVEL_HEIGHT * level
         for step, (dx, dz, facing) in enumerate(_stair_run(level)):
+            t.set((cx + dx, base + 1 + step, cz + dz), 'deepslate_brick_stairs',
+                  {'facing': facing, 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
             if step < 4:
-                t.set((cx + dx, base + 1 + step, cz + dz), 'deepslate_brick_stairs',
-                      {'facing': facing, 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
                 t.set((cx + dx, base + LEVEL_HEIGHT, cz + dz), 'air')
-    # The door: a two-high opening in the east wall, toward the bridge.
-    for y in (fy + 1, fy + 2):
-        t.set((cx + TOWER_HALF, y, cz), 'air')
+    # The door in the east wall, toward the bridge. A wooden door: players open it, the school's
+    # creatures cannot.
+    for y, half in ((fy + 1, 'lower'), (fy + 2, 'upper')):
+        t.set((cx + TOWER_HALF, y, cz), 'dark_oak_door',
+              {'facing': 'west', 'half': half, 'hinge': 'left', 'open': 'false', 'powered': 'false'})
     # Basement: the vault room (the vault itself comes with the school key, M7c).
     t.set((cx, fy - LEVEL_HEIGHT + 1, cz), 'amethyst_block')
     # Ground floor: the entrance hall, with two braziers and the school's banners.

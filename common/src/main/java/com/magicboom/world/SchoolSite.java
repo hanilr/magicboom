@@ -101,6 +101,24 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
     }
 
     /**
+     * Whether the block belongs to the school: the island (top and cone) and everything above it up
+     * to the tower's roof, or the bridge with its walls and lanterns.
+     */
+    public boolean protects(BlockPos pos) {
+        double x = pos.getX() + 0.5;
+        double z = pos.getZ() + 0.5;
+        int y = pos.getY();
+        int islandBottom = floorY() - templateCenter.getY();
+        int top = floorY() + LEVEL_HEIGHT * (LEVELS + 1) + 3;
+        if (onIsland(x, z) && y >= islandBottom && y <= top) {
+            return true;
+        }
+        int west = bridgeOrigin.getX();
+        return x >= west && x < west + bridgeLength && z >= bridgeOrigin.getZ() && z < bridgeOrigin.getZ() + 2 * BRIDGE_HALF + 3
+                && y >= bridgeOrigin.getY() && y <= bridgeOrigin.getY() + 2;
+    }
+
+    /**
      * Whether something centered at x, z with the given radius keeps clear of the island (by the
      * given margin) and of the bridge (by the same margin on either side).
      */

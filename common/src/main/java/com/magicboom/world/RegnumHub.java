@@ -24,9 +24,10 @@ import net.minecraft.world.level.saveddata.SavedData;
  * The Regnum Arcanum's hub island ({@code docs/world.md} section 4): a plaza at fixed coordinates
  * with the arrival point, the return gate, the launch pads, and the Island Guardian. It is placed
  * from the {@code magicboom:regnum_hub} template the first time anyone travels to the Regnum, and
- * remembered in the Regnum's own saved data with a version, so it is placed once and a hub from an
- * older version is placed again over itself (adding what is new) when the server starts. The
- * schools' islands, towers, and bridges ({@link SchoolSites}) are placed with it, from version 3.
+ * remembered in the Regnum's own saved data with a version, so it is placed once and what is new
+ * since an older hub's version is added when the server starts: a hub older than version 2 is
+ * placed again over itself, and the schools' islands, towers, and bridges ({@link SchoolSites}) come
+ * with version 3.
  *
  * <p>The template positions match {@code tools/structures.py}; a GameTest checks them.
  */

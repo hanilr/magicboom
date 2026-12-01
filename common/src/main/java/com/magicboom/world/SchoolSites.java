@@ -11,6 +11,8 @@ import com.magicboom.npc.SchoolMasterEntity;
 import com.magicboom.progression.WizardXp;
 import com.magicboom.quest.SchoolQuest;
 import com.magicboom.spell.SpellSchool;
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.BlockEvent;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -66,6 +68,8 @@ public final class SchoolSites {
     private static final double CONSTRUCT_SHARE = 0.6;
     // A player this close to a tower (squared) has its master put back when he is missing.
     private static final double MASTER_WATCH_DISTANCE_SQR = 64.0 * 64.0;
+    // Nothing spawns on this many blocks of the bridge next to the hub.
+    private static final int HUB_GAP = 16;
     // A Mirror Wisp appears this far above the ground.
     private static final int WISP_HEIGHT = 2;
 
@@ -76,6 +80,26 @@ public final class SchoolSites {
 
     public static void init() {
         TickEvent.SERVER_POST.register(SchoolSites::tick);
+        BlockEvent.BREAK.register((level, pos, state, player, xp) ->
+                isProtected(level, pos, player) ? EventResult.interruptFalse() : EventResult.pass());
+    }
+
+    /**
+     * Whether the player may not break this block: anything on a school's site (island, tower, or
+     * bridge) in the Regnum, for anyone but a creative player. The towers hold blocks that must not
+     * be taken (the roof's beacon, the quest board) and the bridges are the way there.
+     */
+    public static boolean isProtected(net.minecraft.world.level.Level level, BlockPos pos, ServerPlayer player) {
+        if (player.isCreative() || !level.dimension().equals(RegnumHub.REGNUM)) {
+            return false;
+        }
+        for (SpellSchool school : SpellSchool.values()) {
+            Optional<SchoolSite> site = SchoolSite.of(school);
+            if (site.isPresent() && site.get().protects(pos)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -204,7 +228,8 @@ public final class SchoolSites {
             double distance = MIN_SPAWN_DISTANCE + random.nextDouble() * (MAX_SPAWN_DISTANCE - MIN_SPAWN_DISTANCE);
             int x = (int) Math.floor(player.getX() + Math.cos(angle) * distance);
             int z = (int) Math.floor(player.getZ() + Math.sin(angle) * distance);
-            if (!onSite(site, x + 0.5, z + 0.5) || site.inTower(x + 0.5, site.floorY() + 1.0, z + 0.5)) {
+            if (!onSite(site, x + 0.5, z + 0.5) || site.inTower(x + 0.5, site.floorY() + 1.0, z + 0.5)
+                    || nearHub(site, x + 0.5)) {
                 continue;
             }
             BlockPos ground = new BlockPos(x, site.floorY(), z);
@@ -227,6 +252,15 @@ public final class SchoolSites {
             spawned++;
         }
         return spawned;
+    }
+
+    /**
+     * Whether a spot on the bridge is within {@link #HUB_GAP} blocks of its hub end, where nothing
+     * spawns, so creatures do not appear at the edge of the hub.
+     */
+    private static boolean nearHub(SchoolSite site, double x) {
+        double hubEnd = site.bridgeOrigin().getX() + site.bridgeLength();
+        return Math.abs(hubEnd - x) < HUB_GAP;
     }
 
     private static boolean onSite(SchoolSite site, double x, double z) {
