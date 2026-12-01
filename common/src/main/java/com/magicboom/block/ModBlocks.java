@@ -53,6 +53,27 @@ public final class ModBlocks {
     public static final RegistrySupplier<Block> QUEST_BOARD = BLOCKS.register("quest_board",
             () -> new QuestBoardBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS)));
 
+    // The arena's altar, which starts a fight: unbreakable, no item drop, like the hub's machinery.
+    public static final RegistrySupplier<Block> ARENA_ALTAR = BLOCKS.register("arena_altar",
+            () -> new ArenaAltarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRYING_OBSIDIAN)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .lightLevel(state -> 10)));
+
+    // A rift pad in the arena floor from Aetheron's second phase: steps throw players elsewhere.
+    public static final RegistrySupplier<Block> ARENA_RIFT = BLOCKS.register("arena_rift",
+            () -> new ArenaRiftBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.PURPUR_BLOCK)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .lightLevel(state -> 12)));
+
+    // The school vault in a tower's basement, opened with the school key: unbreakable.
+    public static final RegistrySupplier<Block> SCHOOL_VAULT = BLOCKS.register("school_vault",
+            () -> new SchoolVaultBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.REINFORCED_DEEPSLATE)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .lightLevel(state -> 5)));
+
     private ModBlocks() {
     }
 

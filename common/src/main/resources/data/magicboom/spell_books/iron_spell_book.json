@@ -1,7 +1,7 @@
 {
   "id": "magicboom:iron_spell_book",
   "tier": 2,
-  "power_range": [0.8, 1.0],
+  "power_range": [1.0, 1.25],
   "entries": [
     { "spell": "magicboom:bolt", "cast_level": "MAX" },
     { "spell": "magicboom:light", "cast_level": "LOWEST" },

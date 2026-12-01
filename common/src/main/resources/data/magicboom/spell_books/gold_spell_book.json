@@ -1,7 +1,7 @@
 {
   "id": "magicboom:gold_spell_book",
   "tier": 3,
-  "power_range": [1.0, 1.3],
+  "power_range": [1.25, 1.6],
   "entries": [
     { "spell": "magicboom:bolt", "cast_level": "MAX" },
     { "spell": "magicboom:light", "cast_level": "LOWEST" },

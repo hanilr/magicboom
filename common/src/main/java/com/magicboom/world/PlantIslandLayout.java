@@ -39,11 +39,15 @@ public record PlantIslandLayout(BlockPos center, int radius, WandPlant species, 
 
     /**
      * Whether an island of this radius centered at x, z keeps clear of every school's island and
-     * bridge (by {@link #SCHOOL_CLEARANCE} blocks).
+     * bridge, and of its arena island and that bridge (by {@link #SCHOOL_CLEARANCE} blocks).
      */
     public static boolean clearOfSchools(int x, int z, int radius) {
         for (com.magicboom.spell.SpellSchool school : com.magicboom.spell.SpellSchool.values()) {
             if (SchoolSite.of(school).filter(site -> !site.clearOf(x, z, radius, SCHOOL_CLEARANCE)).isPresent()) {
+                return false;
+            }
+            // The school's arena island and its bridge are kept clear the same way (M7c).
+            if (com.magicboom.arena.ArenaSite.of(school).filter(arena -> !arena.clearOf(x, z, radius, SCHOOL_CLEARANCE)).isPresent()) {
                 return false;
             }
         }

@@ -556,8 +556,8 @@ public final class MagicBoomGameTests {
         helper.succeed();
     }
 
-    public static void coalBoltDealsEightTenths(GameTestHelper helper) {
-        // The coal book casts bolt at MAX, the top of its 0.5-0.8 range: 4 damage x 0.8.
+    public static void coalBoltDealsItsFullDamage(GameTestHelper helper) {
+        // The coal book casts bolt at MAX, the top of its 0.6-1.0 range: 4 damage x 1.0.
         Villager target = helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 6.5F);
         float before = target.getHealth();
         ServerPlayer player = caster(helper);
@@ -567,14 +567,14 @@ public final class MagicBoomGameTests {
 
         expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
         helper.succeedWhen(() -> {
-            expect(helper, Math.abs(before - target.getHealth() - 3.2F) < 0.01F,
-                    "the target should lose 3.2 HP, health " + before + " -> " + target.getHealth());
+            expect(helper, Math.abs(before - target.getHealth() - 4.0F) < 0.01F,
+                    "the target should lose 4 HP, health " + before + " -> " + target.getHealth());
             leave(player);
         });
     }
 
     public static void ironMendHealsUnlearned(GameTestHelper helper) {
-        // Nothing learned: the book speaks the spell itself. Iron casts mend at MAX = 1.0.
+        // Nothing learned: the book speaks the spell itself. Iron casts mend at MAX = 1.25.
         ServerPlayer player = caster(helper);
         holdBook(player, "iron");
         SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("mend"));
@@ -583,7 +583,7 @@ public final class MagicBoomGameTests {
         CastResult result = SpellCaster.castBook(player, InteractionHand.MAIN_HAND);
 
         expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
-        expect(helper, player.getHealth() == 14.0F, "health should be 14, was " + player.getHealth());
+        expect(helper, player.getHealth() == 15.0F, "health should be 15, was " + player.getHealth());
         expect(helper, ManaService.get(player).current() == 5.0, "mend should cost 5 mana");
         leave(player);
         helper.succeed();
@@ -635,7 +635,7 @@ public final class MagicBoomGameTests {
 
         book.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
 
-        expect(helper, player.getHealth() == 14.0F, "right-click should cast mend, health " + player.getHealth());
+        expect(helper, player.getHealth() == 15.0F, "right-click should cast mend, health " + player.getHealth());
         leave(player);
         helper.succeed();
     }

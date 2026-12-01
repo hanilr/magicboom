@@ -18,6 +18,21 @@ public final class SchoolFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void masteryTurnsInAfterAetheron(GameTestHelper helper) {
+        SchoolGameTests.masteryTurnsInAfterAetheron(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void artifactShortensCooldowns(GameTestHelper helper) {
+        SchoolGameTests.artifactShortensCooldowns(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void artifactOutsideTheHotbarDoesNothing(GameTestHelper helper) {
+        SchoolGameTests.artifactOutsideTheHotbarDoesNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void aCreatureKnockedIntoTheVoidCounts(GameTestHelper helper) {
         SchoolGameTests.aCreatureKnockedIntoTheVoidCounts(helper);
     }
@@ -75,5 +90,90 @@ public final class SchoolFabricGameTests {
     @GameTest(template = TEMPLATE)
     public void schoolIsPlacedInTheRegnumLayout(GameTestHelper helper) {
         SchoolGameTests.schoolIsPlacedInTheRegnumLayout(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void arenaTemplateMatchesTheSite(GameTestHelper helper) {
+        SchoolGameTests.arenaTemplateMatchesTheSite(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void arenaIsPlacedInTheRegnumLayout(GameTestHelper helper) {
+        SchoolGameTests.arenaIsPlacedInTheRegnumLayout(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void arenaBlocksAreProtectedLikeTheSchool(GameTestHelper helper) {
+        SchoolGameTests.arenaBlocksAreProtectedLikeTheSchool(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void vaultOpensOncePerPlayer(GameTestHelper helper) {
+        SchoolGameTests.vaultOpensOncePerPlayer(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void vaultRefusesWithoutTheKey(GameTestHelper helper) {
+        SchoolGameTests.vaultRefusesWithoutTheKey(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void weaverBindsAndPulls(GameTestHelper helper) {
+        SchoolGameTests.weaverBindsAndPulls(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void weaverDoesNotBindFromAfar(GameTestHelper helper) {
+        SchoolGameTests.weaverDoesNotBindFromAfar(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void weaverHasEliteStatsAndCannotBeMoved(GameTestHelper helper) {
+        SchoolGameTests.weaverHasEliteStatsAndCannotBeMoved(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void islandSpawnerRarelyPicksAWeaver(GameTestHelper helper) {
+        SchoolGameTests.islandSpawnerRarelyPicksAWeaver(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronHasBossStatsAndCannotBeMoved(GameTestHelper helper) {
+        SchoolGameTests.aetheronHasBossStatsAndCannotBeMoved(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronPhaseChangeIsInvulnerable(GameTestHelper helper) {
+        SchoolGameTests.aetheronPhaseChangeIsInvulnerable(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronMirrorReflectsSpellDamage(GameTestHelper helper) {
+        SchoolGameTests.aetheronMirrorReflectsSpellDamage(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronSwapTradesPlaces(GameTestHelper helper) {
+        SchoolGameTests.aetheronSwapTradesPlaces(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronBarrageFiresFive(GameTestHelper helper) {
+        SchoolGameTests.aetheronBarrageFiresFive(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronBossBarOnlyNearby(GameTestHelper helper) {
+        SchoolGameTests.aetheronBossBarOnlyNearby(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void netheriteBoltKillsAWispInOneShot(GameTestHelper helper) {
+        SchoolGameTests.netheriteBoltKillsAWispInOneShot(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void netheriteBoltKillsAConstructInTwoShots(GameTestHelper helper) {
+        SchoolGameTests.netheriteBoltKillsAConstructInTwoShots(helper);
     }
 }

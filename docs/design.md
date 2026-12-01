@@ -102,11 +102,11 @@ final cooldown = base cooldown × wand cooldown multiplier
 
 | Tier | Crafting | Power range | Spells |
 |---|---|---|---|
-| `coal` | book + coal | 0.5 – 0.8 | `bolt`, `light`, `force_push` |
-| `iron` | coal book + iron | 0.8 – 1.0 | + `ward`, `mend`, `unlock` |
-| `gold` | iron book + gold | 1.0 – 1.3 | + `bind`, `levitate`, `blink` |
-| `diamond` | gold book + diamond | 1.3 – 1.6 | + `fire_burst`, `shatter`, `reveal` |
-| `netherite` | diamond book + netherite | 1.6 – 2.0 | + `thunder`, `veil`, `cleanse` |
+| `coal` | book + coal | 0.6 – 1.0 | `bolt`, `light`, `force_push` |
+| `iron` | coal book + iron | 1.0 – 1.25 | + `ward`, `mend`, `unlock` |
+| `gold` | iron book + gold | 1.25 – 1.6 | + `bind`, `levitate`, `blink` |
+| `diamond` | gold book + diamond | 1.6 – 2.0 | + `fire_burst`, `shatter`, `reveal` |
+| `netherite` | diamond book + netherite | 2.0 – 2.5 | + `thunder`, `veil`, `cleanse` |
 
 Higher tiers keep the spells of lower tiers. Forbidden spells never appear in a book.
 

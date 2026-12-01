@@ -159,9 +159,11 @@ public final class MasterService {
         return true;
     }
 
-    // The bosses come with the arenas (M7c); until then nobody has defeated one.
+    // The trial's boss counts whenever the player helped defeat it, before the trial too (M7c
+    // design, call 8); the arena records it in the player's boss kills.
     private static boolean bossDefeated(ServerPlayer player, SchoolQuest.Chain chain, QuestProgress progress) {
-        return false;
+        Optional<ResourceLocation> boss = chain.trial(progress.stage()).flatMap(SchoolQuest.Trial::boss);
+        return boss.isPresent() && PlayerDataStore.get(player.serverLevel(), player.getUUID()).bossKills().contains(boss.get());
     }
 
     private static Item item(ResourceLocation id) {

@@ -42,6 +42,46 @@ public final class SchoolRenderers {
         }
     }
 
+    /** The Thread Weaver: the zombie model, taller, in a threaded robe. */
+    public static final class Weaver extends HumanoidMobRenderer<com.magicboom.entity.ThreadWeaver, HumanoidModel<com.magicboom.entity.ThreadWeaver>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/thread_weaver.png");
+        private static final float SCALE = 1.1F;
+
+        public Weaver(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+        }
+
+        @Override
+        protected void scale(com.magicboom.entity.ThreadWeaver entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.ThreadWeaver entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** Aetheron: the zombie model, half again a player's size, in glowing runes. */
+    public static final class AetheronRenderer extends HumanoidMobRenderer<com.magicboom.entity.Aetheron, HumanoidModel<com.magicboom.entity.Aetheron>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/aetheron.png");
+        private static final float SCALE = 1.5F;
+
+        public AetheronRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.8F);
+        }
+
+        @Override
+        protected void scale(com.magicboom.entity.Aetheron entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.Aetheron entity) {
+            return TEXTURE;
+        }
+    }
+
     /** The Mirror Wisp: a small, pale ghast. */
     public static final class Wisp extends MobRenderer<MirrorWisp, GhastModel<MirrorWisp>> {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/mirror_wisp.png");

@@ -286,4 +286,44 @@ public final class WorldNeoForgeGameTests {
     public static void schoolSpawnerKeepsItsCapOutsideTheTower(GameTestHelper helper) {
         WorldGameTests.schoolSpawnerKeepsItsCapOutsideTheTower(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void riftMovesPlayerInsideTheArena(GameTestHelper helper) {
+        WorldGameTests.riftMovesPlayerInsideTheArena(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void altarStartsFightAndSealsTheArch(GameTestHelper helper) {
+        WorldGameTests.altarStartsFightAndSealsTheArch(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void waveAdvancesWhenItsCreaturesDie(GameTestHelper helper) {
+        WorldGameTests.waveAdvancesWhenItsCreaturesDie(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void fightFailsWhenTheFighterLeaves(GameTestHelper helper) {
+        WorldGameTests.fightFailsWhenTheFighterLeaves(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void arenaClearCreditsEveryoneInside(GameTestHelper helper) {
+        WorldGameTests.arenaClearCreditsEveryoneInside(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void idleArenaClearsALeftoverSealAndRifts(GameTestHelper helper) {
+        WorldGameTests.idleArenaClearsALeftoverSealAndRifts(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void unloadedFightFailsInsteadOfClearing(GameTestHelper helper) {
+        WorldGameTests.unloadedFightFailsInsteadOfClearing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void escapedArenaCreatureIsBroughtBack(GameTestHelper helper) {
+        WorldGameTests.escapedArenaCreatureIsBroughtBack(helper);
+    }
 }

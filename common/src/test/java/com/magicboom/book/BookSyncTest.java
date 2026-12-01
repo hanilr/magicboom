@@ -35,7 +35,7 @@ class BookSyncTest {
     @Test
     void bookDataSurvivesTheWire() {
         BookDataSyncPayload payload = new BookDataSyncPayload(List.of(new BookDataSyncPayload.Book(
-                MagicBoom.id("coal_spell_book"), 1, 0.5, 0.8, List.of(
+                MagicBoom.id("coal_spell_book"), 1, 0.6, 1.0, List.of(
                         new BookDataSyncPayload.Entry(MagicBoom.id("bolt"), CastLevel.MAX, "Pessulus", 2, 20),
                         new BookDataSyncPayload.Entry(MagicBoom.id("light"), CastLevel.LOWEST, "Lux", 1, 40)))));
         assertEquals(payload, roundTrip(BookDataSyncPayload.STREAM_CODEC, payload));
@@ -55,7 +55,7 @@ class BookSyncTest {
         BookDataSyncPayload.Book coal = BookSync.snapshot().books().get(0);
 
         assertEquals(MagicBoom.id("coal_spell_book"), coal.id());
-        assertEquals(0.8, coal.maxPower());
+        assertEquals(1.0, coal.maxPower());
         // force_push is written in the book but not loaded, so the client never sees it.
         assertEquals(List.of(
                 new BookDataSyncPayload.Entry(MagicBoom.id("bolt"), CastLevel.MAX, "Pessulus", 1, 20),

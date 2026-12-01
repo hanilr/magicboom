@@ -1,7 +1,9 @@
 """Writes the placeholder art and data for the Arcanum spells and school (docs/roadmap.md section 3):
 the icons of the Marked, Confused, and Mirror Ward effects (M7a); the rune fragment, the Arcanum
 uniform (item icons, armor layers, models, recipes), the Rune Construct, Mirror Wisp, and Master of
-Threads skins, the quest board block, and the creatures' loot tables (M7b). Standard library only;
+Threads skins, the quest board block, and the creatures' loot tables (M7b); the Arcanum artifact and
+school key, the arena altar, rift pad, and school vault blocks, and the Thread Weaver and Aetheron
+skins and loot tables (M7c). Standard library only;
 the PNG writer is shared with tools/world_assets.py.
 
     python tools/arcanum_assets.py          write every file
@@ -187,6 +189,63 @@ def creature_loot(name):
     }
 
 
+def artifact_pixels():
+    """A violet eye in a golden ring (16x16)."""
+    pixels = {}
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if 5.5 <= d <= 7.0:
+                pixels[(x, y)] = GOLD
+            elif d < 5.5:
+                pixels[(x, y)] = ARCANUM_LIGHT if d < 2.0 else (ARCANUM if d < 4.0 else ARCANUM_DARK)
+    return pixels
+
+
+def key_pixels():
+    """A violet key with a round bow (16x16)."""
+    pixels = {}
+    for y in range(2, 8):
+        for x in range(2, 8):
+            if 1.5 <= ((x - 4.5) ** 2 + (y - 4.5) ** 2) ** 0.5 <= 3.0:
+                pixels[(x, y)] = ARCANUM_LIGHT
+    for i in range(7, 14):
+        pixels[(i, i)] = ARCANUM
+    pixels[(11, 13)] = pixels[(12, 14)] = pixels[(13, 11)] = pixels[(14, 12)] = ARCANUM
+    return pixels
+
+
+def block_pixels(base, accent, pattern):
+    """A 16x16 block face: the base color with an accent drawn where pattern(x, y) is true."""
+    return {(x, y): accent if pattern(x, y) else base for y in range(16) for x in range(16)}
+
+
+def robe_pixels(light):
+    """The zombie layout (64x64) as a robed figure: violet cloth with pale rune threads."""
+    pixels = {}
+    for y in range(64):
+        for x in range(64):
+            thread = (x + y) % 7 == 0 or (x - y) % 9 == 0
+            pixels[(x, y)] = (ARCANUM_LIGHT if light else PALE) if thread else (ARCANUM if light else ARCANUM_DARK)
+    for x in (9, 10, 13, 14):
+        pixels[(x, 12)] = GOLD
+    return pixels
+
+
+def fragments_loot(name, low, high):
+    """A fixed or ranged number of rune fragments (docs/world.md section 11, drops)."""
+    count = low if low == high else {'type': 'minecraft:uniform', 'min': low, 'max': high}
+    return {
+        'type': 'minecraft:entity',
+        'pools': [{
+            'rolls': 1,
+            'entries': [{'type': 'minecraft:item', 'name': 'magicboom:rune_fragment',
+                         'functions': [{'function': 'minecraft:set_count', 'count': count}]}],
+        }],
+        'random_sequence': 'magicboom:entities/' + name,
+    }
+
+
 def files():
     """Every file this script writes, as (path, writer)."""
     icon = lambda name: os.path.join(ROOT, 'textures', 'mob_effect', name + '.png')
@@ -226,6 +285,30 @@ def files():
              'conditions': [{'condition': 'minecraft:survives_explosion'}]}],
              'random_sequence': 'magicboom:blocks/quest_board'})),
     ]
+    # M7c: the artifact and key, the arena and vault blocks, and the elite and boss.
+    for name, pixels in (('artifact_arcanum', artifact_pixels), ('school_key_arcanum', key_pixels)):
+        out.append((item_texture(name), lambda path, f=pixels: png(path, (16, 16), f())))
+        out.append((model(name), lambda path, n=name: write_json(path, item_model(n))))
+    blocks = {
+        'arena_altar': block_pixels(STONE_DARK, ARCANUM_LIGHT, lambda x, y: x in (3, 12) or y in (3, 12)),
+        'arena_rift': block_pixels(ARCANUM_DARK, PALE, lambda x, y: (x - y) % 5 == 0 or (x + y) % 5 == 0),
+        'school_vault': block_pixels(STONE, GOLD, lambda x, y: x in (0, 15) or y in (0, 15) or (6 <= x <= 9 and 6 <= y <= 9)),
+    }
+    for name, pixels in blocks.items():
+        out.append((os.path.join(ROOT, 'textures', 'block', name + '.png'), lambda path, p=pixels: png(path, (16, 16), p)))
+        out.append((os.path.join(ROOT, 'models', 'block', name + '.json'),
+                    lambda path, n=name: write_json(path, {'parent': 'minecraft:block/cube_all',
+                                                           'textures': {'all': 'magicboom:block/' + n}})))
+        out.append((os.path.join(ROOT, 'blockstates', name + '.json'),
+                    lambda path, n=name: write_json(path, {'variants': {'': {'model': 'magicboom:block/' + n}}})))
+    out.append((os.path.join(ROOT, 'textures', 'entity', 'thread_weaver.png'), lambda path: png(path, (64, 64), robe_pixels(False))))
+    out.append((os.path.join(ROOT, 'textures', 'entity', 'aetheron.png'), lambda path: png(path, (64, 64), robe_pixels(True))))
+    out.append((os.path.join(DATA, 'loot_table', 'entities', 'thread_weaver.json'),
+                lambda path: write_json(path, fragments_loot('thread_weaver', 1, 2))))
+    out.append((os.path.join(DATA, 'loot_table', 'entities', 'aetheron.json'),
+                lambda path: write_json(path, fragments_loot('aetheron', 4, 4))))
+    for egg in ('thread_weaver_spawn_egg', 'aetheron_spawn_egg'):
+        out.append((model(egg), lambda path: write_json(path, {'parent': 'minecraft:item/template_spawn_egg'})))
     for creature in ('rune_construct', 'mirror_wisp'):
         out.append((os.path.join(DATA, 'loot_table', 'entities', creature + '.json'),
                     lambda path, c=creature: write_json(path, creature_loot(c))))

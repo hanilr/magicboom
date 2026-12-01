@@ -209,8 +209,8 @@ public final class SpellCaster {
 
     /**
      * Runs an allowed spell at the given power. Mana and the cooldown are only paid when the
-     * effect did something. The cooldown is the spell's own times the multiplier (a wand's size),
-     * rounded to whole ticks, and is stored under {@link Spell#baseId()}, so a variant shares it.
+     * effect did something. The cooldown is the spell's own times the multiplier (a wand's size)
+     * and a carried artifact's, rounded to whole ticks, and is stored under {@link Spell#baseId()}, so a variant shares it.
      * Callers have already run the checks; GameTests call it to cast a spell directly.
      */
     public static CastResult applySpell(ServerPlayer player, Spell spell, long now, double power, double cooldownMultiplier) {
@@ -226,7 +226,9 @@ public final class SpellCaster {
 
         // A worn Arcanum uniform takes part of an Arcanum spell's cost off.
         ManaService.spend(player, SchoolUniform.manaCost(player, spell));
-        long cooldown = Math.round(spell.cooldownTicks() * cooldownMultiplier);
+        // A carried school artifact shortens cooldowns on top of the wand's multiplier.
+        long cooldown = Math.round(spell.cooldownTicks() * cooldownMultiplier
+                * com.magicboom.item.SchoolArtifacts.cooldownMultiplier(player));
         if (cooldown > 0) {
             PlayerDataStore.setCooldownEnd(player.serverLevel(), player.getUUID(), spell.baseId(), now + cooldown);
         }

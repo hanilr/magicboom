@@ -982,7 +982,7 @@ public final class WorldGameTests {
         }
         List<net.minecraft.world.entity.Mob> creatures = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
                 player.getBoundingBox().inflate(com.magicboom.world.SchoolSites.COUNT_RADIUS),
-                mob -> mob instanceof com.magicboom.entity.RuneConstruct || mob instanceof com.magicboom.entity.MirrorWisp);
+                mob -> mob.getType().is(com.magicboom.world.SchoolSites.creatures(com.magicboom.spell.SpellSchool.ARCANUM)));
         expect(helper, spawned > 0, "the spawner should place creatures around a player on the island");
         expect(helper, creatures.size() == spawned && spawned <= com.magicboom.world.SchoolSites.CREATURE_CAP,
                 "never more than the cap: spawned " + spawned + ", found " + creatures.size());
@@ -992,6 +992,190 @@ public final class WorldGameTests {
         player.teleportTo(inside.x, site.floorY() + 1.0, inside.z);
         expect(helper, com.magicboom.world.SchoolSites.keepCreatures(helper.getLevel(), site, player) == 0, "nothing spawns for a player in the tower");
         creatures.forEach(net.minecraft.world.entity.Entity::discard);
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- The arena (M7c) ----------------------------------------------------------------------
+
+    /**
+     * A stand-in arena laid over this test's floor: its center is one block west of the middle of
+     * the 25×25 floor, so its arch (13 blocks east of the center) is on the test's east edge.
+     */
+    static com.magicboom.arena.ArenaSite standInArena(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite real = com.magicboom.arena.ArenaSite.ARCANUM;
+        return new com.magicboom.arena.ArenaSite(real.school(), helper.absolutePos(new BlockPos(11, 1, 12)), real.islandRadius(),
+                real.template(), real.templateCenter(), real.bridgeTemplate(), real.bridgeOrigin(), real.bridgeLength());
+    }
+
+    public static void riftMovesPlayerInsideTheArena(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerPlayer player = MagicBoomGameTests.casterAt(helper, 16.5, 16.5, 0.0F);
+        net.minecraft.world.phys.Vec3 before = player.position();
+
+        expect(helper, com.magicboom.arena.ArenaService.rift(player, arena), "the rift throws the player");
+
+        expect(helper, arena.inside(player.position()), "the player lands inside the arena, at " + player.position());
+        expect(helper, player.position().distanceTo(before) > 0.5, "the player was moved");
+        expect(helper, !com.magicboom.arena.ArenaService.rift(player, arena), "a second rift right after does nothing");
+        leave(player);
+        helper.succeed();
+    }
+
+    private static long arenaCreatures(GameTestHelper helper, com.magicboom.arena.ArenaSite arena) {
+        return helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, arena.area(),
+                mob -> mob.isAlive() && com.magicboom.arena.ArenaService.belongsTo(mob, arena)).size();
+    }
+
+    private static void killArenaCreatures(GameTestHelper helper, com.magicboom.arena.ArenaSite arena, ServerPlayer killer) {
+        for (net.minecraft.world.entity.Mob mob : helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, arena.area(),
+                mob -> mob.isAlive() && com.magicboom.arena.ArenaService.belongsTo(mob, arena))) {
+            mob.hurt(helper.getLevel().damageSources().playerAttack(killer), 10000.0F);
+        }
+    }
+
+    public static void altarStartsFightAndSealsTheArch(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerPlayer player = MagicBoomGameTests.casterAt(helper, 12.5, 12.5, 0.0F);
+
+        expect(helper, com.magicboom.arena.ArenaService.start(player, arena), "the altar starts a fight");
+
+        expect(helper, com.magicboom.arena.ArenaService.fight(arena).running(), "the fight is running");
+        for (BlockPos arch : arena.arch()) {
+            expect(helper, helper.getLevel().getBlockState(arch).is(Blocks.PURPLE_STAINED_GLASS), "the arch is sealed at " + arch);
+        }
+        expect(helper, !com.magicboom.arena.ArenaService.start(player, arena), "a running fight cannot start again");
+        com.magicboom.arena.ArenaService.reset(helper.getLevel(), arena);
+        expect(helper, helper.getLevel().getBlockState(arena.arch().get(0)).isAir(), "a reset opens the arch");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void waveAdvancesWhenItsCreaturesDie(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = MagicBoomGameTests.casterAt(helper, 20.5, 12.5, 0.0F);
+        long now = level.getGameTime();
+        com.magicboom.arena.ArenaService.start(player, arena);
+
+        com.magicboom.arena.ArenaService.tick(level, arena, now);
+        expect(helper, arenaCreatures(helper, arena) == 3, "the first wave is three, got " + arenaCreatures(helper, arena));
+        killArenaCreatures(helper, arena, player);
+        com.magicboom.arena.ArenaService.tick(level, arena, now + 1);
+        expect(helper, arenaCreatures(helper, arena) == 0, "the next wave waits");
+        com.magicboom.arena.ArenaService.tick(level, arena, now + 1 + com.magicboom.arena.ArenaFight.PAUSE_TICKS);
+        expect(helper, arenaCreatures(helper, arena) == 4, "the second wave is four, got " + arenaCreatures(helper, arena));
+        com.magicboom.arena.ArenaService.reset(level, arena);
+        expect(helper, arenaCreatures(helper, arena) == 0, "a reset removes the arena's creatures");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void fightFailsWhenTheFighterLeaves(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = MagicBoomGameTests.casterAt(helper, 20.5, 12.5, 0.0F);
+        long now = level.getGameTime();
+        com.magicboom.arena.ArenaService.start(player, arena);
+        com.magicboom.arena.ArenaService.tick(level, arena, now);
+        player.teleportTo(player.getX() + 40.0, player.getY(), player.getZ());
+
+        for (int t = 1; t <= com.magicboom.arena.ArenaFight.EMPTY_FAIL_TICKS; t++) {
+            com.magicboom.arena.ArenaService.tick(level, arena, now + t);
+        }
+
+        expect(helper, com.magicboom.arena.ArenaService.fight(arena).stage() == com.magicboom.arena.ArenaFight.Stage.IDLE, "the fight failed");
+        expect(helper, arenaCreatures(helper, arena) == 0, "its creatures are gone");
+        expect(helper, level.getBlockState(arena.arch().get(0)).isAir(), "the arch is open again");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void arenaClearCreditsEveryoneInside(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer first = MagicBoomGameTests.casterAt(helper, 20.5, 10.5, 0.0F);
+        ServerPlayer second = MagicBoomGameTests.casterAt(helper, 20.5, 14.5, 0.0F);
+        int firstBonus = PlayerDataStore.get(level, first.getUUID()).maxManaBonus();
+        int secondBonus = PlayerDataStore.get(level, second.getUUID()).maxManaBonus();
+        long now = level.getGameTime();
+
+        for (int round = 0; round < 2; round++) {
+            com.magicboom.arena.ArenaService.startBoss(level, arena, now);
+            com.magicboom.arena.ArenaService.tick(level, arena, now);
+            expect(helper, level.getEntitiesOfClass(com.magicboom.entity.Aetheron.class, arena.area(), net.minecraft.world.entity.LivingEntity::isAlive).size() == 1, "Aetheron appears in round " + round);
+            killArenaCreatures(helper, arena, first);
+            com.magicboom.arena.ArenaService.tick(level, arena, now + 1);
+            expect(helper, com.magicboom.arena.ArenaService.fight(arena).stage() == com.magicboom.arena.ArenaFight.Stage.RESTING, "the arena is cleared");
+            now += 2;
+        }
+
+        for (ServerPlayer player : List.of(first, second)) {
+            com.magicboom.data.PlayerData data = PlayerDataStore.get(level, player.getUUID());
+            expect(helper, data.bossKills().contains(com.magicboom.MagicBoom.id("aetheron")), "every fighter inside defeated Aetheron");
+            expect(helper, data.clearedAreas().contains("arena_arcanum"), "every fighter inside cleared the arena");
+            expect(helper, player.getInventory().countItem(com.magicboom.item.SchoolItems.ARTIFACT_ARCANUM.get()) == 1,
+                    "the artifact comes once per player, had " + player.getInventory().countItem(com.magicboom.item.SchoolItems.ARTIFACT_ARCANUM.get()));
+        }
+        expect(helper, PlayerDataStore.get(level, first.getUUID()).maxManaBonus() == firstBonus + 1, "the first clear gives +1 max mana, once");
+        expect(helper, PlayerDataStore.get(level, second.getUUID()).maxManaBonus() == secondBonus + 1, "for each player");
+        long fragments = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, arena.area(),
+                item -> item.getItem().is(com.magicboom.item.SchoolItems.RUNE_FRAGMENT.get())).stream().mapToInt(item -> item.getItem().getCount()).sum();
+        expect(helper, fragments == 8, "each Aetheron drops 4 fragments, dropped " + fragments + " over two kills");
+        com.magicboom.arena.ArenaService.reset(level, arena);
+        leave(first);
+        leave(second);
+        helper.succeed();
+    }
+
+    public static void idleArenaClearsALeftoverSealAndRifts(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerLevel level = helper.getLevel();
+        for (BlockPos arch : arena.arch()) {
+            level.setBlock(arch, Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+        level.setBlock(arena.riftSpots().get(0), ModBlocks.ARENA_RIFT.get().defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+
+        com.magicboom.arena.ArenaService.cleanUp(level, arena);
+
+        expect(helper, level.getBlockState(arena.arch().get(0)).isAir(), "a seal left by a stopped fight is opened");
+        expect(helper, level.getBlockState(arena.riftSpots().get(0)).is(Blocks.PURPUR_BLOCK), "a rift pad left by a stopped fight is closed");
+        helper.succeed();
+    }
+
+    public static void unloadedFightFailsInsteadOfClearing(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerLevel level = helper.getLevel();
+        long now = level.getGameTime();
+        com.magicboom.arena.ArenaService.startBoss(level, arena, now);
+
+        for (int t = 0; t < com.magicboom.arena.ArenaFight.EMPTY_FAIL_TICKS; t++) {
+            com.magicboom.arena.ArenaService.tickUnloaded(arena);
+            expect(helper, com.magicboom.arena.ArenaService.fight(arena).stage() != com.magicboom.arena.ArenaFight.Stage.RESTING,
+                    "an unloaded arena is never cleared");
+        }
+
+        expect(helper, com.magicboom.arena.ArenaService.fight(arena).stage() == com.magicboom.arena.ArenaFight.Stage.IDLE,
+                "a fight everyone left fails while its arena is unloaded");
+        com.magicboom.arena.ArenaService.reset(level, arena);
+        helper.succeed();
+    }
+
+    public static void escapedArenaCreatureIsBroughtBack(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = MagicBoomGameTests.casterAt(helper, 20.5, 12.5, 0.0F);
+        long now = level.getGameTime();
+        com.magicboom.arena.ArenaService.start(player, arena);
+        com.magicboom.arena.ArenaService.tick(level, arena, now);
+        net.minecraft.world.entity.Mob stray = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, arena.area(),
+                mob -> com.magicboom.arena.ArenaService.belongsTo(mob, arena)).get(0);
+        stray.teleportTo(arena.center().getX() + 0.5, arena.floorY() + 12.0, arena.center().getZ() + 0.5);
+
+        com.magicboom.arena.ArenaService.tick(level, arena, now + 1);
+
+        expect(helper, arena.inside(stray.position()) || stray.getY() < arena.floorY() + 6.0, "a creature above the walls is sent back, at " + stray.position());
+        com.magicboom.arena.ArenaService.reset(level, arena);
         leave(player);
         helper.succeed();
     }

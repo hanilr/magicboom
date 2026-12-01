@@ -335,8 +335,8 @@ def school_arcanum():
     for y, half in ((fy + 1, 'lower'), (fy + 2, 'upper')):
         t.set((cx + TOWER_HALF, y, cz), 'dark_oak_door',
               {'facing': 'west', 'half': half, 'hinge': 'left', 'open': 'false', 'powered': 'false'})
-    # Basement: the vault room (the vault itself comes with the school key, M7c).
-    t.set((cx, fy - LEVEL_HEIGHT + 1, cz), 'amethyst_block')
+    # Basement: the vault room, with the school vault the school key opens (M7c).
+    t.set((cx, fy - LEVEL_HEIGHT + 1, cz), 'magicboom:school_vault')
     # Ground floor: the entrance hall, with two braziers and the school's banners.
     g = fy + 1
     t.set((cx + 3, g, cz - 3), 'soul_campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
@@ -374,8 +374,13 @@ def school_arcanum():
 
 
 def bridge_arcanum():
-    t = Template(BRIDGE_SIZE)
-    for x in range(BRIDGE_SIZE[0]):
+    return _bridge(BRIDGE_SIZE[0])
+
+
+def _bridge(length):
+    """A 3-wide bridge running along x: deck, low walls, and a soul lantern every eight blocks."""
+    t = Template((length, 3, 5))
+    for x in range(length):
         # The deck: purple down the middle, deepslate on either side.
         t.set((x, 0, 2), 'purple_concrete')
         t.set((x, 0, 1), 'deepslate_tiles')
@@ -392,6 +397,79 @@ def bridge_arcanum():
     return t
 
 
+# --- Arcanum arena (ArenaSite.java) ------------------------------------------------------------
+
+ARENA_SIZE = (37, 14, 37)
+ARENA_CENTER = (18, 8, 18)  # the arena floor's middle block
+ARENA_ISLAND_RADIUS = 18
+ARENA_FLOOR_RADIUS = 12
+ARENA_WALL_OUTER = 15
+ARENA_WALL_HEIGHT = 3
+ARENA_BRIDGE_LENGTH = 17  # from the arena island's rim (x -141) to the school island's (x -125)
+
+
+def arena_arcanum():
+    """The Arcanum arena (docs/combat.md section 1): a round floor 25 across inside walls three
+    high whose top is the spectators' ledge, six pillars for cover, one arch east toward the bridge
+    with the altar just inside it, and stairs up to the ledge beside the arch."""
+    t = Template(ARENA_SIZE)
+    cx, fy, cz = ARENA_CENTER
+    top = ARENA_SIZE[1] - 1
+    radii = [ARENA_ISLAND_RADIUS, 17, 16, 14, 12, 10, 8, 5, 2]
+    for depth, radius in enumerate(radii):
+        y = fy - depth
+        for x in range(ARENA_SIZE[0]):
+            for z in range(ARENA_SIZE[2]):
+                d = math.hypot(x - cx, z - cz)
+                if d > radius + 0.5:
+                    continue
+                if depth > 0:
+                    t.set((x, y, z), 'blackstone')
+                    continue
+                if d > ARENA_WALL_OUTER:
+                    floor = 'deepslate_tiles'
+                elif d > ARENA_FLOOR_RADIUS + 0.5:
+                    floor = 'polished_deepslate'
+                elif abs(d - 6) < 0.5:
+                    floor = 'amethyst_block'
+                else:
+                    floor = 'purpur_block'
+                t.set((x, y, z), floor)
+                for above in range(fy + 1, top + 1):
+                    t.set((x, above, z), 'air')
+                # The wall ring: deepslate bricks up to the ledge, the top course polished.
+                if ARENA_FLOOR_RADIUS + 0.5 < d <= ARENA_WALL_OUTER:
+                    for up in range(1, ARENA_WALL_HEIGHT + 1):
+                        t.set((x, fy + up, z), 'polished_deepslate' if up == ARENA_WALL_HEIGHT else 'deepslate_bricks')
+    # Lights set into the floor ring.
+    for dx, dz in [(0, 6), (0, -6), (-6, 0)]:
+        t.set((cx + dx, fy, cz + dz), 'pearlescent_froglight', {'axis': 'y'})
+    # The arch: a 3-wide, 2-high opening through the east wall; the top course is its lintel.
+    for x in range(cx + ARENA_FLOOR_RADIUS + 1, cx + ARENA_WALL_OUTER + 1):
+        for dz in (-1, 0, 1):
+            for up in (1, 2):
+                t.set((x, fy + up, cz + dz), 'air')
+            t.set((x, fy, cz + dz), 'purple_concrete')
+    # Six pillars for cover, away from the arch, each with a soul lantern on top.
+    for angle in (30, 90, 150, 210, 270, 330):
+        r = math.radians(angle)
+        px, pz = cx + round(math.cos(r) * 9), cz + round(math.sin(r) * 9)
+        for up in range(1, ARENA_WALL_HEIGHT + 1):
+            t.set((px, fy + up, pz), 'purpur_pillar', {'axis': 'y'})
+        t.set((px, fy + ARENA_WALL_HEIGHT + 1, pz), 'soul_lantern', {'hanging': 'false', 'waterlogged': 'false'})
+    # The altar, on the floor just inside the arch.
+    t.set((cx + ARENA_FLOOR_RADIUS - 1, fy + 1, cz), 'magicboom:arena_altar')
+    # Stairs up to the ledge outside the wall, south of the arch, climbing south.
+    for step in range(ARENA_WALL_HEIGHT):
+        t.set((cx + ARENA_WALL_OUTER, fy + 1 + step, cz + 2 + step), 'deepslate_brick_stairs',
+              {'facing': 'south', 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
+    return t
+
+
+def bridge_arena_arcanum():
+    return _bridge(ARENA_BRIDGE_LENGTH)
+
+
 # --- GameTest area ------------------------------------------------------------------------------
 
 def world_test():
@@ -402,7 +480,8 @@ def world_test():
 
 
 TEMPLATES = {'black_shrine': black_shrine, 'regnum_hub': regnum_hub, 'school_arcanum': school_arcanum,
-             'bridge_arcanum': bridge_arcanum, 'world_test': world_test}
+             'bridge_arcanum': bridge_arcanum, 'arena_arcanum': arena_arcanum,
+             'bridge_arena_arcanum': bridge_arena_arcanum, 'world_test': world_test}
 
 
 def main():

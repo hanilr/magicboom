@@ -38,9 +38,10 @@ public final class PlayerData {
      * Version 2 added {@code learned_spells} and {@code cooldowns}; version 3 added the wizard level,
      * XP, daily cast XP, forbidden points, and the last dawn check; version 4 added the Keeper
      * fields and the last portal; version 5 added the Sinus pocket; version 6 added the school
-     * quests and the discovered schools.
+     * quests and the discovered schools; version 7 added the boss kills, the cleared areas, and
+     * the opened vaults.
      */
-    public static final int CURRENT_DATA_VERSION = 6;
+    public static final int CURRENT_DATA_VERSION = 7;
 
     private static final String CURRENT_MANA = "current_mana";
     private static final String MAX_MANA_BONUS = "max_mana_bonus";
@@ -61,6 +62,9 @@ public final class PlayerData {
     private static final String POCKET = "pocket";
     private static final String QUESTS = "quests";
     private static final String DISCOVERED_SCHOOLS = "discovered_schools";
+    private static final String BOSS_KILLS = "boss_kills";
+    private static final String CLEARED_AREAS = "cleared_areas";
+    private static final String OPENED_VAULTS = "opened_vaults";
 
     private double currentMana;
     private int maxManaBonus;
@@ -93,6 +97,12 @@ public final class PlayerData {
     // Schools whose tower the player has entered (+2 max mana each, once).
     private final Set<SpellSchool> discoveredSchools =
             EnumSet.noneOf(SpellSchool.class);
+    // Bosses the player has helped defeat (entity type ids).
+    private final Set<ResourceLocation> bossKills = new LinkedHashSet<>();
+    // Arenas the player has cleared at least once (+1 max mana each, once), such as arena_arcanum.
+    private final Set<String> clearedAreas = new LinkedHashSet<>();
+    // Schools whose vault the player has opened with the school key (once each).
+    private final Set<SpellSchool> openedVaults = EnumSet.noneOf(SpellSchool.class);
 
     /**
      * Creates the data for a player who has never been seen before. A new player starts with a
@@ -237,6 +247,39 @@ public final class PlayerData {
         return discoveredSchools.add(school);
     }
 
+    public Set<ResourceLocation> bossKills() {
+        return Collections.unmodifiableSet(bossKills);
+    }
+
+    /**
+     * Records a defeated boss. Returns whether it was the first time.
+     */
+    boolean addBossKill(ResourceLocation boss) {
+        return bossKills.add(boss);
+    }
+
+    public Set<String> clearedAreas() {
+        return Collections.unmodifiableSet(clearedAreas);
+    }
+
+    /**
+     * Records a cleared arena. Returns whether it was the first time.
+     */
+    boolean addClearedArea(String area) {
+        return clearedAreas.add(area);
+    }
+
+    public boolean hasOpenedVault(SpellSchool school) {
+        return openedVaults.contains(school);
+    }
+
+    /**
+     * Records an opened school vault. Returns whether it was the first time.
+     */
+    boolean openVault(SpellSchool school) {
+        return openedVaults.add(school);
+    }
+
     /**
      * A copy of the saved pocket items (Sinus).
      */
@@ -342,6 +385,15 @@ public final class PlayerData {
         ListTag discovered = new ListTag();
         discoveredSchools.forEach(school -> discovered.add(StringTag.valueOf(school.getSerializedName())));
         tag.put(DISCOVERED_SCHOOLS, discovered);
+        ListTag bosses = new ListTag();
+        bossKills.forEach(id -> bosses.add(StringTag.valueOf(id.toString())));
+        tag.put(BOSS_KILLS, bosses);
+        ListTag areas = new ListTag();
+        clearedAreas.forEach(area -> areas.add(StringTag.valueOf(area)));
+        tag.put(CLEARED_AREAS, areas);
+        ListTag vaults = new ListTag();
+        openedVaults.forEach(school -> vaults.add(StringTag.valueOf(school.getSerializedName())));
+        tag.put(OPENED_VAULTS, vaults);
         return tag;
     }
 
@@ -407,6 +459,27 @@ public final class PlayerData {
             for (SpellSchool school : SpellSchool.values()) {
                 if (school.getSerializedName().equals(discovered.getString(i))) {
                     data.discoveredSchools.add(school);
+                }
+            }
+        }
+        // Version 6 and older saves have no boss kills, cleared areas, or opened vaults; none is
+        // their migration.
+        ListTag bosses = tag.getList(BOSS_KILLS, Tag.TAG_STRING);
+        for (int i = 0; i < bosses.size(); i++) {
+            ResourceLocation id = ResourceLocation.tryParse(bosses.getString(i));
+            if (id != null) {
+                data.bossKills.add(id);
+            }
+        }
+        ListTag areas = tag.getList(CLEARED_AREAS, Tag.TAG_STRING);
+        for (int i = 0; i < areas.size(); i++) {
+            data.clearedAreas.add(areas.getString(i));
+        }
+        ListTag vaults = tag.getList(OPENED_VAULTS, Tag.TAG_STRING);
+        for (int i = 0; i < vaults.size(); i++) {
+            for (SpellSchool school : SpellSchool.values()) {
+                if (school.getSerializedName().equals(vaults.getString(i))) {
+                    data.openedVaults.add(school);
                 }
             }
         }

@@ -281,4 +281,44 @@ public final class WorldFabricGameTests {
     public void schoolSpawnerKeepsItsCapOutsideTheTower(GameTestHelper helper) {
         WorldGameTests.schoolSpawnerKeepsItsCapOutsideTheTower(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void riftMovesPlayerInsideTheArena(GameTestHelper helper) {
+        WorldGameTests.riftMovesPlayerInsideTheArena(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void altarStartsFightAndSealsTheArch(GameTestHelper helper) {
+        WorldGameTests.altarStartsFightAndSealsTheArch(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void waveAdvancesWhenItsCreaturesDie(GameTestHelper helper) {
+        WorldGameTests.waveAdvancesWhenItsCreaturesDie(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void fightFailsWhenTheFighterLeaves(GameTestHelper helper) {
+        WorldGameTests.fightFailsWhenTheFighterLeaves(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void arenaClearCreditsEveryoneInside(GameTestHelper helper) {
+        WorldGameTests.arenaClearCreditsEveryoneInside(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void idleArenaClearsALeftoverSealAndRifts(GameTestHelper helper) {
+        WorldGameTests.idleArenaClearsALeftoverSealAndRifts(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void unloadedFightFailsInsteadOfClearing(GameTestHelper helper) {
+        WorldGameTests.unloadedFightFailsInsteadOfClearing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void escapedArenaCreatureIsBroughtBack(GameTestHelper helper) {
+        WorldGameTests.escapedArenaCreatureIsBroughtBack(helper);
+    }
 }

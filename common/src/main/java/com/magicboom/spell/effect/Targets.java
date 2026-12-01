@@ -32,6 +32,10 @@ public final class Targets {
      * Bosses, which spells cannot swap, polymorph, or confuse ({@code docs/combat.md} section 2).
      */
     public static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, MagicBoom.id("bosses"));
+    /**
+     * Elites, which spells cannot swap, polymorph, or confuse either (M7c design).
+     */
+    public static final TagKey<EntityType<?>> ELITES = TagKey.create(Registries.ENTITY_TYPE, MagicBoom.id("elites"));
 
     private Targets() {
     }
@@ -41,12 +45,12 @@ public final class Targets {
     }
 
     /**
-     * Whether spells may change or move the entity (Pullus, Res, Porta): never a boss, and never a
+     * Whether spells may change or move the entity (Pullus, Res, Porta): never a boss or an elite, and never a
      * creature that cannot be hurt, such as the Keeper and the Island Guardian, who must stay where
      * their structures put them.
      */
     public static boolean isFixed(Entity entity) {
-        return isBoss(entity) || entity.isInvulnerable() || entity instanceof com.magicboom.npc.StillNpc;
+        return isBoss(entity) || entity.getType().is(ELITES) || entity.isInvulnerable() || entity instanceof com.magicboom.npc.StillNpc;
     }
 
     /**

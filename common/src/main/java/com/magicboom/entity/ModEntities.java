@@ -93,6 +93,25 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .build("mirror_wisp"));
 
+    // The Thread Weaver, the Arcanum elite: a little taller than a player.
+    public static final RegistrySupplier<EntityType<ThreadWeaver>> THREAD_WEAVER = ENTITIES.register(
+            "thread_weaver",
+            () -> EntityType.Builder.<ThreadWeaver>of(ThreadWeaver::new, MobCategory.MONSTER)
+                    .sized(0.7F, 2.2F)
+                    .eyeHeight(1.9F)
+                    .clientTrackingRange(8)
+                    .build("thread_weaver"));
+
+    // Aetheron, the Arcanum boss: a tall floating figure.
+    public static final RegistrySupplier<EntityType<Aetheron>> AETHERON = ENTITIES.register(
+            "aetheron",
+            () -> EntityType.Builder.<Aetheron>of(Aetheron::new, MobCategory.MONSTER)
+                    .sized(1.0F, 3.0F)
+                    .eyeHeight(2.6F)
+                    .fireImmune()
+                    .clientTrackingRange(10)
+                    .build("aetheron"));
+
     // The Master of Threads in the Arcanum tower, the Keeper's size.
     public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_ARCANUM = ENTITIES.register(
             "master_arcanum",
@@ -121,6 +140,8 @@ public final class ModEntities {
         EntityAttributeRegistry.register(SENTRY, Sentry::createAttributes);
         EntityAttributeRegistry.register(RUNE_CONSTRUCT, RuneConstruct::createAttributes);
         EntityAttributeRegistry.register(MIRROR_WISP, MirrorWisp::createAttributes);
+        EntityAttributeRegistry.register(THREAD_WEAVER, ThreadWeaver::createAttributes);
+        EntityAttributeRegistry.register(AETHERON, Aetheron::createAttributes);
         EntityAttributeRegistry.register(MASTER_ARCANUM, StillNpc::createAttributes);
     }
 }

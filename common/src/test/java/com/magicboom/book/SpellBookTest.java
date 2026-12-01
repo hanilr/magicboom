@@ -153,11 +153,11 @@ class SpellBookTest {
     // docs/books.md section 1: first, middle, and last entries of every book.
     @ParameterizedTest
     @CsvSource({
-            "coal, 1, 0.5, 0.8, 3, bolt, MAX, force_push, MAX",
-            "iron, 2, 0.8, 1.0, 6, bolt, MAX, unlock, LOWEST",
-            "gold, 3, 1.0, 1.3, 9, bolt, MAX, blink, MAX",
-            "diamond, 4, 1.3, 1.6, 12, bolt, MAX, reveal, MAX",
-            "netherite, 5, 1.6, 2.0, 15, bolt, MAX, cleanse, MAX"
+            "coal, 1, 0.6, 1.0, 3, bolt, MAX, force_push, MAX",
+            "iron, 2, 1.0, 1.25, 6, bolt, MAX, unlock, LOWEST",
+            "gold, 3, 1.25, 1.6, 9, bolt, MAX, blink, MAX",
+            "diamond, 4, 1.6, 2.0, 12, bolt, MAX, reveal, MAX",
+            "netherite, 5, 2.0, 2.5, 15, bolt, MAX, cleanse, MAX"
     })
     void bundledBooksMatchTheDocs(String tier, int number, double min, double max, int size,
                                   String first, CastLevel firstLevel, String last, CastLevel lastLevel) throws IOException {

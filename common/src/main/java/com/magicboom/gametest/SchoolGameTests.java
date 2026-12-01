@@ -1,6 +1,8 @@
 package com.magicboom.gametest;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.arena.ArenaService;
+import com.magicboom.arena.ArenaSite;
 import com.magicboom.block.ModBlocks;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataStore;
@@ -36,6 +38,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 
 import static com.magicboom.gametest.MagicBoomGameTests.SPAWN_PROTECTION_TICKS;
+import static com.magicboom.gametest.MagicBoomGameTests.now;
 import static com.magicboom.gametest.MagicBoomGameTests.caster;
 import static com.magicboom.gametest.MagicBoomGameTests.casterAt;
 import static com.magicboom.gametest.MagicBoomGameTests.expect;
@@ -100,6 +103,55 @@ public final class SchoolGameTests {
         expect(helper, !knows(player, "repair"), "the second group is not taught yet");
         MasterService.choose(player, master.getId(), MasterDialogue.CONTINUE);
         expect(helper, MasterService.openStage(player).orElseThrow() == MasterDialogue.Stage.KNOWLEDGE, "then the next trial is shown");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void masteryTurnsInAfterAetheron(GameTestHelper helper) {
+        SchoolMasterEntity master = master(helper);
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.ARCANUM, new QuestProgress(QuestStage.MASTERY, 0, 0));
+        expect(helper, !MasterService.ready(player, SpellSchool.ARCANUM), "the Trial of Mastery needs Aetheron's defeat");
+
+        PlayerDataStore.addBossKill(player.serverLevel(), player.getUUID(), MagicBoom.id("aetheron"));
+        expect(helper, MasterService.ready(player, SpellSchool.ARCANUM), "Aetheron's defeat makes the trial ready");
+        MasterService.interact(player, master);
+        MasterService.choose(player, master.getId(), MasterDialogue.TURN_IN);
+
+        expect(helper, arcanum(player).stage() == QuestStage.MASTERED, "the school is mastered, was " + arcanum(player).stage());
+        expect(helper, player.getInventory().countItem(SchoolItems.ARCANUM_LEGGINGS.get()) == 1, "the leggings are a reward");
+        expect(helper, player.getInventory().countItem(SchoolItems.ARCANUM_BOOTS.get()) == 1, "the boots are a reward");
+        expect(helper, player.getInventory().countItem(SchoolItems.SCHOOL_KEY_ARCANUM.get()) == 1, "the school key is a reward");
+        for (String spell : List.of("swap", "mirror_ward", "recall", "portal", "pocket", "enchant", "sentry")) {
+            expect(helper, knows(player, spell), "the Trial of Mastery teaches " + spell);
+        }
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void artifactShortensCooldowns(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "mend");
+        player.getInventory().setItem(4, new ItemStack(SchoolItems.ARTIFACT_ARCANUM.get()));
+        player.setHealth(10.0F);
+
+        CastResult result = SpellCaster.castVerbal(player, "Emenda");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        long end = data(player).cooldownEnd(MagicBoom.id("mend"));
+        expect(helper, end == now(helper) + 180, "the artifact cuts mend's 200 ticks to 180, ends in " + (end - now(helper)));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void artifactOutsideTheHotbarDoesNothing(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "mend");
+        player.getInventory().setItem(20, new ItemStack(SchoolItems.ARTIFACT_ARCANUM.get()));
+        player.setHealth(10.0F);
+
+        SpellCaster.castVerbal(player, "Emenda");
+
+        long end = data(player).cooldownEnd(MagicBoom.id("mend"));
+        expect(helper, end == now(helper) + 200, "an artifact in the backpack gives nothing, ends in " + (end - now(helper)));
         leave(player);
         helper.succeed();
     }
@@ -290,5 +342,260 @@ public final class SchoolGameTests {
         expect(helper, level.getBlockState(new BlockPos(site.center().getX() + SchoolSite.TOWER_HALF, site.floorY() + 1, site.center().getZ()))
                 .is(Blocks.DARK_OAK_DOOR), "the tower door faces the bridge");
         helper.succeed();
+    }
+
+    // --- The arena (M7c) ----------------------------------------------------------------------
+
+    public static void arenaTemplateMatchesTheSite(GameTestHelper helper) {
+        ArenaSite site = ArenaSite.ARCANUM;
+        StructureTemplate arena = helper.getLevel().getStructureManager().get(site.template()).orElseThrow();
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        List<StructureTemplate.StructureBlockInfo> altars = arena.filterBlocks(BlockPos.ZERO, settings, ModBlocks.ARENA_ALTAR.get());
+        expect(helper, altars.size() == 1 && site.origin().offset(altars.get(0).pos()).equals(site.altar()),
+                "the altar is not where the site says");
+        expect(helper, arena.filterBlocks(BlockPos.ZERO, settings, Blocks.PURPUR_PILLAR).size() == 6 * ArenaSite.WALL_HEIGHT, "six pillars");
+        StructureTemplate bridge = helper.getLevel().getStructureManager().get(site.bridgeTemplate()).orElseThrow();
+        expect(helper, bridge.getSize().getX() == site.bridgeLength(), "the arena bridge is " + bridge.getSize().getX() + " long");
+        StructureTemplate school = helper.getLevel().getStructureManager().get(SchoolSite.ARCANUM.template()).orElseThrow();
+        List<StructureTemplate.StructureBlockInfo> vaults = school.filterBlocks(BlockPos.ZERO, settings, ModBlocks.SCHOOL_VAULT.get());
+        expect(helper, vaults.size() == 1 && SchoolSite.ARCANUM.origin().offset(vaults.get(0).pos()).equals(SchoolSite.ARCANUM.vaultPos()),
+                "the vault is not in the basement where the site says");
+        helper.succeed();
+    }
+
+    public static void arenaIsPlacedInTheRegnumLayout(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ArenaSite site = ArenaSite.ARCANUM;
+
+        ArenaService.place(level, site);
+
+        expect(helper, level.getBlockState(site.altar()).is(ModBlocks.ARENA_ALTAR.get()), "the altar stands by the arch");
+        for (BlockPos arch : site.arch()) {
+            expect(helper, level.getBlockState(arch).isAir(), "the arch is open at " + arch);
+        }
+        expect(helper, level.getBlockState(site.center().offset(ArenaSite.FLOOR_RADIUS + 1, 3, 0)).isSolid(), "the arch has a lintel");
+        expect(helper, level.getBlockState(site.center().offset(0, ArenaSite.WALL_HEIGHT, ArenaSite.FLOOR_RADIUS + 1)).isSolid(), "the wall is three high");
+        expect(helper, level.getBlockState(site.center().offset(0, ArenaSite.WALL_HEIGHT + 1, ArenaSite.FLOOR_RADIUS + 1)).isAir(), "and no higher");
+        BlockPos deck = site.bridgeOrigin().offset(site.bridgeLength() / 2, 0, 2);
+        expect(helper, level.getBlockState(deck).is(Blocks.PURPLE_CONCRETE), "the arena bridge's purple middle is at " + deck);
+        helper.succeed();
+    }
+
+    public static void arenaBlocksAreProtectedLikeTheSchool(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        expect(helper, !SchoolSites.isProtected(helper.getLevel(), ArenaSite.ARCANUM.center(), player),
+                "outside the Regnum the arena's coordinates are not protected");
+        expect(helper, ArenaSite.ARCANUM.protects(ArenaSite.ARCANUM.altar()), "the altar is part of the arena");
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- The vault (M7c) ----------------------------------------------------------------------
+
+    public static void vaultOpensOncePerPlayer(GameTestHelper helper) {
+        BlockPos vault = new BlockPos(3, 2, 6);
+        helper.setBlock(vault, ModBlocks.SCHOOL_VAULT.get());
+        ServerPlayer player = caster(helper);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(SchoolItems.SCHOOL_KEY_ARCANUM.get()));
+
+        helper.useBlock(vault, player);
+
+        expect(helper, player.getInventory().countItem(com.magicboom.item.ModItems.GOLD_SPELL_BOOK.get()) == 1, "the vault gives a gold spell book");
+        int amethyst = player.getInventory().countItem(net.minecraft.world.item.Items.AMETHYST_SHARD);
+        expect(helper, amethyst >= 4 && amethyst <= 8, "the vault gives 4 to 8 amethyst shards, gave " + amethyst);
+        expect(helper, player.getInventory().countItem(SchoolItems.SCHOOL_KEY_ARCANUM.get()) == 1, "the key is kept");
+        expect(helper, data(player).hasOpenedVault(SpellSchool.ARCANUM), "the opening is remembered");
+
+        helper.useBlock(vault, player);
+
+        expect(helper, player.getInventory().countItem(com.magicboom.item.ModItems.GOLD_SPELL_BOOK.get()) == 1, "a second opening gives nothing");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void vaultRefusesWithoutTheKey(GameTestHelper helper) {
+        BlockPos vault = new BlockPos(3, 2, 6);
+        helper.setBlock(vault, ModBlocks.SCHOOL_VAULT.get());
+        ServerPlayer player = caster(helper);
+
+        helper.useBlock(vault, player);
+
+        expect(helper, player.getInventory().countItem(com.magicboom.item.ModItems.GOLD_SPELL_BOOK.get()) == 0, "no key, no loot");
+        expect(helper, !data(player).hasOpenedVault(SpellSchool.ARCANUM), "nothing is remembered");
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- The Thread Weaver (M7c) --------------------------------------------------------------
+
+    public static void weaverBindsAndPulls(GameTestHelper helper) {
+        com.magicboom.entity.ThreadWeaver weaver = helper.spawnWithNoFreeWill(ModEntities.THREAD_WEAVER.get(), 12.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        double before = player.distanceTo(weaver);
+
+        expect(helper, weaver.bind(player), "the Weaver binds a player in reach, at " + player.distanceTo(weaver));
+
+        expect(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN)
+                && player.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() == 9
+                && player.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN).getDuration() <= 40,
+                "the player is tied in place for 2 s");
+        expect(helper, before - player.distanceTo(weaver) > 2.5, "the player is pulled 3 blocks closer, from " + before + " to " + player.distanceTo(weaver));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void weaverDoesNotBindFromAfar(GameTestHelper helper) {
+        com.magicboom.entity.ThreadWeaver weaver = helper.spawnWithNoFreeWill(ModEntities.THREAD_WEAVER.get(), 1.5F, 2.0F, 1.5F);
+        ServerPlayer player = caster(helper);
+        player.teleportTo(player.getX() + 20.0, player.getY(), player.getZ());
+
+        expect(helper, !weaver.bind(player), "a player more than 12 blocks away is out of reach");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void weaverHasEliteStatsAndCannotBeMoved(GameTestHelper helper) {
+        com.magicboom.entity.ThreadWeaver weaver = helper.spawnWithNoFreeWill(ModEntities.THREAD_WEAVER.get(), 4.5F, 2.0F, 4.5F);
+        expect(helper, weaver.getMaxHealth() == 30.0F, "the Weaver has 30 health");
+        expect(helper, weaver.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 6.0, "and hits for 6");
+        expect(helper, com.magicboom.spell.effect.Targets.isFixed(weaver), "spells cannot swap, polymorph, or confuse an elite");
+        expect(helper, weaver.getType().is(SchoolSites.creatures(SpellSchool.ARCANUM)), "it is an Arcanum creature");
+        helper.succeed();
+    }
+
+    public static void islandSpawnerRarelyPicksAWeaver(GameTestHelper helper) {
+        expect(helper, SchoolSites.pick(0.01, false) == SchoolSites.Creature.WEAVER, "a 1% roll is a Weaver");
+        expect(helper, SchoolSites.pick(0.01, true) != SchoolSites.Creature.WEAVER, "but never a second one");
+        expect(helper, SchoolSites.pick(0.06, false) == SchoolSites.Creature.CONSTRUCT, "a 6% roll is a construct");
+        expect(helper, SchoolSites.pick(0.80, false) == SchoolSites.Creature.WISP, "an 80% roll is a wisp");
+        helper.succeed();
+    }
+
+    // --- Aetheron (M7c) -----------------------------------------------------------------------
+
+    private static com.magicboom.entity.Aetheron aetheron(GameTestHelper helper, float x, float z) {
+        return helper.spawnWithNoFreeWill(ModEntities.AETHERON.get(), x, 2.0F, z);
+    }
+
+    public static void aetheronHasBossStatsAndCannotBeMoved(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 8.5F, 6.5F);
+        expect(helper, boss.getMaxHealth() == 200.0F, "Aetheron has 200 health");
+        expect(helper, boss.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 7.0, "and hits for 7");
+        expect(helper, com.magicboom.spell.effect.Targets.isBoss(boss), "he is a boss");
+        expect(helper, boss.phase() == 1, "he starts in phase 1");
+        helper.succeed();
+    }
+
+    public static void aetheronPhaseChangeIsInvulnerable(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 8.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+        boss.setHealth(120.0F);
+
+        boss.bossTick();
+
+        expect(helper, boss.phase() == 2, "below 66% he enters phase 2, is in " + boss.phase());
+        expect(helper, boss.changingPhase(), "the change takes a moment");
+        expect(helper, !boss.hurt(helper.getLevel().damageSources().playerAttack(player), 5.0F) && boss.getHealth() == 120.0F,
+                "he cannot be hurt while the phase changes");
+        for (int i = 0; i < com.magicboom.entity.BossPhases.PHASE_CHANGE_TICKS; i++) {
+            boss.bossTick();
+        }
+        expect(helper, !boss.changingPhase(), "after 2 s the change is over");
+        expect(helper, boss.hurt(helper.getLevel().damageSources().playerAttack(player), 5.0F), "then he can be hurt again");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void aetheronMirrorReflectsSpellDamage(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            boss.useAbility(com.magicboom.entity.BossPhases.Ability.MIRROR);
+            expect(helper, boss.mirroring(), "the mirror is up");
+            float bossBefore = boss.getHealth();
+            float playerBefore = player.getHealth();
+
+            boolean took = boss.hurt(com.magicboom.spell.effect.SpellDamage.spell(helper.getLevel(), player, player), 6.0F);
+
+            expect(helper, !took && boss.getHealth() == bossBefore, "the mirror turns spell damage away");
+            expect(helper, player.getHealth() < playerBefore, "and sends it back to the caster");
+            expect(helper, boss.hurt(helper.getLevel().damageSources().playerAttack(player), 3.0F), "melee still hurts him");
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void aetheronSwapTradesPlaces(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+        net.minecraft.world.phys.Vec3 bossBefore = boss.position();
+        net.minecraft.world.phys.Vec3 playerBefore = player.position();
+
+        boss.swapWith(player);
+
+        expect(helper, player.position().distanceTo(bossBefore) < 0.5, "the player stands where Aetheron stood");
+        expect(helper, boss.position().distanceTo(playerBefore) < 0.5, "Aetheron stands where the player stood");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void aetheronBarrageFiresFive(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+
+        boss.useAbility(com.magicboom.entity.BossPhases.Ability.BARRAGE);
+
+        long bolts = helper.getLevel().getEntitiesOfClass(com.magicboom.entity.SpellProjectile.class, boss.getBoundingBox().inflate(4.0),
+                bolt -> bolt.getOwner() == boss).size();
+        expect(helper, bolts == 5, "the barrage fires five bolts, fired " + bolts);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void aetheronBossBarOnlyNearby(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+
+        boss.bossTick();
+        expect(helper, boss.bossBarPlayers().contains(player), "a player near Aetheron sees his bar");
+        player.teleportTo(player.getX() + 60.0, player.getY(), player.getZ());
+        boss.bossTick();
+        expect(helper, !boss.bossBarPlayers().contains(player), "a player far away does not");
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- Creature toughness against books (owner tuning, 2026-12-01) ---------------------------
+
+    public static void netheriteBoltKillsAWispInOneShot(GameTestHelper helper) {
+        MirrorWisp wisp = helper.spawnWithNoFreeWill(ModEntities.MIRROR_WISP.get(), 5.5F, 3.2F, 6.5F);
+        ServerPlayer player = caster(helper);
+        MagicBoomGameTests.holdBook(player, "netherite");
+
+        expect(helper, SpellCaster.castBook(player, net.minecraft.world.InteractionHand.MAIN_HAND) == CastResult.SUCCESS, "the book casts bolt");
+
+        helper.runAfterDelay(15, () -> {
+            expect(helper, !wisp.isAlive(), "one netherite bolt kills a Mirror Wisp, health left " + wisp.getHealth());
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void netheriteBoltKillsAConstructInTwoShots(GameTestHelper helper) {
+        RuneConstruct construct = helper.spawnWithNoFreeWill(ModEntities.RUNE_CONSTRUCT.get(), 5.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        MagicBoomGameTests.holdBook(player, "netherite");
+
+        SpellCaster.castBook(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+
+        helper.runAfterDelay(25, () -> {
+            expect(helper, construct.isAlive(), "a Rune Construct survives one netherite bolt");
+            expect(helper, SpellCaster.castBook(player, net.minecraft.world.InteractionHand.MAIN_HAND) == CastResult.SUCCESS, "the second bolt is cast");
+            helper.runAfterDelay(15, () -> {
+                expect(helper, !construct.isAlive(), "two netherite bolts kill it, health left " + construct.getHealth());
+                leave(player);
+                helper.succeed();
+            });
+        });
     }
 }

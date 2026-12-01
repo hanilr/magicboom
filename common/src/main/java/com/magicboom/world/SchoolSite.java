@@ -48,6 +48,11 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
         return center.above(MASTER_LEVEL * LEVEL_HEIGHT + 1);
     }
 
+    /** The school vault, in the middle of the basement floor. */
+    public BlockPos vaultPos() {
+        return center.below(LEVEL_HEIGHT - 1);
+    }
+
     /** Where the school template's 0, 0, 0 goes. */
     public BlockPos origin() {
         return center.subtract(templateCenter);

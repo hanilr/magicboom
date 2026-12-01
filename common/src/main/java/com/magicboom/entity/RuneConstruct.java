@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * The Rune Construct, an Arcanum creature ({@code docs/world.md} section 11; owner decision,
- * 2026-12-01): a slow, heavy rune golem that walks up to its prey and strikes (20 HP, 4 damage). It
+ * 2026-12-01): a slow, heavy rune golem that walks up to its prey and strikes (18 HP, 4 damage, no armor; owner tuning, 2026-12-01: two netherite bolts). It
  * shrugs off half of any knockback.
  */
 public class RuneConstruct extends Monster {
@@ -27,11 +27,10 @@ public class RuneConstruct extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0)
+                .add(Attributes.MAX_HEALTH, 18.0)
                 .add(Attributes.ATTACK_DAMAGE, 4.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.18)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.5)
-                .add(Attributes.ARMOR, 2.0)
                 .add(Attributes.FOLLOW_RANGE, 24.0);
     }
 

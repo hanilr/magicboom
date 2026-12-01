@@ -23,6 +23,21 @@ public final class SchoolNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void masteryTurnsInAfterAetheron(GameTestHelper helper) {
+        SchoolGameTests.masteryTurnsInAfterAetheron(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void artifactShortensCooldowns(GameTestHelper helper) {
+        SchoolGameTests.artifactShortensCooldowns(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void artifactOutsideTheHotbarDoesNothing(GameTestHelper helper) {
+        SchoolGameTests.artifactOutsideTheHotbarDoesNothing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void aCreatureKnockedIntoTheVoidCounts(GameTestHelper helper) {
         SchoolGameTests.aCreatureKnockedIntoTheVoidCounts(helper);
     }
@@ -80,5 +95,90 @@ public final class SchoolNeoForgeGameTests {
     @GameTest(template = TEMPLATE)
     public static void schoolIsPlacedInTheRegnumLayout(GameTestHelper helper) {
         SchoolGameTests.schoolIsPlacedInTheRegnumLayout(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void arenaTemplateMatchesTheSite(GameTestHelper helper) {
+        SchoolGameTests.arenaTemplateMatchesTheSite(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void arenaIsPlacedInTheRegnumLayout(GameTestHelper helper) {
+        SchoolGameTests.arenaIsPlacedInTheRegnumLayout(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void arenaBlocksAreProtectedLikeTheSchool(GameTestHelper helper) {
+        SchoolGameTests.arenaBlocksAreProtectedLikeTheSchool(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void vaultOpensOncePerPlayer(GameTestHelper helper) {
+        SchoolGameTests.vaultOpensOncePerPlayer(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void vaultRefusesWithoutTheKey(GameTestHelper helper) {
+        SchoolGameTests.vaultRefusesWithoutTheKey(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void weaverBindsAndPulls(GameTestHelper helper) {
+        SchoolGameTests.weaverBindsAndPulls(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void weaverDoesNotBindFromAfar(GameTestHelper helper) {
+        SchoolGameTests.weaverDoesNotBindFromAfar(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void weaverHasEliteStatsAndCannotBeMoved(GameTestHelper helper) {
+        SchoolGameTests.weaverHasEliteStatsAndCannotBeMoved(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void islandSpawnerRarelyPicksAWeaver(GameTestHelper helper) {
+        SchoolGameTests.islandSpawnerRarelyPicksAWeaver(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronHasBossStatsAndCannotBeMoved(GameTestHelper helper) {
+        SchoolGameTests.aetheronHasBossStatsAndCannotBeMoved(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronPhaseChangeIsInvulnerable(GameTestHelper helper) {
+        SchoolGameTests.aetheronPhaseChangeIsInvulnerable(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronMirrorReflectsSpellDamage(GameTestHelper helper) {
+        SchoolGameTests.aetheronMirrorReflectsSpellDamage(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronSwapTradesPlaces(GameTestHelper helper) {
+        SchoolGameTests.aetheronSwapTradesPlaces(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronBarrageFiresFive(GameTestHelper helper) {
+        SchoolGameTests.aetheronBarrageFiresFive(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronBossBarOnlyNearby(GameTestHelper helper) {
+        SchoolGameTests.aetheronBossBarOnlyNearby(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void netheriteBoltKillsAWispInOneShot(GameTestHelper helper) {
+        SchoolGameTests.netheriteBoltKillsAWispInOneShot(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void netheriteBoltKillsAConstructInTwoShots(GameTestHelper helper) {
+        SchoolGameTests.netheriteBoltKillsAConstructInTwoShots(helper);
     }
 }
