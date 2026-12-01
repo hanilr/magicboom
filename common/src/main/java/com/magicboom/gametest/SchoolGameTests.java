@@ -1,6 +1,8 @@
 package com.magicboom.gametest;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.arena.ArenaService;
+import com.magicboom.arena.ArenaSite;
 import com.magicboom.block.ModBlocks;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataStore;
@@ -339,6 +341,52 @@ public final class SchoolGameTests {
         expect(helper, level.getBlockState(deck).is(Blocks.PURPLE_CONCRETE), "the bridge's purple middle is at " + deck);
         expect(helper, level.getBlockState(new BlockPos(site.center().getX() + SchoolSite.TOWER_HALF, site.floorY() + 1, site.center().getZ()))
                 .is(Blocks.DARK_OAK_DOOR), "the tower door faces the bridge");
+        helper.succeed();
+    }
+
+    // --- The arena (M7c) ----------------------------------------------------------------------
+
+    public static void arenaTemplateMatchesTheSite(GameTestHelper helper) {
+        ArenaSite site = ArenaSite.ARCANUM;
+        StructureTemplate arena = helper.getLevel().getStructureManager().get(site.template()).orElseThrow();
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        List<StructureTemplate.StructureBlockInfo> altars = arena.filterBlocks(BlockPos.ZERO, settings, ModBlocks.ARENA_ALTAR.get());
+        expect(helper, altars.size() == 1 && site.origin().offset(altars.get(0).pos()).equals(site.altar()),
+                "the altar is not where the site says");
+        expect(helper, arena.filterBlocks(BlockPos.ZERO, settings, Blocks.PURPUR_PILLAR).size() == 6 * ArenaSite.WALL_HEIGHT, "six pillars");
+        StructureTemplate bridge = helper.getLevel().getStructureManager().get(site.bridgeTemplate()).orElseThrow();
+        expect(helper, bridge.getSize().getX() == site.bridgeLength(), "the arena bridge is " + bridge.getSize().getX() + " long");
+        StructureTemplate school = helper.getLevel().getStructureManager().get(SchoolSite.ARCANUM.template()).orElseThrow();
+        List<StructureTemplate.StructureBlockInfo> vaults = school.filterBlocks(BlockPos.ZERO, settings, ModBlocks.SCHOOL_VAULT.get());
+        expect(helper, vaults.size() == 1 && SchoolSite.ARCANUM.origin().offset(vaults.get(0).pos()).equals(SchoolSite.ARCANUM.vaultPos()),
+                "the vault is not in the basement where the site says");
+        helper.succeed();
+    }
+
+    public static void arenaIsPlacedInTheRegnumLayout(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ArenaSite site = ArenaSite.ARCANUM;
+
+        ArenaService.place(level, site);
+
+        expect(helper, level.getBlockState(site.altar()).is(ModBlocks.ARENA_ALTAR.get()), "the altar stands by the arch");
+        for (BlockPos arch : site.arch()) {
+            expect(helper, level.getBlockState(arch).isAir(), "the arch is open at " + arch);
+        }
+        expect(helper, level.getBlockState(site.center().offset(ArenaSite.FLOOR_RADIUS + 1, 3, 0)).isSolid(), "the arch has a lintel");
+        expect(helper, level.getBlockState(site.center().offset(0, ArenaSite.WALL_HEIGHT, ArenaSite.FLOOR_RADIUS + 1)).isSolid(), "the wall is three high");
+        expect(helper, level.getBlockState(site.center().offset(0, ArenaSite.WALL_HEIGHT + 1, ArenaSite.FLOOR_RADIUS + 1)).isAir(), "and no higher");
+        BlockPos deck = site.bridgeOrigin().offset(site.bridgeLength() / 2, 0, 2);
+        expect(helper, level.getBlockState(deck).is(Blocks.PURPLE_CONCRETE), "the arena bridge's purple middle is at " + deck);
+        helper.succeed();
+    }
+
+    public static void arenaBlocksAreProtectedLikeTheSchool(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        expect(helper, !SchoolSites.isProtected(helper.getLevel(), ArenaSite.ARCANUM.center(), player),
+                "outside the Regnum the arena's coordinates are not protected");
+        expect(helper, ArenaSite.ARCANUM.protects(ArenaSite.ARCANUM.altar()), "the altar is part of the arena");
+        leave(player);
         helper.succeed();
     }
 }

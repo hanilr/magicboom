@@ -26,8 +26,9 @@ import net.minecraft.world.level.saveddata.SavedData;
  * from the {@code magicboom:regnum_hub} template the first time anyone travels to the Regnum, and
  * remembered in the Regnum's own saved data with a version, so it is placed once and what is new
  * since an older hub's version is added when the server starts: a hub older than version 2 is
- * placed again over itself, and the schools' islands, towers, and bridges ({@link SchoolSites}) come
- * with version 3.
+ * placed again over itself, the schools' islands, towers, and bridges ({@link SchoolSites}) come
+ * with version 3, and the arenas ({@link com.magicboom.arena.ArenaService}) and the tower vaults with
+ * version 4.
  *
  * <p>The template positions match {@code tools/structures.py}; a GameTest checks them.
  */
@@ -49,9 +50,12 @@ public final class RegnumHub {
     private static final String FILE_ID = "magicboom_regnum";
     /**
      * Version 1: plaza and gate (M6a). Version 2: launch pads and the Island Guardian (M6b).
-     * Version 3: the Arcanum island, tower, master, and bridge (M7b).
+     * Version 3: the Arcanum island, tower, master, and bridge (M7b). Version 4: the Arcanum arena,
+     * its bridge, and the vault in the tower's basement (M7c).
      */
-    public static final int CURRENT_VERSION = 3;
+    public static final int CURRENT_VERSION = 4;
+    /** The first version with the schools; a hub older than this gets them whole. */
+    private static final int SCHOOLS_VERSION = 3;
     /** The first version with the launch pads; a hub older than this is placed again. */
     private static final int PADS_VERSION = 2;
     public static final String GUARDIAN_MARKER = "magicboom:island_guardian";
@@ -70,7 +74,14 @@ public final class RegnumHub {
             if (data.version < PADS_VERSION) {
                 place(regnum);
             }
-            SchoolSites.place(regnum, SchoolSite.ARCANUM);
+            // A version 3 tower only lacks its vault; an older hub gets the whole school, vault
+            // included.
+            if (data.version < SCHOOLS_VERSION) {
+                SchoolSites.place(regnum, SchoolSite.ARCANUM);
+            } else {
+                SchoolSites.placeVault(regnum, SchoolSite.ARCANUM);
+            }
+            com.magicboom.arena.ArenaService.place(regnum, com.magicboom.arena.ArenaSite.ARCANUM);
             data.version = CURRENT_VERSION;
             data.setDirty();
         }

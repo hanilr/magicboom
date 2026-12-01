@@ -86,7 +86,7 @@ public final class SchoolSites {
 
     /**
      * Whether the player may not break this block: anything on a school's site (island, tower, or
-     * bridge) in the Regnum, for anyone but a creative player. The towers hold blocks that must not
+     * bridge) or its arena in the Regnum, for anyone but a creative player. The towers hold blocks that must not
      * be taken (the roof's beacon, the quest board) and the bridges are the way there.
      */
     public static boolean isProtected(net.minecraft.world.level.Level level, BlockPos pos, ServerPlayer player) {
@@ -96,6 +96,10 @@ public final class SchoolSites {
         for (SpellSchool school : SpellSchool.values()) {
             Optional<SchoolSite> site = SchoolSite.of(school);
             if (site.isPresent() && site.get().protects(pos)) {
+                return true;
+            }
+            // The school's arena island and its bridge are protected the same way (M7c).
+            if (com.magicboom.arena.ArenaSite.of(school).filter(arena -> arena.protects(pos)).isPresent()) {
                 return true;
             }
         }
@@ -116,6 +120,13 @@ public final class SchoolSites {
         for (StructureTemplate.StructureBlockInfo marker : school.filterBlocks(site.origin(), settings, Blocks.STRUCTURE_BLOCK)) {
             regnum.setBlock(marker.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
+    }
+
+    /**
+     * Puts the vault in a tower placed before it existed (hub version 3).
+     */
+    public static void placeVault(ServerLevel regnum, SchoolSite site) {
+        regnum.setBlock(site.vaultPos(), com.magicboom.block.ModBlocks.SCHOOL_VAULT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
     private static void placeTemplate(ServerLevel regnum, net.minecraft.resources.ResourceLocation id, BlockPos origin,

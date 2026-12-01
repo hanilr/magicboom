@@ -91,4 +91,19 @@ public final class SchoolFabricGameTests {
     public void schoolIsPlacedInTheRegnumLayout(GameTestHelper helper) {
         SchoolGameTests.schoolIsPlacedInTheRegnumLayout(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void arenaTemplateMatchesTheSite(GameTestHelper helper) {
+        SchoolGameTests.arenaTemplateMatchesTheSite(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void arenaIsPlacedInTheRegnumLayout(GameTestHelper helper) {
+        SchoolGameTests.arenaIsPlacedInTheRegnumLayout(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void arenaBlocksAreProtectedLikeTheSchool(GameTestHelper helper) {
+        SchoolGameTests.arenaBlocksAreProtectedLikeTheSchool(helper);
+    }
 }

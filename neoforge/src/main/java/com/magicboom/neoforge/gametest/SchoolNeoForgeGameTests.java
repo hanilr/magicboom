@@ -96,4 +96,19 @@ public final class SchoolNeoForgeGameTests {
     public static void schoolIsPlacedInTheRegnumLayout(GameTestHelper helper) {
         SchoolGameTests.schoolIsPlacedInTheRegnumLayout(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void arenaTemplateMatchesTheSite(GameTestHelper helper) {
+        SchoolGameTests.arenaTemplateMatchesTheSite(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void arenaIsPlacedInTheRegnumLayout(GameTestHelper helper) {
+        SchoolGameTests.arenaIsPlacedInTheRegnumLayout(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void arenaBlocksAreProtectedLikeTheSchool(GameTestHelper helper) {
+        SchoolGameTests.arenaBlocksAreProtectedLikeTheSchool(helper);
+    }
 }
