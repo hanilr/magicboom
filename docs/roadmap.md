@@ -55,7 +55,7 @@ Scope, milestones, and the placeholder asset plan.
 | M4 | Wands | Crafting, repair, 112 variants, radial menu (done) |
 | M5 | Progression | Learning, wizard level, forbidden points (done) |
 | M6 | World | M6a: shrine, Keeper, portal, dimension, hub (done); M6b: floating islands, wand plants, Island Guardian (done) |
-| M7 | First school | Arcanum tower, quests, mobs, arena, boss |
+| M7 | First school | M7a: the fifteen Arcanum spells (done); M7b: island, tower, master, quests, mobs; M7c: arena, elite, boss |
 | M8 | Remaining schools | Five more towers and bosses |
 | M9 | Polish | Assets, sounds, balance, docs |
 
