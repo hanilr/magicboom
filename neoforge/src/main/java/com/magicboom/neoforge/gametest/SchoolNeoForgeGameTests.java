@@ -121,4 +121,24 @@ public final class SchoolNeoForgeGameTests {
     public static void vaultRefusesWithoutTheKey(GameTestHelper helper) {
         SchoolGameTests.vaultRefusesWithoutTheKey(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void weaverBindsAndPulls(GameTestHelper helper) {
+        SchoolGameTests.weaverBindsAndPulls(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void weaverDoesNotBindFromAfar(GameTestHelper helper) {
+        SchoolGameTests.weaverDoesNotBindFromAfar(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void weaverHasEliteStatsAndCannotBeMoved(GameTestHelper helper) {
+        SchoolGameTests.weaverHasEliteStatsAndCannotBeMoved(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void islandSpawnerRarelyPicksAWeaver(GameTestHelper helper) {
+        SchoolGameTests.islandSpawnerRarelyPicksAWeaver(helper);
+    }
 }

@@ -425,4 +425,49 @@ public final class SchoolGameTests {
         leave(player);
         helper.succeed();
     }
+
+    // --- The Thread Weaver (M7c) --------------------------------------------------------------
+
+    public static void weaverBindsAndPulls(GameTestHelper helper) {
+        com.magicboom.entity.ThreadWeaver weaver = helper.spawnWithNoFreeWill(ModEntities.THREAD_WEAVER.get(), 12.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        double before = player.distanceTo(weaver);
+
+        expect(helper, weaver.bind(player), "the Weaver binds a player in reach, at " + player.distanceTo(weaver));
+
+        expect(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN)
+                && player.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() == 9
+                && player.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN).getDuration() <= 40,
+                "the player is tied in place for 2 s");
+        expect(helper, before - player.distanceTo(weaver) > 2.5, "the player is pulled 3 blocks closer, from " + before + " to " + player.distanceTo(weaver));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void weaverDoesNotBindFromAfar(GameTestHelper helper) {
+        com.magicboom.entity.ThreadWeaver weaver = helper.spawnWithNoFreeWill(ModEntities.THREAD_WEAVER.get(), 1.5F, 2.0F, 1.5F);
+        ServerPlayer player = caster(helper);
+        player.teleportTo(player.getX() + 20.0, player.getY(), player.getZ());
+
+        expect(helper, !weaver.bind(player), "a player more than 12 blocks away is out of reach");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void weaverHasEliteStatsAndCannotBeMoved(GameTestHelper helper) {
+        com.magicboom.entity.ThreadWeaver weaver = helper.spawnWithNoFreeWill(ModEntities.THREAD_WEAVER.get(), 4.5F, 2.0F, 4.5F);
+        expect(helper, weaver.getMaxHealth() == 40.0F, "the Weaver has 40 health");
+        expect(helper, weaver.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 7.0, "and hits for 7");
+        expect(helper, com.magicboom.spell.effect.Targets.isFixed(weaver), "spells cannot swap, polymorph, or confuse an elite");
+        expect(helper, weaver.getType().is(SchoolSites.creatures(SpellSchool.ARCANUM)), "it is an Arcanum creature");
+        helper.succeed();
+    }
+
+    public static void islandSpawnerRarelyPicksAWeaver(GameTestHelper helper) {
+        expect(helper, SchoolSites.pick(0.01, false) == SchoolSites.Creature.WEAVER, "a 1% roll is a Weaver");
+        expect(helper, SchoolSites.pick(0.01, true) != SchoolSites.Creature.WEAVER, "but never a second one");
+        expect(helper, SchoolSites.pick(0.06, false) == SchoolSites.Creature.CONSTRUCT, "a 6% roll is a construct");
+        expect(helper, SchoolSites.pick(0.80, false) == SchoolSites.Creature.WISP, "an 80% roll is a wisp");
+        helper.succeed();
+    }
 }

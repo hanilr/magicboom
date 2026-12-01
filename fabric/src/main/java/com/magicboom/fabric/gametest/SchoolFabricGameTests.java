@@ -116,4 +116,24 @@ public final class SchoolFabricGameTests {
     public void vaultRefusesWithoutTheKey(GameTestHelper helper) {
         SchoolGameTests.vaultRefusesWithoutTheKey(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void weaverBindsAndPulls(GameTestHelper helper) {
+        SchoolGameTests.weaverBindsAndPulls(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void weaverDoesNotBindFromAfar(GameTestHelper helper) {
+        SchoolGameTests.weaverDoesNotBindFromAfar(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void weaverHasEliteStatsAndCannotBeMoved(GameTestHelper helper) {
+        SchoolGameTests.weaverHasEliteStatsAndCannotBeMoved(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void islandSpawnerRarelyPicksAWeaver(GameTestHelper helper) {
+        SchoolGameTests.islandSpawnerRarelyPicksAWeaver(helper);
+    }
 }

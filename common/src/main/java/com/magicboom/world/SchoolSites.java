@@ -52,7 +52,8 @@ import java.util.Optional;
  * player on a school's island or bridge (outside the tower), up to {@link #CREATURE_CAP} of the
  * school's creatures are kept within {@link #COUNT_RADIUS} blocks, each new one placed
  * {@link #MIN_SPAWN_DISTANCE}–{@link #MAX_SPAWN_DISTANCE} blocks away on the island top or the bridge
- * deck, never in the tower. Nothing spawns in peaceful.
+ * deck, never in the tower; one in twenty is a Thread Weaver, the elite, while none is alive on the
+ * site (M7c). Nothing spawns in peaceful.
  */
 public final class SchoolSites {
     public static final int CREATURE_CAP = 6;
@@ -66,6 +67,12 @@ public final class SchoolSites {
     private static final int SPAWN_TRIES = 8;
     // The Rune Construct's share of new creatures; the rest are Mirror Wisps.
     private static final double CONSTRUCT_SHARE = 0.6;
+    // The Thread Weaver's share of new creatures on the island (docs/world.md section 11: elites
+    // appear rarely, 5% of spawns), at most one alive on a site; the rest split as above.
+    public static final double WEAVER_SHARE = 0.05;
+
+    /** What the spawner places. */
+    public enum Creature { CONSTRUCT, WISP, WEAVER }
     // A player this close to a tower (squared) has its master put back when he is missing.
     private static final double MASTER_WATCH_DISTANCE_SQR = 64.0 * 64.0;
     // Nothing spawns on this many blocks of the bridge next to the hub.
@@ -247,9 +254,14 @@ public final class SchoolSites {
             if (level.getBlockState(ground).getCollisionShape(level, ground).isEmpty()) {
                 continue;
             }
-            boolean construct = random.nextDouble() < CONSTRUCT_SHARE;
-            EntityType<? extends Mob> type = construct ? ModEntities.RUNE_CONSTRUCT.get() : ModEntities.MIRROR_WISP.get();
-            BlockPos at = ground.above(construct ? 1 : 1 + WISP_HEIGHT);
+            boolean weaverAlive = !level.getEntitiesOfClass(com.magicboom.entity.ThreadWeaver.class, site.area()).isEmpty();
+            Creature kind = pick(random.nextDouble(), weaverAlive);
+            EntityType<? extends Mob> type = switch (kind) {
+                case CONSTRUCT -> ModEntities.RUNE_CONSTRUCT.get();
+                case WISP -> ModEntities.MIRROR_WISP.get();
+                case WEAVER -> ModEntities.THREAD_WEAVER.get();
+            };
+            BlockPos at = ground.above(kind == Creature.WISP ? 1 + WISP_HEIGHT : 1);
             Mob mob = type.create(level);
             if (mob == null) {
                 continue;
@@ -263,6 +275,18 @@ public final class SchoolSites {
             spawned++;
         }
         return spawned;
+    }
+
+    /**
+     * Picks a new creature from a roll in [0, 1): a Thread Weaver below {@link #WEAVER_SHARE} unless
+     * one is alive on the site, then Rune Constructs and Mirror Wisps in their 60/40 split.
+     */
+    public static Creature pick(double roll, boolean weaverAlive) {
+        if (roll < WEAVER_SHARE && !weaverAlive) {
+            return Creature.WEAVER;
+        }
+        double rest = (roll - WEAVER_SHARE) / (1.0 - WEAVER_SHARE);
+        return rest < CONSTRUCT_SHARE ? Creature.CONSTRUCT : Creature.WISP;
     }
 
     /**
