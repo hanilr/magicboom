@@ -249,3 +249,26 @@ Rules that keep spells from losing items, breaking worlds, or being exploited.
 - `siphon` works on players and mage mobs; on any other target it fails with no cost.
 - `silence` on a mob stops its special abilities for 5s; bosses are immune.
 - `soul_steal` and `withering` reduce max health for 30s, never permanently.
+
+### Arcanum spells (M7a)
+
+Owner decisions of 2026-12-01 are marked (owner).
+
+- `mirror_ward` (owner): the next spell another player lands on the caster within 10s still lands,
+  and the same spell is then cast back at that player for free at power 1, on the next tick. One copy
+  per cast; two warded players trade one copy each and stop. Self, ground, and summon spells are
+  never copied.
+- `recall` (owner) works across dimensions: bed or respawn anchor (without using a charge), else
+  the world spawn.
+- `confuse` (owner): a player's forward/back and left/right swap for 5s; a mob drops its target and
+  stumbles somewhere random every second.
+- `polymorph` (owner): killing the chicken kills the original mob (its own loot, and a spell kill
+  when a spell did it). Named, tamed, and leashed mobs, riders and mounts, players, and bosses are
+  never changed.
+- `mark` raises all damage the target takes by 30% (the spell's `amount`), from any source.
+- `repair` restores 25% of the held item's durability; wands are repaired only at the repair table.
+- `swap` and `portal` never move bosses, riders, or their mounts, and check for room so nobody
+  ends inside a block. A portal end sends a creature to the other end, then waits 2s for it.
+- `sentry` (10 HP) shoots 3 damage once a second at the nearest hostile mob, or mob hunting its
+  caster, within 16 blocks; it never aims at players. Its kills are the caster's spell kills.
+- Bosses are the entity type tag `magicboom:bosses`; spells cannot swap, polymorph, or confuse them.

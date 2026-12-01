@@ -41,6 +41,15 @@ public final class Targets {
     }
 
     /**
+     * Whether spells may change or move the entity (Pullus, Res, Porta): never a boss, and never a
+     * creature that cannot be hurt, such as the Keeper and the Island Guardian, who must stay where
+     * their structures put them.
+     */
+    public static boolean isFixed(Entity entity) {
+        return isBoss(entity) || entity.isInvulnerable() || entity instanceof com.magicboom.npc.StillNpc;
+    }
+
+    /**
      * Whether a spell may affect this entity. Another player only when the caster may harm them
      * (PvP on, not on the same team); the caster is never refused for themselves.
      */

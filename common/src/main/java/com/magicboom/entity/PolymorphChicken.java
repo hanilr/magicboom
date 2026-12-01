@@ -92,6 +92,10 @@ public class PolymorphChicken extends Chicken {
             return;
         }
         restore().ifPresent(mob -> {
+            if (mob instanceof LivingEntity living && living.isInvulnerableTo(source)) {
+                // A mob that could not have been hurt by this survives its chicken.
+                return;
+            }
             if (mob instanceof LivingEntity living) {
                 if (source.getEntity() instanceof Player player) {
                     living.setLastHurtByPlayer(player);

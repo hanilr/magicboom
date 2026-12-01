@@ -15,7 +15,7 @@ import java.util.Optional;
 /**
  * {@code magicboom:polymorph} ({@code polymorph}, Pullus): the mob the caster looks at becomes a
  * {@link PolymorphChicken} for {@code duration_ticks}, then turns back. Players are never affected
- * ({@code docs/world.md} section 10), and neither are bosses, chickens, named or tamed mobs (so
+ * ({@code docs/world.md} section 10), and neither are bosses, creatures that cannot be hurt, chickens, named or tamed mobs (so
  * nobody loses a pet to a stray cast; owner decision, 2026-12-01), leashed mobs, or mobs riding or
  * carrying something. Any of those is a miss that costs nothing.
  */
@@ -50,7 +50,7 @@ public final class PolymorphEffect implements SpellEffect {
     private static boolean canChange(LivingEntity entity) {
         return entity instanceof Mob mob
                 && !(mob instanceof Chicken)
-                && !Targets.isBoss(mob)
+                && !Targets.isFixed(mob)
                 && !mob.hasCustomName()
                 && !(mob instanceof OwnableEntity pet && pet.getOwnerUUID() != null)
                 && !mob.isLeashed()

@@ -17,7 +17,8 @@ public final class RecallEffect implements SpellEffect {
         if (caster.isPassenger() || caster.isVehicle()) {
             return false;
         }
-        DimensionTransition home = caster.findRespawnPositionAndUseSpawnBlock(false, DimensionTransition.DO_NOTHING);
+        // True keeps the anchor's charge: vanilla only spends one on a real respawn.
+        DimensionTransition home = caster.findRespawnPositionAndUseSpawnBlock(true, DimensionTransition.DO_NOTHING);
         Vec3 spot = home.pos();
         caster.teleportTo(home.newLevel(), spot.x, spot.y, spot.z, home.yRot(), caster.getXRot());
         caster.resetFallDistance();

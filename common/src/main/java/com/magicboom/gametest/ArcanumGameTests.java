@@ -292,6 +292,21 @@ public final class ArcanumGameTests {
         helper.succeed();
     }
 
+    public static void invulnerableMobsCannotBeChangedOrMoved(GameTestHelper helper) {
+        Husk husk = standingHusk(helper, 6.5F, 6.5F);
+        husk.setInvulnerable(true);
+        Vec3 huskAt = husk.position();
+        ServerPlayer player = caster(helper);
+
+        for (String id : List.of("swap", "polymorph")) {
+            CastResult result = cast(helper, player, id);
+            expect(helper, result == CastResult.NO_TARGET, id + " must refuse a creature that cannot be hurt, got " + result);
+        }
+        expect(helper, !husk.isRemoved() && husk.position().equals(huskAt), "the husk must stay where it is");
+        leave(player);
+        helper.succeed();
+    }
+
     public static void polymorphRefusesPlayers(GameTestHelper helper) {
         ServerPlayer target = casterAt(helper, 6.5, 6.5, 90.0F);
         ServerPlayer player = caster(helper, "polymorph");

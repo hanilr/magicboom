@@ -47,6 +47,7 @@ public class Sentry extends Mob {
     public Sentry(EntityType<? extends Sentry> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+        setNoGravity(true);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

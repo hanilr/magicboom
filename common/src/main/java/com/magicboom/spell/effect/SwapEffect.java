@@ -9,8 +9,8 @@ import java.util.Optional;
 
 /**
  * {@code magicboom:swap} ({@code swap}, Res): the caster and the creature they look at trade
- * places; both keep facing the way they faced. Bosses cannot be moved ({@code docs/combat.md}
- * section 2), another player only when the caster may affect them, and nobody who rides or carries
+ * places; both keep facing the way they faced. Bosses and creatures that cannot be hurt cannot be
+ * moved ({@code docs/combat.md} section 2), another player only when the caster may affect them, and nobody who rides or carries
  * something. Each body is checked for room at its new place, so neither ends up inside a block.
  * Any refusal is a miss that costs nothing.
  */
@@ -22,7 +22,7 @@ public final class SwapEffect implements SpellEffect {
             return false;
         }
         Optional<LivingEntity> aimed = Targets.entityInSight(caster, context.scaled(context.spell().range()))
-                .filter(entity -> Targets.mayAffect(caster, entity) && !Targets.isBoss(entity)
+                .filter(entity -> Targets.mayAffect(caster, entity) && !Targets.isFixed(entity)
                         && !entity.isPassenger() && !entity.isVehicle());
         if (aimed.isEmpty()) {
             return false;

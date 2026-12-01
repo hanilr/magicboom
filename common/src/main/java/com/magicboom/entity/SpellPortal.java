@@ -24,8 +24,9 @@ import java.util.UUID;
  * before any portal takes it again, so it does not bounce straight back. Both ends close when the
  * spell's time runs out, or when the other end is gone.
  *
- * <p>Players and mobs travel; bosses, riders, and their mounts do not. The ends only draw
- * particles; there is no model.
+ * <p>Players and mobs travel; bosses, creatures that cannot be hurt, riders, and their mounts do
+ * not, and nobody is sent while the exit has no room for their body or holds a liquid. The ends
+ * only draw particles; there is no model.
  */
 public class SpellPortal extends Entity {
     /** Ticks a creature waits after a trip before it can use a portal again (two seconds). */
@@ -69,7 +70,7 @@ public class SpellPortal extends Entity {
         }
         List<LivingEntity> travellers = level.getEntitiesOfClass(LivingEntity.class, getBoundingBox(),
                 entity -> entity.isAlive() && !entity.isSpectator() && !entity.isOnPortalCooldown()
-                        && !entity.isPassenger() && !entity.isVehicle() && !Targets.isBoss(entity));
+                        && !entity.isPassenger() && !entity.isVehicle() && !Targets.isFixed(entity));
         for (LivingEntity traveller : travellers) {
             send(traveller, exit);
         }
@@ -77,6 +78,12 @@ public class SpellPortal extends Entity {
 
     private void send(LivingEntity traveller, SpellPortal exit) {
         Vec3 out = exit.position();
+        // The exit may have changed since the portal opened (a block or lava placed there), and a
+        // big creature needs more room than a player: nobody is sent into a wall or a liquid.
+        net.minecraft.world.phys.AABB body = traveller.getBoundingBox().move(out.subtract(traveller.position()));
+        if (!level().noCollision(traveller, body) || level().containsAnyLiquid(body)) {
+            return;
+        }
         if (traveller instanceof ServerPlayer player) {
             player.teleportTo(out.x, out.y, out.z);
         } else {

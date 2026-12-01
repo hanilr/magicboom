@@ -88,6 +88,11 @@ public final class ArcanumFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void invulnerableMobsCannotBeChangedOrMoved(GameTestHelper helper) {
+        ArcanumGameTests.invulnerableMobsCannotBeChangedOrMoved(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void polymorphRefusesPlayers(GameTestHelper helper) {
         ArcanumGameTests.polymorphRefusesPlayers(helper);
     }

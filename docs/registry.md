@@ -182,12 +182,28 @@ The shrine, towers, and arenas are built from vanilla blocks.
 | `sentry` | `sentry` |
 | `spectral_wolf` | `spectral_wolf` |
 
-### Spell entities (2)
+### Spell entities (3)
 
 | ID | Purpose |
 |---|---|
 | `spell_projectile` | Every projectile spell; the spell ID decides its look and behavior |
 | `spell_portal` | One end of the `portal` spell's portal pair |
+| `polymorph_chicken` | The chicken a mob becomes under `polymorph`; it carries the saved mob |
+
+## 3b. Effects, Components, and Tags
+
+| ID | Kind | Purpose |
+|---|---|---|
+| `gliding` | Mob effect | Pervenire's glide |
+| `marked` | Mob effect | `mark`: the bearer takes more damage |
+| `confused` | Mob effect | `confuse`: a player's movement keys are reversed, a mob stumbles |
+| `mirror_ward` | Mob effect | `mirror_ward`: the next spell that lands is cast back |
+| `selected_spell` | Item component | A spell book's selected spell |
+| `wand` | Item component | A wand's durability, failed casts, and active slot |
+| `temporary_enchantment` | Item component | The enchantment `enchant` lent the item and when it ends |
+| `peaceful` | Entity type tag | Villager-type creatures; harming them costs forbidden points |
+| `bosses` | Entity type tag | Creatures spells cannot swap, polymorph, or confuse |
+| `wand_planks` | Item tag | Planks the wand repair table accepts |
 
 ## 4. Dimension
 
@@ -201,7 +217,7 @@ The shrine, towers, and arenas are built from vanilla blocks.
 |---|---|
 | Items | 253 |
 | Blocks | 46 |
-| Entities | 45 |
+| Entities | 46 |
 | Dimensions | 1 |
 
 Item count: 5 books + 112 wands + 4 potions + 24 uniforms + 6 materials + 6 artifacts + 6 keys +
@@ -209,8 +225,8 @@ Item count: 5 books + 112 wands + 4 potions + 24 uniforms + 6 materials + 6 arti
 
 Block count: 15 + 30 wand plant blocks + `launch_pad` = 46.
 
-Entity count: 12 normal + 6 elite + 6 bosses + 10 NPCs + 4 forbidden enemies + 5 summons + 2 spell
-entities = 45.
+Entity count: 12 normal + 6 elite + 6 bosses + 10 NPCs + 4 forbidden enemies + 5 summons + 3 spell
+entities = 46.
 
 Spells are data, not registry entries: the 73 roster spells plus the 7 wand-only `bolt` variants
 (`docs/design.md`, section 4) are loaded from JSON.

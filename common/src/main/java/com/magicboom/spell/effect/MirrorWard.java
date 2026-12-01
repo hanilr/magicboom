@@ -6,7 +6,8 @@ import com.magicboom.spell.SpellCaster;
 import com.magicboom.spell.SpellRegistry;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,7 +58,8 @@ public final class MirrorWard implements SpellEffect {
      */
     public static void landed(LivingEntity target, Entity caster, ResourceLocation spell) {
         if (!(target instanceof ServerPlayer warded) || !(caster instanceof ServerPlayer attacker) || warded == attacker
-                || !ArcaneEffects.MIRROR_WARD.isPresent() || !warded.hasEffect(ArcaneEffects.mirrorWard())) {
+                || !ArcaneEffects.MIRROR_WARD.isPresent() || !warded.hasEffect(ArcaneEffects.mirrorWard())
+                || SpellRegistry.INSTANCE.get(spell).filter(MirrorWard::copiable).isEmpty()) {
             return;
         }
         warded.removeEffect(ArcaneEffects.mirrorWard());
@@ -106,8 +108,14 @@ public final class MirrorWard implements SpellEffect {
         float yRot = warded.getYRot();
         float xRot = warded.getXRot();
         float headRot = warded.getYHeadRot();
+        float yRotO = warded.yRotO;
+        float xRotO = warded.xRotO;
         try {
-            warded.lookAt(EntityAnchorArgument.Anchor.EYES, attacker.getBoundingBox().getCenter());
+            // Set directly: ServerPlayer.lookAt would also turn the player's camera on their client.
+            Vec3 toAttacker = attacker.getBoundingBox().getCenter().subtract(warded.getEyePosition());
+            double flat = Math.sqrt(toAttacker.x * toAttacker.x + toAttacker.z * toAttacker.z);
+            warded.setYRot((float) (Mth.atan2(toAttacker.z, toAttacker.x) * Mth.RAD_TO_DEG) - 90.0F);
+            warded.setXRot((float) -(Mth.atan2(toAttacker.y, flat) * Mth.RAD_TO_DEG));
             if (effect.get().apply(new SpellContext(warded, spell, 1.0))) {
                 SpellCaster.playCastEffects(warded, spell);
             }
@@ -117,6 +125,8 @@ public final class MirrorWard implements SpellEffect {
             warded.setYRot(yRot);
             warded.setXRot(xRot);
             warded.setYHeadRot(headRot);
+            warded.yRotO = yRotO;
+            warded.xRotO = xRotO;
         }
     }
 }
