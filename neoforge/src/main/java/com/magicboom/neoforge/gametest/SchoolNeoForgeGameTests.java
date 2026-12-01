@@ -111,4 +111,14 @@ public final class SchoolNeoForgeGameTests {
     public static void arenaBlocksAreProtectedLikeTheSchool(GameTestHelper helper) {
         SchoolGameTests.arenaBlocksAreProtectedLikeTheSchool(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void vaultOpensOncePerPlayer(GameTestHelper helper) {
+        SchoolGameTests.vaultOpensOncePerPlayer(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void vaultRefusesWithoutTheKey(GameTestHelper helper) {
+        SchoolGameTests.vaultRefusesWithoutTheKey(helper);
+    }
 }

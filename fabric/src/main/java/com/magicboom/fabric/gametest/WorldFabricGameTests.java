@@ -281,4 +281,9 @@ public final class WorldFabricGameTests {
     public void schoolSpawnerKeepsItsCapOutsideTheTower(GameTestHelper helper) {
         WorldGameTests.schoolSpawnerKeepsItsCapOutsideTheTower(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void riftMovesPlayerInsideTheArena(GameTestHelper helper) {
+        WorldGameTests.riftMovesPlayerInsideTheArena(helper);
+    }
 }

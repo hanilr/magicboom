@@ -286,4 +286,9 @@ public final class WorldNeoForgeGameTests {
     public static void schoolSpawnerKeepsItsCapOutsideTheTower(GameTestHelper helper) {
         WorldGameTests.schoolSpawnerKeepsItsCapOutsideTheTower(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void riftMovesPlayerInsideTheArena(GameTestHelper helper) {
+        WorldGameTests.riftMovesPlayerInsideTheArena(helper);
+    }
 }

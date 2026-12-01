@@ -995,4 +995,30 @@ public final class WorldGameTests {
         leave(player);
         helper.succeed();
     }
+
+    // --- The arena (M7c) ----------------------------------------------------------------------
+
+    /**
+     * A stand-in arena laid over this test's floor: its center is the middle of the 25×25 floor,
+     * so the whole template is inside.
+     */
+    static com.magicboom.arena.ArenaSite standInArena(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite real = com.magicboom.arena.ArenaSite.ARCANUM;
+        return new com.magicboom.arena.ArenaSite(real.school(), helper.absolutePos(new BlockPos(12, 1, 12)), real.islandRadius(),
+                real.template(), real.templateCenter(), real.bridgeTemplate(), real.bridgeOrigin(), real.bridgeLength());
+    }
+
+    public static void riftMovesPlayerInsideTheArena(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerPlayer player = MagicBoomGameTests.casterAt(helper, 16.5, 16.5, 0.0F);
+        net.minecraft.world.phys.Vec3 before = player.position();
+
+        expect(helper, com.magicboom.arena.ArenaService.rift(player, arena), "the rift throws the player");
+
+        expect(helper, arena.inside(player.position()), "the player lands inside the arena, at " + player.position());
+        expect(helper, player.position().distanceTo(before) > 0.5, "the player was moved");
+        expect(helper, !com.magicboom.arena.ArenaService.rift(player, arena), "a second rift right after does nothing");
+        leave(player);
+        helper.succeed();
+    }
 }

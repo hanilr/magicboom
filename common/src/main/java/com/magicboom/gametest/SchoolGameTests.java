@@ -389,4 +389,40 @@ public final class SchoolGameTests {
         leave(player);
         helper.succeed();
     }
+
+    // --- The vault (M7c) ----------------------------------------------------------------------
+
+    public static void vaultOpensOncePerPlayer(GameTestHelper helper) {
+        BlockPos vault = new BlockPos(3, 2, 6);
+        helper.setBlock(vault, ModBlocks.SCHOOL_VAULT.get());
+        ServerPlayer player = caster(helper);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(SchoolItems.SCHOOL_KEY_ARCANUM.get()));
+
+        helper.useBlock(vault, player);
+
+        expect(helper, player.getInventory().countItem(com.magicboom.item.ModItems.GOLD_SPELL_BOOK.get()) == 1, "the vault gives a gold spell book");
+        int amethyst = player.getInventory().countItem(net.minecraft.world.item.Items.AMETHYST_SHARD);
+        expect(helper, amethyst >= 4 && amethyst <= 8, "the vault gives 4 to 8 amethyst shards, gave " + amethyst);
+        expect(helper, player.getInventory().countItem(SchoolItems.SCHOOL_KEY_ARCANUM.get()) == 1, "the key is kept");
+        expect(helper, data(player).hasOpenedVault(SpellSchool.ARCANUM), "the opening is remembered");
+
+        helper.useBlock(vault, player);
+
+        expect(helper, player.getInventory().countItem(com.magicboom.item.ModItems.GOLD_SPELL_BOOK.get()) == 1, "a second opening gives nothing");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void vaultRefusesWithoutTheKey(GameTestHelper helper) {
+        BlockPos vault = new BlockPos(3, 2, 6);
+        helper.setBlock(vault, ModBlocks.SCHOOL_VAULT.get());
+        ServerPlayer player = caster(helper);
+
+        helper.useBlock(vault, player);
+
+        expect(helper, player.getInventory().countItem(com.magicboom.item.ModItems.GOLD_SPELL_BOOK.get()) == 0, "no key, no loot");
+        expect(helper, !data(player).hasOpenedVault(SpellSchool.ARCANUM), "nothing is remembered");
+        leave(player);
+        helper.succeed();
+    }
 }

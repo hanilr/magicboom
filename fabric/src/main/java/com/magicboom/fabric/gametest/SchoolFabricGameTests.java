@@ -106,4 +106,14 @@ public final class SchoolFabricGameTests {
     public void arenaBlocksAreProtectedLikeTheSchool(GameTestHelper helper) {
         SchoolGameTests.arenaBlocksAreProtectedLikeTheSchool(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void vaultOpensOncePerPlayer(GameTestHelper helper) {
+        SchoolGameTests.vaultOpensOncePerPlayer(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void vaultRefusesWithoutTheKey(GameTestHelper helper) {
+        SchoolGameTests.vaultRefusesWithoutTheKey(helper);
+    }
 }
