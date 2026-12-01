@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The Thread Weaver, the Arcanum elite ({@code docs/world.md} section 11; M7c design): a robed rune
- * figure that walks up to its prey and strikes (40 HP, 7 damage). Its special ability, Thread bind,
+ * figure that walks up to its prey and strikes (30 HP, 6 damage; owner tuning, 2026-12-01). Its special ability, Thread bind,
  * every {@link #BIND_INTERVAL} ticks ties its target in place for {@link #BIND_TICKS} ticks (the
  * {@code bind} spell's slowness) and pulls them {@link #PULL_DISTANCE} blocks toward itself, when
  * they are within {@link #BIND_RANGE} blocks.
@@ -47,11 +47,11 @@ public class ThreadWeaver extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 40.0)
-                .add(Attributes.ATTACK_DAMAGE, 7.0)
+                .add(Attributes.MAX_HEALTH, 30.0)
+                .add(Attributes.ATTACK_DAMAGE, 6.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.24)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.5)
-                .add(Attributes.ARMOR, 4.0)
+                .add(Attributes.ARMOR, 2.0)
                 .add(Attributes.FOLLOW_RANGE, 24.0);
     }
 

@@ -23,7 +23,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 - The arena's numbers (wave sizes 3/4/5, 3 s pauses, 10 s to fail, 10 min rest), the Weaver's
   (bind every 8 s for 2 s, pull 3, reach 12, 5% island share), Aetheron's (bolt intervals, barrage
-  5 × 4, swap burst 10 within 3, mirror 4 s), the rift wait (2 s), the first-clear +1 max mana, and
+  5 × 3, swap burst 7 within 3, mirror 4 s), the rift wait (2 s), the first-clear +1 max mana, and
   the vault loot are Java constants, not config or data.
 - The potions of the design are missing: the Weaver drops no `potio_minor` and the vault gives no
   potions or `potio_growth` until potions exist.

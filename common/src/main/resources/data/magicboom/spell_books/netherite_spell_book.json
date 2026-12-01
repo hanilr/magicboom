@@ -1,7 +1,7 @@
 {
   "id": "magicboom:netherite_spell_book",
   "tier": 5,
-  "power_range": [1.6, 2.0],
+  "power_range": [2.0, 2.5],
   "entries": [
     { "spell": "magicboom:bolt", "cast_level": "MAX" },
     { "spell": "magicboom:light", "cast_level": "LOWEST" },

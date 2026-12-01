@@ -21,7 +21,8 @@ Rules:
 - A book casts every spell it contains, whether or not the player has learned it
   (`docs/design.md`, section 3).
 
-Power ranges: coal 0.5–0.8 · iron 0.8–1.0 · gold 1.0–1.3 · diamond 1.3–1.6 · netherite 1.6–2.0.
+Power ranges: coal 0.6–1.0 · iron 1.0–1.25 · gold 1.25–1.6 · diamond 1.6–2.0 · netherite 2.0–2.5
+(raised about 25% by the owner after the M7c arena playtest, 2026-12-01).
 
 | Spell | coal | iron | gold | diamond | netherite |
 |---|---|---|---|---|---|
@@ -45,12 +46,12 @@ Power ranges: coal 0.5–0.8 · iron 0.8–1.0 · gold 1.0–1.3 · diamond 1.3�
 
 | Book | Spell | Cast level | Multiplier |
 |---|---|---|---|
-| coal | `bolt` | MAX | 0.8× |
-| coal | `light` | LOWEST | 0.5× |
-| gold | `bind` | MAX | 1.3× |
-| diamond | `fire_burst` | MAX | 1.6× |
-| netherite | `fire_burst` | LOWEST | 1.6× |
-| netherite | `thunder` | MAX | 2.0× |
+| coal | `bolt` | MAX | 1.0× |
+| coal | `light` | LOWEST | 0.6× |
+| gold | `bind` | MAX | 1.6× |
+| diamond | `fire_burst` | MAX | 2.0× |
+| netherite | `fire_burst` | LOWEST | 2.0× |
+| netherite | `thunder` | MAX | 2.5× |
 
 ## 2. Book Crafting
 

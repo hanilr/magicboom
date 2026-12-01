@@ -39,7 +39,7 @@ import java.util.Optional;
 
 /**
  * Aetheron, the Unwritten, the Arcanum boss ({@code docs/world.md} section 11, {@code docs/combat.md}
- * section 2; M7c design): a floating figure of runes (300 HP, 10 damage) who keeps his distance and
+ * section 2; M7c design): a floating figure of runes (200 HP, 7 damage; owner tuning, 2026-12-01) who keeps his distance and
  * shoots arcane bolts, every {@link BossPhases#boltInterval} ticks. His phases follow
  * {@link BossPhases}: Arcane barrage (five homing bolts spread over the players), Teleport swap
  * (he trades places with the farthest player, then bursts at whoever is close), and Spell mirror
@@ -53,10 +53,10 @@ import java.util.Optional;
 public class Aetheron extends Monster {
     /** How long the spell mirror holds (4 s). */
     public static final int MIRROR_TICKS = 80;
-    public static final float BOLT_DAMAGE = 10.0F;
-    public static final float BARRAGE_DAMAGE = 4.0F;
+    public static final float BOLT_DAMAGE = 7.0F;
+    public static final float BARRAGE_DAMAGE = 3.0F;
     public static final int BARRAGE_BOLTS = 5;
-    public static final float BURST_DAMAGE = 10.0F;
+    public static final float BURST_DAMAGE = 7.0F;
     public static final double BURST_RADIUS = 3.0;
     // How far his boss bar shows without an arena (docs: 32 blocks from the arena's center).
     private static final double BAR_RANGE = 32.0;
@@ -87,12 +87,12 @@ public class Aetheron extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 300.0)
-                .add(Attributes.ATTACK_DAMAGE, 10.0)
+                .add(Attributes.MAX_HEALTH, 200.0)
+                .add(Attributes.ATTACK_DAMAGE, 7.0)
                 .add(Attributes.FLYING_SPEED, 0.4)
                 .add(Attributes.MOVEMENT_SPEED, 0.25)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
-                .add(Attributes.ARMOR, 6.0)
+                .add(Attributes.ARMOR, 2.0)
                 .add(Attributes.FOLLOW_RANGE, 32.0);
     }
 

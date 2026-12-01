@@ -28,7 +28,8 @@ All six school arenas share one layout, themed per school.
 
 ## 2. Boss Phases
 
-Boss health is **300 HP** (`docs/world.md`).
+Boss health is **200 HP** (`docs/world.md`; lowered from 300 by the owner after the M7c arena
+playtest, 2026-12-01).
 
 | Phase | Health range | Behavior |
 |---|---|---|
@@ -39,9 +40,9 @@ Boss health is **300 HP** (`docs/world.md`).
 - Phase transitions take **2 seconds** and are announced with a sound and a chat message.
 - Bosses cannot be pushed or teleported.
 - Bosses are immune to `dominate`, `polymorph`, `sleep`, `petrify`, `oblivion`, and `silence`.
-- **Aetheron (M7c):** an arcane bolt (10) every 2 s, 1.5 s in phase 3. Arcane barrage: five homing
-  bolts (4 each) spread over the players inside. Teleport swap: he trades places with the farthest
-  player, then deals 10 to anyone within 3 blocks. Spell mirror: for 4 s spell damage aimed at him
+- **Aetheron (M7c):** an arcane bolt (7) every 2 s, 1.5 s in phase 3. Arcane barrage: five homing
+  bolts (3 each) spread over the players inside. Teleport swap: he trades places with the farthest
+  player, then deals 7 to anyone within 3 blocks. Spell mirror: for 4 s spell damage aimed at him
   is not taken and the caster takes it instead; melee still hurts. He only accepts beneficial
   status effects and is put back at his spawn point if he leaves the arena. The rift pads (four, on
   the diagonals 4 blocks from the center) appear with phase 2 and go when the fight ends; a player
@@ -119,9 +120,9 @@ Resulting sustained damage with `bolt` (2 mana, 1s cooldown):
 
 | Caster state | Damage multiplier | Sustained DPS |
 |---|---|---|
-| Coal book | 0.8× | 1.6 |
-| Gold book | 1.3× | 2.6 |
-| Netherite book | 2.0× | 4.0 |
+| Coal book | 1.0× | 2.0 |
+| Gold book | 1.6× | 3.2 |
+| Netherite book | 2.5× | 5.0 |
 | Wizard level 20 | +10 max mana | burst capacity doubles |
 
 This keeps magic below melee DPS while making it usable, and lets book tiers and max mana growth
@@ -136,5 +137,5 @@ matter.
 - Wand power and cooldown multipliers stack with the spell's own values.
 - Area spells never damage the caster.
 - Power stacking follows the formula in `docs/design.md`, section 3.
-- A netherite sword (9 DPS) needs about 33 seconds of uninterrupted hits to kill a 300 HP boss;
+- A netherite sword (9 DPS) needs about 22 seconds of uninterrupted hits to kill a 200 HP boss;
   bosses are meant to be fought with a mix of melee, spells, and movement.

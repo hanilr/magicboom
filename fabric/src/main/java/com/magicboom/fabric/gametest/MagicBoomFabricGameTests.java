@@ -157,8 +157,8 @@ public final class MagicBoomFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void coalBoltDealsEightTenths(GameTestHelper helper) {
-        MagicBoomGameTests.coalBoltDealsEightTenths(helper);
+    public void coalBoltDealsItsFullDamage(GameTestHelper helper) {
+        MagicBoomGameTests.coalBoltDealsItsFullDamage(helper);
     }
 
     @GameTest(template = TEMPLATE)

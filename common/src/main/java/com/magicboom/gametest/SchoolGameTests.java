@@ -456,8 +456,8 @@ public final class SchoolGameTests {
 
     public static void weaverHasEliteStatsAndCannotBeMoved(GameTestHelper helper) {
         com.magicboom.entity.ThreadWeaver weaver = helper.spawnWithNoFreeWill(ModEntities.THREAD_WEAVER.get(), 4.5F, 2.0F, 4.5F);
-        expect(helper, weaver.getMaxHealth() == 40.0F, "the Weaver has 40 health");
-        expect(helper, weaver.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 7.0, "and hits for 7");
+        expect(helper, weaver.getMaxHealth() == 30.0F, "the Weaver has 30 health");
+        expect(helper, weaver.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 6.0, "and hits for 6");
         expect(helper, com.magicboom.spell.effect.Targets.isFixed(weaver), "spells cannot swap, polymorph, or confuse an elite");
         expect(helper, weaver.getType().is(SchoolSites.creatures(SpellSchool.ARCANUM)), "it is an Arcanum creature");
         helper.succeed();
@@ -479,8 +479,8 @@ public final class SchoolGameTests {
 
     public static void aetheronHasBossStatsAndCannotBeMoved(GameTestHelper helper) {
         com.magicboom.entity.Aetheron boss = aetheron(helper, 8.5F, 6.5F);
-        expect(helper, boss.getMaxHealth() == 300.0F, "Aetheron has 300 health");
-        expect(helper, boss.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 10.0, "and hits for 10");
+        expect(helper, boss.getMaxHealth() == 200.0F, "Aetheron has 200 health");
+        expect(helper, boss.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 7.0, "and hits for 7");
         expect(helper, com.magicboom.spell.effect.Targets.isBoss(boss), "he is a boss");
         expect(helper, boss.phase() == 1, "he starts in phase 1");
         helper.succeed();
@@ -489,13 +489,13 @@ public final class SchoolGameTests {
     public static void aetheronPhaseChangeIsInvulnerable(GameTestHelper helper) {
         com.magicboom.entity.Aetheron boss = aetheron(helper, 8.5F, 6.5F);
         ServerPlayer player = caster(helper);
-        boss.setHealth(190.0F);
+        boss.setHealth(120.0F);
 
         boss.bossTick();
 
         expect(helper, boss.phase() == 2, "below 66% he enters phase 2, is in " + boss.phase());
         expect(helper, boss.changingPhase(), "the change takes a moment");
-        expect(helper, !boss.hurt(helper.getLevel().damageSources().playerAttack(player), 5.0F) && boss.getHealth() == 190.0F,
+        expect(helper, !boss.hurt(helper.getLevel().damageSources().playerAttack(player), 5.0F) && boss.getHealth() == 120.0F,
                 "he cannot be hurt while the phase changes");
         for (int i = 0; i < com.magicboom.entity.BossPhases.PHASE_CHANGE_TICKS; i++) {
             boss.bossTick();

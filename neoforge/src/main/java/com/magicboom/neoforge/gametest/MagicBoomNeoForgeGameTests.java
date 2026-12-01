@@ -173,8 +173,8 @@ public final class MagicBoomNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void coalBoltDealsEightTenths(GameTestHelper helper) {
-        MagicBoomGameTests.coalBoltDealsEightTenths(helper);
+    public static void coalBoltDealsItsFullDamage(GameTestHelper helper) {
+        MagicBoomGameTests.coalBoltDealsItsFullDamage(helper);
     }
 
     @GameTest(template = TEMPLATE)

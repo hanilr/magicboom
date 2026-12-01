@@ -311,13 +311,13 @@ Paid in emeralds.
 
 Every school has its own creatures. Each area has **normal**, **elite**, and **boss** mobs.
 
-Base stats:
+Base stats (elite and boss lowered by the owner after the M7c arena playtest, 2026-12-01):
 
 | Type | Health | Damage | Abilities |
 |---|---|---|---|
 | Normal | 20 HP | 4 | One basic attack |
-| Elite | 40 HP | 7 | One special ability |
-| Boss | 300 HP | 10 | Three phases |
+| Elite | 30 HP | 6 | One special ability |
+| Boss | 200 HP | 7 | Three phases |
 
 ### School mobs
 
@@ -385,7 +385,7 @@ The Rogue Mage lives only in the Regnum (section 7).
   (owner decision, 2026-12-01).
 - Elites appear in arenas and, rarely (5% of spawns), on school islands. So far (M7c) the
   Arcanum spawner makes a Thread Weaver one time in twenty while none is alive on the site.
-- The Thread Weaver (40 HP, 7 damage) walks up and strikes; every 8 s it ties its target in place
+- The Thread Weaver (30 HP, 6 damage) walks up and strikes; every 8 s it ties its target in place
   for 2 s and pulls them 3 blocks closer (Thread bind), within 12 blocks. Spells cannot swap,
   polymorph, or confuse it (tag `magicboom:elites`).
 - Bosses appear only in arenas.
