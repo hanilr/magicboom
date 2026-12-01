@@ -161,4 +161,9 @@ public final class SchoolFabricGameTests {
     public void aetheronBarrageFiresFive(GameTestHelper helper) {
         SchoolGameTests.aetheronBarrageFiresFive(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void aetheronBossBarOnlyNearby(GameTestHelper helper) {
+        SchoolGameTests.aetheronBossBarOnlyNearby(helper);
+    }
 }

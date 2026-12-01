@@ -58,6 +58,8 @@ public class Aetheron extends Monster {
     public static final int BARRAGE_BOLTS = 5;
     public static final float BURST_DAMAGE = 10.0F;
     public static final double BURST_RADIUS = 3.0;
+    // How far his boss bar shows without an arena (docs: 32 blocks from the arena's center).
+    private static final double BAR_RANGE = 32.0;
     // How far he looks for players without an arena, and how far his bolts fly.
     private static final double REACH = 24.0;
     private static final double BOLT_SPEED = 1.0;
@@ -120,6 +122,10 @@ public class Aetheron extends Monster {
         return Optional.ofNullable(arena);
     }
 
+    public java.util.Collection<ServerPlayer> bossBarPlayers() {
+        return bossEvent.getPlayers();
+    }
+
     public int phase() {
         return phase;
     }
@@ -152,6 +158,7 @@ public class Aetheron extends Monster {
      */
     public void bossTick() {
         bossEvent.setProgress(getHealth() / getMaxHealth());
+        showBar();
         if (arena != null && home != null && !arena.inside(position())) {
             teleportTo(home.getX() + 0.5, home.getY() + HOVER, home.getZ() + 0.5);
         }
@@ -289,10 +296,27 @@ public class Aetheron extends Monster {
         return super.hurt(source, amount);
     }
 
-    @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
-        bossEvent.addPlayer(player);
+    /**
+     * Shows the boss bar to the players at his arena (its island and ledge) or, without an arena,
+     * within {@link #BAR_RANGE} blocks, and hides it from everyone else.
+     */
+    private void showBar() {
+        if (!(level() instanceof ServerLevel server)) {
+            return;
+        }
+        for (ServerPlayer player : server.players()) {
+            boolean near = arena != null ? arena.area().contains(player.position()) : player.distanceTo(this) <= BAR_RANGE;
+            if (near) {
+                bossEvent.addPlayer(player);
+            } else {
+                bossEvent.removePlayer(player);
+            }
+        }
+        for (ServerPlayer player : List.copyOf(bossEvent.getPlayers())) {
+            if (player.level() != level() || player.isRemoved()) {
+                bossEvent.removePlayer(player);
+            }
+        }
     }
 
     @Override

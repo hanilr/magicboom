@@ -104,4 +104,25 @@ class ArenaFightTest {
         assertTrue(ArenaFight.IDLE.start(0).running());
         assertFalse(ArenaFight.IDLE.running());
     }
+
+    @Test
+    void restingTurnsIdleOnceTheArenaIsEmpty() {
+        ArenaFight resting = new ArenaFight(ArenaFight.Stage.RESTING, 3, -1, 0, 1000);
+        assertEquals(ArenaFight.Stage.RESTING, resting.tick(1001, true, 0).next().stage());
+        assertEquals(ArenaFight.Stage.IDLE, resting.tick(1001, false, 0).next().stage());
+    }
+
+    @Test
+    void absentTicksFailARunningFight() {
+        ArenaFight fight = ArenaFight.IDLE.start(0).tick(0, true, 0).next();
+        ArenaFight.Step step = null;
+        for (int t = 1; t <= ArenaFight.EMPTY_FAIL_TICKS; t++) {
+            step = fight.absent();
+            fight = step.next();
+            assertTrue(step.spawn().isEmpty());
+        }
+        assertEquals(ArenaFight.Event.FAILED, step.event());
+        assertEquals(ArenaFight.Stage.IDLE, fight.stage());
+        assertEquals(ArenaFight.Event.NONE, ArenaFight.IDLE.absent().event());
+    }
 }

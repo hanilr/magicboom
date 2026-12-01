@@ -67,6 +67,8 @@ public final class ArenaService {
     private static final double CONSTRUCT_SHARE = 0.6;
     // A Mirror Wisp appears this far above the floor.
     private static final int WISP_HEIGHT = 2;
+    // How far above the walls a fight's creature may fly before it is sent back.
+    private static final int LEASH_HEIGHT = 3;
     // How often an idle arena looks for creatures left from a stopped fight.
     private static final int CLEANUP_INTERVAL = 20;
     private static final int RIFT_TRIES = 16;
@@ -147,6 +149,8 @@ public final class ArenaService {
             player.sendSystemMessage(Component.translatable("message.magicboom.arena.resting"));
             return false;
         }
+        // Creatures a stopped fight left behind would otherwise count for this one.
+        removeCreatures(level, site);
         FIGHTS.put(site, fight.start(now));
         seal(level, site, true);
         level.playSound(null, site.altar(), SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 0.6F, 1.4F);
@@ -172,6 +176,29 @@ public final class ArenaService {
         FIGHTS.put(site, ArenaFight.IDLE);
     }
 
+    /**
+     * Clears what a stopped fight may have left in an arena that is not fighting: its creatures,
+     * the seal on the arch, and the rift pads. Runs when the arena first loads after a start and
+     * every second while it is idle or resting.
+     */
+    public static void cleanUp(ServerLevel level, ArenaSite site) {
+        removeCreatures(level, site);
+        closeRifts(level, site);
+        seal(level, site, false);
+    }
+
+    /**
+     * A tick of a fight whose arena is not loaded (nobody is near): it counts as empty, nothing
+     * spawns or advances, and the fight fails after {@link ArenaFight#EMPTY_FAIL_TICKS} ticks. What
+     * it leaves is cleared once the arena loads again ({@link #cleanUp}).
+     */
+    public static void tickUnloaded(ArenaSite site) {
+        ArenaFight fight = fight(site);
+        if (fight.running()) {
+            FIGHTS.put(site, fight.absent().next());
+        }
+    }
+
     // --- Running --------------------------------------------------------------------------------
 
     private static void serverTick(MinecraftServer server) {
@@ -184,13 +211,15 @@ public final class ArenaService {
             if (site.isEmpty()) {
                 continue;
             }
-            BlockPos center = site.get().center();
-            // An arena nobody is near is not loaded; its fight waits until it is.
-            if (!regnum.isLoaded(center) || !regnum.areEntitiesLoaded(ChunkPos.asLong(center))) {
+            // An arena whose chunks are not all loaded (nobody near) cannot count its creatures: its
+            // fight only counts the time toward failing.
+            if (!loaded(regnum, site.get())) {
+                tickUnloaded(site.get());
                 continue;
             }
             if (!FIGHTS.containsKey(site.get())) {
                 FIGHTS.put(site.get(), data(regnum).fightOnLoad(site.get().areaId()));
+                cleanUp(regnum, site.get());
             }
             tick(regnum, site.get(), regnum.getGameTime());
         }
@@ -203,8 +232,11 @@ public final class ArenaService {
     public static void tick(ServerLevel level, ArenaSite site, long now) {
         ArenaFight fight = fight(site);
         if (!fight.running()) {
+            if (fight.stage() == ArenaFight.Stage.RESTING) {
+                FIGHTS.put(site, fight.tick(now, !fighters(level, site).isEmpty(), 0).next());
+            }
             if (now % CLEANUP_INTERVAL == 0) {
-                removeCreatures(level, site);
+                cleanUp(level, site);
             }
             return;
         }
@@ -215,7 +247,9 @@ public final class ArenaService {
             return;
         }
         List<ServerPlayer> fighters = fighters(level, site);
-        int left = creatures(level, site).size();
+        List<Mob> creatures = creatures(level, site);
+        leash(level, site, creatures);
+        int left = creatures.size();
         ArenaFight.Step step = fight.tick(now, !fighters.isEmpty(), left);
         FIGHTS.put(site, step.next());
         step.spawn().ifPresent(spawn -> spawn(level, site, spawn, step.next()));
@@ -285,6 +319,39 @@ public final class ArenaService {
         mob.addTag(tag(site));
         level.addFreshEntity(mob);
         return mob;
+    }
+
+    /**
+     * Sends a fight's creature back to the floor when it has flown over the walls or been knocked
+     * out of the arena, so it neither ends its stage early nor stays behind for good. Aetheron keeps
+     * himself in.
+     */
+    private static void leash(ServerLevel level, ArenaSite site, List<Mob> creatures) {
+        List<BlockPos> spots = site.waveSpawns();
+        for (Mob mob : creatures) {
+            double dx = mob.getX() - (site.center().getX() + 0.5);
+            double dz = mob.getZ() - (site.center().getZ() + 0.5);
+            boolean out = Math.sqrt(dx * dx + dz * dz) > ArenaSite.FLOOR_RADIUS + 0.5
+                    || mob.getY() < site.floorY() || mob.getY() > site.floorY() + ArenaSite.WALL_HEIGHT + LEASH_HEIGHT;
+            if (out && !(mob instanceof Aetheron)) {
+                BlockPos spot = spots.get(level.getRandom().nextInt(spots.size()));
+                double up = mob.isNoGravity() ? WISP_HEIGHT : 0.0;
+                mob.teleportTo(spot.getX() + 0.5, spot.getY() + up, spot.getZ() + 0.5);
+            }
+        }
+    }
+
+    /** Whether every chunk under the arena has its entities loaded. */
+    private static boolean loaded(ServerLevel level, ArenaSite site) {
+        net.minecraft.world.phys.AABB area = site.area();
+        for (int cx = ((int) Math.floor(area.minX)) >> 4; cx <= ((int) Math.floor(area.maxX)) >> 4; cx++) {
+            for (int cz = ((int) Math.floor(area.minZ)) >> 4; cz <= ((int) Math.floor(area.maxZ)) >> 4; cz++) {
+                if (!level.areEntitiesLoaded(ChunkPos.asLong(cx, cz))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static List<Mob> creatures(ServerLevel level, ArenaSite site) {

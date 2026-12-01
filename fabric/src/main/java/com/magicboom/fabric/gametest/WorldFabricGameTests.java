@@ -306,4 +306,19 @@ public final class WorldFabricGameTests {
     public void arenaClearCreditsEveryoneInside(GameTestHelper helper) {
         WorldGameTests.arenaClearCreditsEveryoneInside(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void idleArenaClearsALeftoverSealAndRifts(GameTestHelper helper) {
+        WorldGameTests.idleArenaClearsALeftoverSealAndRifts(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void unloadedFightFailsInsteadOfClearing(GameTestHelper helper) {
+        WorldGameTests.unloadedFightFailsInsteadOfClearing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void escapedArenaCreatureIsBroughtBack(GameTestHelper helper) {
+        WorldGameTests.escapedArenaCreatureIsBroughtBack(helper);
+    }
 }

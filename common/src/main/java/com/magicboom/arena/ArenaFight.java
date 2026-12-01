@@ -10,8 +10,8 @@ import java.util.Optional;
  *
  * <p>A stage's creatures spawn when its pause ends; when all of them are dead the next stage waits
  * {@link #PAUSE_TICKS}. The fight fails after {@link #EMPTY_FAIL_TICKS} ticks in a row with nobody
- * inside. After a clear the arena rests: it can start again once it is empty or
- * {@link #REST_TICKS} have passed.
+ * inside. After a clear the arena rests: it is idle again once it stands empty, and can start
+ * while someone is still inside once {@link #REST_TICKS} have passed.
  *
  * @param stage     where the fight is
  * @param wave      the current wave, 1 to 3 (kept at 3 after the waves)
@@ -68,7 +68,25 @@ public record ArenaFight(Stage stage, int wave, long spawnAt, int emptyTicks, lo
         return new ArenaFight(Stage.WAVE, 1, now, 0, clearedAt);
     }
 
+    /**
+     * A tick while the arena is not loaded (nobody near): it counts as empty and nothing advances,
+     * so a fight everybody left fails after {@link #EMPTY_FAIL_TICKS} ticks.
+     */
+    public Step absent() {
+        if (!running()) {
+            return new Step(this, Optional.empty(), Event.NONE);
+        }
+        if (emptyTicks + 1 >= EMPTY_FAIL_TICKS) {
+            return new Step(new ArenaFight(Stage.IDLE, 0, -1, 0, clearedAt), Optional.empty(), Event.FAILED);
+        }
+        return new Step(new ArenaFight(stage, wave, spawnAt, emptyTicks + 1, clearedAt), Optional.empty(), Event.NONE);
+    }
+
     public Step tick(long now, boolean anyoneInside, int creaturesLeft) {
+        if (stage == Stage.RESTING && !anyoneInside) {
+            // A rested arena that stands empty is ready again.
+            return new Step(new ArenaFight(Stage.IDLE, 0, -1, 0, clearedAt), Optional.empty(), Event.NONE);
+        }
         if (!running()) {
             return new Step(this, Optional.empty(), Event.NONE);
         }

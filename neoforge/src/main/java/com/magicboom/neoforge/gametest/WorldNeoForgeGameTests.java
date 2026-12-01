@@ -311,4 +311,19 @@ public final class WorldNeoForgeGameTests {
     public static void arenaClearCreditsEveryoneInside(GameTestHelper helper) {
         WorldGameTests.arenaClearCreditsEveryoneInside(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void idleArenaClearsALeftoverSealAndRifts(GameTestHelper helper) {
+        WorldGameTests.idleArenaClearsALeftoverSealAndRifts(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void unloadedFightFailsInsteadOfClearing(GameTestHelper helper) {
+        WorldGameTests.unloadedFightFailsInsteadOfClearing(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void escapedArenaCreatureIsBroughtBack(GameTestHelper helper) {
+        WorldGameTests.escapedArenaCreatureIsBroughtBack(helper);
+    }
 }

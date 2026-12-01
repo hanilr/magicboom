@@ -166,4 +166,9 @@ public final class SchoolNeoForgeGameTests {
     public static void aetheronBarrageFiresFive(GameTestHelper helper) {
         SchoolGameTests.aetheronBarrageFiresFive(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void aetheronBossBarOnlyNearby(GameTestHelper helper) {
+        SchoolGameTests.aetheronBossBarOnlyNearby(helper);
+    }
 }

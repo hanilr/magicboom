@@ -551,4 +551,17 @@ public final class SchoolGameTests {
         leave(player);
         helper.succeed();
     }
+
+    public static void aetheronBossBarOnlyNearby(GameTestHelper helper) {
+        com.magicboom.entity.Aetheron boss = aetheron(helper, 6.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+
+        boss.bossTick();
+        expect(helper, boss.bossBarPlayers().contains(player), "a player near Aetheron sees his bar");
+        player.teleportTo(player.getX() + 60.0, player.getY(), player.getZ());
+        boss.bossTick();
+        expect(helper, !boss.bossBarPlayers().contains(player), "a player far away does not");
+        leave(player);
+        helper.succeed();
+    }
 }

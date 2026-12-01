@@ -1127,4 +1127,56 @@ public final class WorldGameTests {
         leave(second);
         helper.succeed();
     }
+
+    public static void idleArenaClearsALeftoverSealAndRifts(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerLevel level = helper.getLevel();
+        for (BlockPos arch : arena.arch()) {
+            level.setBlock(arch, Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+        level.setBlock(arena.riftSpots().get(0), ModBlocks.ARENA_RIFT.get().defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+
+        com.magicboom.arena.ArenaService.cleanUp(level, arena);
+
+        expect(helper, level.getBlockState(arena.arch().get(0)).isAir(), "a seal left by a stopped fight is opened");
+        expect(helper, level.getBlockState(arena.riftSpots().get(0)).is(Blocks.PURPUR_BLOCK), "a rift pad left by a stopped fight is closed");
+        helper.succeed();
+    }
+
+    public static void unloadedFightFailsInsteadOfClearing(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerLevel level = helper.getLevel();
+        long now = level.getGameTime();
+        com.magicboom.arena.ArenaService.startBoss(level, arena, now);
+
+        for (int t = 0; t < com.magicboom.arena.ArenaFight.EMPTY_FAIL_TICKS; t++) {
+            com.magicboom.arena.ArenaService.tickUnloaded(arena);
+            expect(helper, com.magicboom.arena.ArenaService.fight(arena).stage() != com.magicboom.arena.ArenaFight.Stage.RESTING,
+                    "an unloaded arena is never cleared");
+        }
+
+        expect(helper, com.magicboom.arena.ArenaService.fight(arena).stage() == com.magicboom.arena.ArenaFight.Stage.IDLE,
+                "a fight everyone left fails while its arena is unloaded");
+        com.magicboom.arena.ArenaService.reset(level, arena);
+        helper.succeed();
+    }
+
+    public static void escapedArenaCreatureIsBroughtBack(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = MagicBoomGameTests.casterAt(helper, 20.5, 12.5, 0.0F);
+        long now = level.getGameTime();
+        com.magicboom.arena.ArenaService.start(player, arena);
+        com.magicboom.arena.ArenaService.tick(level, arena, now);
+        net.minecraft.world.entity.Mob stray = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, arena.area(),
+                mob -> com.magicboom.arena.ArenaService.belongsTo(mob, arena)).get(0);
+        stray.teleportTo(arena.center().getX() + 0.5, arena.floorY() + 12.0, arena.center().getZ() + 0.5);
+
+        com.magicboom.arena.ArenaService.tick(level, arena, now + 1);
+
+        expect(helper, arena.inside(stray.position()) || stray.getY() < arena.floorY() + 6.0, "a creature above the walls is sent back, at " + stray.position());
+        com.magicboom.arena.ArenaService.reset(level, arena);
+        leave(player);
+        helper.succeed();
+    }
 }
