@@ -110,6 +110,7 @@ public final class MagicBoom {
         MasterService.init();
         SchoolUniform.init();
         SchoolSites.init();
+        com.magicboom.arena.ArenaService.init();
         // Book contents, wand parts, and learned spells for the client's screens and tooltips.
         BookSync.init();
     }

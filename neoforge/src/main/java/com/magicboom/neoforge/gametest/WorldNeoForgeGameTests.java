@@ -291,4 +291,24 @@ public final class WorldNeoForgeGameTests {
     public static void riftMovesPlayerInsideTheArena(GameTestHelper helper) {
         WorldGameTests.riftMovesPlayerInsideTheArena(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void altarStartsFightAndSealsTheArch(GameTestHelper helper) {
+        WorldGameTests.altarStartsFightAndSealsTheArch(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void waveAdvancesWhenItsCreaturesDie(GameTestHelper helper) {
+        WorldGameTests.waveAdvancesWhenItsCreaturesDie(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void fightFailsWhenTheFighterLeaves(GameTestHelper helper) {
+        WorldGameTests.fightFailsWhenTheFighterLeaves(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void arenaClearCreditsEveryoneInside(GameTestHelper helper) {
+        WorldGameTests.arenaClearCreditsEveryoneInside(helper);
+    }
 }

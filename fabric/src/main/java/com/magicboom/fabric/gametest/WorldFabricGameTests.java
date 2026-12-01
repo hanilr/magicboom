@@ -286,4 +286,24 @@ public final class WorldFabricGameTests {
     public void riftMovesPlayerInsideTheArena(GameTestHelper helper) {
         WorldGameTests.riftMovesPlayerInsideTheArena(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void altarStartsFightAndSealsTheArch(GameTestHelper helper) {
+        WorldGameTests.altarStartsFightAndSealsTheArch(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void waveAdvancesWhenItsCreaturesDie(GameTestHelper helper) {
+        WorldGameTests.waveAdvancesWhenItsCreaturesDie(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void fightFailsWhenTheFighterLeaves(GameTestHelper helper) {
+        WorldGameTests.fightFailsWhenTheFighterLeaves(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void arenaClearCreditsEveryoneInside(GameTestHelper helper) {
+        WorldGameTests.arenaClearCreditsEveryoneInside(helper);
+    }
 }
