@@ -32,9 +32,9 @@ public final class PlayerData {
      * Bumped whenever the stored layout changes, so old saves can be migrated on load.
      * Version 2 added {@code learned_spells} and {@code cooldowns}; version 3 added the wizard level,
      * XP, daily cast XP, forbidden points, and the last dawn check; version 4 added the Keeper
-     * fields and the last portal.
+     * fields and the last portal; version 5 added the Sinus pocket.
      */
-    public static final int CURRENT_DATA_VERSION = 4;
+    public static final int CURRENT_DATA_VERSION = 5;
 
     private static final String CURRENT_MANA = "current_mana";
     private static final String MAX_MANA_BONUS = "max_mana_bonus";
@@ -52,6 +52,7 @@ public final class PlayerData {
     private static final String REFUSED_SHRINES = "refused_shrines";
     private static final String LAST_PORTAL = "last_portal";
     private static final String SHRINE_BONUS_CLAIMED = "shrine_bonus_claimed";
+    private static final String POCKET = "pocket";
 
     private double currentMana;
     private int maxManaBonus;
@@ -75,6 +76,9 @@ public final class PlayerData {
     // The shrine portal block the player last entered, where the hub's return gate sends them.
     private GlobalPos lastPortal;
     private boolean shrineBonusClaimed;
+    // The Sinus pocket's items, as saved item tags with their slot; encoded and decoded by
+    // spell/effect/PocketEffect, which has the registries that items need.
+    private ListTag pocket = new ListTag();
 
     /**
      * Creates the data for a player who has never been seen before. A new player starts with a
@@ -197,6 +201,17 @@ public final class PlayerData {
         this.lastPortal = pos;
     }
 
+    /**
+     * A copy of the saved pocket items (Sinus).
+     */
+    public ListTag pocket() {
+        return pocket.copy();
+    }
+
+    void setPocket(ListTag items) {
+        this.pocket = items.copy();
+    }
+
     public boolean shrineBonusClaimed() {
         return shrineBonusClaimed;
     }
@@ -278,6 +293,7 @@ public final class PlayerData {
             tag.put(LAST_PORTAL, portal);
         }
         tag.putBoolean(SHRINE_BONUS_CLAIMED, shrineBonusClaimed);
+        tag.put(POCKET, pocket.copy());
         return tag;
     }
 
@@ -326,6 +342,8 @@ public final class PlayerData {
             data.lastPortal = GlobalPos.of(ResourceKey.create(Registries.DIMENSION, portalDimension), BlockPos.of(portal.getLong("pos")));
         }
         data.shrineBonusClaimed = tag.getBoolean(SHRINE_BONUS_CLAIMED);
+        // Version 4 and older saves have no pocket; an empty one is their migration.
+        data.pocket = tag.getList(POCKET, Tag.TAG_COMPOUND).copy();
 
         // Version 1 saves have no learned spells or cooldowns, and version 2 saves no progression;
         // the defaults above are their migration, so the data is simply marked as current.

@@ -1,6 +1,10 @@
 package com.magicboom.spell.effect;
 
+import com.magicboom.MagicBoom;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +28,25 @@ public final class Targets {
     // How far around the look line an entity may be and still count as aimed at.
     private static final float AIM_MARGIN = 0.3F;
 
+    /**
+     * Bosses, which spells cannot swap, polymorph, or confuse ({@code docs/combat.md} section 2).
+     */
+    public static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, MagicBoom.id("bosses"));
+
     private Targets() {
+    }
+
+    public static boolean isBoss(Entity entity) {
+        return entity.getType().is(BOSSES);
+    }
+
+    /**
+     * Whether spells may change or move the entity (Pullus, Res, Porta): never a boss, and never a
+     * creature that cannot be hurt, such as the Keeper and the Island Guardian, who must stay where
+     * their structures put them.
+     */
+    public static boolean isFixed(Entity entity) {
+        return isBoss(entity) || entity.isInvulnerable() || entity instanceof com.magicboom.npc.StillNpc;
     }
 
     /**
@@ -72,6 +94,34 @@ public final class Targets {
             double distance = toTarget.length();
             return distance <= range && distance > 0.0 && toTarget.normalize().dot(look) >= minCos && caster.hasLineOfSight(entity);
         });
+    }
+
+    // How far a ground spot may drop to reach the floor when the caster aims at a wall.
+    private static final int MAX_GROUND_DROP = 3;
+
+    /**
+     * The spot on the ground the caster aims at within range ({@code docs/balance.md} section 1,
+     * ground spells): on top of the block they look at, or in front of the wall they look at,
+     * dropped to the floor below it. Empty when they look at nothing in range or a body of the
+     * given size would not fit there.
+     */
+    public static Optional<Vec3> groundSpot(ServerPlayer caster, double range, double width, double height) {
+        Vec3 eye = caster.getEyePosition();
+        BlockHitResult hit = caster.level().clip(new ClipContext(eye, eye.add(caster.getLookAngle().scale(range)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+        if (hit.getType() != HitResult.Type.BLOCK) {
+            return Optional.empty();
+        }
+        net.minecraft.core.BlockPos pos = hit.getBlockPos().relative(hit.getDirection());
+        for (int drop = 0; drop < MAX_GROUND_DROP && caster.level().getBlockState(pos.below()).getCollisionShape(caster.level(), pos.below()).isEmpty(); drop++) {
+            pos = pos.below();
+        }
+        Vec3 spot = Vec3.atBottomCenterOf(pos);
+        AABB body = new AABB(spot.x - width / 2.0, spot.y, spot.z - width / 2.0, spot.x + width / 2.0, spot.y + height, spot.z + width / 2.0);
+        if (!caster.level().noCollision(body)) {
+            return Optional.empty();
+        }
+        return Optional.of(spot);
     }
 
     /**

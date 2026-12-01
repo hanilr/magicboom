@@ -32,6 +32,7 @@ public final class DisarmEffect implements SpellEffect {
         ItemEntity dropped = new ItemEntity(context.level(), victim.getX(), victim.getEyeY() - 0.3, victim.getZ(), held);
         dropped.setPickUpDelay(PICKUP_DELAY_TICKS);
         context.level().addFreshEntity(dropped);
+        context.landed(victim);
         return true;
     }
 }

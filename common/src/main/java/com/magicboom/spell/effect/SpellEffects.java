@@ -37,6 +37,17 @@ public final class SpellEffects {
         effects.put(MagicBoom.id("unlock"), new UnlockEffect());
         effects.put(MagicBoom.id("disarm"), new DisarmEffect());
         effects.put(MagicBoom.id("glide"), new GlideEffect());
+        effects.put(MagicBoom.id("mirror_ward"), new MirrorWard());
+        effects.put(MagicBoom.id("beam"), new BeamEffect());
+        effects.put(MagicBoom.id("confuse"), new StatusEffects.OnNonBoss());
+        effects.put(MagicBoom.id("swap"), new SwapEffect());
+        effects.put(MagicBoom.id("polymorph"), new PolymorphEffect());
+        effects.put(MagicBoom.id("repair"), new RepairEffect());
+        effects.put(MagicBoom.id("recall"), new RecallEffect());
+        effects.put(MagicBoom.id("enchant"), new EnchantEffect());
+        effects.put(MagicBoom.id("pocket"), new PocketEffect());
+        effects.put(MagicBoom.id("portal"), new PortalEffect());
+        effects.put(MagicBoom.id("sentry"), new SentryEffect());
         return Map.copyOf(effects);
     }
 

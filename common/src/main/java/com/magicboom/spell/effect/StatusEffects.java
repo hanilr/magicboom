@@ -34,6 +34,7 @@ public final class StatusEffects {
             lookup(spec).ifPresent(effect ->
                     target.addEffect(new MobEffectInstance(effect, spec.durationTicks(), spec.amplifier()), context.caster()));
         }
+        context.landed(target);
     }
 
     /**
@@ -67,6 +68,21 @@ public final class StatusEffects {
             ServerPlayer caster = context.caster();
             Optional<LivingEntity> target = Targets.entityInSight(caster, context.scaled(context.spell().range()))
                     .filter(entity -> Targets.mayAffect(caster, entity));
+            target.ifPresent(entity -> StatusEffects.apply(context, entity));
+            return target.isPresent();
+        }
+    }
+
+    /**
+     * {@code magicboom:confuse} ({@code confuse}, Perturbo): like {@code target_status}, but bosses
+     * are not affected.
+     */
+    public static final class OnNonBoss implements SpellEffect {
+        @Override
+        public boolean apply(SpellContext context) {
+            ServerPlayer caster = context.caster();
+            Optional<LivingEntity> target = Targets.entityInSight(caster, context.scaled(context.spell().range()))
+                    .filter(entity -> Targets.mayAffect(caster, entity) && !Targets.isBoss(entity));
             target.ifPresent(entity -> StatusEffects.apply(context, entity));
             return target.isPresent();
         }

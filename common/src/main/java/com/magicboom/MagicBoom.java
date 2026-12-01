@@ -18,7 +18,11 @@ import com.magicboom.progression.ForbiddenPoints;
 import com.magicboom.progression.SpellKills;
 import com.magicboom.progression.WizardXp;
 import com.magicboom.particle.ModParticles;
+import com.magicboom.spell.effect.ArcaneEffects;
 import com.magicboom.spell.effect.GlideEffect;
+import com.magicboom.spell.effect.EnchantEffect;
+import com.magicboom.spell.effect.MirrorWard;
+import com.magicboom.spell.effect.PocketEffect;
 import com.magicboom.spell.effect.WardEffect;
 import com.magicboom.spell.SpellDataLoader;
 import com.magicboom.wand.WandPartsLoader;
@@ -76,6 +80,12 @@ public final class MagicBoom {
         WardEffect.init();
         // Pervenire's glide: its mob effect and the tick that ends it on landing.
         GlideEffect.init();
+        // The Arcanum spells' marker effects (marked, confused, mirror ward) and Reddo's copies.
+        ArcaneEffects.init();
+        MirrorWard.init();
+        // Capio's lent enchantments are taken back on time, on drop, and on join; Sinus closes on time.
+        EnchantEffect.init();
+        PocketEffect.init();
         // Operator commands under /magicboom.
         MagicBoomCommand.init();
         // The wizard level for the client's HUD, sent on join and on every change.

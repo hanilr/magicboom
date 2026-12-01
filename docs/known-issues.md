@@ -19,6 +19,34 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
   before publishing.
 
+## Arcanum spells (M7a)
+
+- The new spells are verbal only: no book or wand lists them. Until the M7b quests teach them, they
+  are learned with `/magicboom learn`.
+- The homing turn rate (0.25 per tick), the homing cone (60°), the homing and ricochet search radius
+  (8 blocks), the Vigil fire interval (1s) and health (10), the Porta travel wait (2s), and the
+  Perturbo stumble range are Java constants, not spell JSON.
+- A bouncing projectile forgets whom it has hit when its chunk reloads, so it may hit an earlier
+  target again.
+- A Capio item stored in a chest keeps its lent enchantment until a player picks it up again (the
+  check runs on player inventories); it cannot be combined, ground, or enchanted meanwhile.
+- `/magicboom reset` wipes the Sinus pocket along with the rest of the player's data.
+- The Sinus pocket is saved with the world (overworld saved data) while the player's inventory is
+  saved on logout; a crash between a logout and the next world save can lose or repeat the last
+  moves between the two. Suggested: save the pocket file when the pocket closes.
+- On NeoForge a death drop does not fire the toss event, so a Capio item dropped on death keeps its
+  lent enchantment until a player picks it up (then it is stripped within a second).
+- A Vigil shot that misses flies on a few blocks and can hit a villager behind its target, which
+  costs the caster a forbidden point like any spell hit.
+- Porta only links two spots in the same dimension, and a portal end closes when the other end's
+  chunk is not loaded.
+- The Vigil turret and the Pullus chicken have no spawn eggs; the turret's look is a placeholder
+  (a floating amethyst cluster).
+- Reddo turns the warded player toward the attacker for the copy and back in the same tick on the
+  server; another mod reading the player's rotation in between sees the turned view.
+- Perturbo reverses the keys on the confused player's own client; a client without the mod (not
+  possible on a server that requires it) would ignore it.
+
 ## World (M6b)
 
 - Gliding replaces a slow falling potion the player already had: the glide's endless slow falling

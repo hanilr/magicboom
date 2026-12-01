@@ -4,6 +4,7 @@ import com.magicboom.MagicBoom;
 import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.spell.effect.SpellDamage;
 import dev.architectury.event.EventResult;
+import com.magicboom.entity.PolymorphChicken;
 import dev.architectury.event.events.common.EntityEvent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,7 +56,9 @@ public final class SpellKills {
 
     private static EventResult onDeath(LivingEntity entity, DamageSource source) {
         if (entity.level().isClientSide() || !SpellDamage.isSpell(source)
-                || !(source.getEntity() instanceof ServerPlayer caster) || !(entity instanceof Mob)) {
+                || !(source.getEntity() instanceof ServerPlayer caster) || !(entity instanceof Mob)
+                // A Pullus chicken stands in for a mob; the mob's own death counts instead.
+                || entity instanceof PolymorphChicken) {
             return EventResult.pass();
         }
         WizardXp.grant(caster, ServerConfigLoader.get().xpSpellKill());

@@ -1,0 +1,28 @@
+{
+  "id": "magicboom:beam",
+  "display_name": "Trabs",
+  "effect": "magicboom:beam",
+  "school": "arcanum",
+  "tags": [
+    "attack",
+    "damage"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "raycast",
+  "mana_cost": 6,
+  "cooldown_ticks": 160,
+  "damage": 9.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 24.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "arcane_cast",
+  "particle": "magicboom:arcane",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

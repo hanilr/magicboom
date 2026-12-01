@@ -31,6 +31,8 @@ import com.magicboom.client.ManaHud;
 import dev.architectury.event.events.client.ClientPlayerEvent;
 import net.minecraft.client.Minecraft;
 import com.magicboom.client.ClientParticles;
+import com.magicboom.client.PolymorphChickenRenderer;
+import com.magicboom.client.SentryRenderer;
 import com.magicboom.client.SpellProjectileRenderer;
 import com.magicboom.entity.ModEntities;
 import com.magicboom.item.SpellBookItem;
@@ -76,6 +78,10 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.SPELL_PROJECTILE, SpellProjectileRenderer::new);
         EntityRendererRegistry.register(ModEntities.KEEPER, KeeperRenderer::new);
         EntityRendererRegistry.register(ModEntities.ISLAND_GUARDIAN, KeeperRenderer.Guardian::new);
+        // The Arcanum spells' entities: Pullus' chicken, Porta's ends (particles only), and Vigil.
+        EntityRendererRegistry.register(ModEntities.POLYMORPH_CHICKEN, PolymorphChickenRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SPELL_PORTAL, net.minecraft.client.renderer.entity.NoopRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SENTRY, SentryRenderer::new);
         // The portal surface is see-through. NeoForge reads this from the block model's
         // render_type; Fabric needs it registered here.
         if (Platform.isFabric()) {

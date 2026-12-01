@@ -67,6 +67,15 @@ Field notes:
 - `projectile` — only present for `projectile` spells.
 - `armor_pierce` — optional share of the target's armor the spell ignores, 0 to 1 (default 0); used
   by `shatter` (0.5).
+- `amount` — optional, default 0; a share or count that only some effects use: `repair` restores
+  this share of the item's durability (0.25), and `mark` raises the damage its target takes by this
+  share (0.3).
+- `projectile.homing` — optional, default false; the projectile turns toward the nearest creature
+  ahead of it (`seeker`).
+- `projectile.count` and `projectile.spread` — optional, default 1 and 0; one cast fires `count`
+  projectiles, each turned up to `spread` degrees at random (`swarm`: 5 and 6).
+- `projectile.bounces` — optional, default 0; after a hit the projectile flies on to the nearest
+  creature it has not hit yet, this many times (`ricochet`: 3).
 
 ### 1.2 Spell book
 
@@ -184,13 +193,14 @@ Rules:
   player leaves, when the world saves, and when the server stops.
 - A player seen for the first time starts with a full mana bar.
 
-Implemented so far (data version 4): `current_mana`, `max_mana_bonus`, `data_version`,
+Implemented so far (data version 5): `current_mana`, `max_mana_bonus`, `data_version`,
 `learned_spells`, `cooldowns`, `wizard_level`, `wizard_xp` (XP toward the next level),
 `daily_cast_xp`, `daily_cast_xp_day`, `forbidden_points`, `last_forbidden_check_day`,
 `joined_keeper`, `keeper_stage` (the furthest dialogue stage reached), `refused_shrines` (shrine ids,
-the template origins), `last_portal` (`dimension` and packed `pos`), and `shrine_bonus_claimed`. The
-other fields arrive with their systems. Version 2 saves load at level 1 with no XP or points;
-version 3 saves load as not joined, at `first_meeting`, with no portal and no bonus.
+the template origins), `last_portal` (`dimension` and packed `pos`), `shrine_bonus_claimed`, and
+`pocket` (the Sinus items as saved item tags with their `Slot`). The other fields arrive with their
+systems. Version 2 saves load at level 1 with no XP or points; version 3 saves load as not joined, at
+`first_meeting`, with no portal and no bonus; version 4 saves load with an empty pocket.
 
 ### 2.2 World data
 
@@ -260,7 +270,9 @@ com.magicboom
 ├── gametest/                   GameTest bodies shared by both loaders
 ├── item/                       item registration, SpellBookItem, data components
 ├── block/                      block registration
-├── entity/                     mobs, NPCs, bosses
+├── entity/                     mobs, NPCs, bosses, spell entities (Pullus chicken, Porta ends, Vigil)
+├── mixin/                      the few vanilla hooks no event covers (mark damage, lent enchantments,
+│                               and, in mixin/client, the confused player's keys)
 ├── menu/                       wand crafting and repair table menus
 ├── network/                    payload definitions
 ├── data/                       saved player data, JSON loading, codecs

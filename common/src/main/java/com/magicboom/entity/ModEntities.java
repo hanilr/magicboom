@@ -44,6 +44,34 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("island_guardian"));
 
+    // Pullus' stand-in, a chicken's size.
+    public static final RegistrySupplier<EntityType<PolymorphChicken>> POLYMORPH_CHICKEN = ENTITIES.register(
+            "polymorph_chicken",
+            () -> EntityType.Builder.<PolymorphChicken>of(PolymorphChicken::new, MobCategory.MISC)
+                    .sized(0.4F, 0.7F)
+                    .eyeHeight(0.644F)
+                    .clientTrackingRange(10)
+                    .build("polymorph_chicken"));
+
+    // One end of a Porta pair, a player's size so anyone walking in touches it.
+    public static final RegistrySupplier<EntityType<SpellPortal>> SPELL_PORTAL = ENTITIES.register(
+            "spell_portal",
+            () -> EntityType.Builder.<SpellPortal>of(SpellPortal::new, MobCategory.MISC)
+                    .sized(0.8F, 2.0F)
+                    .clientTrackingRange(8)
+                    .updateInterval(20)
+                    .noSummon()
+                    .build("spell_portal"));
+
+    // The Vigil turret, a small block on the ground.
+    public static final RegistrySupplier<EntityType<Sentry>> SENTRY = ENTITIES.register(
+            "sentry",
+            () -> EntityType.Builder.<Sentry>of(Sentry::new, MobCategory.MISC)
+                    .sized(0.6F, 0.9F)
+                    .eyeHeight(0.6F)
+                    .clientTrackingRange(8)
+                    .build("sentry"));
+
     private ModEntities() {
     }
 
@@ -51,5 +79,7 @@ public final class ModEntities {
         ENTITIES.register();
         EntityAttributeRegistry.register(KEEPER, StillNpc::createAttributes);
         EntityAttributeRegistry.register(ISLAND_GUARDIAN, StillNpc::createAttributes);
+        EntityAttributeRegistry.register(POLYMORPH_CHICKEN, net.minecraft.world.entity.animal.Chicken::createAttributes);
+        EntityAttributeRegistry.register(SENTRY, Sentry::createAttributes);
     }
 }

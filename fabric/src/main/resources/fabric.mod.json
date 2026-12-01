@@ -19,9 +19,13 @@
     ],
     "fabric-gametest": [
       "com.magicboom.fabric.gametest.MagicBoomFabricGameTests",
-      "com.magicboom.fabric.gametest.WorldFabricGameTests"
+      "com.magicboom.fabric.gametest.WorldFabricGameTests",
+      "com.magicboom.fabric.gametest.ArcanumFabricGameTests"
     ]
   },
+  "mixins": [
+    "magicboom.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",

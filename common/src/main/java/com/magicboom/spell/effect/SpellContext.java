@@ -3,6 +3,7 @@ package com.magicboom.spell.effect;
 import com.magicboom.spell.Spell;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Everything an effect needs for one cast.
@@ -19,5 +20,15 @@ public record SpellContext(ServerPlayer caster, Spell spell, double power) {
      */
     public double scaled(double base) {
         return base * power;
+    }
+
+    /**
+     * Reports that this spell landed on another entity (for Reddo, {@link MirrorWard}). Every effect
+     * that hits, moves, or changes another entity calls it once per target.
+     */
+    public void landed(LivingEntity target) {
+        if (target != caster) {
+            MirrorWard.landed(target, caster, spell.id());
+        }
     }
 }

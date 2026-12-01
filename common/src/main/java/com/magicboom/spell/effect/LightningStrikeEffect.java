@@ -29,6 +29,7 @@ public final class LightningStrikeEffect implements SpellEffect {
             context.level().addFreshEntity(bolt);
         }
         SpellDamage.deal(victim, SpellDamage.spell(context.level(), caster, caster), (float) context.scaled(context.spell().damage()));
+        context.landed(victim);
         return true;
     }
 }

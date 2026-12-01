@@ -1,0 +1,33 @@
+{
+  "id": "magicboom:seeker",
+  "display_name": "Cupitor",
+  "effect": "magicboom:projectile_damage",
+  "school": "arcanum",
+  "tags": [
+    "attack",
+    "combat"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "projectile",
+  "mana_cost": 5,
+  "cooldown_ticks": 140,
+  "damage": 6.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 30.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "arcane_cast",
+  "particle": "magicboom:arcane",
+  "projectile": {
+    "speed": 0.9,
+    "gravity": 0.0,
+    "homing": true
+  },
+  "allowed_sources": [
+    "verbal"
+  ]
+}

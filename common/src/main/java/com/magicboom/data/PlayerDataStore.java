@@ -160,6 +160,13 @@ public final class PlayerDataStore {
         update(level, playerId, data -> data.setShrineBonusClaimed(claimed));
     }
 
+    /**
+     * Writes the player's Sinus pocket items (saved item tags), and marks the save dirty.
+     */
+    public static void setPocket(ServerLevel level, UUID playerId, net.minecraft.nbt.ListTag items) {
+        update(level, playerId, data -> data.setPocket(items));
+    }
+
     private static void update(ServerLevel level, UUID playerId, java.util.function.Consumer<PlayerData> change) {
         PlayerDataFile file = file(level);
         change.accept(file.get(playerId, ServerConfigLoader.get()));

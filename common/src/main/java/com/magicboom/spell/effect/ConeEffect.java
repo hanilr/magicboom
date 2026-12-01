@@ -34,6 +34,7 @@ public abstract class ConeEffect implements SpellEffect {
                 SpellDamage.deal(target, source, (float) context.scaled(context.spell().damage()));
             }
             afterHit(context, target);
+            context.landed(target);
         }
         return true;
     }
