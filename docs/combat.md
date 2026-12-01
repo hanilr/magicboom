@@ -39,6 +39,13 @@ Boss health is **300 HP** (`docs/world.md`).
 - Phase transitions take **2 seconds** and are announced with a sound and a chat message.
 - Bosses cannot be pushed or teleported.
 - Bosses are immune to `dominate`, `polymorph`, `sleep`, `petrify`, `oblivion`, and `silence`.
+- **Aetheron (M7c):** an arcane bolt (10) every 2 s, 1.5 s in phase 3. Arcane barrage: five homing
+  bolts (4 each) spread over the players inside. Teleport swap: he trades places with the farthest
+  player, then deals 10 to anyone within 3 blocks. Spell mirror: for 4 s spell damage aimed at him
+  is not taken and the caster takes it instead; melee still hurts. He only accepts beneficial
+  status effects and is put back at his spawn point if he leaves the arena. The rift pads (four, on
+  the diagonals 4 blocks from the center) appear with phase 2 and go when the fight ends; a player
+  is thrown at most once every 2 s.
 - Each boss drops one **school artifact** on each player's first kill. The school key is a quest
   reward from the master, not a drop (`docs/world.md`, section 5.3).
 

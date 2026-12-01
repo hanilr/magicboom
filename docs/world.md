@@ -168,8 +168,8 @@ decorated in the school's color and theme.
   the middle; a 3-wide bridge with low walls and soul lanterns runs from the end of the hub's purple
   (west) path at x −17 to the island's rim at x −95, and a purple path leads on to the tower door
   (east side). The stairs spiral up the walls, one run per level, from the basement to the roof. The
-  basement holds no vault yet, and the training room has target blocks but no `training_dummy`
-  (both later). Plant islands keep 24 blocks clear of the island and the bridge. A Regnum whose hub
+  basement holds the `school_vault` (M7c), and the training room has target blocks but no
+  `training_dummy` (later). Plant islands keep 24 blocks clear of the island and the bridge. A Regnum whose hub
   is older gets the school when the server next starts.
 
 ### 5.2 School Uniforms
@@ -348,6 +348,13 @@ Listed in phase order; timing is in `docs/combat.md`.
 - The special mob areas are the six school arenas in the Regnum, one per school.
 - Each arena runs three waves of normal mobs, then one elite, then the school boss.
 - Clearing an arena for the first time grants **+1 max mana**.
+- **So far (M7c):** the Arcanum arena stands on its own island centered on (−160, 100, 0), radius 18,
+  joined to the school island's west rim by a 17-block bridge (owner decision, 2026-12-01). A fight
+  starts at the `arena_altar` just inside the east arch, which is sealed with purple glass while it
+  runs. Waves of 3, 4, and 5 creatures (60% Rune Constructs), the Thread Weaver, then Aetheron, with
+  3 s between stages; a fight with no living player inside for 10 s fails and its creatures vanish.
+  The players inside when Aetheron dies get the credit (boss kill, cleared arena, artifact on their
+  first kill). Details: `docs/superpowers/specs/2026-12-01-m7c-arcanum-arena-design.md`.
 - Arenas can be replayed, but only the first clear grants the bonus.
 
 ### Overworld mobs
@@ -376,7 +383,11 @@ The Rogue Mage lives only in the Regnum (section 7).
 - The Rune Construct is a slow, heavy melee golem; the Mirror Wisp a small flying spirit that
   shoots 4-damage arcane bolts from up to 16 blocks, which hurt players whatever the PvP setting
   (owner decision, 2026-12-01).
-- Elites appear in arenas and, rarely (5% of spawns), on school islands.
+- Elites appear in arenas and, rarely (5% of spawns), on school islands. So far (M7c) the
+  Arcanum spawner makes a Thread Weaver one time in twenty while none is alive on the site.
+- The Thread Weaver (40 HP, 7 damage) walks up and strikes; every 8 s it ties its target in place
+  for 2 s and pulls them 3 blocks closer (Thread bind), within 12 blocks. Spells cannot swap,
+  polymorph, or confuse it (tag `magicboom:elites`).
 - Bosses appear only in arenas.
 - Rogue mages spawn anywhere in the Regnum outside towers and the hub.
 - Nothing hostile spawns on the hub island.

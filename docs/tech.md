@@ -193,16 +193,18 @@ Rules:
   player leaves, when the world saves, and when the server stops.
 - A player seen for the first time starts with a full mana bar.
 
-Implemented so far (data version 6): `current_mana`, `max_mana_bonus`, `data_version`,
+Implemented so far (data version 7): `current_mana`, `max_mana_bonus`, `data_version`,
 `learned_spells`, `cooldowns`, `wizard_level`, `wizard_xp` (XP toward the next level),
 `daily_cast_xp`, `daily_cast_xp_day`, `forbidden_points`, `last_forbidden_check_day`,
 `joined_keeper`, `keeper_stage` (the furthest dialogue stage reached), `refused_shrines` (shrine ids,
 the template origins), `last_portal` (`dimension` and packed `pos`), `shrine_bonus_claimed`, and
 `pocket` (the Sinus items as saved item tags with their `Slot`), `quests` (per school: `stage`
 — `none`, `entry`, `knowledge`, `mastery`, `mastered` — `kills`, and `casts`), and
-`discovered_schools`. The other fields arrive with their systems. Version 2 saves load at level 1 with no XP or points; version 3 saves load as not joined, at
+`discovered_schools`, `boss_kills` (entity ids), `cleared_areas` (arena ids such as `arena_arcanum`),
+and `opened_vaults` (school names). The other fields arrive with their systems. Version 2 saves load at level 1 with no XP or points; version 3 saves load as not joined, at
 `first_meeting`, with no portal and no bonus; version 4 saves load with an empty pocket; version 5
-saves load with no quests and no discovered schools.
+saves load with no quests and no discovered schools; version 6 saves load with no boss kills,
+cleared areas, or opened vaults.
 
 ### 2.2 World data
 
@@ -214,9 +216,13 @@ Stored once per world in `SavedData`:
   `world/ShrineLayout`. A shrine is added when its Keeper first ticks, because structure placement
   runs on worldgen threads.
 - Whether the Regnum hub has been placed and at which version (`magicboom_regnum.dat` in the
-  Regnum: `hub_version`, 1 = M6a plaza and gate, 2 = M6b launch pads and Island Guardian). An
-  older hub is placed again over itself when the server starts.
-- Arena state: last clear time and whether a fight is running.
+  Regnum: `hub_version`, 1 = M6a plaza and gate, 2 = M6b launch pads and Island Guardian,
+  3 = M7b Arcanum school, 4 = M7c Arcanum arena and tower vault). What is new since an older hub's
+  version is placed when the server starts.
+- Arena state: last clear time. Implemented as `arena/ArenaData` (`magicboom_arenas.dat` in the
+  Regnum: `last_clear` per arena id). A running fight is not saved: after a restart the arena is
+  resting (if cleared before) or idle, and the creatures of a stopped fight (entity tag
+  `magicboom.arena.<packed center>`) are removed.
 - Active temporary blocks (`force_wall`) with their expiry time, so they are cleaned up after a
   crash.
 

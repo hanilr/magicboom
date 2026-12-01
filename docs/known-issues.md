@@ -19,11 +19,31 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
   before publishing.
 
+## Arcanum arena (M7c)
+
+- The arena's numbers (wave sizes 3/4/5, 3 s pauses, 10 s to fail, 10 min rest), the Weaver's
+  (bind every 8 s for 2 s, pull 3, reach 12, 5% island share), Aetheron's (bolt intervals, barrage
+  5 × 4, swap burst 10 within 3, mirror 4 s), the rift wait (2 s), the first-clear +1 max mana, and
+  the vault loot are Java constants, not config or data.
+- The potions of the design are missing: the Weaver drops no `potio_minor` and the vault gives no
+  potions or `potio_growth` until potions exist.
+- Only one artifact exists, so "one artifact active at a time" is not enforced yet.
+- The spell mirror sends back the damage of a spell, not the spell itself: a spell's fire or
+  knockback is not mirrored.
+- Aetheron killed outside an arena (a spawn egg) gives no credit; credit comes only from an arena
+  clear. A boss removed by a command counts as killed for the clear.
+- Arena creatures can fly or be knocked over the walls (the arena has no roof); one that leaves the
+  island's box no longer counts, so its stage moves on.
+- The altar, rift pads, and vault have no block items; creative players place them with
+  `/setblock`.
+- A running fight is not saved; a server stop mid-fight loses it (the arena comes back idle).
+- Thread bind does not skip creative players when called directly; in play it only aims at its
+  target, and mobs never target creative players.
+
 ## Arcanum school (M7b)
 
-- The Trial of Mastery can be given but not finished until Aetheron and his arena exist (M7c); the
-  school key, vault, `training_dummy`, and `banner_arcanum` block come later too (the tower uses
-  vanilla purple banners).
+- The `training_dummy` and the `banner_arcanum` block come later (the tower uses vanilla purple
+  banners).
 - The Master of Threads' "turned in" line is a draft (`docs/dialogue.md` §2) for the owner to
   approve.
 - Survival players cannot break blocks on the school's site (the island up to the roof, and the

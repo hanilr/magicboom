@@ -88,6 +88,8 @@ Every block in section 2 has an item, except `regnum_portal`, `magic_light`, `fo
 | `quest_board` | Shows a master's quests and progress |
 | `training_dummy` | Takes spell hits and shows the damage dealt |
 | `school_vault` | Tower vault; opened with the school key |
+| `arena_altar` | Starts an arena fight (M7c) |
+| `arena_rift` | Arena hazard pad: throws a player across the floor (M7c) |
 | `magic_light` | Light placed by `light` (Lux); removes itself after 60s |
 | `force_wall` | Wall placed by `barrier` (Obex); removes itself after 5s |
 | `regnum_portal` | Portal surface block |
