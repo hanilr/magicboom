@@ -276,4 +276,14 @@ public final class WorldNeoForgeGameTests {
     public static void hubVersionMigratesFromM6a(GameTestHelper helper) {
         WorldGameTests.hubVersionMigratesFromM6a(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void masterIsPutInHisChamberOnce(GameTestHelper helper) {
+        WorldGameTests.masterIsPutInHisChamberOnce(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void schoolSpawnerKeepsItsCapOutsideTheTower(GameTestHelper helper) {
+        WorldGameTests.schoolSpawnerKeepsItsCapOutsideTheTower(helper);
+    }
 }

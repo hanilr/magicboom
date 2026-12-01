@@ -193,14 +193,16 @@ Rules:
   player leaves, when the world saves, and when the server stops.
 - A player seen for the first time starts with a full mana bar.
 
-Implemented so far (data version 5): `current_mana`, `max_mana_bonus`, `data_version`,
+Implemented so far (data version 6): `current_mana`, `max_mana_bonus`, `data_version`,
 `learned_spells`, `cooldowns`, `wizard_level`, `wizard_xp` (XP toward the next level),
 `daily_cast_xp`, `daily_cast_xp_day`, `forbidden_points`, `last_forbidden_check_day`,
 `joined_keeper`, `keeper_stage` (the furthest dialogue stage reached), `refused_shrines` (shrine ids,
 the template origins), `last_portal` (`dimension` and packed `pos`), `shrine_bonus_claimed`, and
-`pocket` (the Sinus items as saved item tags with their `Slot`). The other fields arrive with their
-systems. Version 2 saves load at level 1 with no XP or points; version 3 saves load as not joined, at
-`first_meeting`, with no portal and no bonus; version 4 saves load with an empty pocket.
+`pocket` (the Sinus items as saved item tags with their `Slot`), `quests` (per school: `stage`
+— `none`, `entry`, `knowledge`, `mastery`, `mastered` — `kills`, and `casts`), and
+`discovered_schools`. The other fields arrive with their systems. Version 2 saves load at level 1 with no XP or points; version 3 saves load as not joined, at
+`first_meeting`, with no portal and no bonus; version 4 saves load with an empty pocket; version 5
+saves load with no quests and no discovered schools.
 
 ### 2.2 World data
 
@@ -353,6 +355,10 @@ read once during mod initialization.
   `xp_discover_school` 100; daily cast XP cap `daily_cast_xp_cap` 100.
 - Daily fight tiers: `forbidden_fight_tiers`, the points at which tiers 1-4 start (default
   `[1, 3, 5, 8]`).
+- Schools: `school_discovery_max_mana` (default 2), the max mana for entering a school's tower the
+  first time; `uniform_piece_mana_discount` (default 0.02, at most 0.25), the share of an Arcanum
+  spell's cost each worn Arcanum uniform piece takes off; `uniform_set_max_mana` (default 1), the
+  max mana the full Arcanum set gives while worn.
 - Disabled spells list: `disabled_spells` (default empty), a list of spell IDs.
 - Mistype damage comes from the player's row in `wizard_levels`; the single `mistype_damage` key of
   v0.1 is no longer read.

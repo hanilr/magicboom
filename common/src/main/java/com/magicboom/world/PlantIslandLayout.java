@@ -19,6 +19,8 @@ public record PlantIslandLayout(BlockPos center, int radius, WandPlant species, 
     public static final int MAX_TOP = 110;
     /** No island comes closer to the hub center than this, counted from the island's rim. */
     public static final int HUB_CLEARANCE = 48;
+    /** No island comes closer to a school's island rim or bridge than this, counted from its rim. */
+    public static final int SCHOOL_CLEARANCE = 24;
 
     public PlantIslandLayout {
         center = center.immutable();
@@ -33,6 +35,19 @@ public record PlantIslandLayout(BlockPos center, int radius, WandPlant species, 
         double dz = z - RegnumHub.CENTER.getZ();
         double distance = Math.sqrt(dx * dx + dz * dz);
         return distance - radius >= HUB_CLEARANCE;
+    }
+
+    /**
+     * Whether an island of this radius centered at x, z keeps clear of every school's island and
+     * bridge (by {@link #SCHOOL_CLEARANCE} blocks).
+     */
+    public static boolean clearOfSchools(int x, int z, int radius) {
+        for (com.magicboom.spell.SpellSchool school : com.magicboom.spell.SpellSchool.values()) {
+            if (SchoolSite.of(school).filter(site -> !site.clearOf(x, z, radius, SCHOOL_CLEARANCE)).isPresent()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

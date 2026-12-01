@@ -86,6 +86,16 @@ public final class ManaService {
     }
 
     /**
+     * Like {@link #refreshMax}, but only touches the pool when the maximum really changed, so a
+     * once-a-second check (the worn uniform) sends nothing most of the time.
+     */
+    public static void refreshMaxIfChanged(ServerPlayer player) {
+        if (tracker(player).pool().max() != maxMana(player)) {
+            refreshMax(player);
+        }
+    }
+
+    /**
      * Drops the live value and reads it again from the saved data, after the data was replaced.
      */
     public static void reload(ServerPlayer player) {
@@ -103,7 +113,9 @@ public final class ManaService {
     private static double maxMana(ServerPlayer player) {
         ServerConfig config = ServerConfigLoader.get();
         PlayerData data = PlayerDataStore.get(player.serverLevel(), player.getUUID());
-        return data.maxMana(config.baseMaxMana(), config.levelRow(data.wizardLevel()).maxManaBonus(), config.maxManaCap());
+        // The worn Arcanum uniform's set bonus counts like the level's bonus, under the same cap.
+        int wornBonus = com.magicboom.item.SchoolUniform.maxManaBonus(player);
+        return data.maxMana(config.baseMaxMana(), config.levelRow(data.wizardLevel()).maxManaBonus() + wornBonus, config.maxManaCap());
     }
 
     private static void tickAll(MinecraftServer server) {

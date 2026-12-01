@@ -1,0 +1,93 @@
+package com.magicboom.quest;
+
+import com.magicboom.MagicBoom;
+import com.magicboom.spell.SpellSchool;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class SchoolQuestTest {
+    private static final SchoolQuest.Chain ARCANUM = SchoolQuest.chain(SpellSchool.ARCANUM).orElseThrow();
+
+    private static QuestProgress at(QuestStage stage, int kills, int casts) {
+        return new QuestProgress(stage, kills, casts);
+    }
+
+    @Test
+    void onlyArcanumHasAChainSoFar() {
+        assertTrue(SchoolQuest.chain(SpellSchool.IGNIS).isEmpty());
+        assertEquals(MagicBoom.id("rune_fragment"), ARCANUM.material());
+        assertEquals(MagicBoom.id("bolt"), ARCANUM.basicSpell());
+    }
+
+    @Test
+    void meetingTheMasterStartsTheTrialOfEntry() {
+        assertEquals(QuestStage.ENTRY, SchoolQuest.meet(QuestProgress.NOT_STARTED).stage());
+        assertEquals(at(QuestStage.KNOWLEDGE, 0, 3), SchoolQuest.meet(at(QuestStage.KNOWLEDGE, 0, 3)));
+    }
+
+    @Test
+    void killsCountOnlyDuringEntryAndStopAtTen() {
+        assertEquals(QuestProgress.NOT_STARTED, SchoolQuest.kill(ARCANUM, QuestProgress.NOT_STARTED));
+        assertEquals(1, SchoolQuest.kill(ARCANUM, at(QuestStage.ENTRY, 0, 0)).kills());
+        assertEquals(10, SchoolQuest.kill(ARCANUM, at(QuestStage.ENTRY, 10, 0)).kills());
+        assertEquals(0, SchoolQuest.kill(ARCANUM, at(QuestStage.KNOWLEDGE, 0, 0)).kills());
+    }
+
+    @Test
+    void castsCountOnlyDuringKnowledgeAndStopAtTwentyFive() {
+        assertEquals(0, SchoolQuest.cast(ARCANUM, at(QuestStage.ENTRY, 0, 0)).casts());
+        assertEquals(1, SchoolQuest.cast(ARCANUM, at(QuestStage.KNOWLEDGE, 0, 0)).casts());
+        assertEquals(25, SchoolQuest.cast(ARCANUM, at(QuestStage.KNOWLEDGE, 0, 25)).casts());
+    }
+
+    @Test
+    void entryNeedsTenKillsAndFourFragments() {
+        assertFalse(SchoolQuest.ready(ARCANUM, at(QuestStage.ENTRY, 9, 0), 4, false));
+        assertFalse(SchoolQuest.ready(ARCANUM, at(QuestStage.ENTRY, 10, 0), 3, false));
+        assertTrue(SchoolQuest.ready(ARCANUM, at(QuestStage.ENTRY, 10, 0), 4, false));
+    }
+
+    @Test
+    void knowledgeNeedsTwentyFiveCastsAndEightFragments() {
+        assertFalse(SchoolQuest.ready(ARCANUM, at(QuestStage.KNOWLEDGE, 0, 24), 8, false));
+        assertFalse(SchoolQuest.ready(ARCANUM, at(QuestStage.KNOWLEDGE, 0, 25), 7, false));
+        assertTrue(SchoolQuest.ready(ARCANUM, at(QuestStage.KNOWLEDGE, 0, 25), 8, false));
+    }
+
+    @Test
+    void masteryNeedsTheBoss() {
+        assertFalse(SchoolQuest.ready(ARCANUM, at(QuestStage.MASTERY, 0, 0), 64, false));
+        assertTrue(SchoolQuest.ready(ARCANUM, at(QuestStage.MASTERY, 0, 0), 0, true));
+    }
+
+    @Test
+    void nothingToTurnInBeforeOrAfterTheChain() {
+        assertFalse(SchoolQuest.ready(ARCANUM, QuestProgress.NOT_STARTED, 64, true));
+        assertFalse(SchoolQuest.ready(ARCANUM, at(QuestStage.MASTERED, 0, 0), 64, true));
+    }
+
+    @Test
+    void turnInMovesOnWithFreshCounters() {
+        assertEquals(at(QuestStage.KNOWLEDGE, 0, 0), SchoolQuest.turnIn(at(QuestStage.ENTRY, 10, 0)));
+        assertEquals(at(QuestStage.MASTERY, 0, 0), SchoolQuest.turnIn(at(QuestStage.KNOWLEDGE, 0, 25)));
+        assertEquals(at(QuestStage.MASTERED, 0, 0), SchoolQuest.turnIn(at(QuestStage.MASTERY, 0, 0)));
+        assertEquals(at(QuestStage.MASTERED, 0, 0), SchoolQuest.turnIn(at(QuestStage.MASTERED, 0, 0)));
+    }
+
+    @Test
+    void groupsMatchTheBooks() {
+        assertEquals(6, ARCANUM.trial(QuestStage.ENTRY).orElseThrow().spells().size());
+        assertEquals(6, ARCANUM.trial(QuestStage.KNOWLEDGE).orElseThrow().spells().size());
+        assertEquals(7, ARCANUM.trial(QuestStage.MASTERY).orElseThrow().spells().size());
+        assertEquals(MagicBoom.id("uniform_arcanum_hood"), ARCANUM.trial(QuestStage.ENTRY).orElseThrow().items().get(0));
+    }
+
+    @Test
+    void unknownStageNameIsNone() {
+        assertEquals(QuestStage.NONE, QuestStage.byName("dancing"));
+        assertEquals(QuestStage.KNOWLEDGE, QuestStage.byName("knowledge"));
+    }
+}

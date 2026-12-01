@@ -1,6 +1,9 @@
 package com.magicboom.data;
 
 import com.magicboom.npc.KeeperStage;
+import com.magicboom.quest.QuestProgress;
+import com.magicboom.quest.QuestStage;
+import com.magicboom.spell.SpellSchool;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +16,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collections;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -32,9 +37,10 @@ public final class PlayerData {
      * Bumped whenever the stored layout changes, so old saves can be migrated on load.
      * Version 2 added {@code learned_spells} and {@code cooldowns}; version 3 added the wizard level,
      * XP, daily cast XP, forbidden points, and the last dawn check; version 4 added the Keeper
-     * fields and the last portal; version 5 added the Sinus pocket.
+     * fields and the last portal; version 5 added the Sinus pocket; version 6 added the school
+     * quests and the discovered schools.
      */
-    public static final int CURRENT_DATA_VERSION = 5;
+    public static final int CURRENT_DATA_VERSION = 6;
 
     private static final String CURRENT_MANA = "current_mana";
     private static final String MAX_MANA_BONUS = "max_mana_bonus";
@@ -53,6 +59,8 @@ public final class PlayerData {
     private static final String LAST_PORTAL = "last_portal";
     private static final String SHRINE_BONUS_CLAIMED = "shrine_bonus_claimed";
     private static final String POCKET = "pocket";
+    private static final String QUESTS = "quests";
+    private static final String DISCOVERED_SCHOOLS = "discovered_schools";
 
     private double currentMana;
     private int maxManaBonus;
@@ -79,6 +87,12 @@ public final class PlayerData {
     // The Sinus pocket's items, as saved item tags with their slot; encoded and decoded by
     // spell/effect/PocketEffect, which has the registries that items need.
     private ListTag pocket = new ListTag();
+    // Quest progress per school; a school missing here has not been started.
+    private final Map<SpellSchool, QuestProgress> quests =
+            new EnumMap<>(SpellSchool.class);
+    // Schools whose tower the player has entered (+2 max mana each, once).
+    private final Set<SpellSchool> discoveredSchools =
+            EnumSet.noneOf(SpellSchool.class);
 
     /**
      * Creates the data for a player who has never been seen before. A new player starts with a
@@ -202,6 +216,28 @@ public final class PlayerData {
     }
 
     /**
+     * The player's progress in a school's quest chain; not started when never met.
+     */
+    public QuestProgress quest(SpellSchool school) {
+        return quests.getOrDefault(school, QuestProgress.NOT_STARTED);
+    }
+
+    void setQuest(SpellSchool school, QuestProgress progress) {
+        quests.put(school, progress);
+    }
+
+    public boolean hasDiscovered(SpellSchool school) {
+        return discoveredSchools.contains(school);
+    }
+
+    /**
+     * Marks the school discovered. Returns whether it was new.
+     */
+    boolean discover(SpellSchool school) {
+        return discoveredSchools.add(school);
+    }
+
+    /**
      * A copy of the saved pocket items (Sinus).
      */
     public ListTag pocket() {
@@ -294,6 +330,18 @@ public final class PlayerData {
         }
         tag.putBoolean(SHRINE_BONUS_CLAIMED, shrineBonusClaimed);
         tag.put(POCKET, pocket.copy());
+        CompoundTag questsTag = new CompoundTag();
+        quests.forEach((school, progress) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("stage", progress.stage().serializedName());
+            entry.putInt("kills", progress.kills());
+            entry.putInt("casts", progress.casts());
+            questsTag.put(school.getSerializedName(), entry);
+        });
+        tag.put(QUESTS, questsTag);
+        ListTag discovered = new ListTag();
+        discoveredSchools.forEach(school -> discovered.add(StringTag.valueOf(school.getSerializedName())));
+        tag.put(DISCOVERED_SCHOOLS, discovered);
         return tag;
     }
 
@@ -344,6 +392,24 @@ public final class PlayerData {
         data.shrineBonusClaimed = tag.getBoolean(SHRINE_BONUS_CLAIMED);
         // Version 4 and older saves have no pocket; an empty one is their migration.
         data.pocket = tag.getList(POCKET, Tag.TAG_COMPOUND).copy();
+        // Version 5 and older saves have no quests and no discovered schools; none is their
+        // migration. Unknown school names (a hand-edited save) are skipped.
+        CompoundTag questsTag = tag.getCompound(QUESTS);
+        for (SpellSchool school : SpellSchool.values()) {
+            if (questsTag.contains(school.getSerializedName(), Tag.TAG_COMPOUND)) {
+                CompoundTag entry = questsTag.getCompound(school.getSerializedName());
+                data.quests.put(school, new QuestProgress(
+                        QuestStage.byName(entry.getString("stage")), entry.getInt("kills"), entry.getInt("casts")));
+            }
+        }
+        ListTag discovered = tag.getList(DISCOVERED_SCHOOLS, Tag.TAG_STRING);
+        for (int i = 0; i < discovered.size(); i++) {
+            for (SpellSchool school : SpellSchool.values()) {
+                if (school.getSerializedName().equals(discovered.getString(i))) {
+                    data.discoveredSchools.add(school);
+                }
+            }
+        }
 
         // Version 1 saves have no learned spells or cooldowns, and version 2 saves no progression;
         // the defaults above are their migration, so the data is simply marked as current.

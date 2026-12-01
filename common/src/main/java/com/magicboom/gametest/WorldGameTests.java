@@ -946,4 +946,53 @@ public final class WorldGameTests {
         expect(helper, RegnumHub.versionOf(current) == RegnumHub.CURRENT_VERSION, "the current version did not round trip");
         helper.succeed();
     }
+
+    /**
+     * A stand-in Arcanum site laid over this test's floor: the island is the floor around the
+     * middle (radius 17), the tower the middle 11x11, and the bridge far away.
+     */
+    static com.magicboom.world.SchoolSite standInSite(GameTestHelper helper) {
+        BlockPos center = helper.absolutePos(new BlockPos(12, 1, 12));
+        com.magicboom.world.SchoolSite real = com.magicboom.world.SchoolSite.ARCANUM;
+        return new com.magicboom.world.SchoolSite(real.school(), center, 17, real.template(), real.templateCenter(),
+                real.bridgeTemplate(), center.offset(1000, 0, 1000), 1);
+    }
+
+    public static void masterIsPutInHisChamberOnce(GameTestHelper helper) {
+        com.magicboom.world.SchoolSite site = standInSite(helper);
+        helper.getLevel().setBlockAndUpdate(site.masterSpot().below(), Blocks.STONE.defaultBlockState());
+
+        expect(helper, com.magicboom.world.SchoolSites.ensureMaster(helper.getLevel(), site), "the master should be put in his chamber");
+        expect(helper, !com.magicboom.world.SchoolSites.ensureMaster(helper.getLevel(), site), "but only once");
+        List<com.magicboom.npc.SchoolMasterEntity> masters = helper.getLevel().getEntitiesOfClass(com.magicboom.npc.SchoolMasterEntity.class, site.tower());
+        expect(helper, masters.size() == 1 && masters.get(0).blockPosition().equals(site.masterSpot()), "one master, on his spot");
+        masters.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
+    public static void schoolSpawnerKeepsItsCapOutsideTheTower(GameTestHelper helper) {
+        com.magicboom.world.SchoolSite site = standInSite(helper);
+        ServerPlayer player = caster(helper);
+        player.teleportTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1.0, 1.5)).x, site.floorY() + 1.0,
+                helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1.0, 1.5)).z);
+
+        int spawned = 0;
+        for (int round = 0; round < 20; round++) {
+            spawned += com.magicboom.world.SchoolSites.keepCreatures(helper.getLevel(), site, player);
+        }
+        List<net.minecraft.world.entity.Mob> creatures = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                player.getBoundingBox().inflate(com.magicboom.world.SchoolSites.COUNT_RADIUS),
+                mob -> mob instanceof com.magicboom.entity.RuneConstruct || mob instanceof com.magicboom.entity.MirrorWisp);
+        expect(helper, spawned > 0, "the spawner should place creatures around a player on the island");
+        expect(helper, creatures.size() == spawned && spawned <= com.magicboom.world.SchoolSites.CREATURE_CAP,
+                "never more than the cap: spawned " + spawned + ", found " + creatures.size());
+        expect(helper, creatures.stream().noneMatch(mob -> site.inTower(mob.getX(), mob.getY(), mob.getZ())), "nothing spawns in the tower");
+
+        Vec3 inside = helper.absoluteVec(new Vec3(12.5, 1.0, 12.5));
+        player.teleportTo(inside.x, site.floorY() + 1.0, inside.z);
+        expect(helper, com.magicboom.world.SchoolSites.keepCreatures(helper.getLevel(), site, player) == 0, "nothing spawns for a player in the tower");
+        creatures.forEach(net.minecraft.world.entity.Entity::discard);
+        leave(player);
+        helper.succeed();
+    }
 }

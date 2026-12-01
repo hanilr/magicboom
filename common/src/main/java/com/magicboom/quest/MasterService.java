@@ -1,0 +1,263 @@
+package com.magicboom.quest;
+
+import com.magicboom.MagicBoom;
+import com.magicboom.config.ServerConfigLoader;
+import com.magicboom.data.PlayerDataStore;
+import com.magicboom.learning.Learning;
+import com.magicboom.learning.LearningSource;
+import com.magicboom.network.MagicBoomNetwork;
+import com.magicboom.network.OpenDialoguePayload;
+import com.magicboom.npc.KeeperService;
+import com.magicboom.npc.SchoolMasterEntity;
+import com.magicboom.progression.WizardXp;
+import com.magicboom.spell.Spell;
+import com.magicboom.spell.SpellRegistry;
+import com.magicboom.spell.SpellSchool;
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.EntityEvent;
+import dev.architectury.event.events.common.PlayerEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * The server side of the school quests ({@code docs/world.md} section 5.3): the master's dialogue,
+ * the kill and cast counters, turning a trial in, and the quest board's report. Like the Keeper's
+ * dialogue, a choice is accepted only for the screen last sent to that player, at the same master,
+ * within {@link KeeperService#MAX_DISTANCE} blocks.
+ *
+ * <p>Turning in takes the materials from the inventory, teaches the trial's spells (skipping those
+ * already known), gives its items (dropped at the player's feet when the inventory is full), and
+ * the quest XP.
+ */
+public final class MasterService {
+    /** Where the master teaches spells from; learning from him gives the learn XP. */
+    public static final LearningSource SCHOOL_MASTER = new LearningSource(MagicBoom.id("school_master"), true);
+
+    private record OpenScreen(int masterId, MasterDialogue.Stage shown, boolean offeredTurnIn) {
+    }
+
+    private static final Map<UUID, OpenScreen> OPEN = new HashMap<>();
+    private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/quests");
+
+    private MasterService() {
+    }
+
+    public static void init() {
+        SchoolMasterEntity.interactHandler = MasterService::interact;
+        PlayerEvent.PLAYER_QUIT.register(player -> OPEN.remove(player.getUUID()));
+        EntityEvent.LIVING_DEATH.register(MasterService::onDeath);
+    }
+
+    /** The dialogue's NPC key: the master's entity id path, such as {@code master_arcanum}. */
+    public static String npc(SpellSchool school) {
+        return "master_" + school.getSerializedName();
+    }
+
+    public static QuestProgress progress(ServerPlayer player, SpellSchool school) {
+        return PlayerDataStore.get(player.serverLevel(), player.getUUID()).quest(school);
+    }
+
+    private static void setProgress(ServerPlayer player, SpellSchool school, QuestProgress progress) {
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), school, progress);
+    }
+
+    public static void interact(ServerPlayer player, SchoolMasterEntity master) {
+        Optional<SchoolQuest.Chain> chain = SchoolQuest.chain(master.school());
+        if (chain.isEmpty()) {
+            return;
+        }
+        QuestProgress before = progress(player, master.school());
+        setProgress(player, master.school(), SchoolQuest.meet(before));
+        show(player, master, MasterDialogue.open(before.stage()));
+    }
+
+    public static void choose(ServerPlayer player, int masterId, String option) {
+        OpenScreen open = OPEN.get(player.getUUID());
+        if (open == null || open.masterId() != masterId) {
+            return;
+        }
+        if (!(player.serverLevel().getEntity(masterId) instanceof SchoolMasterEntity master) || !master.isAlive()
+                || player.distanceToSqr(master) > KeeperService.MAX_DISTANCE * KeeperService.MAX_DISTANCE) {
+            OPEN.remove(player.getUUID());
+            return;
+        }
+        SpellSchool school = master.school();
+        Optional<MasterDialogue.Outcome> chosen = MasterDialogue.choose(open.shown(), open.offeredTurnIn(), option,
+                progress(player, school).stage());
+        if (chosen.isEmpty()) {
+            return;
+        }
+        if (chosen.get().turnIn() && !turnIn(player, school)) {
+            // Something changed since the screen was sent (materials dropped); show the trial again.
+            show(player, master, MasterDialogue.forQuest(progress(player, school).stage()));
+            return;
+        }
+        chosen.get().next().ifPresentOrElse(stage -> show(player, master, stage), () -> OPEN.remove(player.getUUID()));
+    }
+
+    /**
+     * Whether the player's current trial of this school can be turned in right now.
+     */
+    public static boolean ready(ServerPlayer player, SpellSchool school) {
+        Optional<SchoolQuest.Chain> chain = SchoolQuest.chain(school);
+        if (chain.isEmpty()) {
+            return false;
+        }
+        QuestProgress progress = progress(player, school);
+        return SchoolQuest.ready(chain.get(), progress, held(player, item(chain.get().material())),
+                bossDefeated(player, chain.get(), progress));
+    }
+
+    /**
+     * Turns the current trial in: takes the materials, gives the rewards, and moves on. Returns
+     * false, changing nothing, when the trial is not ready.
+     */
+    public static boolean turnIn(ServerPlayer player, SpellSchool school) {
+        Optional<SchoolQuest.Chain> chain = SchoolQuest.chain(school);
+        if (chain.isEmpty() || !ready(player, school)) {
+            return false;
+        }
+        QuestProgress progress = progress(player, school);
+        SchoolQuest.Trial trial = chain.get().trial(progress.stage()).orElseThrow();
+        take(player, item(chain.get().material()), trial.materials());
+        setProgress(player, school, SchoolQuest.turnIn(progress));
+
+        List<Spell> spells = new ArrayList<>();
+        for (ResourceLocation id : trial.spells()) {
+            SpellRegistry.INSTANCE.get(id).ifPresentOrElse(spells::add,
+                    () -> LOGGER.warn("The {} master cannot teach {}: the spell is not loaded", school.getSerializedName(), id));
+        }
+        Learning.learnAll(player, spells, SCHOOL_MASTER);
+        for (ResourceLocation id : trial.items()) {
+            Item reward = item(id);
+            if (reward == Items.AIR) {
+                LOGGER.warn("The {} master cannot give {}: the item does not exist yet", school.getSerializedName(), id);
+                continue;
+            }
+            give(player, new ItemStack(reward));
+        }
+        WizardXp.grant(player, ServerConfigLoader.get().xpQuest());
+        return true;
+    }
+
+    // The bosses come with the arenas (M7c); until then nobody has defeated one.
+    private static boolean bossDefeated(ServerPlayer player, SchoolQuest.Chain chain, QuestProgress progress) {
+        return false;
+    }
+
+    private static Item item(ResourceLocation id) {
+        return BuiltInRegistries.ITEM.get(id);
+    }
+
+    private static int held(ServerPlayer player, Item item) {
+        return item == Items.AIR ? 0 : player.getInventory().countItem(item);
+    }
+
+    private static void take(ServerPlayer player, Item item, int count) {
+        Inventory inventory = player.getInventory();
+        int left = count;
+        for (int slot = 0; slot < inventory.getContainerSize() && left > 0; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.is(item)) {
+                int taken = Math.min(left, stack.getCount());
+                stack.shrink(taken);
+                left -= taken;
+            }
+        }
+        inventory.setChanged();
+    }
+
+    private static void give(ServerPlayer player, ItemStack stack) {
+        if (!player.getInventory().add(stack) && !stack.isEmpty()) {
+            player.drop(stack, false);
+        }
+    }
+
+    /**
+     * A school creature killed by a player (directly, by their spell, projectile, or turret, or by a
+     * fall or the void after they hit it, the way vanilla credits kills) counts for that player's
+     * Trial of Entry of its school.
+     */
+    private static EventResult onDeath(LivingEntity entity, DamageSource source) {
+        if (entity.level().isClientSide() || !(entity.getKillCredit() instanceof ServerPlayer killer)) {
+            return EventResult.pass();
+        }
+        for (SpellSchool school : SpellSchool.values()) {
+            SchoolQuest.chain(school).ifPresent(chain -> {
+                if (entity.getType().is(TagKey.create(Registries.ENTITY_TYPE, chain.mobs()))) {
+                    setProgress(killer, school, SchoolQuest.kill(chain, progress(killer, school)));
+                }
+            });
+        }
+        return EventResult.pass();
+    }
+
+    /**
+     * A spell the player cast successfully: the school's basic spell (or one of its wand
+     * variants) counts for the Trial of Knowledge, whatever the casting path.
+     */
+    public static void spellCast(ServerPlayer player, Spell spell) {
+        for (SpellSchool school : SpellSchool.values()) {
+            SchoolQuest.chain(school).ifPresent(chain -> {
+                if (spell.baseId().equals(chain.basicSpell())) {
+                    setProgress(player, school, SchoolQuest.cast(chain, progress(player, school)));
+                }
+            });
+        }
+    }
+
+    /**
+     * The quest board's report of the player's progress in a school, one line.
+     */
+    public static Component report(ServerPlayer player, SpellSchool school) {
+        String key = "message.magicboom.quest_board." + school.getSerializedName() + ".";
+        QuestProgress progress = progress(player, school);
+        Optional<SchoolQuest.Chain> chain = SchoolQuest.chain(school);
+        if (chain.isEmpty()) {
+            return Component.translatable("message.magicboom.quest_board.none");
+        }
+        int fragments = held(player, item(chain.get().material()));
+        return switch (progress.stage()) {
+            case NONE -> Component.translatable(key + "none");
+            case ENTRY -> Component.translatable(key + "entry", progress.kills(), SchoolQuest.ENTRY_KILLS,
+                    Math.min(fragments, SchoolQuest.ENTRY_MATERIALS), SchoolQuest.ENTRY_MATERIALS);
+            case KNOWLEDGE -> Component.translatable(key + "knowledge", progress.casts(), SchoolQuest.KNOWLEDGE_CASTS,
+                    Math.min(fragments, SchoolQuest.KNOWLEDGE_MATERIALS), SchoolQuest.KNOWLEDGE_MATERIALS);
+            case MASTERY -> Component.translatable(key + "mastery");
+            case MASTERED -> Component.translatable(key + "mastered");
+        };
+    }
+
+    /**
+     * The stage of the screen last sent to the player, or empty when none is open. For tests.
+     */
+    public static Optional<MasterDialogue.Stage> openStage(ServerPlayer player) {
+        return Optional.ofNullable(OPEN.get(player.getUUID())).map(OpenScreen::shown);
+    }
+
+    private static void show(ServerPlayer player, SchoolMasterEntity master, MasterDialogue.Stage stage) {
+        boolean ready = ready(player, master.school());
+        OPEN.put(player.getUUID(), new OpenScreen(master.getId(), stage, ready));
+        MagicBoomNetwork.sendToPlayer(player, new OpenDialoguePayload(master.getId(), npc(master.school()),
+                stage.serializedName(), MasterDialogue.options(stage, ready)));
+    }
+}

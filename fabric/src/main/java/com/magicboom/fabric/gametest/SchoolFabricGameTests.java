@@ -1,0 +1,79 @@
+package com.magicboom.fabric.gametest;
+
+import com.magicboom.gametest.SchoolGameTests;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+
+/**
+ * Declares the Arcanum school's GameTests for Fabric (the {@code fabric-gametest} entrypoint),
+ * on the {@code magicboom:empty} template. Generated from {@link SchoolGameTests}; keep the
+ * two in step.
+ */
+public final class SchoolFabricGameTests {
+    private static final String TEMPLATE = "magicboom:empty";
+
+    @GameTest(template = TEMPLATE)
+    public void trialOfEntryFromGreetingToTurnIn(GameTestHelper helper) {
+        SchoolGameTests.trialOfEntryFromGreetingToTurnIn(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void aCreatureKnockedIntoTheVoidCounts(GameTestHelper helper) {
+        SchoolGameTests.aCreatureKnockedIntoTheVoidCounts(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void schoolBlocksAreOnlyProtectedInTheRegnum(GameTestHelper helper) {
+        SchoolGameTests.schoolBlocksAreOnlyProtectedInTheRegnum(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void killsBeforeTheTrialDoNotCount(GameTestHelper helper) {
+        SchoolGameTests.killsBeforeTheTrialDoNotCount(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void pessulusCountsOnlyInTheTrialOfKnowledge(GameTestHelper helper) {
+        SchoolGameTests.pessulusCountsOnlyInTheTrialOfKnowledge(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void masteryWaitsForAetheron(GameTestHelper helper) {
+        SchoolGameTests.masteryWaitsForAetheron(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void fullInventoryDropsTheReward(GameTestHelper helper) {
+        SchoolGameTests.fullInventoryDropsTheReward(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void questBoardReportsProgress(GameTestHelper helper) {
+        SchoolGameTests.questBoardReportsProgress(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void uniformDiscountsArcanumSpellsOnly(GameTestHelper helper) {
+        SchoolGameTests.uniformDiscountsArcanumSpellsOnly(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void fullUniformRaisesMaxManaWhileWorn(GameTestHelper helper) {
+        SchoolGameTests.fullUniformRaisesMaxManaWhileWorn(helper);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_wisp")
+    public void wispBoltHurtsPlayersWithoutPvp(GameTestHelper helper) {
+        SchoolGameTests.wispBoltHurtsPlayersWithoutPvp(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void schoolTemplateMatchesTheSite(GameTestHelper helper) {
+        SchoolGameTests.schoolTemplateMatchesTheSite(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void schoolIsPlacedInTheRegnumLayout(GameTestHelper helper) {
+        SchoolGameTests.schoolIsPlacedInTheRegnumLayout(helper);
+    }
+}

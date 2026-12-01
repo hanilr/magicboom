@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "magicboom:block/quest_board_front",
+    "side": "magicboom:block/quest_board_side",
+    "top": "magicboom:block/quest_board_side"
+  }
+}

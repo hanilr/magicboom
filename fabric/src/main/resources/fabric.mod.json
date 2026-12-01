@@ -20,7 +20,8 @@
     "fabric-gametest": [
       "com.magicboom.fabric.gametest.MagicBoomFabricGameTests",
       "com.magicboom.fabric.gametest.WorldFabricGameTests",
-      "com.magicboom.fabric.gametest.ArcanumFabricGameTests"
+      "com.magicboom.fabric.gametest.ArcanumFabricGameTests",
+      "com.magicboom.fabric.gametest.SchoolFabricGameTests"
     ]
   },
   "mixins": [

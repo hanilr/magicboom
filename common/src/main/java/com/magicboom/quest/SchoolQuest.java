@@ -1,0 +1,135 @@
+package com.magicboom.quest;
+
+import com.magicboom.MagicBoom;
+import com.magicboom.spell.SpellSchool;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * A school's three trials and what they ask and give ({@code docs/world.md} section 5.3,
+ * {@code docs/books.md} section 4), and the rules that move a player through them. Pure logic: it
+ * works on ids and counts, and the master service does the inventory and world parts.
+ *
+ * <p>Only the Arcanum chain exists so far (M7b); the other schools come with their towers.
+ */
+public final class SchoolQuest {
+    /** School creatures to kill in the Trial of Entry. */
+    public static final int ENTRY_KILLS = 10;
+    /** Materials to bring for the Trial of Entry. */
+    public static final int ENTRY_MATERIALS = 4;
+    /** Casts of the basic spell in the Trial of Knowledge. */
+    public static final int KNOWLEDGE_CASTS = 25;
+    /** Materials to bring for the Trial of Knowledge. */
+    public static final int KNOWLEDGE_MATERIALS = 8;
+
+    /**
+     * What one trial asks for and gives.
+     *
+     * @param kills     school creatures to kill (0 when not asked)
+     * @param casts     casts of the basic spell (0 when not asked)
+     * @param materials school materials to hand over (0 when not asked)
+     * @param boss      the boss to defeat, when asked
+     * @param spells    the spells it teaches
+     * @param items     the items it gives (uniform pieces, the key)
+     */
+    public record Trial(int kills, int casts, int materials, Optional<ResourceLocation> boss,
+                        List<ResourceLocation> spells, List<ResourceLocation> items) {
+    }
+
+    /**
+     * Everything about one school's chain.
+     *
+     * @param material  the school material its trials ask for
+     * @param basicSpell the spell the Trial of Knowledge counts
+     * @param mobs      the entity type tag of its creatures, for the Trial of Entry
+     */
+    public record Chain(SpellSchool school, ResourceLocation material, ResourceLocation basicSpell,
+                        ResourceLocation mobs, Map<QuestStage, Trial> trials) {
+        public Optional<Trial> trial(QuestStage stage) {
+            return Optional.ofNullable(trials.get(stage));
+        }
+    }
+
+    private static final Chain ARCANUM = new Chain(
+            SpellSchool.ARCANUM,
+            MagicBoom.id("rune_fragment"),
+            MagicBoom.id("bolt"),
+            MagicBoom.id("school_mobs/arcanum"),
+            Map.of(
+                    QuestStage.ENTRY, new Trial(ENTRY_KILLS, 0, ENTRY_MATERIALS, Optional.empty(),
+                            ids("bolt", "disarm", "unlock", "blink", "beam", "seeker"),
+                            ids("uniform_arcanum_hood")),
+                    QuestStage.KNOWLEDGE, new Trial(0, KNOWLEDGE_CASTS, KNOWLEDGE_MATERIALS, Optional.empty(),
+                            ids("repair", "ricochet", "swarm", "mark", "confuse", "polymorph"),
+                            ids("uniform_arcanum_robe")),
+                    QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("aetheron")),
+                            ids("swap", "mirror_ward", "recall", "portal", "pocket", "enchant", "sentry"),
+                            ids("uniform_arcanum_leggings", "uniform_arcanum_boots", "school_key_arcanum"))));
+
+    private SchoolQuest() {
+    }
+
+    private static List<ResourceLocation> ids(String... paths) {
+        return java.util.Arrays.stream(paths).map(MagicBoom::id).toList();
+    }
+
+    /**
+     * The school's chain; empty for a school whose tower does not exist yet.
+     */
+    public static Optional<Chain> chain(SpellSchool school) {
+        return school == SpellSchool.ARCANUM ? Optional.of(ARCANUM) : Optional.empty();
+    }
+
+    /**
+     * Meeting the master starts the Trial of Entry; any other stage stays as it is.
+     */
+    public static QuestProgress meet(QuestProgress progress) {
+        return progress.stage() == QuestStage.NONE ? progress.startingAt(QuestStage.ENTRY) : progress;
+    }
+
+    /**
+     * A school creature killed: counts during the Trial of Entry, up to what it asks.
+     */
+    public static QuestProgress kill(Chain chain, QuestProgress progress) {
+        if (progress.stage() != QuestStage.ENTRY) {
+            return progress;
+        }
+        int needed = chain.trial(QuestStage.ENTRY).map(Trial::kills).orElse(0);
+        return new QuestProgress(progress.stage(), Math.min(needed, progress.kills() + 1), progress.casts());
+    }
+
+    /**
+     * The basic spell cast: counts during the Trial of Knowledge, up to what it asks.
+     */
+    public static QuestProgress cast(Chain chain, QuestProgress progress) {
+        if (progress.stage() != QuestStage.KNOWLEDGE) {
+            return progress;
+        }
+        int needed = chain.trial(QuestStage.KNOWLEDGE).map(Trial::casts).orElse(0);
+        return new QuestProgress(progress.stage(), progress.kills(), Math.min(needed, progress.casts() + 1));
+    }
+
+    /**
+     * Whether the current trial can be turned in: its kills and casts are done, the player holds
+     * enough materials, and its boss (if any) has been defeated by them.
+     */
+    public static boolean ready(Chain chain, QuestProgress progress, int materialsHeld, boolean bossDefeated) {
+        Optional<Trial> trial = chain.trial(progress.stage());
+        if (trial.isEmpty()) {
+            return false;
+        }
+        Trial t = trial.get();
+        return progress.kills() >= t.kills() && progress.casts() >= t.casts() && materialsHeld >= t.materials()
+                && (t.boss().isEmpty() || bossDefeated);
+    }
+
+    /**
+     * The progress after turning in the current trial: the next stage with fresh counters.
+     */
+    public static QuestProgress turnIn(QuestProgress progress) {
+        return progress.stage().next().map(progress::startingAt).orElse(progress);
+    }
+}

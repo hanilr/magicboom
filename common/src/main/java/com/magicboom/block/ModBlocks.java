@@ -49,6 +49,10 @@ public final class ModBlocks {
                     .noLootTable()
                     .lightLevel(state -> 7)));
 
+    // The quest board in a master's chamber: a dark oak board that reports quest progress.
+    public static final RegistrySupplier<Block> QUEST_BOARD = BLOCKS.register("quest_board",
+            () -> new QuestBoardBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS)));
+
     private ModBlocks() {
     }
 

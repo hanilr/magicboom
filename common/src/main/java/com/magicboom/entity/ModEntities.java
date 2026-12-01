@@ -3,13 +3,17 @@ package com.magicboom.entity;
 import com.magicboom.MagicBoom;
 import com.magicboom.npc.IslandGuardianEntity;
 import com.magicboom.npc.KeeperEntity;
+import com.magicboom.npc.SchoolMasterEntity;
 import com.magicboom.npc.StillNpc;
+import com.magicboom.spell.SpellSchool;
 import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+
+import java.util.Optional;
 
 /**
  * Magic Boom entities ({@code docs/registry.md} section 3).
@@ -72,6 +76,40 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .build("sentry"));
 
+    // The Arcanum creatures: a golem-sized construct and a small flying wisp.
+    public static final RegistrySupplier<EntityType<RuneConstruct>> RUNE_CONSTRUCT = ENTITIES.register(
+            "rune_construct",
+            () -> EntityType.Builder.<RuneConstruct>of(RuneConstruct::new, MobCategory.MONSTER)
+                    .sized(0.7F, 2.1F)
+                    .eyeHeight(1.8F)
+                    .clientTrackingRange(8)
+                    .build("rune_construct"));
+
+    public static final RegistrySupplier<EntityType<MirrorWisp>> MIRROR_WISP = ENTITIES.register(
+            "mirror_wisp",
+            () -> EntityType.Builder.<MirrorWisp>of(MirrorWisp::new, MobCategory.MONSTER)
+                    .sized(0.6F, 0.8F)
+                    .eyeHeight(0.4F)
+                    .clientTrackingRange(8)
+                    .build("mirror_wisp"));
+
+    // The Master of Threads in the Arcanum tower, the Keeper's size.
+    public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_ARCANUM = ENTITIES.register(
+            "master_arcanum",
+            () -> EntityType.Builder.<SchoolMasterEntity>of((type, level) -> new SchoolMasterEntity(type, level, SpellSchool.ARCANUM),
+                            MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build("master_arcanum"));
+
+    /**
+     * The master entity type of a school; empty for a school without a tower yet.
+     */
+    public static Optional<EntityType<? extends SchoolMasterEntity>> master(SpellSchool school) {
+        return school == SpellSchool.ARCANUM ? Optional.of(MASTER_ARCANUM.get()) : Optional.empty();
+    }
+
     private ModEntities() {
     }
 
@@ -81,5 +119,8 @@ public final class ModEntities {
         EntityAttributeRegistry.register(ISLAND_GUARDIAN, StillNpc::createAttributes);
         EntityAttributeRegistry.register(POLYMORPH_CHICKEN, net.minecraft.world.entity.animal.Chicken::createAttributes);
         EntityAttributeRegistry.register(SENTRY, Sentry::createAttributes);
+        EntityAttributeRegistry.register(RUNE_CONSTRUCT, RuneConstruct::createAttributes);
+        EntityAttributeRegistry.register(MIRROR_WISP, MirrorWisp::createAttributes);
+        EntityAttributeRegistry.register(MASTER_ARCANUM, StillNpc::createAttributes);
     }
 }

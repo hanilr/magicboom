@@ -2,6 +2,8 @@ package com.magicboom.data;
 
 import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.npc.KeeperStage;
+import com.magicboom.quest.QuestProgress;
+import com.magicboom.spell.SpellSchool;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceLocation;
@@ -165,6 +167,23 @@ public final class PlayerDataStore {
      */
     public static void setPocket(ServerLevel level, UUID playerId, net.minecraft.nbt.ListTag items) {
         update(level, playerId, data -> data.setPocket(items));
+    }
+
+    /**
+     * Writes the player's progress in a school's quest chain, and marks the save dirty.
+     */
+    public static void setQuest(ServerLevel level, UUID playerId, SpellSchool school,
+                                QuestProgress progress) {
+        update(level, playerId, data -> data.setQuest(school, progress));
+    }
+
+    /**
+     * Marks a school discovered and marks the save dirty. Returns whether it was new.
+     */
+    public static boolean discover(ServerLevel level, UUID playerId, SpellSchool school) {
+        boolean[] added = new boolean[1];
+        update(level, playerId, data -> added[0] = data.discover(school));
+        return added[0];
     }
 
     private static void update(ServerLevel level, UUID playerId, java.util.function.Consumer<PlayerData> change) {

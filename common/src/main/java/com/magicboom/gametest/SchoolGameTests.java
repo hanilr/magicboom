@@ -1,0 +1,294 @@
+package com.magicboom.gametest;
+
+import com.magicboom.MagicBoom;
+import com.magicboom.block.ModBlocks;
+import com.magicboom.data.PlayerData;
+import com.magicboom.data.PlayerDataStore;
+import com.magicboom.entity.MirrorWisp;
+import com.magicboom.entity.ModEntities;
+import com.magicboom.entity.RuneConstruct;
+import com.magicboom.item.SchoolItems;
+import com.magicboom.mana.ManaService;
+import com.magicboom.npc.SchoolMasterEntity;
+import com.magicboom.quest.MasterDialogue;
+import com.magicboom.quest.MasterService;
+import com.magicboom.quest.QuestProgress;
+import com.magicboom.quest.QuestStage;
+import com.magicboom.spell.SpellCaster;
+import com.magicboom.spell.SpellRegistry;
+import com.magicboom.spell.SpellSchool;
+import com.magicboom.spell.cast.CastResult;
+import com.magicboom.world.SchoolSite;
+import com.magicboom.world.SchoolSites;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.AABB;
+
+import java.util.List;
+
+import static com.magicboom.gametest.MagicBoomGameTests.SPAWN_PROTECTION_TICKS;
+import static com.magicboom.gametest.MagicBoomGameTests.caster;
+import static com.magicboom.gametest.MagicBoomGameTests.casterAt;
+import static com.magicboom.gametest.MagicBoomGameTests.expect;
+import static com.magicboom.gametest.MagicBoomGameTests.leave;
+
+/**
+ * GameTest bodies for the Arcanum school (M7b), on the {@code magicboom:empty} template. Run
+ * {@code python tools/world_gametests.py} after adding one: it rewrites the loader classes that
+ * declare them. The caster stands at helper (1.5, 2, 6.5) looking east (+X).
+ */
+public final class SchoolGameTests {
+    private SchoolGameTests() {
+    }
+
+    private static PlayerData data(ServerPlayer player) {
+        return PlayerDataStore.get(player.serverLevel(), player.getUUID());
+    }
+
+    private static QuestProgress arcanum(ServerPlayer player) {
+        return data(player).quest(SpellSchool.ARCANUM);
+    }
+
+    private static SchoolMasterEntity master(GameTestHelper helper) {
+        return helper.spawnWithNoFreeWill(ModEntities.MASTER_ARCANUM.get(), 3.5F, 2.0F, 6.5F);
+    }
+
+    private static boolean knows(ServerPlayer player, String spell) {
+        return data(player).hasLearned(MagicBoom.id(spell));
+    }
+
+    // --- Quests -------------------------------------------------------------------------------
+
+    public static void trialOfEntryFromGreetingToTurnIn(GameTestHelper helper) {
+        SchoolMasterEntity master = master(helper);
+        ServerPlayer player = caster(helper);
+
+        MasterService.interact(player, master);
+        expect(helper, MasterService.openStage(player).orElseThrow() == MasterDialogue.Stage.GREETING, "the first talk greets");
+        expect(helper, arcanum(player).stage() == QuestStage.ENTRY, "meeting the master starts the Trial of Entry");
+        MasterService.choose(player, master.getId(), MasterDialogue.CONTINUE);
+        expect(helper, MasterService.openStage(player).orElseThrow() == MasterDialogue.Stage.ENTRY, "the greeting leads to the trial");
+        expect(helper, !MasterService.ready(player, SpellSchool.ARCANUM), "nothing is done yet");
+
+        for (int i = 0; i < 10; i++) {
+            RuneConstruct construct = helper.spawnWithNoFreeWill(ModEntities.RUNE_CONSTRUCT.get(), 8.5F, 2.0F, 8.5F);
+            construct.hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
+        }
+        expect(helper, arcanum(player).kills() == 10, "ten kills should count, counted " + arcanum(player).kills());
+        player.getInventory().add(new ItemStack(SchoolItems.RUNE_FRAGMENT.get(), 5));
+        expect(helper, MasterService.ready(player, SpellSchool.ARCANUM), "ten kills and four fragments are enough");
+
+        MasterService.interact(player, master);
+        MasterService.choose(player, master.getId(), MasterDialogue.TURN_IN);
+
+        expect(helper, MasterService.openStage(player).orElseThrow() == MasterDialogue.Stage.TURNED_IN, "the master thanks the player");
+        expect(helper, arcanum(player).equals(new QuestProgress(QuestStage.KNOWLEDGE, 0, 0)), "the Trial of Knowledge begins");
+        expect(helper, player.getInventory().countItem(SchoolItems.RUNE_FRAGMENT.get()) == 1, "exactly four fragments are taken");
+        expect(helper, player.getInventory().countItem(SchoolItems.ARCANUM_HOOD.get()) == 1, "the hood is the reward");
+        for (String spell : List.of("bolt", "disarm", "unlock", "blink", "beam", "seeker")) {
+            expect(helper, knows(player, spell), "the Trial of Entry teaches " + spell);
+        }
+        expect(helper, !knows(player, "repair"), "the second group is not taught yet");
+        MasterService.choose(player, master.getId(), MasterDialogue.CONTINUE);
+        expect(helper, MasterService.openStage(player).orElseThrow() == MasterDialogue.Stage.KNOWLEDGE, "then the next trial is shown");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void aCreatureKnockedIntoTheVoidCounts(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.ARCANUM, new QuestProgress(QuestStage.ENTRY, 0, 0));
+        RuneConstruct construct = helper.spawnWithNoFreeWill(ModEntities.RUNE_CONSTRUCT.get(), 8.5F, 2.0F, 8.5F);
+
+        construct.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
+        construct.hurt(helper.getLevel().damageSources().fellOutOfWorld(), 1000.0F);
+
+        expect(helper, arcanum(player).kills() == 1, "a creature the player hit counts when the void finishes it");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void schoolBlocksAreOnlyProtectedInTheRegnum(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        expect(helper, !SchoolSites.isProtected(helper.getLevel(), SchoolSite.ARCANUM.center(), player),
+                "the same coordinates in another dimension are not the school");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void killsBeforeTheTrialDoNotCount(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        RuneConstruct construct = helper.spawnWithNoFreeWill(ModEntities.RUNE_CONSTRUCT.get(), 8.5F, 2.0F, 8.5F);
+
+        construct.hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
+
+        expect(helper, arcanum(player).equals(QuestProgress.NOT_STARTED), "a kill before meeting the master counts nothing");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void pessulusCountsOnlyInTheTrialOfKnowledge(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "bolt");
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.ARCANUM, new QuestProgress(QuestStage.ENTRY, 0, 0));
+        SpellCaster.castVerbal(player, "Pessulus");
+        expect(helper, arcanum(player).casts() == 0, "casts do not count during the Trial of Entry");
+
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.ARCANUM, new QuestProgress(QuestStage.KNOWLEDGE, 0, 0));
+        long now = player.server.overworld().getGameTime();
+        SpellCaster.applySpell(player, SpellRegistry.INSTANCE.get(MagicBoom.id("bolt")).orElseThrow(), now, 1.0, 1.0);
+        SpellCaster.applySpell(player, SpellRegistry.INSTANCE.get(MagicBoom.id("bolt_fire")).orElseThrow(), now, 1.0, 1.0);
+        SpellCaster.applySpell(player, SpellRegistry.INSTANCE.get(MagicBoom.id("mend")).orElseThrow(), now, 1.0, 1.0);
+        expect(helper, arcanum(player).casts() == 2, "Pessulus and its wand variant count, Emenda does not; counted " + arcanum(player).casts());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void masteryWaitsForAetheron(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.ARCANUM, new QuestProgress(QuestStage.MASTERY, 0, 0));
+        player.getInventory().add(new ItemStack(SchoolItems.RUNE_FRAGMENT.get(), 64));
+
+        expect(helper, !MasterService.ready(player, SpellSchool.ARCANUM), "the Trial of Mastery needs the boss");
+        expect(helper, !MasterService.turnIn(player, SpellSchool.ARCANUM), "it cannot be turned in");
+        expect(helper, arcanum(player).stage() == QuestStage.MASTERY, "nothing changes");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void fullInventoryDropsTheReward(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.ARCANUM, new QuestProgress(QuestStage.ENTRY, 10, 0));
+        for (int slot = 0; slot < player.getInventory().items.size(); slot++) {
+            player.getInventory().items.set(slot, new ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+        }
+        // Five fragments, so one stays behind and the slot is still taken after the turn-in.
+        player.getInventory().items.set(0, new ItemStack(SchoolItems.RUNE_FRAGMENT.get(), 5));
+
+        expect(helper, MasterService.turnIn(player, SpellSchool.ARCANUM), "the trial should turn in");
+
+        List<net.minecraft.world.entity.item.ItemEntity> dropped = helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(3.0));
+        expect(helper, dropped.stream().anyMatch(item -> item.getItem().is(SchoolItems.ARCANUM_HOOD.get())),
+                "a hood that does not fit is dropped at the player's feet");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void questBoardReportsProgress(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.ARCANUM, new QuestProgress(QuestStage.ENTRY, 3, 0));
+
+        net.minecraft.network.chat.Component report = MasterService.report(player, SpellSchool.ARCANUM);
+
+        expect(helper, report.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents contents
+                && contents.getKey().equals("message.magicboom.quest_board.arcanum.entry") && contents.getArgs()[0].equals(3),
+                "the board shows the Trial of Entry with 3 kills, got " + report);
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- Uniform ------------------------------------------------------------------------------
+
+    private static void wear(ServerPlayer player, int pieces) {
+        List<EquipmentSlot> slots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+        for (int i = 0; i < pieces; i++) {
+            Item piece = SchoolItems.ARCANUM_UNIFORM_PIECES.get(i).get();
+            player.setItemSlot(slots.get(i), new ItemStack(piece));
+        }
+    }
+
+    public static void uniformDiscountsArcanumSpellsOnly(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "bolt", "mend");
+        wear(player, 4);
+        player.setHealth(10.0F);
+
+        SpellCaster.castVerbal(player, "Pessulus");
+        double afterBolt = ManaService.get(player).current();
+        SpellCaster.castVerbal(player, "Emenda");
+        double afterMend = ManaService.get(player).current();
+
+        expect(helper, Math.abs(afterBolt - (10.0 - 2.0 * 0.92)) < 1e-6, "four pieces take 8% off Pessulus, mana " + afterBolt);
+        expect(helper, Math.abs(afterBolt - afterMend - 5.0) < 1e-6, "Emenda (Lumen) costs its full 5, paid " + (afterBolt - afterMend));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void fullUniformRaisesMaxManaWhileWorn(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        double before = ManaService.get(player).max();
+        wear(player, 4);
+        ManaService.refreshMaxIfChanged(player);
+        double worn = ManaService.get(player).max();
+        player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+        ManaService.refreshMaxIfChanged(player);
+        double partial = ManaService.get(player).max();
+
+        expect(helper, worn == before + 1.0, "the full set gives +1 max mana, " + before + " -> " + worn);
+        expect(helper, partial == before, "three pieces give no max mana, max " + partial);
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- Creatures ----------------------------------------------------------------------------
+
+    // gametest: wispBoltHurtsPlayersWithoutPvp timeoutTicks = 200, batch = "pvp_off_wisp"
+    public static void wispBoltHurtsPlayersWithoutPvp(GameTestHelper helper) {
+        ServerPlayer target = casterAt(helper, 8.5, 6.5, 90.0F);
+        MirrorWisp wisp = helper.spawnWithNoFreeWill(ModEntities.MIRROR_WISP.get(), 2.5F, 3.0F, 6.5F);
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            helper.getLevel().getServer().setPvpAllowed(false);
+            float before = target.getHealth();
+            wisp.performRangedAttack(target, 1.0F);
+            helper.runAfterDelay(15, () -> {
+                helper.getLevel().getServer().setPvpAllowed(true);
+                expect(helper, target.getHealth() < before, "a wisp's bolt hurts players whatever the PvP setting");
+                leave(target);
+                helper.succeed();
+            });
+        });
+    }
+
+    // --- The school in the Regnum ------------------------------------------------------------
+
+    public static void schoolTemplateMatchesTheSite(GameTestHelper helper) {
+        SchoolSite site = SchoolSite.ARCANUM;
+        StructureTemplate school = helper.getLevel().getStructureManager().get(site.template()).orElseThrow();
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        List<StructureTemplate.StructureBlockInfo> markers = school.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
+        BlockPos chamber = site.templateCenter().above(SchoolSite.MASTER_LEVEL * SchoolSite.LEVEL_HEIGHT + 1);
+        expect(helper, markers.size() == 1 && markers.get(0).pos().equals(chamber) && site.origin().offset(chamber).equals(site.masterSpot())
+                && SchoolSite.masterMarker(SpellSchool.ARCANUM).equals(markers.get(0).nbt().getString("metadata")),
+                "the master's marker is not in the master's chamber");
+        expect(helper, school.filterBlocks(BlockPos.ZERO, settings, ModBlocks.QUEST_BOARD.get()).size() == 1, "one quest board");
+        expect(helper, school.filterBlocks(BlockPos.ZERO, settings, Blocks.BEACON).size() == 1, "one beacon on the roof");
+        StructureTemplate bridge = helper.getLevel().getStructureManager().get(site.bridgeTemplate()).orElseThrow();
+        expect(helper, bridge.getSize().getX() == site.bridgeLength(), "the bridge is " + bridge.getSize().getX() + " long");
+        helper.succeed();
+    }
+
+    public static void schoolIsPlacedInTheRegnumLayout(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SchoolSite site = SchoolSite.ARCANUM;
+
+        SchoolSites.place(level, site);
+
+        BlockPos board = site.masterSpot().offset(1, 0, -SchoolSite.TOWER_HALF + 1);
+        expect(helper, level.getBlockState(board).is(ModBlocks.QUEST_BOARD.get()), "the quest board stands in the master's chamber");
+        expect(helper, level.getBlockState(site.masterSpot()).isAir(), "the master's marker is cleared");
+        expect(helper, level.getBlockState(site.masterSpot().below()).isSolid(), "the chamber has a floor");
+        BlockPos deck = site.bridgeOrigin().offset(site.bridgeLength() / 2, 0, 2);
+        expect(helper, level.getBlockState(deck).is(Blocks.PURPLE_CONCRETE), "the bridge's purple middle is at " + deck);
+        expect(helper, level.getBlockState(new BlockPos(site.center().getX() + SchoolSite.TOWER_HALF, site.floorY() + 1, site.center().getZ()))
+                .is(Blocks.DARK_OAK_DOOR), "the tower door faces the bridge");
+        helper.succeed();
+    }
+}

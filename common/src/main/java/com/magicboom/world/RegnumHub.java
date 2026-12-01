@@ -24,8 +24,10 @@ import net.minecraft.world.level.saveddata.SavedData;
  * The Regnum Arcanum's hub island ({@code docs/world.md} section 4): a plaza at fixed coordinates
  * with the arrival point, the return gate, the launch pads, and the Island Guardian. It is placed
  * from the {@code magicboom:regnum_hub} template the first time anyone travels to the Regnum, and
- * remembered in the Regnum's own saved data with a version, so it is placed once and a hub from an
- * older version is placed again over itself (adding what is new) when the server starts.
+ * remembered in the Regnum's own saved data with a version, so it is placed once and what is new
+ * since an older hub's version is added when the server starts: a hub older than version 2 is
+ * placed again over itself, and the schools' islands, towers, and bridges ({@link SchoolSites}) come
+ * with version 3.
  *
  * <p>The template positions match {@code tools/structures.py}; a GameTest checks them.
  */
@@ -45,8 +47,13 @@ public final class RegnumHub {
     public static final PortalFrame.Frame GATE = new PortalFrame.Frame(ORIGIN.offset(14, 6, 8), Direction.Axis.X);
 
     private static final String FILE_ID = "magicboom_regnum";
-    /** Version 1: plaza and gate (M6a). Version 2: launch pads and the Island Guardian (M6b). */
-    public static final int CURRENT_VERSION = 2;
+    /**
+     * Version 1: plaza and gate (M6a). Version 2: launch pads and the Island Guardian (M6b).
+     * Version 3: the Arcanum island, tower, master, and bridge (M7b).
+     */
+    public static final int CURRENT_VERSION = 3;
+    /** The first version with the launch pads; a hub older than this is placed again. */
+    private static final int PADS_VERSION = 2;
     public static final String GUARDIAN_MARKER = "magicboom:island_guardian";
 
     private RegnumHub() {
@@ -58,7 +65,12 @@ public final class RegnumHub {
     public static BlockPos ensurePlaced(ServerLevel regnum) {
         HubData data = regnum.getDataStorage().computeIfAbsent(HubData.FACTORY, FILE_ID);
         if (data.version < CURRENT_VERSION) {
-            place(regnum);
+            // Only what is new since the stored version is placed, so a version 2 hub is not
+            // placed over itself again just to add the school.
+            if (data.version < PADS_VERSION) {
+                place(regnum);
+            }
+            SchoolSites.place(regnum, SchoolSite.ARCANUM);
             data.version = CURRENT_VERSION;
             data.setDirty();
         }
