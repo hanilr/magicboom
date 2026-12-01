@@ -166,4 +166,14 @@ public final class SchoolFabricGameTests {
     public void aetheronBossBarOnlyNearby(GameTestHelper helper) {
         SchoolGameTests.aetheronBossBarOnlyNearby(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void netheriteBoltKillsAWispInOneShot(GameTestHelper helper) {
+        SchoolGameTests.netheriteBoltKillsAWispInOneShot(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void netheriteBoltKillsAConstructInTwoShots(GameTestHelper helper) {
+        SchoolGameTests.netheriteBoltKillsAConstructInTwoShots(helper);
+    }
 }

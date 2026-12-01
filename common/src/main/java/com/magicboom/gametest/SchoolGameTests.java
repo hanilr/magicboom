@@ -564,4 +564,38 @@ public final class SchoolGameTests {
         leave(player);
         helper.succeed();
     }
+
+    // --- Creature toughness against books (owner tuning, 2026-12-01) ---------------------------
+
+    public static void netheriteBoltKillsAWispInOneShot(GameTestHelper helper) {
+        MirrorWisp wisp = helper.spawnWithNoFreeWill(ModEntities.MIRROR_WISP.get(), 5.5F, 3.2F, 6.5F);
+        ServerPlayer player = caster(helper);
+        MagicBoomGameTests.holdBook(player, "netherite");
+
+        expect(helper, SpellCaster.castBook(player, net.minecraft.world.InteractionHand.MAIN_HAND) == CastResult.SUCCESS, "the book casts bolt");
+
+        helper.runAfterDelay(15, () -> {
+            expect(helper, !wisp.isAlive(), "one netherite bolt kills a Mirror Wisp, health left " + wisp.getHealth());
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void netheriteBoltKillsAConstructInTwoShots(GameTestHelper helper) {
+        RuneConstruct construct = helper.spawnWithNoFreeWill(ModEntities.RUNE_CONSTRUCT.get(), 5.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        MagicBoomGameTests.holdBook(player, "netherite");
+
+        SpellCaster.castBook(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+
+        helper.runAfterDelay(25, () -> {
+            expect(helper, construct.isAlive(), "a Rune Construct survives one netherite bolt");
+            expect(helper, SpellCaster.castBook(player, net.minecraft.world.InteractionHand.MAIN_HAND) == CastResult.SUCCESS, "the second bolt is cast");
+            helper.runAfterDelay(15, () -> {
+                expect(helper, !construct.isAlive(), "two netherite bolts kill it, health left " + construct.getHealth());
+                leave(player);
+                helper.succeed();
+            });
+        });
+    }
 }

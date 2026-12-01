@@ -171,4 +171,14 @@ public final class SchoolNeoForgeGameTests {
     public static void aetheronBossBarOnlyNearby(GameTestHelper helper) {
         SchoolGameTests.aetheronBossBarOnlyNearby(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void netheriteBoltKillsAWispInOneShot(GameTestHelper helper) {
+        SchoolGameTests.netheriteBoltKillsAWispInOneShot(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void netheriteBoltKillsAConstructInTwoShots(GameTestHelper helper) {
+        SchoolGameTests.netheriteBoltKillsAConstructInTwoShots(helper);
+    }
 }

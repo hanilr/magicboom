@@ -380,6 +380,9 @@ The Rogue Mage lives only in the Regnum (section 7).
   (the Regnum has no day cycle). So far (M7b) a spawner keeps up to 6 of them within 32 blocks of
   each player on the Arcanum island or bridge, placing each 16–28 blocks away (60% Rune Constructs,
   40% Mirror Wisps), never in the tower and never in peaceful.
+- Arcanum normal creatures are tuned to the books (owner, 2026-12-01: a netherite book's bolt kills
+  a flier in one shot and a walker in two): the Rune Construct has 18 HP and no armor, the Mirror
+  Wisp 10 HP. Coal takes 5 and 3 bolts, iron 4 and 2, gold and diamond 3 and 2.
 - The Rune Construct is a slow, heavy melee golem; the Mirror Wisp a small flying spirit that
   shoots 4-damage arcane bolts from up to 16 blocks, which hurt players whatever the PvP setting
   (owner decision, 2026-12-01).

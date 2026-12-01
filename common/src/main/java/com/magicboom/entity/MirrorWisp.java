@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * The Mirror Wisp, an Arcanum creature ({@code docs/world.md} section 11; owner decision,
- * 2026-12-01): a small flying spirit that keeps its distance and shoots arcane bolts (20 HP, each
+ * 2026-12-01): a small flying spirit that keeps its distance and shoots arcane bolts (10 HP; owner tuning, 2026-12-01: one netherite bolt; each
  * bolt deals its attack damage, 4). It floats, so it takes no fall damage.
  */
 public class MirrorWisp extends Monster implements RangedAttackMob {
@@ -45,7 +45,7 @@ public class MirrorWisp extends Monster implements RangedAttackMob {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0)
+                .add(Attributes.MAX_HEALTH, 10.0)
                 .add(Attributes.ATTACK_DAMAGE, 4.0)
                 .add(Attributes.FLYING_SPEED, 0.5)
                 .add(Attributes.MOVEMENT_SPEED, 0.25)
