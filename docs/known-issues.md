@@ -32,8 +32,12 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   knockback is not mirrored.
 - Aetheron killed outside an arena (a spawn egg) gives no credit; credit comes only from an arena
   clear. A boss removed by a command counts as killed for the clear.
-- Arena creatures can fly or be knocked over the walls (the arena has no roof); one that leaves the
-  island's box no longer counts, so its stage moves on.
+- Arena creatures that fly or are knocked over the walls (the arena has no roof) are sent back to
+  the floor each tick; one moved more than six blocks past the walls in a single tick would escape
+  the count.
+- `/kill` does nothing to Aetheron during his 2 s phase change (every damage is refused then).
+- The spell book's cooldown display does not include the artifact's −10%; the real cooldown does.
+- Thread bind aims at the Weaver's target, which is usually but not always the nearest player.
 - The altar, rift pads, and vault have no block items; creative players place them with
   `/setblock`.
 - A running fight is not saved; a server stop mid-fight loses it (the arena comes back idle).
