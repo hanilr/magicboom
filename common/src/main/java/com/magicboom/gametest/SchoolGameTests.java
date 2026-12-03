@@ -16,6 +16,7 @@ import com.magicboom.quest.MasterDialogue;
 import com.magicboom.quest.MasterService;
 import com.magicboom.quest.QuestProgress;
 import com.magicboom.quest.QuestStage;
+import com.magicboom.spell.Spell;
 import com.magicboom.spell.SpellCaster;
 import com.magicboom.spell.SpellRegistry;
 import com.magicboom.spell.SpellSchool;
@@ -26,8 +27,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -258,6 +262,14 @@ public final class SchoolGameTests {
         }
     }
 
+    private static void wearIgnis(ServerPlayer player, int pieces) {
+        List<EquipmentSlot> slots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+        for (int i = 0; i < pieces; i++) {
+            Item piece = SchoolItems.IGNIS_UNIFORM_PIECES.get(i).get();
+            player.setItemSlot(slots.get(i), new ItemStack(piece));
+        }
+    }
+
     public static void uniformDiscountsArcanumSpellsOnly(GameTestHelper helper) {
         ServerPlayer player = caster(helper, "bolt", "mend");
         wear(player, 4);
@@ -288,6 +300,31 @@ public final class SchoolGameTests {
         expect(helper, partial == before, "three pieces give no max mana, max " + partial);
         leave(player);
         helper.succeed();
+    }
+
+    public static void ignisUniformRaisesIgnisPower(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "fire_burst");
+        Spell fireBurst = SpellRegistry.INSTANCE.get(MagicBoom.id("fire_burst")).orElseThrow();
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, 3.5F, 2.0F, 6.5F);
+
+        SpellCaster.applySpell(player, fireBurst, now(helper), 1.0, 1.0);
+        float plainLoss = 10.0F - cow.getHealth();
+        // The first burst leaves the cow burning; the second measure must not see that damage.
+        cow.clearFire();
+        cow.setHealth(10.0F);
+        wearIgnis(player, 4);
+
+        helper.runAfterDelay(21, () -> {
+            SpellCaster.applySpell(player, fireBurst, now(helper), 1.0, 1.0);
+            float dressedLoss = 10.0F - cow.getHealth();
+
+            expect(helper, Math.abs(plainLoss - 6.0F) < 0.001F, "a bare caster burns for 6, dealt " + plainLoss);
+            expect(helper, Math.abs(dressedLoss - 6.48F) < 0.001F,
+                    "four Ignis pieces raise the power 8%, dealt " + dressedLoss);
+            expect(helper, player.hasEffect(MobEffects.FIRE_RESISTANCE), "the full set gives fire resistance");
+            leave(player);
+            helper.succeed();
+        });
     }
 
     // --- Creatures ----------------------------------------------------------------------------

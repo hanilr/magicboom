@@ -98,13 +98,13 @@ class ServerConfigTest {
     @Test
     void negativeMistypeDamageIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
-                List.of(new com.magicboom.progression.WizardLevels.Row(100, 0, -1.0)), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8), 2, 0.02, 1));
+                List.of(new com.magicboom.progression.WizardLevels.Row(100, 0, -1.0)), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8), 2, 0.02, 1, 0.02));
     }
 
     @Test
     void emptyLevelTableIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
-                List.of(), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8), 2, 0.02, 1));
+                List.of(), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8), 2, 0.02, 1, 0.02));
     }
 
     @Test
@@ -112,19 +112,27 @@ class ServerConfigTest {
         assertEquals(2, ServerConfig.DEFAULTS.schoolDiscoveryMaxMana());
         assertEquals(0.02, ServerConfig.DEFAULTS.uniformPieceManaDiscount());
         assertEquals(1, ServerConfig.DEFAULTS.uniformSetMaxMana());
+        assertEquals(0.02, ServerConfig.DEFAULTS.uniformPiecePowerBonus());
+    }
+
+    @Test
+    void uniformPowerBonusIsBounded() {
+        assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
+                com.magicboom.progression.ProgressionConfig.DEFAULTS.wizardLevels(), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8),
+                2, 0.02, 1, 0.5));
     }
 
     @Test
     void uniformDiscountIsBounded() {
         assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
                 com.magicboom.progression.ProgressionConfig.DEFAULTS.wizardLevels(), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8),
-                2, 0.5, 1));
+                2, 0.5, 1, 0.02));
     }
 
     @Test
     void fightTiersMustAscend() {
         assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
-                com.magicboom.progression.ProgressionConfig.DEFAULTS.wizardLevels(), 1, 5, 20, 30, 50, 100, 100, List.of(3, 1), 2, 0.02, 1));
+                com.magicboom.progression.ProgressionConfig.DEFAULTS.wizardLevels(), 1, 5, 20, 30, 50, 100, 100, List.of(3, 1), 2, 0.02, 1, 0.02));
     }
 
     @Test

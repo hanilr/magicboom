@@ -19,7 +19,7 @@ import java.util.Map;
 
 /**
  * The items of the schools of magic ({@code docs/registry.md} section 1): school materials,
- * uniforms, artifacts, and keys. Only the Arcanum ones exist so far (M7b).
+ * uniforms, artifacts, and keys. The Arcanum (M7b) and Ignis (M8) ones exist so far.
  *
  * <p>A uniform piece has the armor points and durability of the matching leather piece
  * ({@code docs/world.md} section 5.2); its bonuses are in {@link SchoolUniform}.
@@ -38,8 +38,16 @@ public final class SchoolItems {
                     () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_arcanum"))),
                     0.0F, 0.0F));
 
+    public static final RegistrySupplier<ArmorMaterial> IGNIS_UNIFORM = MATERIALS.register("uniform_ignis",
+            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_ignis"))),
+                    0.0F, 0.0F));
+
     /** The Arcanum school material, dropped by its creatures. */
     public static final RegistrySupplier<Item> RUNE_FRAGMENT = ITEMS.register("rune_fragment", () -> new Item(new Item.Properties()));
+
+    /** The Ignis school material, dropped by its creatures. */
+    public static final RegistrySupplier<Item> EMBER = ITEMS.register("ember", () -> new Item(new Item.Properties()));
 
     /** The Arcanum artifact, Aetheron's first-kill reward: spell cooldowns −10% (see {@link SchoolArtifacts}). */
     public static final RegistrySupplier<Item> ARTIFACT_ARCANUM = ITEMS.register("artifact_arcanum",
@@ -48,10 +56,22 @@ public final class SchoolItems {
     public static final RegistrySupplier<Item> SCHOOL_KEY_ARCANUM = ITEMS.register("school_key_arcanum",
             () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
 
-    public static final RegistrySupplier<Item> ARCANUM_HOOD = uniform("uniform_arcanum_hood", ArmorItem.Type.HELMET);
-    public static final RegistrySupplier<Item> ARCANUM_ROBE = uniform("uniform_arcanum_robe", ArmorItem.Type.CHESTPLATE);
-    public static final RegistrySupplier<Item> ARCANUM_LEGGINGS = uniform("uniform_arcanum_leggings", ArmorItem.Type.LEGGINGS);
-    public static final RegistrySupplier<Item> ARCANUM_BOOTS = uniform("uniform_arcanum_boots", ArmorItem.Type.BOOTS);
+    /** The Ignis artifact, Pyraxis' first-kill reward: spells burn their targets 2 s longer. */
+    public static final RegistrySupplier<Item> ARTIFACT_IGNIS = ITEMS.register("artifact_ignis",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** The Ignis school key, the Trial of Mastery's reward: opens the tower's vault. */
+    public static final RegistrySupplier<Item> SCHOOL_KEY_IGNIS = ITEMS.register("school_key_ignis",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
+
+    public static final RegistrySupplier<Item> ARCANUM_HOOD = uniform("uniform_arcanum_hood", ArmorItem.Type.HELMET, ARCANUM_UNIFORM);
+    public static final RegistrySupplier<Item> ARCANUM_ROBE = uniform("uniform_arcanum_robe", ArmorItem.Type.CHESTPLATE, ARCANUM_UNIFORM);
+    public static final RegistrySupplier<Item> ARCANUM_LEGGINGS = uniform("uniform_arcanum_leggings", ArmorItem.Type.LEGGINGS, ARCANUM_UNIFORM);
+    public static final RegistrySupplier<Item> ARCANUM_BOOTS = uniform("uniform_arcanum_boots", ArmorItem.Type.BOOTS, ARCANUM_UNIFORM);
+
+    public static final RegistrySupplier<Item> IGNIS_HOOD = uniform("uniform_ignis_hood", ArmorItem.Type.HELMET, IGNIS_UNIFORM);
+    public static final RegistrySupplier<Item> IGNIS_ROBE = uniform("uniform_ignis_robe", ArmorItem.Type.CHESTPLATE, IGNIS_UNIFORM);
+    public static final RegistrySupplier<Item> IGNIS_LEGGINGS = uniform("uniform_ignis_leggings", ArmorItem.Type.LEGGINGS, IGNIS_UNIFORM);
+    public static final RegistrySupplier<Item> IGNIS_BOOTS = uniform("uniform_ignis_boots", ArmorItem.Type.BOOTS, IGNIS_UNIFORM);
 
     public static final RegistrySupplier<Item> QUEST_BOARD = ITEMS.register("quest_board",
             () -> new net.minecraft.world.item.BlockItem(com.magicboom.block.ModBlocks.QUEST_BOARD.get(), new Item.Properties()));
@@ -74,6 +94,9 @@ public final class SchoolItems {
     /** The four Arcanum uniform pieces, hood to boots. */
     public static final List<RegistrySupplier<Item>> ARCANUM_UNIFORM_PIECES = List.of(ARCANUM_HOOD, ARCANUM_ROBE, ARCANUM_LEGGINGS, ARCANUM_BOOTS);
 
+    /** The four Ignis uniform pieces, hood to boots. */
+    public static final List<RegistrySupplier<Item>> IGNIS_UNIFORM_PIECES = List.of(IGNIS_HOOD, IGNIS_ROBE, IGNIS_LEGGINGS, IGNIS_BOOTS);
+
     private SchoolItems() {
     }
 
@@ -87,8 +110,8 @@ public final class SchoolItems {
         return defense;
     }
 
-    private static RegistrySupplier<Item> uniform(String name, ArmorItem.Type type) {
-        return ITEMS.register(name, () -> new ArmorItem(ARCANUM_UNIFORM, type,
+    private static RegistrySupplier<Item> uniform(String name, ArmorItem.Type type, RegistrySupplier<ArmorMaterial> material) {
+        return ITEMS.register(name, () -> new ArmorItem(material, type,
                 new Item.Properties().durability(type.getDurability(LEATHER_DURABILITY))));
     }
 
@@ -96,9 +119,13 @@ public final class SchoolItems {
         MATERIALS.register();
         ITEMS.register();
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, RUNE_FRAGMENT);
+        CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, EMBER);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_ARCANUM);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_IGNIS);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_ARCANUM);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_IGNIS);
         ARCANUM_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
+        IGNIS_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
         CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, QUEST_BOARD);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, RUNE_CONSTRUCT_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, MIRROR_WISP_SPAWN_EGG);

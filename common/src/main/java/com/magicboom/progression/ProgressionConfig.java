@@ -27,6 +27,7 @@ import java.util.List;
  * @param uniformPieceManaDiscount share of an Arcanum spell's mana cost each worn Arcanum uniform
  *                                 piece takes off
  * @param uniformSetMaxMana  max mana the full Arcanum uniform gives while all four pieces are worn
+ * @param uniformPiecePowerBonus share of an Ignis spell's power each worn Ignis uniform piece adds
  */
 public record ProgressionConfig(
         List<WizardLevels.Row> wizardLevels,
@@ -40,13 +41,14 @@ public record ProgressionConfig(
         List<Integer> forbiddenFightTiers,
         int schoolDiscoveryMaxMana,
         double uniformPieceManaDiscount,
-        int uniformSetMaxMana
+        int uniformSetMaxMana,
+        double uniformPiecePowerBonus
 ) {
     /**
      * Defaults from {@code docs/balance.md} sections 2, 3, and 5 and {@code docs/world.md} section 5.
      */
     public static final ProgressionConfig DEFAULTS = new ProgressionConfig(WizardLevels.DEFAULT_TABLE,
-            1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8), 2, 0.02, 1);
+            1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8), 2, 0.02, 1, 0.02);
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/config");
 
@@ -66,7 +68,9 @@ public record ProgressionConfig(
             intField("school_discovery_max_mana", DEFAULTS.schoolDiscoveryMaxMana()).forGetter(ProgressionConfig::schoolDiscoveryMaxMana),
             Codec.DOUBLE.fieldOf("uniform_piece_mana_discount").orElse(ProgressionConfig::logInvalidField, DEFAULTS.uniformPieceManaDiscount())
                     .forGetter(ProgressionConfig::uniformPieceManaDiscount),
-            intField("uniform_set_max_mana", DEFAULTS.uniformSetMaxMana()).forGetter(ProgressionConfig::uniformSetMaxMana)
+            intField("uniform_set_max_mana", DEFAULTS.uniformSetMaxMana()).forGetter(ProgressionConfig::uniformSetMaxMana),
+            Codec.DOUBLE.fieldOf("uniform_piece_power_bonus").orElse(ProgressionConfig::logInvalidField, DEFAULTS.uniformPiecePowerBonus())
+                    .forGetter(ProgressionConfig::uniformPiecePowerBonus)
     ).apply(instance, ProgressionConfig::new));
 
     public ProgressionConfig {
@@ -87,9 +91,10 @@ public record ProgressionConfig(
                 throw new IllegalArgumentException("forbidden_fight_tiers must be positive and ascending: " + forbiddenFightTiers);
             }
         }
-        if (schoolDiscoveryMaxMana < 0 || uniformSetMaxMana < 0 || uniformPieceManaDiscount < 0.0 || uniformPieceManaDiscount > 0.25) {
+        if (schoolDiscoveryMaxMana < 0 || uniformSetMaxMana < 0 || uniformPieceManaDiscount < 0.0 || uniformPieceManaDiscount > 0.25
+                || uniformPiecePowerBonus < 0.0 || uniformPiecePowerBonus > 0.25) {
             throw new IllegalArgumentException("school_discovery_max_mana and uniform_set_max_mana must not be negative, "
-                    + "and uniform_piece_mana_discount must be 0 to 0.25");
+                    + "and uniform_piece_mana_discount and uniform_piece_power_bonus must be 0 to 0.25");
         }
         wizardLevels = List.copyOf(wizardLevels);
         forbiddenFightTiers = List.copyOf(forbiddenFightTiers);

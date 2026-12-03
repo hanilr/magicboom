@@ -184,6 +184,10 @@ public record ServerConfig(
         return progression.uniformSetMaxMana();
     }
 
+    public double uniformPiecePowerBonus() {
+        return progression.uniformPiecePowerBonus();
+    }
+
     /**
      * The extra power share the given book gives a wand cast from the offhand; 0 when unlisted.
      */

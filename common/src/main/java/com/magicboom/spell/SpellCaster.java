@@ -209,7 +209,8 @@ public final class SpellCaster {
 
     /**
      * Runs an allowed spell at the given power. Mana and the cooldown are only paid when the
-     * effect did something. The cooldown is the spell's own times the multiplier (a wand's size)
+     * effect did something. The power is raised by a worn Ignis uniform for an Ignis spell. The
+     * cooldown is the spell's own times the multiplier (a wand's size)
      * and a carried artifact's, rounded to whole ticks, and is stored under {@link Spell#baseId()}, so a variant shares it.
      * Callers have already run the checks; GameTests call it to cast a spell directly.
      */
@@ -220,7 +221,7 @@ public final class SpellCaster {
             LOGGER.error("Spell {} names unknown effect {}", spell.id(), spell.effect());
             return CastResult.NO_TARGET;
         }
-        if (!effect.get().apply(new SpellContext(player, spell, power))) {
+        if (!effect.get().apply(new SpellContext(player, spell, power * SchoolUniform.powerMultiplier(player, spell)))) {
             return CastResult.NO_TARGET;
         }
 

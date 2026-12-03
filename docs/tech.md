@@ -364,7 +364,8 @@ read once during mod initialization.
 - Schools: `school_discovery_max_mana` (default 2), the max mana for entering a school's tower the
   first time; `uniform_piece_mana_discount` (default 0.02, at most 0.25), the share of an Arcanum
   spell's cost each worn Arcanum uniform piece takes off; `uniform_set_max_mana` (default 1), the
-  max mana the full Arcanum set gives while worn.
+  max mana the full Arcanum set gives while worn; `uniform_piece_power_bonus` (default 0.02, at most
+  0.25), the share of an Ignis spell's power each worn Ignis uniform piece adds.
 - Disabled spells list: `disabled_spells` (default empty), a list of spell IDs.
 - Mistype damage comes from the player's row in `wizard_levels`; the single `mistype_damage` key of
   v0.1 is no longer read.

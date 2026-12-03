@@ -77,6 +77,11 @@ public final class SchoolFabricGameTests {
         SchoolGameTests.fullUniformRaisesMaxManaWhileWorn(helper);
     }
 
+    @GameTest(template = TEMPLATE)
+    public void ignisUniformRaisesIgnisPower(GameTestHelper helper) {
+        SchoolGameTests.ignisUniformRaisesIgnisPower(helper);
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "pvp_off_wisp")
     public void wispBoltHurtsPlayersWithoutPvp(GameTestHelper helper) {
         SchoolGameTests.wispBoltHurtsPlayersWithoutPvp(helper);
