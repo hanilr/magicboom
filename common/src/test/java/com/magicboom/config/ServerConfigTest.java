@@ -165,13 +165,20 @@ class ServerConfigTest {
     }
 
     @Test
+    void spellBlockDamageDefaultsOn() {
+        assertTrue(ServerConfig.DEFAULTS.spellBlockDamage());
+        JsonElement json = ServerConfig.CODEC.encodeStart(JsonOps.INSTANCE, ServerConfig.DEFAULTS).result().orElseThrow();
+        assertTrue(json.getAsJsonObject().has("spell_block_damage"));
+    }
+
+    @Test
     void failedCastRangeMustBeOrdered() {
         assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(),
-                3, 6, 4, java.util.Map.of(), com.magicboom.progression.ProgressionConfig.DEFAULTS));
+                3, 6, 4, java.util.Map.of(), com.magicboom.progression.ProgressionConfig.DEFAULTS, true));
         assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(),
-                3, 0, 4, java.util.Map.of(), com.magicboom.progression.ProgressionConfig.DEFAULTS));
+                3, 0, 4, java.util.Map.of(), com.magicboom.progression.ProgressionConfig.DEFAULTS, true));
         assertThrows(IllegalArgumentException.class, () -> new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(),
-                0, 4, 6, java.util.Map.of(), com.magicboom.progression.ProgressionConfig.DEFAULTS));
+                0, 4, 6, java.util.Map.of(), com.magicboom.progression.ProgressionConfig.DEFAULTS, true));
     }
 
     @Test

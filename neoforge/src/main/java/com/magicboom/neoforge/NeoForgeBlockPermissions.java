@@ -10,11 +10,12 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
  * NeoForge's side of {@link BlockPermissions}: a spell asks the same events a right-click and a block
  * placement post, which is where claim mods refuse access. A refused placement is rolled back from
- * the snapshot taken before it.
+ * the snapshot taken before it. Breaking asks {@link BlockEvent.BreakEvent}, the event claims cancel.
  */
 final class NeoForgeBlockPermissions implements BlockPermissions.Hooks {
     @Override
@@ -32,5 +33,11 @@ final class NeoForgeBlockPermissions implements BlockPermissions.Hooks {
             return false;
         }
         return true;
+    }
+
+    @Override
+    public boolean mayBreak(ServerPlayer player, BlockPos pos) {
+        return !NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(player.level(), pos,
+                player.level().getBlockState(pos), player)).isCanceled();
     }
 }

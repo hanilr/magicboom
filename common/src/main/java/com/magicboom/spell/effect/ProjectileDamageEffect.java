@@ -3,6 +3,7 @@ package com.magicboom.spell.effect;
 import com.magicboom.MagicBoom;
 import com.magicboom.entity.ModEntities;
 import com.magicboom.entity.SpellProjectile;
+import com.magicboom.item.SchoolArtifacts;
 import com.magicboom.spell.ProjectileSpec;
 import com.magicboom.spell.Spell;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,9 +41,11 @@ public final class ProjectileDamageEffect implements SpellEffect {
         SpellProjectile projectile = new SpellProjectile(ModEntities.SPELL_PROJECTILE.get(), context.level());
         projectile.setOwner(owner);
         projectile.setPos(owner.getX(), owner.getEyeY() - 0.1, owner.getZ());
+        // A carried Ignis artifact makes the spell's fire last longer.
+        int igniteTicks = flight.igniteTicks() + SchoolArtifacts.igniteBonus(owner);
         projectile.configure(spell.id(), context.scaled(spell.damage()), context.scaled(spell.range()),
                 flight.gravity(), spell.particle().orElse(MagicBoom.id("arcane")),
-                spell.statusEffects(), flight.igniteTicks(), spell.armorPierce());
+                spell.statusEffects(), igniteTicks, spell.armorPierce());
         projectile.configureFlight(flight.homing(), flight.bounces());
         projectile.shootFromRotation(owner, xRot, yRot, 0.0F, (float) flight.speed(), 0.0F);
         context.level().addFreshEntity(projectile);

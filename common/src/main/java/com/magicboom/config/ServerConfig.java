@@ -28,6 +28,7 @@ import java.util.Map;
  * @param wandFailedCastsMax most failed casts that cost a wand one point
  * @param offhandBookBonuses extra power share an offhand spell book gives a wand cast, by book id;
  *                           a book that is not listed gives nothing
+ * @param spellBlockDamage   whether spells may break blocks ({@code docs/balance.md} section 6)
  */
 public record ServerConfig(
         double baseMaxMana,
@@ -39,7 +40,8 @@ public record ServerConfig(
         int wandFailedCastsMin,
         int wandFailedCastsMax,
         Map<ResourceLocation, Double> offhandBookBonuses,
-        ProgressionConfig progression
+        ProgressionConfig progression,
+        boolean spellBlockDamage
 ) {
     /**
      * Offhand book bonuses from {@code docs/design.md} section 3.
@@ -57,7 +59,7 @@ public record ServerConfig(
      * {@code docs/tech.md} section 5.
      */
     public static final ServerConfig DEFAULTS = new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(),
-            3, 4, 6, DEFAULT_BOOK_BONUSES, ProgressionConfig.DEFAULTS);
+            3, 4, 6, DEFAULT_BOOK_BONUSES, ProgressionConfig.DEFAULTS, true);
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/config");
 
@@ -85,7 +87,9 @@ public record ServerConfig(
             Codec.unboundedMap(ResourceLocation.CODEC, Codec.DOUBLE).fieldOf("offhand_book_bonus")
                     .orElse(ServerConfig::logInvalidField, DEFAULTS.offhandBookBonuses())
                     .forGetter(ServerConfig::offhandBookBonuses),
-            ProgressionConfig.MAP_CODEC.forGetter(ServerConfig::progression)
+            ProgressionConfig.MAP_CODEC.forGetter(ServerConfig::progression),
+            Codec.BOOL.fieldOf("spell_block_damage").orElse(ServerConfig::logInvalidField, DEFAULTS.spellBlockDamage())
+                    .forGetter(ServerConfig::spellBlockDamage)
     ).apply(instance, ServerConfig::new));
 
     /**
@@ -94,7 +98,7 @@ public record ServerConfig(
     public ServerConfig(double baseMaxMana, double manaRegenPerSecond, double overchargeDrainPerSecond,
                         double maxManaCap, List<ResourceLocation> disabledSpells) {
         this(baseMaxMana, manaRegenPerSecond, overchargeDrainPerSecond, maxManaCap, disabledSpells,
-                3, 4, 6, DEFAULT_BOOK_BONUSES, ProgressionConfig.DEFAULTS);
+                3, 4, 6, DEFAULT_BOOK_BONUSES, ProgressionConfig.DEFAULTS, true);
     }
 
     public ServerConfig {

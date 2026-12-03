@@ -1,0 +1,29 @@
+{
+  "id": "magicboom:meteor",
+  "display_name": "Bothynus",
+  "effect": "magicboom:meteor",
+  "school": "ignis",
+  "tags": [
+    "attack",
+    "damage",
+    "area"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "ground",
+  "mana_cost": 9,
+  "cooldown_ticks": 240,
+  "damage": 12.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 30.0,
+  "duration_ticks": 60,
+  "radius": 3.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "fire_cast",
+  "particle": "minecraft:flame",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

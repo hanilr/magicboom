@@ -1,0 +1,160 @@
+package com.magicboom.gametest;
+
+import com.magicboom.MagicBoom;
+import com.magicboom.item.SchoolItems;
+import com.magicboom.mana.ManaService;
+import com.magicboom.spell.Spell;
+import com.magicboom.spell.SpellCaster;
+import com.magicboom.spell.SpellRegistry;
+import com.magicboom.spell.cast.CastResult;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+
+import static com.magicboom.gametest.MagicBoomGameTests.caster;
+import static com.magicboom.gametest.MagicBoomGameTests.changed;
+import static com.magicboom.gametest.MagicBoomGameTests.expect;
+import static com.magicboom.gametest.MagicBoomGameTests.leave;
+import static com.magicboom.gametest.MagicBoomGameTests.lookAtFloorThreeAhead;
+import static com.magicboom.gametest.MagicBoomGameTests.now;
+
+/**
+ * GameTest bodies for the Ignis spells (M8a), on the {@code magicboom:empty} template. Run
+ * {@code python tools/world_gametests.py} after adding one: it rewrites the loader classes that
+ * declare them. The caster stands at helper (1.5, 2, 6.5) looking east (+X).
+ */
+public final class IgnisGameTests {
+    private IgnisGameTests() {
+    }
+
+    // --- Nova ---------------------------------------------------------------------------------
+
+    public static void novaBurstsAroundTheCaster(GameTestHelper helper) {
+        Cow east = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        Cow north = helper.spawnWithNoFreeWill(EntityType.COW, 1.5F, 2.0F, 3.5F);
+        ServerPlayer player = caster(helper, "nova");
+        float health = player.getHealth();
+        double eastX = east.getX();
+        double northZ = north.getZ();
+
+        CastResult result = SpellCaster.castVerbal(player, "Nova");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, east.getHealth() == 3.0F, "the east cow should lose 7, health " + east.getHealth());
+        expect(helper, north.getHealth() == 3.0F, "the north cow should lose 7, health " + north.getHealth());
+        expect(helper, player.getHealth() == health, "the caster must never be hit");
+        expect(helper, ManaService.get(player).current() == 3.0, "Nova costs 7, mana " + ManaService.get(player).current());
+        helper.runAfterDelay(10, () -> {
+            expect(helper, east.getX() > eastX + 0.5, "the east cow should be pushed east, x " + east.getX());
+            expect(helper, north.getZ() < northZ - 0.5, "the north cow should be pushed north, z " + north.getZ());
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void novaWithNobodyInRangeCostsNothing(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "nova");
+
+        CastResult result = SpellCaster.castVerbal(player, "Nova");
+
+        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
+        expect(helper, ManaService.get(player).current() == 10.0, "an empty Nova costs nothing");
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- Chain --------------------------------------------------------------------------------
+
+    public static void chainHitsThreeTargetsAtMost(GameTestHelper helper) {
+        Cow first = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        Cow second = helper.spawnWithNoFreeWill(EntityType.COW, 6.5F, 2.0F, 6.5F);
+        Cow third = helper.spawnWithNoFreeWill(EntityType.COW, 8.5F, 2.0F, 6.5F);
+        Cow fourth = helper.spawnWithNoFreeWill(EntityType.COW, 10.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper, "chain");
+
+        CastResult result = SpellCaster.castVerbal(player, "Catena");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, first.getHealth() == 4.0F, "the first cow should lose 6, health " + first.getHealth());
+        expect(helper, second.getHealth() == 4.0F, "the second cow should lose 6, health " + second.getHealth());
+        expect(helper, third.getHealth() == 4.0F, "the third cow should lose 6, health " + third.getHealth());
+        expect(helper, fourth.getHealth() == 10.0F, "a fourth target must be left alone, health " + fourth.getHealth());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void chainNeedsAFirstTarget(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "chain");
+
+        CastResult result = SpellCaster.castVerbal(player, "Catena");
+
+        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
+        expect(helper, ManaService.get(player).current() == 10.0, "a Catena with no target costs nothing");
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- Meteor -------------------------------------------------------------------------------
+
+    public static void meteorBurnsAndBreaksTheGround(GameTestHelper helper) {
+        // Looking down at the floor three blocks ahead hits this stone block; the dome below it
+        // is the stone and the template floor under it.
+        helper.setBlock(4, 2, 6, Blocks.STONE);
+        helper.setBlock(4, 1, 6, Blocks.STONE);
+        Cow near = helper.spawnWithNoFreeWill(EntityType.COW, 5.5F, 2.0F, 6.5F);
+        Cow far = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 11.5F);
+        ServerPlayer player = caster(helper, "meteor");
+        lookAtFloorThreeAhead(player);
+
+        CastResult result = SpellCaster.castVerbal(player, "Bothynus");
+
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, near.isDeadOrDying(), "12 damage should kill the cow at the impact");
+        expect(helper, far.getHealth() == 10.0F, "the cow outside the radius must be untouched");
+        helper.assertBlockPresent(Blocks.AIR, 4, 2, 6);
+        helper.assertBlockPresent(Blocks.AIR, 4, 1, 6);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void meteorNeedsGroundInRange(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "meteor");
+        // A two-block reach ends long before the test floor or the area's wall, so the cast misses
+        // even though the area is closed.
+        Spell shortMeteor = changed("meteor", json -> json.addProperty("range", 2.0));
+
+        CastResult result = SpellCaster.applySpell(player, shortMeteor, now(helper), 1.0, 1.0);
+
+        expect(helper, result == CastResult.NO_TARGET, "a meteor with no block in range costs nothing, got " + result);
+        expect(helper, ManaService.get(player).current() == 10.0, "a miss costs no mana");
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- Artifact -----------------------------------------------------------------------------
+
+    public static void artifactMakesSpellsBurnLonger(GameTestHelper helper) {
+        Spell fireBurst = SpellRegistry.INSTANCE.get(MagicBoom.id("fire_burst")).orElseThrow();
+        ServerPlayer player = caster(helper, "fire_burst");
+        Cow withArtifact = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(SchoolItems.ARTIFACT_IGNIS.get()));
+
+        SpellCaster.applySpell(player, fireBurst, now(helper), 1.0, 1.0);
+
+        expect(helper, withArtifact.getRemainingFireTicks() == 100,
+                "the artifact adds 2 s to 3 s of fire, ticks " + withArtifact.getRemainingFireTicks());
+
+        Cow plain = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        SpellCaster.applySpell(player, fireBurst, now(helper), 1.0, 1.0);
+
+        expect(helper, plain.getRemainingFireTicks() == 60,
+                "without the artifact the fire lasts 3 s, ticks " + plain.getRemainingFireTicks());
+        leave(player);
+        helper.succeed();
+    }
+}

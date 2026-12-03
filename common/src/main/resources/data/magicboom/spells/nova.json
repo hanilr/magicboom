@@ -1,0 +1,28 @@
+{
+  "id": "magicboom:nova",
+  "display_name": "Nova",
+  "effect": "magicboom:area_burst",
+  "school": "ignis",
+  "tags": [
+    "attack",
+    "damage"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "area",
+  "mana_cost": 7,
+  "cooldown_ticks": 120,
+  "damage": 7.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 0.0,
+  "duration_ticks": 0,
+  "radius": 6.0,
+  "knockback": 5.0,
+  "status_effects": [],
+  "sound": "fire_cast",
+  "particle": "minecraft:flame",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

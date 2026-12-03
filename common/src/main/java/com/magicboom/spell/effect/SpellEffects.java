@@ -48,6 +48,9 @@ public final class SpellEffects {
         effects.put(MagicBoom.id("pocket"), new PocketEffect());
         effects.put(MagicBoom.id("portal"), new PortalEffect());
         effects.put(MagicBoom.id("sentry"), new SentryEffect());
+        effects.put(MagicBoom.id("area_burst"), new AreaBurstEffect());
+        effects.put(MagicBoom.id("chain"), new ChainEffect());
+        effects.put(MagicBoom.id("meteor"), new MeteorEffect());
         return Map.copyOf(effects);
     }
 

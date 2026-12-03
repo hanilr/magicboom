@@ -25,6 +25,11 @@ public final class BlockPermissions {
          * the placement is undone and the result is false.
          */
         boolean place(ServerPlayer player, BlockPos pos, Direction face, Runnable place);
+
+        /**
+         * Whether the loader's "break block" event lets the player break the block at {@code pos}.
+         */
+        boolean mayBreak(ServerPlayer player, BlockPos pos);
     }
 
     // Used until a loader installs its hooks, and on a loader without such events: vanilla only.
@@ -37,6 +42,11 @@ public final class BlockPermissions {
         @Override
         public boolean place(ServerPlayer player, BlockPos pos, Direction face, Runnable place) {
             place.run();
+            return true;
+        }
+
+        @Override
+        public boolean mayBreak(ServerPlayer player, BlockPos pos) {
             return true;
         }
     };
@@ -67,5 +77,13 @@ public final class BlockPermissions {
             return false;
         }
         return hooks.place(player, pos, hit.getDirection(), place);
+    }
+
+    /**
+     * Whether the player may break the block at {@code pos}: the player may build, the level allows
+     * interaction there, and the loader's break event does not refuse it.
+     */
+    public static boolean mayBreak(ServerPlayer player, BlockPos pos) {
+        return player.mayBuild() && player.serverLevel().mayInteract(player, pos) && hooks.mayBreak(player, pos);
     }
 }

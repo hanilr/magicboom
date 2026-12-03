@@ -1,5 +1,6 @@
 package com.magicboom.spell.effect;
 
+import com.magicboom.item.SchoolArtifacts;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -52,7 +53,7 @@ public abstract class ConeEffect implements SpellEffect {
          * Converts the spell's knockback in blocks to vanilla knockback strength: a strength of 1
          * carries a standing mob about 7.5 blocks, most of it in the air before it lands.
          */
-        private static final double STRENGTH_PER_BLOCK = 1.0 / 7.5;
+        public static final double STRENGTH_PER_BLOCK = 1.0 / 7.5;
 
         @Override
         protected void afterHit(SpellContext context, LivingEntity target) {
@@ -64,12 +65,14 @@ public abstract class ConeEffect implements SpellEffect {
     }
 
     /**
-     * {@code magicboom:cone_fire}: sets each target on fire for {@code duration_ticks}.
+     * {@code magicboom:cone_fire}: sets each target on fire for {@code duration_ticks}, plus the
+     * Ignis artifact's extra burn when the caster carries it.
      */
     public static final class Fire extends ConeEffect {
         @Override
         protected void afterHit(SpellContext context, LivingEntity target) {
-            target.igniteForTicks(context.spell().durationTicks());
+            target.igniteForTicks(context.spell().durationTicks()
+                    + SchoolArtifacts.igniteBonus(context.caster()));
         }
     }
 }
