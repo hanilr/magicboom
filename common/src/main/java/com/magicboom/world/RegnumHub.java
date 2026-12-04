@@ -27,8 +27,8 @@ import net.minecraft.world.level.saveddata.SavedData;
  * remembered in the Regnum's own saved data with a version, so it is placed once and what is new
  * since an older hub's version is added when the server starts: a hub older than version 2 is
  * placed again over itself, the schools' islands, towers, and bridges ({@link SchoolSites}) come
- * with version 3, and the arenas ({@link com.magicboom.arena.ArenaService}) and the tower vaults with
- * version 4.
+ * with version 3, the arenas ({@link com.magicboom.arena.ArenaService}) and the tower vaults with
+ * version 4, and the Ignis school, its bridge, and its arena with version 5.
  *
  * <p>The template positions match {@code tools/structures.py}; a GameTest checks them.
  */
@@ -51,11 +51,16 @@ public final class RegnumHub {
     /**
      * Version 1: plaza and gate (M6a). Version 2: launch pads and the Island Guardian (M6b).
      * Version 3: the Arcanum island, tower, master, and bridge (M7b). Version 4: the Arcanum arena,
-     * its bridge, and the vault in the tower's basement (M7c).
+     * its bridge, and the vault in the tower's basement (M7c). Version 5: the Ignis island, tower,
+     * bridge, and arena (M8).
      */
-    public static final int CURRENT_VERSION = 4;
+    public static final int CURRENT_VERSION = 5;
     /** The first version with the schools; a hub older than this gets them whole. */
     private static final int SCHOOLS_VERSION = 3;
+    /** The first version with the arenas and the vaults; a hub older than this gets them. */
+    private static final int ARENAS_VERSION = 4;
+    /** The first version with the Ignis corner: its school, bridge, and arena. */
+    private static final int IGNIS_VERSION = 5;
     /** The first version with the launch pads; a hub older than this is placed again. */
     private static final int PADS_VERSION = 2;
     public static final String GUARDIAN_MARKER = "magicboom:island_guardian";
@@ -78,10 +83,18 @@ public final class RegnumHub {
             // included.
             if (data.version < SCHOOLS_VERSION) {
                 SchoolSites.place(regnum, SchoolSite.ARCANUM);
-            } else {
+            } else if (data.version < ARENAS_VERSION) {
                 SchoolSites.placeVault(regnum, SchoolSite.ARCANUM);
             }
-            com.magicboom.arena.ArenaService.place(regnum, com.magicboom.arena.ArenaSite.ARCANUM);
+            // The Arcanum arena came with version 4; a version 4 hub already has it, so placing it
+            // again would only overwrite the arena.
+            if (data.version < ARENAS_VERSION) {
+                com.magicboom.arena.ArenaService.place(regnum, com.magicboom.arena.ArenaSite.ARCANUM);
+            }
+            if (needsIgnisCorner(data.version)) {
+                SchoolSites.place(regnum, SchoolSite.IGNIS);
+                com.magicboom.arena.ArenaService.place(regnum, com.magicboom.arena.ArenaSite.IGNIS);
+            }
             data.version = CURRENT_VERSION;
             data.setDirty();
         }
@@ -140,6 +153,14 @@ public final class RegnumHub {
 
     public static boolean isPlaced(ServerLevel regnum) {
         return regnum.getDataStorage().computeIfAbsent(HubData.FACTORY, FILE_ID).version > 0;
+    }
+
+    /**
+     * Whether a hub stored at this version still needs the Ignis corner (its school, bridge, and
+     * arena, version 5). A fresh Regnum reads as version 0 and needs it as well.
+     */
+    public static boolean needsIgnisCorner(int version) {
+        return version < IGNIS_VERSION;
     }
 
     private static final class HubData extends SavedData {

@@ -349,50 +349,66 @@ public final class SchoolGameTests {
     // --- The school in the Regnum ------------------------------------------------------------
 
     public static void schoolTemplateMatchesTheSite(GameTestHelper helper) {
-        SchoolSite site = SchoolSite.ARCANUM;
-        StructureTemplate school = helper.getLevel().getStructureManager().get(site.template()).orElseThrow();
         StructurePlaceSettings settings = new StructurePlaceSettings();
-        List<StructureTemplate.StructureBlockInfo> markers = school.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
-        BlockPos chamber = site.templateCenter().above(SchoolSite.MASTER_LEVEL * SchoolSite.LEVEL_HEIGHT + 1);
-        expect(helper, markers.size() == 1 && markers.get(0).pos().equals(chamber) && site.origin().offset(chamber).equals(site.masterSpot())
-                && SchoolSite.masterMarker(SpellSchool.ARCANUM).equals(markers.get(0).nbt().getString("metadata")),
-                "the master's marker is not in the master's chamber");
-        expect(helper, school.filterBlocks(BlockPos.ZERO, settings, ModBlocks.QUEST_BOARD.get()).size() == 1, "one quest board");
-        expect(helper, school.filterBlocks(BlockPos.ZERO, settings, Blocks.BEACON).size() == 1, "one beacon on the roof");
-        StructureTemplate bridge = helper.getLevel().getStructureManager().get(site.bridgeTemplate()).orElseThrow();
-        expect(helper, bridge.getSize().getX() == site.bridgeLength(), "the bridge is " + bridge.getSize().getX() + " long");
+        for (SchoolSite site : List.of(SchoolSite.ARCANUM, SchoolSite.IGNIS)) {
+            StructureTemplate school = helper.getLevel().getStructureManager().get(site.template()).orElseThrow();
+            List<StructureTemplate.StructureBlockInfo> markers = school.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
+            BlockPos chamber = site.templateCenter().above(SchoolSite.MASTER_LEVEL * SchoolSite.LEVEL_HEIGHT + 1);
+            expect(helper, markers.size() == 1 && markers.get(0).pos().equals(chamber) && site.origin().offset(chamber).equals(site.masterSpot())
+                    && SchoolSite.masterMarker(site.school()).equals(markers.get(0).nbt().getString("metadata")),
+                    "the master's marker is not in the master's chamber of " + site.school());
+            expect(helper, school.filterBlocks(BlockPos.ZERO, settings, ModBlocks.QUEST_BOARD.get()).size() == 1, "one quest board");
+            expect(helper, school.filterBlocks(BlockPos.ZERO, settings, Blocks.BEACON).size() == 1, "one beacon on the roof");
+            List<StructureTemplate.StructureBlockInfo> vaults = school.filterBlocks(BlockPos.ZERO, settings, ModBlocks.SCHOOL_VAULT.get());
+            expect(helper, vaults.size() == 1 && site.origin().offset(vaults.get(0).pos()).equals(site.vaultPos()),
+                    "the vault is not in the basement where the site says for " + site.school());
+            if (site.bridge().templated()) {
+                StructureTemplate bridge = helper.getLevel().getStructureManager().get(site.bridge().template()).orElseThrow();
+                expect(helper, bridge.getSize().getX() == site.bridge().length(), "the bridge is " + bridge.getSize().getX() + " long");
+            }
+        }
         helper.succeed();
     }
 
     public static void schoolIsPlacedInTheRegnumLayout(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        SchoolSite site = SchoolSite.ARCANUM;
+        for (SchoolSite site : List.of(SchoolSite.ARCANUM, SchoolSite.IGNIS)) {
+            SchoolSites.place(level, site);
 
-        SchoolSites.place(level, site);
-
-        BlockPos board = site.masterSpot().offset(1, 0, -SchoolSite.TOWER_HALF + 1);
-        expect(helper, level.getBlockState(board).is(ModBlocks.QUEST_BOARD.get()), "the quest board stands in the master's chamber");
-        expect(helper, level.getBlockState(site.masterSpot()).isAir(), "the master's marker is cleared");
-        expect(helper, level.getBlockState(site.masterSpot().below()).isSolid(), "the chamber has a floor");
-        BlockPos deck = site.bridgeOrigin().offset(site.bridgeLength() / 2, 0, 2);
-        expect(helper, level.getBlockState(deck).is(Blocks.PURPLE_CONCRETE), "the bridge's purple middle is at " + deck);
-        expect(helper, level.getBlockState(new BlockPos(site.center().getX() + SchoolSite.TOWER_HALF, site.floorY() + 1, site.center().getZ()))
-                .is(Blocks.DARK_OAK_DOOR), "the tower door faces the bridge");
+            BlockPos board = site.masterSpot().offset(1, 0, -SchoolSite.TOWER_HALF + 1);
+            expect(helper, level.getBlockState(board).is(ModBlocks.QUEST_BOARD.get()), "the quest board stands in the master's chamber");
+            expect(helper, level.getBlockState(site.masterSpot()).isAir(), "the master's marker is cleared");
+            expect(helper, level.getBlockState(site.masterSpot().below()).isSolid(), "the chamber has a floor");
+            if (site.bridge().templated()) {
+                BlockPos deck = site.bridge().templateOrigin().offset(site.bridge().length() / 2, 0, 2);
+                expect(helper, level.getBlockState(deck).is(Blocks.PURPLE_CONCRETE), "the bridge's purple middle is at " + deck);
+            } else {
+                // A diagonal bridge is laid along its segment: the deck's first block is its start,
+                // with the walls one block further out on each side.
+                BlockPos start = site.bridge().start();
+                expect(helper, level.getBlockState(start).is(Blocks.RED_CONCRETE), "the diagonal bridge deck starts at " + start);
+                expect(helper, level.getBlockState(start.offset(-2, 0, 0)).is(Blocks.POLISHED_BLACKSTONE),
+                        "the diagonal bridge wall stands beside " + start);
+            }
+            expect(helper, level.getBlockState(site.doorPos()).is(Blocks.DARK_OAK_DOOR), "the tower door faces the bridge");
+        }
         helper.succeed();
     }
 
     // --- The arena (M7c) ----------------------------------------------------------------------
 
     public static void arenaTemplateMatchesTheSite(GameTestHelper helper) {
-        ArenaSite site = ArenaSite.ARCANUM;
-        StructureTemplate arena = helper.getLevel().getStructureManager().get(site.template()).orElseThrow();
         StructurePlaceSettings settings = new StructurePlaceSettings();
-        List<StructureTemplate.StructureBlockInfo> altars = arena.filterBlocks(BlockPos.ZERO, settings, ModBlocks.ARENA_ALTAR.get());
-        expect(helper, altars.size() == 1 && site.origin().offset(altars.get(0).pos()).equals(site.altar()),
-                "the altar is not where the site says");
-        expect(helper, arena.filterBlocks(BlockPos.ZERO, settings, Blocks.PURPUR_PILLAR).size() == 6 * ArenaSite.WALL_HEIGHT, "six pillars");
-        StructureTemplate bridge = helper.getLevel().getStructureManager().get(site.bridgeTemplate()).orElseThrow();
-        expect(helper, bridge.getSize().getX() == site.bridgeLength(), "the arena bridge is " + bridge.getSize().getX() + " long");
+        for (ArenaSite site : List.of(ArenaSite.ARCANUM, ArenaSite.IGNIS)) {
+            StructureTemplate arena = helper.getLevel().getStructureManager().get(site.template()).orElseThrow();
+            List<StructureTemplate.StructureBlockInfo> altars = arena.filterBlocks(BlockPos.ZERO, settings, ModBlocks.ARENA_ALTAR.get());
+            expect(helper, altars.size() == 1 && site.origin().offset(altars.get(0).pos()).equals(site.altar()),
+                    "the altar is not where the site says for " + site.school());
+            StructureTemplate bridge = helper.getLevel().getStructureManager().get(site.bridge().template()).orElseThrow();
+            expect(helper, bridge.getSize().getX() == site.bridge().length(), "the arena bridge is " + bridge.getSize().getX() + " long");
+        }
+        StructureTemplate arcanum = helper.getLevel().getStructureManager().get(ArenaSite.ARCANUM.template()).orElseThrow();
+        expect(helper, arcanum.filterBlocks(BlockPos.ZERO, settings, Blocks.PURPUR_PILLAR).size() == 6 * ArenaSite.WALL_HEIGHT, "six pillars");
         StructureTemplate school = helper.getLevel().getStructureManager().get(SchoolSite.ARCANUM.template()).orElseThrow();
         List<StructureTemplate.StructureBlockInfo> vaults = school.filterBlocks(BlockPos.ZERO, settings, ModBlocks.SCHOOL_VAULT.get());
         expect(helper, vaults.size() == 1 && SchoolSite.ARCANUM.origin().offset(vaults.get(0).pos()).equals(SchoolSite.ARCANUM.vaultPos()),
@@ -413,7 +429,7 @@ public final class SchoolGameTests {
         expect(helper, level.getBlockState(site.center().offset(ArenaSite.FLOOR_RADIUS + 1, 3, 0)).isSolid(), "the arch has a lintel");
         expect(helper, level.getBlockState(site.center().offset(0, ArenaSite.WALL_HEIGHT, ArenaSite.FLOOR_RADIUS + 1)).isSolid(), "the wall is three high");
         expect(helper, level.getBlockState(site.center().offset(0, ArenaSite.WALL_HEIGHT + 1, ArenaSite.FLOOR_RADIUS + 1)).isAir(), "and no higher");
-        BlockPos deck = site.bridgeOrigin().offset(site.bridgeLength() / 2, 0, 2);
+        BlockPos deck = site.bridge().templateOrigin().offset(site.bridge().length() / 2, 0, 2);
         expect(helper, level.getBlockState(deck).is(Blocks.PURPLE_CONCRETE), "the arena bridge's purple middle is at " + deck);
         helper.succeed();
     }

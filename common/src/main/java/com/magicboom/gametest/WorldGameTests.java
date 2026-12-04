@@ -944,6 +944,10 @@ public final class WorldGameTests {
         current.putInt("hub_version", RegnumHub.CURRENT_VERSION);
         current.putBoolean("hub_placed", true);
         expect(helper, RegnumHub.versionOf(current) == RegnumHub.CURRENT_VERSION, "the current version did not round trip");
+        expect(helper, RegnumHub.CURRENT_VERSION == 5, "the Ignis corner is hub version 5");
+        expect(helper, RegnumHub.needsIgnisCorner(4), "an M7c hub at version 4 still needs the Ignis corner");
+        expect(helper, RegnumHub.needsIgnisCorner(0), "a fresh Regnum needs the whole Ignis corner");
+        expect(helper, !RegnumHub.needsIgnisCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Ignis placement");
         helper.succeed();
     }
 
@@ -955,7 +959,9 @@ public final class WorldGameTests {
         BlockPos center = helper.absolutePos(new BlockPos(12, 1, 12));
         com.magicboom.world.SchoolSite real = com.magicboom.world.SchoolSite.ARCANUM;
         return new com.magicboom.world.SchoolSite(real.school(), center, 17, real.template(), real.templateCenter(),
-                real.bridgeTemplate(), center.offset(1000, 0, 1000), 1);
+                new com.magicboom.world.Bridge(center.offset(1000, 0, 1000), center.offset(1001, 0, 1000),
+                        null, null),
+                real.door());
     }
 
     public static void masterIsPutInHisChamberOnce(GameTestHelper helper) {
@@ -1004,8 +1010,12 @@ public final class WorldGameTests {
      */
     static com.magicboom.arena.ArenaSite standInArena(GameTestHelper helper) {
         com.magicboom.arena.ArenaSite real = com.magicboom.arena.ArenaSite.ARCANUM;
-        return new com.magicboom.arena.ArenaSite(real.school(), helper.absolutePos(new BlockPos(11, 1, 12)), real.islandRadius(),
-                real.template(), real.templateCenter(), real.bridgeTemplate(), real.bridgeOrigin(), real.bridgeLength());
+        BlockPos center = helper.absolutePos(new BlockPos(11, 1, 12));
+        return new com.magicboom.arena.ArenaSite(real.school(), center, real.islandRadius(),
+                real.template(), real.templateCenter(),
+                new com.magicboom.world.Bridge(center.offset(1000, 0, 1000), center.offset(1001, 0, 1000),
+                        null, null),
+                real.archFacing());
     }
 
     public static void riftMovesPlayerInsideTheArena(GameTestHelper helper) {

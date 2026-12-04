@@ -3,6 +3,7 @@ package com.magicboom.world;
 import com.magicboom.MagicBoom;
 import com.magicboom.spell.SpellSchool;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 
@@ -11,14 +12,15 @@ import java.util.Optional;
 /**
  * Where a school stands in the Regnum ({@code docs/world.md} section 5.1): its island, its tower,
  * and the bridge to the hub (owner decision, 2026-12-01). Every number here matches
- * {@code tools/structures.py}; GameTests check that they do. Only the Arcanum site exists so far.
+ * {@code tools/structures.py}; GameTests check that they do.
  *
- * <p>The Arcanum island lies west of the hub, at the end of the hub's purple path. Its tower's door
- * faces the bridge (east).
+ * <p>The Arcanum island lies west of the hub, at the end of the hub's purple path; its tower's door
+ * faces the bridge (east), and its bridge runs along x. The Ignis island lies north-east of the hub,
+ * at the end of the red path; its tower's door faces south, and its diagonal bridge is laid along
+ * its {@link Bridge} segment (M8).
  */
 public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, ResourceLocation template,
-                         BlockPos templateCenter, ResourceLocation bridgeTemplate, BlockPos bridgeOrigin,
-                         int bridgeLength) {
+                         BlockPos templateCenter, Bridge bridge, Direction door) {
     /** Half the tower's width: towers are 11×11 ({@code docs/world.md} section 5.1). */
     public static final int TOWER_HALF = 5;
     /** Height of one tower level, floor included. */
@@ -26,13 +28,20 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
     /** The tower's levels above ground (ground, three floors); the roof is on top of them. */
     public static final int LEVELS = 4;
     /** Bridge deck width; its walls stand one block further out on each side. */
-    public static final int BRIDGE_HALF = 1;
+    public static final int BRIDGE_HALF = Bridge.HALF;
     /** Floor number of the master's chamber (ground is 0). */
     public static final int MASTER_LEVEL = 3;
 
     public static final SchoolSite ARCANUM = new SchoolSite(SpellSchool.ARCANUM,
             new BlockPos(-110, 100, 0), 14, MagicBoom.id("school_arcanum"), new BlockPos(15, 8, 15),
-            MagicBoom.id("bridge_arcanum"), new BlockPos(-95, 100, -2), 79);
+            new Bridge(new BlockPos(-95, 100, 0), new BlockPos(-17, 100, 0), MagicBoom.id("bridge_arcanum"),
+                    new BlockPos(-95, 100, -2)),
+            Direction.EAST);
+
+    public static final SchoolSite IGNIS = new SchoolSite(SpellSchool.IGNIS,
+            new BlockPos(55, 100, -95), 14, MagicBoom.id("school_ignis"), new BlockPos(15, 8, 15),
+            new Bridge(new BlockPos(48, 100, -83), new BlockPos(9, 100, -15), null, null),
+            Direction.SOUTH);
 
     /** The master's marker in the school template. */
     public static String masterMarker(SpellSchool school) {
@@ -40,7 +49,11 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
     }
 
     public static Optional<SchoolSite> of(SpellSchool school) {
-        return school == SpellSchool.ARCANUM ? Optional.of(ARCANUM) : Optional.empty();
+        return switch (school) {
+            case ARCANUM -> Optional.of(ARCANUM);
+            case IGNIS -> Optional.of(IGNIS);
+            default -> Optional.empty();
+        };
     }
 
     /** Where the master stands: in the middle of his chamber, on its floor. */
@@ -51,6 +64,11 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
     /** The school vault, in the middle of the basement floor. */
     public BlockPos vaultPos() {
         return center.below(LEVEL_HEIGHT - 1);
+    }
+
+    /** Where the tower's door stands, on the ground floor. */
+    public BlockPos doorPos() {
+        return center.offset(door.getStepX() * TOWER_HALF, 1, door.getStepZ() * TOWER_HALF);
     }
 
     /** Where the school template's 0, 0, 0 goes. */
@@ -91,9 +109,7 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
      * Whether the column at x, z is on the bridge deck.
      */
     public boolean onBridge(double x, double z) {
-        int west = bridgeOrigin.getX();
-        int deckNorth = bridgeOrigin.getZ() + 1;
-        return x >= west && x < west + bridgeLength && z >= deckNorth && z < deckNorth + 2 * BRIDGE_HALF + 1;
+        return bridge.onDeck(x, z);
     }
 
     /**
@@ -101,8 +117,12 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
      * its players are looked for.
      */
     public AABB area() {
-        return new AABB(center.getX() - islandRadius, floorY() - 2, center.getZ() - islandRadius,
-                bridgeOrigin.getX() + bridgeLength, floorY() + LEVEL_HEIGHT * (LEVELS + 1) + 8, center.getZ() + islandRadius + 1);
+        AABB island = new AABB(center.getX() - islandRadius, floorY() - 2, center.getZ() - islandRadius,
+                center.getX() + islandRadius + 1, floorY() + LEVEL_HEIGHT * (LEVELS + 1) + 8, center.getZ() + islandRadius + 1);
+        AABB deck = bridge.bounds();
+        return new AABB(Math.min(island.minX, deck.minX), Math.min(island.minY, deck.minY),
+                Math.min(island.minZ, deck.minZ), Math.max(island.maxX, deck.maxX),
+                Math.max(island.maxY, deck.maxY), Math.max(island.maxZ, deck.maxZ));
     }
 
     /**
@@ -118,9 +138,7 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
         if (onIsland(x, z) && y >= islandBottom && y <= top) {
             return true;
         }
-        int west = bridgeOrigin.getX();
-        return x >= west && x < west + bridgeLength && z >= bridgeOrigin.getZ() && z < bridgeOrigin.getZ() + 2 * BRIDGE_HALF + 3
-                && y >= bridgeOrigin.getY() && y <= bridgeOrigin.getY() + 2;
+        return bridge.atBridgeHeight(y) && bridge.onStructure(x, z);
     }
 
     /**
@@ -133,8 +151,6 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
         if (Math.sqrt(dx * dx + dz * dz) - radius < islandRadius + margin) {
             return false;
         }
-        boolean alongBridge = x + radius >= bridgeOrigin.getX() - margin && x - radius <= bridgeOrigin.getX() + bridgeLength + margin;
-        boolean acrossBridge = Math.abs(z - (bridgeOrigin.getZ() + 2)) - radius < margin + 2;
-        return !(alongBridge && acrossBridge);
+        return bridge.clearOf(x, z, radius, margin);
     }
 }

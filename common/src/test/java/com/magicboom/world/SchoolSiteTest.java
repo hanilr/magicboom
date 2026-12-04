@@ -1,5 +1,8 @@
 package com.magicboom.world;
 
+import com.magicboom.spell.SpellSchool;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -8,16 +11,38 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SchoolSiteTest {
     private static final SchoolSite ARCANUM = SchoolSite.ARCANUM;
+    private static final SchoolSite IGNIS = SchoolSite.IGNIS;
 
     @Test
     void bridgeRunsFromTheIslandRimToTheHubsPurplePath() {
-        // The island's rim is at x -96; the hub template's west edge (end of the purple path) at x -16.
-        assertEquals(ARCANUM.center().getX() + ARCANUM.islandRadius() + 1, ARCANUM.bridgeOrigin().getX());
-        assertEquals(-17, ARCANUM.bridgeOrigin().getX() + ARCANUM.bridgeLength() - 1);
-        assertEquals(RegnumHub.CENTER.getY(), ARCANUM.bridgeOrigin().getY());
+        // The island's rim is at x -96; the deck starts on the rim's edge at x -95, and its last
+        // block (x -17) meets the hub template's west edge (end of the purple path) at x -16.
+        assertEquals(new BlockPos(-95, 100, 0), ARCANUM.bridge().start());
+        assertEquals(ARCANUM.center().getX() + ARCANUM.islandRadius() + 1, ARCANUM.bridge().start().getX());
+        assertEquals(-17, ARCANUM.bridge().end().getX());
+        assertEquals(RegnumHub.CENTER.getY(), ARCANUM.bridge().start().getY());
+        assertEquals(new BlockPos(-95, 100, -2), ARCANUM.bridge().templateOrigin());
+        assertEquals(79, ARCANUM.bridge().length());
         assertTrue(ARCANUM.onBridge(-50.5, 0.5));
         assertFalse(ARCANUM.onBridge(-50.5, 2.5));
         assertFalse(ARCANUM.onBridge(-10.5, 0.5));
+    }
+
+    @Test
+    void ignisBridgeRunsFromTheRedsPathEndToItsSouthWestRim() {
+        assertEquals(new BlockPos(55, 100, -95), IGNIS.center());
+        assertEquals(14, IGNIS.islandRadius());
+        assertEquals(new BlockPos(48, 100, -83), IGNIS.bridge().start());
+        assertEquals(new BlockPos(9, 100, -15), IGNIS.bridge().end());
+        assertEquals(79, IGNIS.bridge().length());
+        assertFalse(IGNIS.bridge().templated(), "the diagonal bridge is laid along its segment");
+        assertEquals(Direction.SOUTH, IGNIS.door());
+        assertEquals(new BlockPos(55, 101, -90), IGNIS.doorPos());
+        // A point on the segment's middle, and one beside it.
+        assertTrue(IGNIS.onBridge(29.0, -48.5));
+        assertFalse(IGNIS.onBridge(29.0, -43.0));
+        assertEquals(SpellSchool.IGNIS, IGNIS.school());
+        assertTrue(SchoolSite.of(SpellSchool.IGNIS).isPresent());
     }
 
     @Test
@@ -40,7 +65,11 @@ class SchoolSiteTest {
         assertFalse(ARCANUM.clearOf(-50, 20, 8, 24), "too close to the bridge");
         assertTrue(ARCANUM.clearOf(-50, 60, 8, 24));
         assertTrue(ARCANUM.clearOf(-200, 0, 8, 24));
+        assertFalse(IGNIS.clearOf(55, -120, 8, 24), "too close to the Ignis island");
+        assertFalse(IGNIS.clearOf(29, -49, 8, 24), "too close to the Ignis bridge");
+        assertTrue(IGNIS.clearOf(200, -95, 8, 24));
         assertFalse(PlantIslandLayout.clearOfSchools(-50, 10, 6));
+        assertFalse(PlantIslandLayout.clearOfSchools(29, -49, 6));
         assertTrue(PlantIslandLayout.clearOfSchools(300, 300, 6));
     }
 
@@ -53,10 +82,27 @@ class SchoolSiteTest {
         assertFalse(ARCANUM.protects(new net.minecraft.core.BlockPos(-50, 104, 0)), "high above the bridge");
         assertFalse(ARCANUM.protects(new net.minecraft.core.BlockPos(-10, 100, 0)), "the hub");
         assertFalse(ARCANUM.protects(new net.minecraft.core.BlockPos(-110, 100, 20)), "beside the island");
+        assertTrue(IGNIS.protects(new net.minecraft.core.BlockPos(55, 100, -95)), "the Ignis island top");
+        assertTrue(IGNIS.protects(new net.minecraft.core.BlockPos(29, 100, -49)), "the Ignis bridge deck");
+        assertFalse(IGNIS.protects(new net.minecraft.core.BlockPos(55, 104, -49)), "high above the Ignis bridge");
+    }
+
+    @Test
+    void nearHubKeepsTheGapAtTheHubsEnd() {
+        // The hub edge block is x -16: nothing within 16 blocks of it along the deck spawns.
+        assertTrue(ARCANUM.bridge().nearEnd(RegnumHub.CENTER, -16.5, 0.5, 16.0));
+        assertTrue(ARCANUM.bridge().nearEnd(RegnumHub.CENTER, -31.5, 0.5, 16.0));
+        assertFalse(ARCANUM.bridge().nearEnd(RegnumHub.CENTER, -32.5, 0.5, 16.0));
+        assertFalse(ARCANUM.bridge().nearEnd(RegnumHub.CENTER, -60.5, 0.5, 16.0));
+        // The Ignis bridge's hub end is (9, -15), so the gap is measured along the diagonal.
+        assertTrue(IGNIS.bridge().nearEnd(RegnumHub.CENTER, 10.0, -16.0, 16.0));
+        assertFalse(IGNIS.bridge().nearEnd(RegnumHub.CENTER, 19.2, -31.4, 16.0));
+        assertFalse(IGNIS.bridge().nearEnd(RegnumHub.CENTER, 43.5, -74.0, 16.0));
     }
 
     @Test
     void templateOriginPutsTheCenterInPlace() {
         assertEquals(ARCANUM.center(), ARCANUM.origin().offset(ARCANUM.templateCenter()));
+        assertEquals(IGNIS.center(), IGNIS.origin().offset(IGNIS.templateCenter()));
     }
 }

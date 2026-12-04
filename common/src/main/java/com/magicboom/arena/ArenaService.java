@@ -98,8 +98,9 @@ public final class ArenaService {
      */
     public static void place(ServerLevel regnum, ArenaSite site) {
         StructurePlaceSettings settings = new StructurePlaceSettings();
-        StructureTemplate bridge = regnum.getStructureManager().getOrCreate(site.bridgeTemplate());
-        bridge.placeInWorld(regnum, site.bridgeOrigin(), site.bridgeOrigin(), settings, regnum.getRandom(), Block.UPDATE_CLIENTS);
+        StructureTemplate bridge = regnum.getStructureManager().getOrCreate(site.bridge().template());
+        bridge.placeInWorld(regnum, site.bridge().templateOrigin(), site.bridge().templateOrigin(), settings,
+                regnum.getRandom(), Block.UPDATE_CLIENTS);
         StructureTemplate arena = regnum.getStructureManager().getOrCreate(site.template());
         arena.placeInWorld(regnum, site.origin(), site.origin(), settings, regnum.getRandom(), Block.UPDATE_CLIENTS);
     }

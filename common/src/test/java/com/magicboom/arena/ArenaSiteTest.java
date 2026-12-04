@@ -3,6 +3,7 @@ package com.magicboom.arena;
 import com.magicboom.world.PlantIslandLayout;
 import com.magicboom.world.SchoolSite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -12,13 +13,30 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArenaSiteTest {
     private static final ArenaSite ARCANUM = ArenaSite.ARCANUM;
+    private static final ArenaSite IGNIS = ArenaSite.IGNIS;
 
     @Test
     void arenaLiesWestOfTheSchoolJoinedByABridge() {
         assertEquals(new BlockPos(-160, 100, 0), ARCANUM.center());
         SchoolSite school = SchoolSite.ARCANUM;
-        assertEquals(ARCANUM.center().getX() + ARCANUM.islandRadius() + 1, ARCANUM.bridgeOrigin().getX());
-        assertEquals(school.center().getX() - school.islandRadius() - 1, ARCANUM.bridgeOrigin().getX() + ARCANUM.bridgeLength() - 1);
+        assertEquals(ARCANUM.center().getX() + ARCANUM.islandRadius() + 1, ARCANUM.bridge().start().getX());
+        assertEquals(new BlockPos(-141, 100, 0), ARCANUM.bridge().start());
+        assertEquals(school.center().getX() - school.islandRadius() - 1, ARCANUM.bridge().end().getX());
+        assertEquals(17, ARCANUM.bridge().length());
+    }
+
+    @Test
+    void ignisArenaLiesEastOfItsSchoolWithItsArchWest() {
+        assertEquals(new BlockPos(120, 100, -95), IGNIS.center());
+        assertEquals(18, IGNIS.islandRadius());
+        assertEquals(Direction.WEST, IGNIS.archFacing());
+        assertEquals(new BlockPos(70, 100, -95), IGNIS.bridge().start());
+        assertEquals(new BlockPos(101, 100, -95), IGNIS.bridge().end());
+        assertEquals(32, IGNIS.bridge().length());
+        assertTrue(IGNIS.altar().getX() < IGNIS.center().getX(), "the altar is inside the west arch");
+        assertTrue(IGNIS.bossSpawn().getX() > IGNIS.center().getX(), "the boss appears opposite the arch");
+        IGNIS.arch().forEach(pos -> assertTrue(pos.getX() < IGNIS.center().getX(), "the arch is in the west wall"));
+        IGNIS.waveSpawns().forEach(pos -> assertTrue(pos.getX() > IGNIS.center().getX(), "the waves come from the east half"));
     }
 
     @Test
@@ -55,5 +73,8 @@ class ArenaSiteTest {
         assertFalse(ARCANUM.clearOf(-160, 40, 8, 24));
         assertTrue(ARCANUM.clearOf(-160, 70, 8, 24));
         assertFalse(PlantIslandLayout.clearOfSchools(-185, 0, 6));
+        assertFalse(IGNIS.clearOf(120, -70, 8, 24));
+        assertFalse(IGNIS.clearOf(70, -95, 8, 24), "the Ignis arena bridge");
+        assertTrue(IGNIS.clearOf(120, -195, 8, 24));
     }
 }
