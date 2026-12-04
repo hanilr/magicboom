@@ -5,9 +5,11 @@ import com.magicboom.entity.CinderHound;
 import com.magicboom.entity.EmberImp;
 import com.magicboom.entity.FlameWarden;
 import com.magicboom.entity.MirrorWisp;
+import com.magicboom.entity.Pyraxis;
 import com.magicboom.entity.RuneConstruct;
 import com.magicboom.npc.SchoolMasterEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.BlazeModel;
 import net.minecraft.client.model.GhastModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.QuadrupedModel;
@@ -181,6 +183,26 @@ public final class SchoolRenderers {
 
         @Override
         public ResourceLocation getTextureLocation(FlameWarden entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** Pyraxis: the blaze model, scaled up in crimson and flame. */
+    public static final class PyraxisRenderer extends MobRenderer<Pyraxis, BlazeModel<Pyraxis>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/pyraxis.png");
+        private static final float SCALE = 1.5F;
+
+        public PyraxisRenderer(EntityRendererProvider.Context context) {
+            super(context, new BlazeModel<>(context.bakeLayer(ModelLayers.BLAZE)), 0.8F);
+        }
+
+        @Override
+        protected void scale(Pyraxis entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Pyraxis entity) {
             return TEXTURE;
         }
     }

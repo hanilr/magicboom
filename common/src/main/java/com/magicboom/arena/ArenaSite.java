@@ -110,10 +110,15 @@ public record ArenaSite(SpellSchool school, BlockPos center, int islandRadius, R
         return arch;
     }
 
-    /** The floor blocks the rift pads take from phase 2 on, around the center on the diagonals. */
-    public List<BlockPos> riftSpots() {
+    /** The floor blocks an arena's hazard takes from phase 2 on, around the center on the diagonals. */
+    public List<BlockPos> hazardSpots() {
         // The diagonals are the same whichever way the arch faces.
         return List.of(center.offset(4, 0, 4), center.offset(4, 0, -4), center.offset(-4, 0, 4), center.offset(-4, 0, -4));
+    }
+
+    /** Alias for {@link #hazardSpots()}. */
+    public List<BlockPos> riftSpots() {
+        return hazardSpots();
     }
 
     /** Spots on the half of the floor opposite the arch where a wave's creatures appear (feet positions). */

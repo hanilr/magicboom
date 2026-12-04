@@ -4,6 +4,7 @@ import com.magicboom.data.PlayerDataStore;
 import com.magicboom.item.ModItems;
 import com.magicboom.item.SchoolItems;
 import com.magicboom.spell.SpellSchool;
+import com.magicboom.world.SchoolSite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,6 +14,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -39,13 +41,31 @@ public class SchoolVaultBlock extends Block {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(SchoolItems.SCHOOL_KEY_ARCANUM.get())) {
+        SpellSchool school = schoolAt(pos);
+        if (!stack.is(keyFor(school))) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            open(serverPlayer, SpellSchool.ARCANUM, pos);
+            open(serverPlayer, school, pos);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    /** The school whose basement holds this vault, falling back to Arcanum elsewhere. */
+    public static SpellSchool schoolAt(BlockPos pos) {
+        for (SpellSchool school : SpellSchool.values()) {
+            if (SchoolSite.of(school).map(site -> site.vaultPos().equals(pos)).orElse(false)) {
+                return school;
+            }
+        }
+        return SpellSchool.ARCANUM;
+    }
+
+    private static Item keyFor(SpellSchool school) {
+        return switch (school) {
+            case IGNIS -> SchoolItems.SCHOOL_KEY_IGNIS.get();
+            default -> SchoolItems.SCHOOL_KEY_ARCANUM.get();
+        };
     }
 
     @Override

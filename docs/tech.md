@@ -217,7 +217,8 @@ Stored once per world in `SavedData`:
   runs on worldgen threads.
 - Whether the Regnum hub has been placed and at which version (`magicboom_regnum.dat` in the
   Regnum: `hub_version`, 1 = M6a plaza and gate, 2 = M6b launch pads and Island Guardian,
-  3 = M7b Arcanum school, 4 = M7c Arcanum arena and tower vault). What is new since an older hub's
+  3 = M7b Arcanum school, 4 = M7c Arcanum arena and tower vault, 5 = M8 Ignis school and arena).
+  What is new since an older hub's
   version is placed when the server starts.
 - Arena state: last clear time. Implemented as `arena/ArenaData` (`magicboom_arenas.dat` in the
   Regnum: `last_clear` per arena id). A running fight is not saved: after a restart the arena is

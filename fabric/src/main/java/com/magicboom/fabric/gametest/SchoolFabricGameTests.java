@@ -211,4 +211,24 @@ public final class SchoolFabricGameTests {
     public void netheriteBoltKillsAConstructInTwoShots(GameTestHelper helper) {
         SchoolGameTests.netheriteBoltKillsAConstructInTwoShots(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void pyraxisPhasesAndAbilities(GameTestHelper helper) {
+        SchoolGameTests.pyraxisPhasesAndAbilities(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void pyraxisVentsFromPhaseTwo(GameTestHelper helper) {
+        SchoolGameTests.pyraxisVentsFromPhaseTwo(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void ignisArenaSpawnsPyraxisAndCredits(GameTestHelper helper) {
+        SchoolGameTests.ignisArenaSpawnsPyraxisAndCredits(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void vaultOpensOncePerSchool(GameTestHelper helper) {
+        SchoolGameTests.vaultOpensOncePerSchool(helper);
+    }
 }

@@ -19,6 +19,16 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
   before publishing.
 
+## Ignis (M8)
+
+- The three new Ignis spells (`nova`, `chain`, `meteor`) are verbal only; no book or wand lists
+  them yet.
+- The Ignis creature, boss, vent, uniform, and item numbers (Pyraxis's abilities, lava vent
+  schedule/damage/range, Flame Warden wave, Ember Imp bolt) are Java constants, not config or data.
+- `arena_vent` has no block item; creative players place it with `/setblock`.
+- Ignis textures, models, uniform armor layers, and creature skins are placeholders from
+  `tools/ignis_assets.py`; the uniform cannot be dyed.
+
 ## Arcanum arena (M7c)
 
 - The arena's numbers (wave sizes 3/4/5, 3 s pauses, 10 s to fail, 10 min rest), the Weaver's

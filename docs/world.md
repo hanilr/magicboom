@@ -171,6 +171,10 @@ decorated in the school's color and theme.
   basement holds the `school_vault` (M7c), and the training room has target blocks but no
   `training_dummy` (later). Plant islands keep 24 blocks clear of the island and the bridge. A Regnum whose hub
   is older gets the school when the server next starts.
+- **Ignis (M8):** the Ignis island is centered on (55, 100, −95), radius 14, with a diagonal
+  bridge from (9, 100, −15) at the hub's red path to the south-west rim (48, 100, −83) and a south
+  tower door. Its arena sits east at (120, 100, −95), joined by a 32-block bridge along x (70..101),
+  with a west arch and red glass seal. Placed once by hub version 5.
 
 ### 5.2 School Uniforms
 
@@ -355,6 +359,11 @@ Listed in phase order; timing is in `docs/combat.md`.
   3 s between stages; a fight with no living player inside for 10 s fails and its creatures vanish.
   The players inside when Aetheron dies get the credit (boss kill, cleared arena, artifact on their
   first kill). Details: `docs/superpowers/specs/2026-12-01-m7c-arcanum-arena-design.md`.
+- **Ignis (M8):** the Ignis arena stands on its own island at (120, 100, −95), radius 18, with a
+  west arch (`arena_altar` inside, red stained glass seal), basalt floor, Cinder Hounds (60%) and
+  Ember Imps (40%) in waves 3/4/5, the Flame Warden, then Pyraxis. Phase 2 opens four lava vents
+  (`arena_vent`) that erupt every 8 s for 3 fire damage and 2 s fire within 2 blocks. Details:
+  `docs/superpowers/specs/2026-12-02-m8-ignis-design.md`.
 - Arenas can be replayed, but only the first clear grants the bonus.
 
 ### Overworld mobs
@@ -392,6 +401,10 @@ The Rogue Mage lives only in the Regnum (section 7).
   for 2 s and pulls them 3 blocks closer (Thread bind), within 12 blocks. Spells cannot swap,
   polymorph, or confuse it (tag `magicboom:elites`).
 - Bosses appear only in arenas.
+- **Ignis spawning (M8):** the same spawner runs on the Ignis island and bridge with Cinder Hounds
+  (18 HP, 4 melee damage, 60%), Ember Imps (10 HP, 4-damage fire bolt with 2 s fire, 40%), and
+  Flame Wardens (30 HP, 6 damage, Flame wave every 8 s for 4 damage + 3 s fire within 4 blocks, 5%
+  while none is alive). All three drop 0–1 `ember` (50% for normals, 1–2 always for the Warden).
 - Rogue mages spawn anywhere in the Regnum outside towers and the hub.
 - Nothing hostile spawns on the hub island.
 

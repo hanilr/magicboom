@@ -138,6 +138,16 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("aetheron"));
 
+    // Pyraxis, the Ignis boss: a towering figure of living flame.
+    public static final RegistrySupplier<EntityType<Pyraxis>> PYRAXIS = ENTITIES.register(
+            "pyraxis",
+            () -> EntityType.Builder.<Pyraxis>of(Pyraxis::new, MobCategory.MONSTER)
+                    .sized(1.0F, 3.0F)
+                    .eyeHeight(2.6F)
+                    .fireImmune()
+                    .clientTrackingRange(10)
+                    .build("pyraxis"));
+
     // The Master of Threads in the Arcanum tower, the Keeper's size.
     public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_ARCANUM = ENTITIES.register(
             "master_arcanum",
@@ -185,6 +195,7 @@ public final class ModEntities {
         EntityAttributeRegistry.register(CINDER_HOUND, CinderHound::createAttributes);
         EntityAttributeRegistry.register(FLAME_WARDEN, FlameWarden::createAttributes);
         EntityAttributeRegistry.register(AETHERON, Aetheron::createAttributes);
+        EntityAttributeRegistry.register(PYRAXIS, Pyraxis::createAttributes);
         EntityAttributeRegistry.register(MASTER_ARCANUM, StillNpc::createAttributes);
         EntityAttributeRegistry.register(MASTER_IGNIS, StillNpc::createAttributes);
     }

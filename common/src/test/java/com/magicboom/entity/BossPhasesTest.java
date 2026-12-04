@@ -29,6 +29,19 @@ class BossPhasesTest {
     }
 
     @Test
+    void ignisAbilityRotation() {
+        assertEquals(BossPhases.IgnisAbility.FIRE_NOVA, BossPhases.ignisAbilityFor(1, 0));
+        assertEquals(BossPhases.IgnisAbility.FIRE_NOVA, BossPhases.ignisAbilityFor(1, 4));
+        assertEquals(BossPhases.IgnisAbility.FIRE_NOVA, BossPhases.ignisAbilityFor(2, 0));
+        assertEquals(BossPhases.IgnisAbility.FLAME_TRAIL, BossPhases.ignisAbilityFor(2, 1));
+        assertEquals(BossPhases.IgnisAbility.FIRE_NOVA, BossPhases.ignisAbilityFor(2, 2));
+        assertEquals(BossPhases.IgnisAbility.FIRE_NOVA, BossPhases.ignisAbilityFor(3, 0));
+        assertEquals(BossPhases.IgnisAbility.FLAME_TRAIL, BossPhases.ignisAbilityFor(3, 1));
+        assertEquals(BossPhases.IgnisAbility.METEOR_RAIN, BossPhases.ignisAbilityFor(3, 2));
+        assertEquals(BossPhases.IgnisAbility.FIRE_NOVA, BossPhases.ignisAbilityFor(3, 3));
+    }
+
+    @Test
     void intervals() {
         assertEquals(160, BossPhases.abilityInterval(1));
         assertEquals(160, BossPhases.abilityInterval(2));

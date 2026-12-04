@@ -171,6 +171,33 @@ def elite_loot(name):
     }
 
 
+def boss_loot(name):
+    """Four embers, always."""
+    return {
+        'type': 'minecraft:entity',
+        'pools': [{
+            'rolls': 1,
+            'entries': [{
+                'type': 'minecraft:item',
+                'name': 'magicboom:ember',
+                'functions': [{'function': 'minecraft:set_count', 'count': 4}],
+            }],
+        }],
+        'random_sequence': 'magicboom:entities/' + name,
+    }
+
+
+def pyraxis_pixels():
+    """The blaze layout (64x32): crimson core and bright ember rods."""
+    pixels = {}
+    for y in range(32):
+        for x in range(64):
+            pixels[(x, y)] = EMBER_YELLOW if (x + y) % 5 == 0 else (EMBER_ORANGE if y >= 16 else CRIMSON)
+    for x in (9, 10, 13, 14):
+        pixels[(x, 12)] = EMBER_YELLOW
+    return pixels
+
+
 def item_model(name, parent='minecraft:item/generated'):
     return {'parent': parent, 'textures': {'layer0': 'magicboom:item/' + name}}
 
@@ -187,6 +214,22 @@ def uniform_recipe(piece, leather):
         ],
         'result': {'id': 'magicboom:uniform_ignis_' + piece, 'count': 1},
     }
+
+
+def vent_pixels():
+    """A cracked basalt vent glowing with lava (16x16)."""
+    pixels = {}
+    for y in range(16):
+        for x in range(16):
+            border = x in (0, 15) or y in (0, 15)
+            core = 5 <= x <= 10 and 5 <= y <= 10
+            if core:
+                pixels[(x, y)] = EMBER_YELLOW if (6 <= x <= 9 and 6 <= y <= 9) else EMBER_ORANGE
+            elif border:
+                pixels[(x, y)] = STONE_DARK
+            else:
+                pixels[(x, y)] = EMBER_ORANGE if (x == y or x + y == 15) and 2 <= x <= 13 else STONE
+    return pixels
 
 
 def files():
@@ -207,8 +250,15 @@ def files():
         (os.path.join(ROOT, 'textures', 'entity', 'ember_imp.png'), lambda path: png(path, (64, 32), imp_pixels())),
         (os.path.join(ROOT, 'textures', 'entity', 'cinder_hound.png'), lambda path: png(path, (64, 32), hound_pixels())),
         (os.path.join(ROOT, 'textures', 'entity', 'flame_warden.png'), lambda path: png(path, (64, 64), warden_pixels())),
+        (os.path.join(ROOT, 'textures', 'entity', 'pyraxis.png'), lambda path: png(path, (64, 32), pyraxis_pixels())),
         (os.path.join(ROOT, 'textures', 'entity', 'master_ignis.png'),
          lambda path: png(path, (64, 64), keeper_pixels(CRIMSON, EMBER_ORANGE))),
+        (os.path.join(ROOT, 'textures', 'block', 'arena_vent.png'), lambda path: png(path, (16, 16), vent_pixels())),
+        (os.path.join(ROOT, 'models', 'block', 'arena_vent.json'),
+         lambda path: write_json(path, {'parent': 'minecraft:block/cube_all',
+                                        'textures': {'all': 'magicboom:block/arena_vent'}})),
+        (os.path.join(ROOT, 'blockstates', 'arena_vent.json'),
+         lambda path: write_json(path, {'variants': {'': {'model': 'magicboom:block/arena_vent'}}})),
     ]
     for egg in ('ember_imp_spawn_egg', 'cinder_hound_spawn_egg', 'flame_warden_spawn_egg'):
         out.append((model(egg), lambda path: write_json(path, {'parent': 'minecraft:item/template_spawn_egg'})))
@@ -217,6 +267,8 @@ def files():
                     lambda path, c=creature: write_json(path, creature_loot(c))))
     out.append((os.path.join(DATA, 'loot_table', 'entities', 'flame_warden.json'),
                 lambda path: write_json(path, elite_loot('flame_warden'))))
+    out.append((os.path.join(DATA, 'loot_table', 'entities', 'pyraxis.json'),
+                lambda path: write_json(path, boss_loot('pyraxis'))))
     for piece, leather in UNIFORM_PIECES:
         name = 'uniform_ignis_' + piece
         out.append((item_texture(name), lambda path, p=piece: png(path, (16, 16), uniform_pixels(p))))

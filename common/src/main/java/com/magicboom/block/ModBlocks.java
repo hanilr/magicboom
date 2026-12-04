@@ -67,6 +67,13 @@ public final class ModBlocks {
                     .noLootTable()
                     .lightLevel(state -> 12)));
 
+    // A lava vent in the Ignis arena floor from Pyraxis's second phase: erupts every 8 s.
+    public static final RegistrySupplier<Block> ARENA_VENT = BLOCKS.register("arena_vent",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.MAGMA_BLOCK)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .lightLevel(state -> 12)));
+
     // The school vault in a tower's basement, opened with the school key: unbreakable.
     public static final RegistrySupplier<Block> SCHOOL_VAULT = BLOCKS.register("school_vault",
             () -> new SchoolVaultBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.REINFORCED_DEEPSLATE)

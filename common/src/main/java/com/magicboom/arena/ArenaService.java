@@ -5,16 +5,18 @@ import com.magicboom.block.ArenaAltarBlock;
 import com.magicboom.block.ModBlocks;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataStore;
-import com.magicboom.entity.Aetheron;
 import com.magicboom.entity.ModEntities;
+import com.magicboom.entity.SchoolBoss;
 import com.magicboom.item.SchoolItems;
 import com.magicboom.mana.ManaService;
 import com.magicboom.spell.SpellSchool;
 import com.magicboom.world.RegnumHub;
+import com.magicboom.world.SchoolSites;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -63,10 +65,14 @@ public final class ArenaService {
     public static final int RIFT_WAIT = 40;
     /** Max mana a player's first clear of an arena gives ({@code docs/world.md} section 11). */
     public static final int FIRST_CLEAR_MAX_MANA = 1;
-    // The share of Rune Constructs in a wave; the rest are Mirror Wisps.
-    private static final double CONSTRUCT_SHARE = 0.6;
-    // A Mirror Wisp appears this far above the floor.
-    private static final int WISP_HEIGHT = 2;
+    /** Ticks between Ignis lava vent eruptions (8 s). */
+    public static final int VENT_INTERVAL = 160;
+    /** Reach of an erupting lava vent, in blocks. */
+    public static final double VENT_RANGE = 2.0;
+    /** Damage dealt by an erupting lava vent. */
+    public static final float VENT_DAMAGE = 3.0F;
+    /** Fire duration from an erupting lava vent (2 s). */
+    public static final int VENT_FIRE_TICKS = 40;
     // How far above the walls a fight's creature may fly before it is sent back.
     private static final int LEASH_HEIGHT = 3;
     // How often an idle arena looks for creatures left from a stopped fight.
@@ -74,10 +80,13 @@ public final class ArenaService {
     private static final int RIFT_TRIES = 16;
     private static final String TAG_PREFIX = MagicBoom.MOD_ID + ".arena.";
 
+    private record RiftKey(UUID player, ArenaSite site) {
+    }
+
     // Each arena's fight; an arena missing here is idle. Server thread only.
     private static final Map<ArenaSite, ArenaFight> FIGHTS = new HashMap<>();
-    // When each player may be thrown by a rift again (game time). Server thread only.
-    private static final Map<UUID, Long> RIFT_READY = new HashMap<>();
+    // When each player may be thrown by a rift again (game time), per arena. Server thread only.
+    private static final Map<RiftKey, Long> RIFT_READY = new HashMap<>();
 
     private ArenaService() {
     }
@@ -85,7 +94,7 @@ public final class ArenaService {
     public static void init() {
         ArenaAltarBlock.useHandler = ArenaService::useAltar;
         TickEvent.SERVER_POST.register(ArenaService::serverTick);
-        PlayerEvent.PLAYER_QUIT.register(player -> RIFT_READY.remove(player.getUUID()));
+        PlayerEvent.PLAYER_QUIT.register(player -> RIFT_READY.keySet().removeIf(key -> key.player().equals(player.getUUID())));
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             FIGHTS.clear();
             RIFT_READY.clear();
@@ -172,19 +181,19 @@ public final class ArenaService {
      */
     public static void reset(ServerLevel level, ArenaSite site) {
         removeCreatures(level, site);
-        closeRifts(level, site);
+        closeHazards(level, site);
         seal(level, site, false);
         FIGHTS.put(site, ArenaFight.IDLE);
     }
 
     /**
      * Clears what a stopped fight may have left in an arena that is not fighting: its creatures,
-     * the seal on the arch, and the rift pads. Runs when the arena first loads after a start and
+     * the seal on the arch, and the hazard pads. Runs when the arena first loads after a start and
      * every second while it is idle or resting.
      */
     public static void cleanUp(ServerLevel level, ArenaSite site) {
         removeCreatures(level, site);
-        closeRifts(level, site);
+        closeHazards(level, site);
         seal(level, site, false);
     }
 
@@ -254,20 +263,24 @@ public final class ArenaService {
         ArenaFight.Step step = fight.tick(now, !fighters.isEmpty(), left);
         FIGHTS.put(site, step.next());
         step.spawn().ifPresent(spawn -> spawn(level, site, spawn, step.next()));
+        if (step.next().running() && theme(site).hazard() == ArenaTheme.Hazard.VENTS && now % VENT_INTERVAL == 0
+                && ventsOpen(level, site)) {
+            eruptVents(level, site);
+        }
         switch (step.event()) {
             case FAILED -> {
                 tell(level, site, Component.translatable("message.magicboom.arena.failed"));
                 removeCreatures(level, site);
-                closeRifts(level, site);
+                closeHazards(level, site);
                 seal(level, site, false);
             }
             case CLEARED -> {
-                closeRifts(level, site);
+                closeHazards(level, site);
                 seal(level, site, false);
                 if (site.equals(ArenaSite.of(site.school()).orElse(null))) {
                     data(level).setLastClear(site.areaId(), now);
                 }
-                tell(level, site, Component.translatable("message.magicboom.arena.cleared"));
+                tell(level, site, schoolMessage(site, "cleared"));
                 for (ServerPlayer player : fighters) {
                     credit(player, site);
                 }
@@ -279,32 +292,29 @@ public final class ArenaService {
 
     private static void spawn(ServerLevel level, ArenaSite site, ArenaFight.Spawn spawn, ArenaFight fight) {
         RandomSource random = level.getRandom();
+        ArenaTheme theme = theme(site);
         switch (spawn.kind()) {
             case WAVE -> {
                 List<BlockPos> spots = new ArrayList<>(site.waveSpawns());
                 Collections.shuffle(spots, new java.util.Random(random.nextLong()));
                 for (int i = 0; i < spawn.count(); i++) {
-                    boolean construct = random.nextDouble() < CONSTRUCT_SHARE;
+                    SchoolSites.CreatureKind kind = theme.pickWave(random.nextDouble());
                     BlockPos spot = spots.get(i % spots.size());
-                    if (construct) {
-                        add(level, site, ModEntities.RUNE_CONSTRUCT.get(), spot);
-                    } else {
-                        add(level, site, ModEntities.MIRROR_WISP.get(), spot.above(WISP_HEIGHT));
-                    }
+                    add(level, site, kind.type(), spot.above(kind.height()));
                 }
                 tell(level, site, Component.translatable("message.magicboom.arena.wave", fight.wave(), ArenaFight.WAVES));
             }
             case ELITE -> {
-                add(level, site, ModEntities.THREAD_WEAVER.get(), site.bossSpawn());
-                tell(level, site, Component.translatable("message.magicboom.arena.elite"));
+                add(level, site, theme.elite().get(), site.bossSpawn());
+                tell(level, site, schoolMessage(site, "elite"));
             }
             case BOSS -> {
-                Aetheron boss = add(level, site, ModEntities.AETHERON.get(), site.bossSpawn());
-                if (boss != null) {
-                    boss.setArena(site, site.bossSpawn());
+                Mob boss = add(level, site, theme.boss().get(), site.bossSpawn());
+                if (boss instanceof SchoolBoss schoolBoss) {
+                    schoolBoss.setArena(site, site.bossSpawn());
                 }
                 level.playSound(null, site.bossSpawn(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.0F, 1.2F);
-                tell(level, site, Component.translatable("message.magicboom.arena.boss"));
+                tell(level, site, schoolMessage(site, "boss"));
             }
         }
     }
@@ -329,14 +339,15 @@ public final class ArenaService {
      */
     private static void leash(ServerLevel level, ArenaSite site, List<Mob> creatures) {
         List<BlockPos> spots = site.waveSpawns();
+        int flyingHeight = theme(site).flyingHeight();
         for (Mob mob : creatures) {
             double dx = mob.getX() - (site.center().getX() + 0.5);
             double dz = mob.getZ() - (site.center().getZ() + 0.5);
             boolean out = Math.sqrt(dx * dx + dz * dz) > ArenaSite.FLOOR_RADIUS + 0.5
                     || mob.getY() < site.floorY() || mob.getY() > site.floorY() + ArenaSite.WALL_HEIGHT + LEASH_HEIGHT;
-            if (out && !(mob instanceof Aetheron)) {
+            if (out && !(mob instanceof SchoolBoss)) {
                 BlockPos spot = spots.get(level.getRandom().nextInt(spots.size()));
-                double up = mob.isNoGravity() ? WISP_HEIGHT : 0.0;
+                double up = mob.isNoGravity() ? flyingHeight : 0.0;
                 mob.teleportTo(spot.getX() + 0.5, spot.getY() + up, spot.getZ() + 0.5);
             }
         }
@@ -379,8 +390,8 @@ public final class ArenaService {
 
     private static void credit(ServerPlayer player, ArenaSite site) {
         ServerLevel level = player.serverLevel();
-        ResourceLocation boss = MagicBoom.id("aetheron");
-        boolean firstKill = PlayerDataStore.addBossKill(level, player.getUUID(), boss);
+        ArenaTheme theme = theme(site);
+        boolean firstKill = PlayerDataStore.addBossKill(level, player.getUUID(), theme.bossId());
         if (PlayerDataStore.addClearedArea(level, player.getUUID(), site.areaId())) {
             PlayerData data = PlayerDataStore.get(level, player.getUUID());
             PlayerDataStore.setMaxManaBonus(level, player.getUUID(), data.maxManaBonus() + FIRST_CLEAR_MAX_MANA);
@@ -388,51 +399,98 @@ public final class ArenaService {
             player.sendSystemMessage(Component.translatable("message.magicboom.arena.first_clear"));
         }
         if (firstKill) {
-            ItemStack artifact = new ItemStack(SchoolItems.ARTIFACT_ARCANUM.get());
+            ItemStack artifact = new ItemStack(theme.artifact().get());
             if (!player.getInventory().add(artifact) && !artifact.isEmpty()) {
                 player.drop(artifact, false);
             }
-            player.sendSystemMessage(Component.translatable("message.magicboom.arena.artifact"));
+            player.sendSystemMessage(schoolMessage(site, "artifact"));
         }
     }
 
-    // --- The arch and the rifts -----------------------------------------------------------------
+    // --- The arch and the hazards ---------------------------------------------------------------
 
     private static void seal(ServerLevel level, ArenaSite site, boolean closed) {
-        BlockState state = closed ? Blocks.PURPLE_STAINED_GLASS.defaultBlockState() : Blocks.AIR.defaultBlockState();
+        Block sealBlock = theme(site).seal();
+        BlockState state = closed ? sealBlock.defaultBlockState() : Blocks.AIR.defaultBlockState();
         for (BlockPos pos : site.arch()) {
             BlockState now = level.getBlockState(pos);
-            if (closed ? now.isAir() : now.is(Blocks.PURPLE_STAINED_GLASS)) {
+            if (closed ? now.isAir() : now.is(sealBlock)) {
                 level.setBlock(pos, state, Block.UPDATE_ALL);
             }
         }
     }
 
     /**
-     * Turns the arena's rift spots into rift pads, from the boss's second phase on.
+     * Turns the arena's hazard spots into its phase-2 hazard (rift pads or lava vents).
      */
-    public static void openRifts(ServerLevel level, ArenaSite site) {
-        for (BlockPos spot : site.riftSpots()) {
-            level.setBlock(spot, ModBlocks.ARENA_RIFT.get().defaultBlockState(), Block.UPDATE_ALL);
+    public static void openHazards(ServerLevel level, ArenaSite site) {
+        BlockState hazard = theme(site).hazardBlock().get().defaultBlockState();
+        for (BlockPos spot : site.hazardSpots()) {
+            level.setBlock(spot, hazard, Block.UPDATE_ALL);
         }
     }
 
-    private static void closeRifts(ServerLevel level, ArenaSite site) {
-        for (BlockPos spot : site.riftSpots()) {
-            if (level.getBlockState(spot).is(ModBlocks.ARENA_RIFT.get())) {
-                level.setBlock(spot, Blocks.PURPUR_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+    /** Alias for {@link #openHazards(ServerLevel, ArenaSite)}. */
+    public static void openRifts(ServerLevel level, ArenaSite site) {
+        openHazards(level, site);
+    }
+
+    private static void closeHazards(ServerLevel level, ArenaSite site) {
+        ArenaTheme theme = theme(site);
+        Block hazard = theme.hazardBlock().get();
+        BlockState restore = theme.floorRestore().defaultBlockState();
+        for (BlockPos spot : site.hazardSpots()) {
+            if (level.getBlockState(spot).is(hazard)) {
+                level.setBlock(spot, restore, Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    private static boolean ventsOpen(ServerLevel level, ArenaSite site) {
+        for (BlockPos spot : site.hazardSpots()) {
+            if (level.getBlockState(spot).is(ModBlocks.ARENA_VENT.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Erupts every open lava vent in the arena: players within {@link #VENT_RANGE} blocks take
+     * {@link #VENT_DAMAGE} fire damage and {@link #VENT_FIRE_TICKS} ticks of fire.
+     */
+    public static void eruptVents(ServerLevel level, ArenaSite site) {
+        double rangeSqr = VENT_RANGE * VENT_RANGE;
+        for (BlockPos spot : site.hazardSpots()) {
+            if (!level.getBlockState(spot).is(ModBlocks.ARENA_VENT.get())) {
+                continue;
+            }
+            double x = spot.getX() + 0.5;
+            double y = spot.getY() + 1.0;
+            double z = spot.getZ() + 0.5;
+            level.sendParticles(ParticleTypes.LAVA, x, y, z, 6, 0.3, 0.4, 0.3, 0.02);
+            level.sendParticles(ParticleTypes.FLAME, x, y, z, 10, 0.4, 0.4, 0.4, 0.03);
+            level.playSound(null, spot, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 1.0F, 0.9F);
+            for (ServerPlayer player : level.players()) {
+                if (!player.isAlive() || player.isSpectator()) {
+                    continue;
+                }
+                if (player.distanceToSqr(x, y, z) <= rangeSqr && player.hurt(level.damageSources().inFire(), VENT_DAMAGE)) {
+                    player.igniteForTicks(VENT_FIRE_TICKS);
+                }
             }
         }
     }
 
     /**
      * A rift pad throws the player to a random free spot on the arena floor, at most once every
-     * {@link #RIFT_WAIT} ticks per player. Returns whether it moved them.
+     * {@link #RIFT_WAIT} ticks per player and arena. Returns whether it moved them.
      */
     public static boolean rift(ServerPlayer player, ArenaSite site) {
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
-        Long ready = RIFT_READY.get(player.getUUID());
+        RiftKey key = new RiftKey(player.getUUID(), site);
+        Long ready = RIFT_READY.get(key);
         if (ready != null && now < ready) {
             return false;
         }
@@ -450,10 +508,18 @@ public final class ArenaService {
             level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
             player.teleportTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
             level.playSound(null, feet, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
-            RIFT_READY.put(player.getUUID(), now + RIFT_WAIT);
+            RIFT_READY.put(key, now + RIFT_WAIT);
             return true;
         }
         return false;
+    }
+
+    private static ArenaTheme theme(ArenaSite site) {
+        return ArenaTheme.of(site.school()).orElse(ArenaTheme.ARCANUM);
+    }
+
+    private static Component schoolMessage(ArenaSite site, String part) {
+        return Component.translatable("message.magicboom.arena." + site.school().getSerializedName() + "." + part);
     }
 
     private static ArenaData data(ServerLevel level) {

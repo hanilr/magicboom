@@ -47,6 +47,10 @@ playtest, 2026-12-01).
   status effects and is put back at his spawn point if he leaves the arena. The rift pads (four, on
   the diagonals 4 blocks from the center) appear with phase 2 and go when the fight ends; a player
   is thrown at most once every 2 s.
+- **Pyraxis (M8):** a fire bolt (7 damage + 2 s fire) every 2 s, 1.5 s in phase 3. Fire nova: 6
+  damage + 3 s fire within 5 blocks. Flame trail: 3 s burning wake (2 damage + 1 s fire within 1.5
+  blocks). Meteor rain: four strikes of 6 damage + 2 s fire in radius 2. Phase 2 opens the arena's
+  lava vents (3 fire damage + 2 s fire within 2 blocks every 8 s).
 - Each boss drops one **school artifact** on each player's first kill. The school key is a quest
   reward from the master, not a drop (`docs/world.md`, section 5.3).
 

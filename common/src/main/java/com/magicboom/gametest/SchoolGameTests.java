@@ -792,4 +792,146 @@ public final class SchoolGameTests {
             });
         });
     }
+
+    // --- Pyraxis, Ignis arena, and vaults (M8) -------------------------------------------------
+
+    private static com.magicboom.entity.Pyraxis pyraxis(GameTestHelper helper, float x, float z) {
+        return helper.spawnWithNoFreeWill(ModEntities.PYRAXIS.get(), x, 2.0F, z);
+    }
+
+    public static void pyraxisPhasesAndAbilities(GameTestHelper helper) {
+        com.magicboom.entity.Pyraxis boss = pyraxis(helper, 7.5F, 6.5F);
+        ServerPlayer player = caster(helper);
+        expect(helper, boss.getMaxHealth() == 200.0F, "Pyraxis has 200 health");
+        expect(helper, boss.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 7.0, "and hits for 7");
+        expect(helper, com.magicboom.spell.effect.Targets.isBoss(boss), "he is a boss");
+        expect(helper, boss.phase() == 1, "he starts in phase 1");
+
+        boss.setHealth(120.0F);
+        boss.bossTick();
+        expect(helper, boss.phase() == 2 && boss.changingPhase(), "below 66% he enters phase 2 with immunity");
+        expect(helper, !boss.hurt(helper.getLevel().damageSources().playerAttack(player), 5.0F) && boss.getHealth() == 120.0F,
+                "he cannot be hurt while the phase changes");
+        for (int i = 0; i < com.magicboom.entity.BossPhases.PHASE_CHANGE_TICKS; i++) {
+            boss.bossTick();
+        }
+        expect(helper, !boss.changingPhase(), "after 2 s the change is over");
+
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            player.teleportTo(boss.getX() + 2.0, boss.getY(), boss.getZ());
+            float beforeNova = player.getHealth();
+            boss.useAbility(com.magicboom.entity.BossPhases.IgnisAbility.FIRE_NOVA);
+            expect(helper, player.getHealth() < beforeNova && player.isOnFire(), "Fire nova hurts and ignites nearby players");
+
+            player.setHealth(player.getMaxHealth());
+            player.clearFire();
+            player.invulnerableTime = 0;
+            boss.useAbility(com.magicboom.entity.BossPhases.IgnisAbility.FLAME_TRAIL);
+            expect(helper, boss.trailing(), "Flame trail activates");
+            player.teleportTo(boss.getX() + 0.5, boss.getY(), boss.getZ());
+            for (int i = 0; i < 5; i++) {
+                boss.bossTick();
+            }
+            expect(helper, player.getHealth() < player.getMaxHealth(), "Flame trail hurts a player close to Pyraxis");
+
+            player.setHealth(player.getMaxHealth());
+            player.clearFire();
+            player.invulnerableTime = 0;
+            boss.useAbility(com.magicboom.entity.BossPhases.IgnisAbility.METEOR_RAIN);
+            expect(helper, player.getHealth() < player.getMaxHealth() && player.isOnFire(), "Meteor rain hurts and ignites players");
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void pyraxisVentsFromPhaseTwo(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos center = helper.absolutePos(new BlockPos(7, 1, 7));
+        com.magicboom.arena.ArenaSite standIn = new com.magicboom.arena.ArenaSite(
+                SpellSchool.IGNIS, center, 18, com.magicboom.arena.ArenaSite.IGNIS.template(),
+                com.magicboom.arena.ArenaSite.IGNIS.templateCenter(), com.magicboom.arena.ArenaSite.IGNIS.bridge(),
+                net.minecraft.core.Direction.WEST);
+        for (BlockPos spot : standIn.hazardSpots()) {
+            level.setBlock(spot, net.minecraft.world.level.block.Blocks.BASALT.defaultBlockState(),
+                    net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+        com.magicboom.entity.Pyraxis boss = pyraxis(helper, 7.5F, 7.5F);
+        boss.setArena(standIn, center.above());
+        boss.setHealth(120.0F);
+        boss.bossTick();
+
+        for (BlockPos spot : standIn.hazardSpots()) {
+            expect(helper, level.getBlockState(spot).is(com.magicboom.block.ModBlocks.ARENA_VENT.get()),
+                    "phase 2 opens a lava vent at " + spot);
+        }
+
+        ServerPlayer player = caster(helper);
+        BlockPos vent = standIn.hazardSpots().get(0);
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            player.teleportTo(vent.getX() + 0.5, vent.getY() + 1.0, vent.getZ() + 0.5);
+            player.invulnerableTime = 0;
+            float before = player.getHealth();
+            com.magicboom.arena.ArenaService.eruptVents(level, standIn);
+            expect(helper, player.getHealth() < before && player.getRemainingFireTicks() > 0,
+                    "erupting vents burn players within 2 blocks (health " + player.getHealth() + "/" + before
+                            + ", fire " + player.getRemainingFireTicks() + ")");
+
+            com.magicboom.arena.ArenaService.reset(level, standIn);
+            for (BlockPos spot : standIn.hazardSpots()) {
+                expect(helper, level.getBlockState(spot).is(net.minecraft.world.level.block.Blocks.BASALT),
+                        "resetting the Ignis arena restores basalt");
+            }
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void ignisArenaSpawnsPyraxisAndCredits(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos center = helper.absolutePos(new BlockPos(7, 1, 7));
+        com.magicboom.arena.ArenaSite standIn = new com.magicboom.arena.ArenaSite(
+                SpellSchool.IGNIS, center, 18, com.magicboom.arena.ArenaSite.IGNIS.template(),
+                com.magicboom.arena.ArenaSite.IGNIS.templateCenter(), com.magicboom.arena.ArenaSite.IGNIS.bridge(),
+                net.minecraft.core.Direction.WEST);
+        ServerPlayer player = caster(helper);
+        player.teleportTo(center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 0.5);
+
+        long now = level.getGameTime();
+        com.magicboom.arena.ArenaService.startBoss(level, standIn, now);
+        com.magicboom.arena.ArenaService.tick(level, standIn, now + 1);
+
+        List<com.magicboom.entity.Pyraxis> spawned = level.getEntitiesOfClass(com.magicboom.entity.Pyraxis.class, standIn.area(),
+                boss -> com.magicboom.arena.ArenaService.belongsTo(boss, standIn));
+        expect(helper, spawned.size() == 1, "starting the Ignis boss stage spawns Pyraxis");
+
+        spawned.get(0).discard();
+        com.magicboom.arena.ArenaService.tick(level, standIn, now + 2);
+        expect(helper, PlayerDataStore.get(level, player.getUUID()).bossKills().contains(MagicBoom.id("pyraxis")),
+                "clearing the Ignis arena records Pyraxis' kill");
+        expect(helper, player.getInventory().countItem(SchoolItems.ARTIFACT_IGNIS.get()) == 1,
+                "first clear awards the Ignis artifact");
+        com.magicboom.arena.ArenaService.reset(level, standIn);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void vaultOpensOncePerSchool(GameTestHelper helper) {
+        expect(helper, com.magicboom.block.SchoolVaultBlock.schoolAt(SchoolSite.ARCANUM.vaultPos()) == SpellSchool.ARCANUM,
+                "Arcanum vault position maps to Arcanum");
+        expect(helper, com.magicboom.block.SchoolVaultBlock.schoolAt(SchoolSite.IGNIS.vaultPos()) == SpellSchool.IGNIS,
+                "Ignis vault position maps to Ignis");
+
+        ServerPlayer player = caster(helper);
+        BlockPos pos = helper.absolutePos(new BlockPos(5, 2, 5));
+        expect(helper, com.magicboom.block.SchoolVaultBlock.open(player, SpellSchool.IGNIS, pos),
+                "Ignis vault opens the first time");
+        expect(helper, !com.magicboom.block.SchoolVaultBlock.open(player, SpellSchool.IGNIS, pos),
+                "Ignis vault does not open twice for the same player");
+        expect(helper, com.magicboom.block.SchoolVaultBlock.open(player, SpellSchool.ARCANUM, pos),
+                "Arcanum vault still opens independently");
+        expect(helper, player.getInventory().countItem(com.magicboom.item.ModItems.GOLD_SPELL_BOOK.get()) == 2,
+                "each vault gives a gold spell book");
+        leave(player);
+        helper.succeed();
+    }
 }

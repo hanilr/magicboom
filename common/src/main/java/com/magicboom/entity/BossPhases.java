@@ -12,6 +12,9 @@ public final class BossPhases {
     /** Aetheron's three abilities, in phase order. */
     public enum Ability { BARRAGE, SWAP, MIRROR }
 
+    /** Pyraxis's three abilities, in phase order. */
+    public enum IgnisAbility { FIRE_NOVA, FLAME_TRAIL, METEOR_RAIN }
+
     private BossPhases() {
     }
 
@@ -26,7 +29,16 @@ public final class BossPhases {
 
     /** The ability used the {@code count}-th time (from 0) in a phase. */
     public static Ability abilityFor(int phase, int count) {
-        Ability[] all = Ability.values();
+        return abilityFor(Ability.values(), phase, count);
+    }
+
+    /** Pyraxis's ability used the {@code count}-th time (from 0) in a phase. */
+    public static IgnisAbility ignisAbilityFor(int phase, int count) {
+        return abilityFor(IgnisAbility.values(), phase, count);
+    }
+
+    /** Picks the {@code count}-th ability for {@code phase} from an ordered ability list. */
+    public static <T> T abilityFor(T[] all, int phase, int count) {
         int known = Math.max(1, Math.min(phase, all.length));
         return all[Math.floorMod(count, known)];
     }

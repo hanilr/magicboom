@@ -216,4 +216,24 @@ public final class SchoolNeoForgeGameTests {
     public static void netheriteBoltKillsAConstructInTwoShots(GameTestHelper helper) {
         SchoolGameTests.netheriteBoltKillsAConstructInTwoShots(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void pyraxisPhasesAndAbilities(GameTestHelper helper) {
+        SchoolGameTests.pyraxisPhasesAndAbilities(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void pyraxisVentsFromPhaseTwo(GameTestHelper helper) {
+        SchoolGameTests.pyraxisVentsFromPhaseTwo(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void ignisArenaSpawnsPyraxisAndCredits(GameTestHelper helper) {
+        SchoolGameTests.ignisArenaSpawnsPyraxisAndCredits(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void vaultOpensOncePerSchool(GameTestHelper helper) {
+        SchoolGameTests.vaultOpensOncePerSchool(helper);
+    }
 }
