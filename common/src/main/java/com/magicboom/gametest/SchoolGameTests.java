@@ -4,8 +4,10 @@ import com.magicboom.MagicBoom;
 import com.magicboom.arena.ArenaService;
 import com.magicboom.arena.ArenaSite;
 import com.magicboom.block.ModBlocks;
+import com.magicboom.block.QuestBoardBlock;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataStore;
+import com.magicboom.entity.CinderHound;
 import com.magicboom.entity.MirrorWisp;
 import com.magicboom.entity.ModEntities;
 import com.magicboom.entity.RuneConstruct;
@@ -65,8 +67,16 @@ public final class SchoolGameTests {
         return data(player).quest(SpellSchool.ARCANUM);
     }
 
+    private static QuestProgress ignis(ServerPlayer player) {
+        return data(player).quest(SpellSchool.IGNIS);
+    }
+
     private static SchoolMasterEntity master(GameTestHelper helper) {
         return helper.spawnWithNoFreeWill(ModEntities.MASTER_ARCANUM.get(), 3.5F, 2.0F, 6.5F);
+    }
+
+    private static SchoolMasterEntity ignisMaster(GameTestHelper helper) {
+        return helper.spawnWithNoFreeWill(ModEntities.MASTER_IGNIS.get(), 3.5F, 2.0F, 6.5F);
     }
 
     private static boolean knows(ServerPlayer player, String spell) {
@@ -248,6 +258,99 @@ public final class SchoolGameTests {
         expect(helper, report.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents contents
                 && contents.getKey().equals("message.magicboom.quest_board.arcanum.entry") && contents.getArgs()[0].equals(3),
                 "the board shows the Trial of Entry with 3 kills, got " + report);
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- The Ignis quests ---------------------------------------------------------------------
+
+    public static void ignisEntryFromGreetingToTurnIn(GameTestHelper helper) {
+        SchoolMasterEntity master = ignisMaster(helper);
+        ServerPlayer player = caster(helper);
+
+        MasterService.interact(player, master);
+        expect(helper, MasterService.openStage(player).orElseThrow() == MasterDialogue.Stage.GREETING, "the first talk greets");
+        expect(helper, ignis(player).stage() == QuestStage.ENTRY, "meeting the master starts the Ignis Trial of Entry");
+        MasterService.choose(player, master.getId(), MasterDialogue.CONTINUE);
+        expect(helper, MasterService.openStage(player).orElseThrow() == MasterDialogue.Stage.ENTRY, "the greeting leads to the trial");
+        expect(helper, !MasterService.ready(player, SpellSchool.IGNIS), "nothing is done yet");
+
+        for (int i = 0; i < 10; i++) {
+            CinderHound hound = helper.spawnWithNoFreeWill(ModEntities.CINDER_HOUND.get(), 8.5F, 2.0F, 8.5F);
+            hound.hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
+        }
+        expect(helper, ignis(player).kills() == 10, "ten kills should count, counted " + ignis(player).kills());
+        player.getInventory().add(new ItemStack(SchoolItems.EMBER.get(), 5));
+        expect(helper, MasterService.ready(player, SpellSchool.IGNIS), "ten kills and four embers are enough");
+
+        MasterService.interact(player, master);
+        MasterService.choose(player, master.getId(), MasterDialogue.TURN_IN);
+
+        expect(helper, MasterService.openStage(player).orElseThrow() == MasterDialogue.Stage.TURNED_IN, "the master thanks the player");
+        expect(helper, ignis(player).equals(new QuestProgress(QuestStage.KNOWLEDGE, 0, 0)), "the Ignis Trial of Knowledge begins");
+        expect(helper, player.getInventory().countItem(SchoolItems.EMBER.get()) == 1, "exactly four embers are taken");
+        expect(helper, player.getInventory().countItem(SchoolItems.IGNIS_HOOD.get()) == 1, "the hood is the reward");
+        for (String spell : List.of("fire_burst", "thunder")) {
+            expect(helper, knows(player, spell), "the Ignis Trial of Entry teaches " + spell);
+        }
+        expect(helper, !knows(player, "nova"), "the second group is not taught yet");
+        MasterService.choose(player, master.getId(), MasterDialogue.CONTINUE);
+        expect(helper, MasterService.openStage(player).orElseThrow() == MasterDialogue.Stage.KNOWLEDGE, "then the next trial is shown");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void ignisKnowledgeCountsErumpere(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "fire_burst");
+        CinderHound hound = helper.spawnWithNoFreeWill(ModEntities.CINDER_HOUND.get(), 6.5F, 2.0F, 6.5F);
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.IGNIS, new QuestProgress(QuestStage.ENTRY, 0, 0));
+        SpellCaster.castVerbal(player, "Erumpere");
+        expect(helper, ignis(player).casts() == 0, "casts do not count during the Trial of Entry");
+
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.IGNIS, new QuestProgress(QuestStage.KNOWLEDGE, 0, 0));
+        long now = player.server.overworld().getGameTime();
+        SpellCaster.applySpell(player, SpellRegistry.INSTANCE.get(MagicBoom.id("fire_burst")).orElseThrow(), now, 1.0, 1.0);
+        expect(helper, ignis(player).casts() == 1, "Erumpere counts for the Ignis Trial of Knowledge, counted " + ignis(player).casts());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void ignisMasteryNeedsPyraxis(GameTestHelper helper) {
+        SchoolMasterEntity master = ignisMaster(helper);
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.IGNIS, new QuestProgress(QuestStage.MASTERY, 0, 0));
+        expect(helper, !MasterService.ready(player, SpellSchool.IGNIS), "the Ignis Trial of Mastery needs Pyraxis' defeat");
+
+        PlayerDataStore.addBossKill(player.serverLevel(), player.getUUID(), MagicBoom.id("pyraxis"));
+        expect(helper, MasterService.ready(player, SpellSchool.IGNIS), "Pyraxis' defeat makes the trial ready");
+        MasterService.interact(player, master);
+        MasterService.choose(player, master.getId(), MasterDialogue.TURN_IN);
+
+        expect(helper, ignis(player).stage() == QuestStage.MASTERED, "the Ignis school is mastered, was " + ignis(player).stage());
+        expect(helper, player.getInventory().countItem(SchoolItems.IGNIS_LEGGINGS.get()) == 1, "the leggings are a reward");
+        expect(helper, player.getInventory().countItem(SchoolItems.IGNIS_BOOTS.get()) == 1, "the boots are a reward");
+        expect(helper, player.getInventory().countItem(SchoolItems.SCHOOL_KEY_IGNIS.get()) == 1, "the Ignis key is a reward");
+        for (String spell : List.of("chain", "meteor")) {
+            expect(helper, knows(player, spell), "the Ignis Trial of Mastery teaches " + spell);
+        }
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void questBoardShowsItsOwnSchool(GameTestHelper helper) {
+        expect(helper, QuestBoardBlock.schoolAt(SchoolSite.IGNIS.masterSpot()) == SpellSchool.IGNIS,
+                "a board in the Ignis tower reports Ignis");
+        expect(helper, QuestBoardBlock.schoolAt(SchoolSite.ARCANUM.masterSpot()) == SpellSchool.ARCANUM,
+                "a board in the Arcanum tower reports Arcanum");
+        expect(helper, QuestBoardBlock.schoolAt(BlockPos.ZERO) == SpellSchool.ARCANUM,
+                "a board outside a tower keeps the Arcanum fallback");
+
+        ServerPlayer player = caster(helper);
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.IGNIS, new QuestProgress(QuestStage.ENTRY, 3, 0));
+        net.minecraft.network.chat.Component report = MasterService.report(player, SpellSchool.IGNIS);
+        expect(helper, report.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents contents
+                && contents.getKey().equals("message.magicboom.quest_board.ignis.entry") && contents.getArgs()[0].equals(3),
+                "the board shows the Ignis Trial of Entry with 3 kills, got " + report);
         leave(player);
         helper.succeed();
     }

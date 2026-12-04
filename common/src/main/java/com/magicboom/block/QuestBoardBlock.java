@@ -20,7 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * The quest board in a master's chamber ({@code docs/registry.md} section 2): a right-click shows
  * the player's progress in that school's quests. A board outside a tower reports the Arcanum
- * quests, the only school so far.
+ * quests, the fallback school.
  */
 public final class QuestBoardBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<QuestBoardBlock> CODEC = simpleCodec(QuestBoardBlock::new);
@@ -53,7 +53,8 @@ public final class QuestBoardBlock extends HorizontalDirectionalBlock {
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    private static SpellSchool schoolAt(BlockPos pos) {
+    /** The school whose tower holds the board, or Arcanum for a board outside every tower. */
+    public static SpellSchool schoolAt(BlockPos pos) {
         for (SpellSchool school : SpellSchool.values()) {
             if (SchoolSite.of(school).filter(site -> site.inTower(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)).isPresent()) {
                 return school;

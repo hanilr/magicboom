@@ -10,16 +10,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SchoolQuestTest {
     private static final SchoolQuest.Chain ARCANUM = SchoolQuest.chain(SpellSchool.ARCANUM).orElseThrow();
+    private static final SchoolQuest.Chain IGNIS = SchoolQuest.chain(SpellSchool.IGNIS).orElseThrow();
 
     private static QuestProgress at(QuestStage stage, int kills, int casts) {
         return new QuestProgress(stage, kills, casts);
     }
 
     @Test
-    void onlyArcanumHasAChainSoFar() {
-        assertTrue(SchoolQuest.chain(SpellSchool.IGNIS).isEmpty());
+    void eachBuiltSchoolHasAChain() {
         assertEquals(MagicBoom.id("rune_fragment"), ARCANUM.material());
         assertEquals(MagicBoom.id("bolt"), ARCANUM.basicSpell());
+        assertEquals(MagicBoom.id("ember"), IGNIS.material());
+        assertEquals(MagicBoom.id("fire_burst"), IGNIS.basicSpell());
+        assertEquals(MagicBoom.id("school_mobs/ignis"), IGNIS.mobs());
+        assertTrue(SchoolQuest.chain(SpellSchool.TERRA).isEmpty());
     }
 
     @Test
@@ -83,6 +87,19 @@ class SchoolQuestTest {
         assertEquals(6, ARCANUM.trial(QuestStage.KNOWLEDGE).orElseThrow().spells().size());
         assertEquals(7, ARCANUM.trial(QuestStage.MASTERY).orElseThrow().spells().size());
         assertEquals(MagicBoom.id("uniform_arcanum_hood"), ARCANUM.trial(QuestStage.ENTRY).orElseThrow().items().get(0));
+    }
+
+    @Test
+    void ignisGroupsMatchTheBooks() {
+        assertEquals(2, IGNIS.trial(QuestStage.ENTRY).orElseThrow().spells().size());
+        assertEquals(1, IGNIS.trial(QuestStage.KNOWLEDGE).orElseThrow().spells().size());
+        assertEquals(2, IGNIS.trial(QuestStage.MASTERY).orElseThrow().spells().size());
+        assertEquals(SchoolQuest.ENTRY_KILLS, IGNIS.trial(QuestStage.ENTRY).orElseThrow().kills());
+        assertEquals(SchoolQuest.ENTRY_MATERIALS, IGNIS.trial(QuestStage.ENTRY).orElseThrow().materials());
+        assertEquals(SchoolQuest.KNOWLEDGE_CASTS, IGNIS.trial(QuestStage.KNOWLEDGE).orElseThrow().casts());
+        assertEquals(SchoolQuest.KNOWLEDGE_MATERIALS, IGNIS.trial(QuestStage.KNOWLEDGE).orElseThrow().materials());
+        assertEquals(MagicBoom.id("uniform_ignis_hood"), IGNIS.trial(QuestStage.ENTRY).orElseThrow().items().get(0));
+        assertEquals(MagicBoom.id("pyraxis"), IGNIS.trial(QuestStage.MASTERY).orElseThrow().boss().orElseThrow());
     }
 
     @Test

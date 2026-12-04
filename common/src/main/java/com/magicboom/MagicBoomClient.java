@@ -89,10 +89,11 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.AETHERON, SchoolRenderers.AetheronRenderer::new);
         EntityRendererRegistry.register(ModEntities.MIRROR_WISP, SchoolRenderers.Wisp::new);
         EntityRendererRegistry.register(ModEntities.MASTER_ARCANUM, SchoolRenderers.Master::new);
-        // The Ignis school: its two normal creatures and its elite.
+        // The Ignis school: its two normal creatures, its elite, and its master.
         EntityRendererRegistry.register(ModEntities.EMBER_IMP, SchoolRenderers.EmberImpRenderer::new);
         EntityRendererRegistry.register(ModEntities.CINDER_HOUND, SchoolRenderers.Hound::new);
         EntityRendererRegistry.register(ModEntities.FLAME_WARDEN, SchoolRenderers.FlameWardenRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MASTER_IGNIS, SchoolRenderers.Master::new);
         // The portal surface is see-through. NeoForge reads this from the block model's
         // render_type; Fabric needs it registered here.
         if (Platform.isFabric()) {

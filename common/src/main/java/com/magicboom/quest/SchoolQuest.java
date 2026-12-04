@@ -13,7 +13,7 @@ import java.util.Optional;
  * {@code docs/books.md} section 4), and the rules that move a player through them. Pure logic: it
  * works on ids and counts, and the master service does the inventory and world parts.
  *
- * <p>Only the Arcanum chain exists so far (M7b); the other schools come with their towers.
+ * <p>The Arcanum and Ignis chains exist so far (M7b, M8); the other schools come with their towers.
  */
 public final class SchoolQuest {
     /** School creatures to kill in the Trial of Entry. */
@@ -69,6 +69,22 @@ public final class SchoolQuest {
                             ids("swap", "mirror_ward", "recall", "portal", "pocket", "enchant", "sentry"),
                             ids("uniform_arcanum_leggings", "uniform_arcanum_boots", "school_key_arcanum"))));
 
+    private static final Chain IGNIS = new Chain(
+            SpellSchool.IGNIS,
+            MagicBoom.id("ember"),
+            MagicBoom.id("fire_burst"),
+            MagicBoom.id("school_mobs/ignis"),
+            Map.of(
+                    QuestStage.ENTRY, new Trial(ENTRY_KILLS, 0, ENTRY_MATERIALS, Optional.empty(),
+                            ids("fire_burst", "thunder"),
+                            ids("uniform_ignis_hood")),
+                    QuestStage.KNOWLEDGE, new Trial(0, KNOWLEDGE_CASTS, KNOWLEDGE_MATERIALS, Optional.empty(),
+                            ids("nova"),
+                            ids("uniform_ignis_robe")),
+                    QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("pyraxis")),
+                            ids("chain", "meteor"),
+                            ids("uniform_ignis_leggings", "uniform_ignis_boots", "school_key_ignis"))));
+
     private SchoolQuest() {
     }
 
@@ -80,7 +96,11 @@ public final class SchoolQuest {
      * The school's chain; empty for a school whose tower does not exist yet.
      */
     public static Optional<Chain> chain(SpellSchool school) {
-        return school == SpellSchool.ARCANUM ? Optional.of(ARCANUM) : Optional.empty();
+        return switch (school) {
+            case ARCANUM -> Optional.of(ARCANUM);
+            case IGNIS -> Optional.of(IGNIS);
+            default -> Optional.empty();
+        };
     }
 
     /**

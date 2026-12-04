@@ -148,11 +148,25 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("master_arcanum"));
 
+    // The Master of Embers in the Ignis tower, the Keeper's size.
+    public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_IGNIS = ENTITIES.register(
+            "master_ignis",
+            () -> EntityType.Builder.<SchoolMasterEntity>of((type, level) -> new SchoolMasterEntity(type, level, SpellSchool.IGNIS),
+                            MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build("master_ignis"));
+
     /**
      * The master entity type of a school; empty for a school without a tower yet.
      */
     public static Optional<EntityType<? extends SchoolMasterEntity>> master(SpellSchool school) {
-        return school == SpellSchool.ARCANUM ? Optional.of(MASTER_ARCANUM.get()) : Optional.empty();
+        return switch (school) {
+            case ARCANUM -> Optional.of(MASTER_ARCANUM.get());
+            case IGNIS -> Optional.of(MASTER_IGNIS.get());
+            default -> Optional.empty();
+        };
     }
 
     private ModEntities() {
@@ -172,5 +186,6 @@ public final class ModEntities {
         EntityAttributeRegistry.register(FLAME_WARDEN, FlameWarden::createAttributes);
         EntityAttributeRegistry.register(AETHERON, Aetheron::createAttributes);
         EntityAttributeRegistry.register(MASTER_ARCANUM, StillNpc::createAttributes);
+        EntityAttributeRegistry.register(MASTER_IGNIS, StillNpc::createAttributes);
     }
 }

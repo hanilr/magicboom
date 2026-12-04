@@ -1,7 +1,7 @@
 """Writes the placeholder art and data for the Ignis school (docs/roadmap.md section 3, M8): the
 ember, the artifact and school key, the crimson uniform (item icons, armor layers, models, and
-recipes), and the three creatures (skins, spawn egg models, and loot tables). Standard library
-only; the PNG writer is shared with tools/world_assets.py.
+recipes), the three creatures (skins, spawn egg models, and loot tables), and the Master of Embers'
+robe. Standard library only; the PNG writer is shared with tools/world_assets.py.
 
     python tools/ignis_assets.py          write every file
     python tools/ignis_assets.py --check  fail if any file is missing
@@ -10,7 +10,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from world_assets import ROOT, png, write_json  # noqa: E402
+from world_assets import ROOT, keeper_pixels, png, write_json  # noqa: E402
 
 DATA = os.path.join(ROOT, '..', '..', 'data', 'magicboom')
 
@@ -207,6 +207,8 @@ def files():
         (os.path.join(ROOT, 'textures', 'entity', 'ember_imp.png'), lambda path: png(path, (64, 32), imp_pixels())),
         (os.path.join(ROOT, 'textures', 'entity', 'cinder_hound.png'), lambda path: png(path, (64, 32), hound_pixels())),
         (os.path.join(ROOT, 'textures', 'entity', 'flame_warden.png'), lambda path: png(path, (64, 64), warden_pixels())),
+        (os.path.join(ROOT, 'textures', 'entity', 'master_ignis.png'),
+         lambda path: png(path, (64, 64), keeper_pixels(CRIMSON, EMBER_ORANGE))),
     ]
     for egg in ('ember_imp_spawn_egg', 'cinder_hound_spawn_egg', 'flame_warden_spawn_egg'):
         out.append((model(egg), lambda path: write_json(path, {'parent': 'minecraft:item/template_spawn_egg'})))

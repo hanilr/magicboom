@@ -68,6 +68,26 @@ public final class SchoolFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void ignisEntryFromGreetingToTurnIn(GameTestHelper helper) {
+        SchoolGameTests.ignisEntryFromGreetingToTurnIn(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void ignisKnowledgeCountsErumpere(GameTestHelper helper) {
+        SchoolGameTests.ignisKnowledgeCountsErumpere(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void ignisMasteryNeedsPyraxis(GameTestHelper helper) {
+        SchoolGameTests.ignisMasteryNeedsPyraxis(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void questBoardShowsItsOwnSchool(GameTestHelper helper) {
+        SchoolGameTests.questBoardShowsItsOwnSchool(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void uniformDiscountsArcanumSpellsOnly(GameTestHelper helper) {
         SchoolGameTests.uniformDiscountsArcanumSpellsOnly(helper);
     }

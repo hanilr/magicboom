@@ -123,6 +123,7 @@ shared line below.
 - Trial of Knowledge: "Cast `Erumpere` twenty-five times. Let the flame answer you."
 - Trial of Mastery: "Pyraxis guards the last lesson. Take it from him."
 - Mastered: "You burn cleanly now. The Ashen King has no more to teach."
+- Turned in (draft, M8): "Good. The flame holds. Take what you have earned."
 
 ### `master_terra`
 

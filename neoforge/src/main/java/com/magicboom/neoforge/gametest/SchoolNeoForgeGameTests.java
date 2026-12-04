@@ -73,6 +73,26 @@ public final class SchoolNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void ignisEntryFromGreetingToTurnIn(GameTestHelper helper) {
+        SchoolGameTests.ignisEntryFromGreetingToTurnIn(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void ignisKnowledgeCountsErumpere(GameTestHelper helper) {
+        SchoolGameTests.ignisKnowledgeCountsErumpere(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void ignisMasteryNeedsPyraxis(GameTestHelper helper) {
+        SchoolGameTests.ignisMasteryNeedsPyraxis(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void questBoardShowsItsOwnSchool(GameTestHelper helper) {
+        SchoolGameTests.questBoardShowsItsOwnSchool(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void uniformDiscountsArcanumSpellsOnly(GameTestHelper helper) {
         SchoolGameTests.uniformDiscountsArcanumSpellsOnly(helper);
     }
