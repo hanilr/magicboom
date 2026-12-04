@@ -1,22 +1,29 @@
 package com.magicboom.client;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.entity.CinderHound;
+import com.magicboom.entity.EmberImp;
+import com.magicboom.entity.FlameWarden;
 import com.magicboom.entity.MirrorWisp;
 import com.magicboom.entity.RuneConstruct;
 import com.magicboom.npc.SchoolMasterEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.GhastModel;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.QuadrupedModel;
 import net.minecraft.client.model.VillagerModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.List;
+
 /**
- * Placeholder looks of the Arcanum school ({@code docs/roadmap.md} section 3): vanilla models with
- * flat purple textures from {@code tools/arcanum_assets.py}.
+ * Placeholder looks of the schools ({@code docs/roadmap.md} section 3): vanilla models with flat
+ * school-colored textures from {@code tools/arcanum_assets.py} and {@code tools/ignis_assets.py}.
  */
 public final class SchoolRenderers {
     private SchoolRenderers() {
@@ -99,6 +106,81 @@ public final class SchoolRenderers {
 
         @Override
         public ResourceLocation getTextureLocation(MirrorWisp entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Ember Imp: a small, glowing ghast. */
+    public static final class EmberImpRenderer extends MobRenderer<EmberImp, GhastModel<EmberImp>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/ember_imp.png");
+        // The ghast model is one block before the vanilla renderer's 4.5 scale; this fits the imp's 0.8.
+        private static final float SCALE = 0.7F;
+
+        public EmberImpRenderer(EntityRendererProvider.Context context) {
+            super(context, new GhastModel<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
+        }
+
+        @Override
+        protected void scale(EmberImp entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(EmberImp entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Cinder Hound: the wolf model in ash and ember. */
+    public static final class Hound extends MobRenderer<CinderHound, HoundModel> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/cinder_hound.png");
+
+        public Hound(EntityRendererProvider.Context context) {
+            super(context, new HoundModel(context.bakeLayer(ModelLayers.WOLF)), 0.5F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(CinderHound entity) {
+            return TEXTURE;
+        }
+    }
+
+    /**
+     * The wolf model's main parts as a plain quadruped: the wolf's own model is bound to the wolf
+     * entity, and its upper body and tail are root parts the quadruped base would not draw.
+     */
+    static final class HoundModel extends QuadrupedModel<CinderHound> {
+        private final ModelPart upperBody;
+        private final ModelPart tail;
+
+        HoundModel(ModelPart root) {
+            super(root, false, 4.0F, 4.0F, 2.0F, 2.0F, 24);
+            this.upperBody = root.getChild("upper_body");
+            this.tail = root.getChild("tail");
+        }
+
+        @Override
+        protected Iterable<ModelPart> bodyParts() {
+            return List.of(body, upperBody, tail);
+        }
+    }
+
+    /** The Flame Warden: the zombie model, taller, in a burning robe. */
+    public static final class FlameWardenRenderer extends HumanoidMobRenderer<FlameWarden, HumanoidModel<FlameWarden>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/flame_warden.png");
+        private static final float SCALE = 1.1F;
+
+        public FlameWardenRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+        }
+
+        @Override
+        protected void scale(FlameWarden entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(FlameWarden entity) {
             return TEXTURE;
         }
     }

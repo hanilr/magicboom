@@ -143,8 +143,18 @@ public final class SchoolNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void islandSpawnerRarelyPicksAWeaver(GameTestHelper helper) {
-        SchoolGameTests.islandSpawnerRarelyPicksAWeaver(helper);
+    public static void arcanumSpawnerKeepsItsMix(GameTestHelper helper) {
+        SchoolGameTests.arcanumSpawnerKeepsItsMix(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void ignisSpawnerMakesItsCreatures(GameTestHelper helper) {
+        SchoolGameTests.ignisSpawnerMakesItsCreatures(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void flameWardenWavesFire(GameTestHelper helper) {
+        SchoolGameTests.flameWardenWavesFire(helper);
     }
 
     @GameTest(template = TEMPLATE)

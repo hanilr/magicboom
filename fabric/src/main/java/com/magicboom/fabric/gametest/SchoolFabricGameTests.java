@@ -138,8 +138,18 @@ public final class SchoolFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void islandSpawnerRarelyPicksAWeaver(GameTestHelper helper) {
-        SchoolGameTests.islandSpawnerRarelyPicksAWeaver(helper);
+    public void arcanumSpawnerKeepsItsMix(GameTestHelper helper) {
+        SchoolGameTests.arcanumSpawnerKeepsItsMix(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void ignisSpawnerMakesItsCreatures(GameTestHelper helper) {
+        SchoolGameTests.ignisSpawnerMakesItsCreatures(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void flameWardenWavesFire(GameTestHelper helper) {
+        SchoolGameTests.flameWardenWavesFire(helper);
     }
 
     @GameTest(template = TEMPLATE)

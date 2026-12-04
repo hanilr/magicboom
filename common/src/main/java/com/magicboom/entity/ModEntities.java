@@ -102,6 +102,32 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .build("thread_weaver"));
 
+    // The Ignis creatures: a small flying imp, a fast hound, and the Flame Warden elite.
+    public static final RegistrySupplier<EntityType<EmberImp>> EMBER_IMP = ENTITIES.register(
+            "ember_imp",
+            () -> EntityType.Builder.<EmberImp>of(EmberImp::new, MobCategory.MONSTER)
+                    .sized(0.6F, 0.8F)
+                    .eyeHeight(0.4F)
+                    .clientTrackingRange(8)
+                    .build("ember_imp"));
+
+    public static final RegistrySupplier<EntityType<CinderHound>> CINDER_HOUND = ENTITIES.register(
+            "cinder_hound",
+            () -> EntityType.Builder.<CinderHound>of(CinderHound::new, MobCategory.MONSTER)
+                    .sized(0.6F, 0.85F)
+                    .eyeHeight(0.7F)
+                    .clientTrackingRange(8)
+                    .build("cinder_hound"));
+
+    // The Flame Warden, the Ignis elite: the Thread Weaver's size.
+    public static final RegistrySupplier<EntityType<FlameWarden>> FLAME_WARDEN = ENTITIES.register(
+            "flame_warden",
+            () -> EntityType.Builder.<FlameWarden>of(FlameWarden::new, MobCategory.MONSTER)
+                    .sized(0.7F, 2.2F)
+                    .eyeHeight(1.9F)
+                    .clientTrackingRange(8)
+                    .build("flame_warden"));
+
     // Aetheron, the Arcanum boss: a tall floating figure.
     public static final RegistrySupplier<EntityType<Aetheron>> AETHERON = ENTITIES.register(
             "aetheron",
@@ -141,6 +167,9 @@ public final class ModEntities {
         EntityAttributeRegistry.register(RUNE_CONSTRUCT, RuneConstruct::createAttributes);
         EntityAttributeRegistry.register(MIRROR_WISP, MirrorWisp::createAttributes);
         EntityAttributeRegistry.register(THREAD_WEAVER, ThreadWeaver::createAttributes);
+        EntityAttributeRegistry.register(EMBER_IMP, EmberImp::createAttributes);
+        EntityAttributeRegistry.register(CINDER_HOUND, CinderHound::createAttributes);
+        EntityAttributeRegistry.register(FLAME_WARDEN, FlameWarden::createAttributes);
         EntityAttributeRegistry.register(AETHERON, Aetheron::createAttributes);
         EntityAttributeRegistry.register(MASTER_ARCANUM, StillNpc::createAttributes);
     }

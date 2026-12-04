@@ -1,6 +1,7 @@
 """Writes the placeholder art and data for the Ignis school (docs/roadmap.md section 3, M8): the
-ember, the artifact and school key, and the crimson uniform (item icons, armor layers, models, and
-recipes). Standard library only; the PNG writer is shared with tools/world_assets.py.
+ember, the artifact and school key, the crimson uniform (item icons, armor layers, models, and
+recipes), and the three creatures (skins, spawn egg models, and loot tables). Standard library
+only; the PNG writer is shared with tools/world_assets.py.
 
     python tools/ignis_assets.py          write every file
     python tools/ignis_assets.py --check  fail if any file is missing
@@ -106,6 +107,70 @@ def armor_layer_pixels():
     return pixels
 
 
+def imp_pixels():
+    """The ghast layout (64x32): a small ember spirit with a dark, glowing core."""
+    pixels = {}
+    for y in range(32):
+        for x in range(64):
+            pixels[(x, y)] = EMBER_ORANGE if (x + y) % 7 else EMBER_YELLOW
+    for x in range(20, 28):
+        for y in range(20, 26):
+            pixels[(x, y)] = CRIMSON_DARK
+    return pixels
+
+
+def hound_pixels():
+    """The wolf layout (64x32): ash-gray fur cracked with ember lines."""
+    pixels = {}
+    for y in range(32):
+        for x in range(64):
+            crack = (x + 2 * y) % 13 == 0 or (x - y) % 17 == 0
+            pixels[(x, y)] = EMBER_ORANGE if crack else (STONE_DARK if (x // 4 + y // 4) % 2 else STONE)
+    return pixels
+
+
+def warden_pixels():
+    """The zombie layout (64x64) as a burning robe: crimson cloth with ember seams."""
+    pixels = {}
+    for y in range(64):
+        for x in range(64):
+            seam = (x + y) % 7 == 0 or (x - y) % 11 == 0
+            pixels[(x, y)] = EMBER_ORANGE if seam else CRIMSON_DARK
+    for x in (9, 10, 13, 14):
+        pixels[(x, 12)] = EMBER_YELLOW
+    return pixels
+
+
+def creature_loot(name):
+    """0-1 embers, half the time (docs/world.md section 11, drops)."""
+    return {
+        'type': 'minecraft:entity',
+        'pools': [{
+            'rolls': 1,
+            'entries': [{'type': 'minecraft:item', 'name': 'magicboom:ember'}],
+            'conditions': [{'condition': 'minecraft:random_chance', 'chance': 0.5}],
+        }],
+        'random_sequence': 'magicboom:entities/' + name,
+    }
+
+
+def elite_loot(name):
+    """1-2 embers, always (docs/world.md section 11, drops)."""
+    return {
+        'type': 'minecraft:entity',
+        'pools': [{
+            'rolls': 1,
+            'entries': [{
+                'type': 'minecraft:item',
+                'name': 'magicboom:ember',
+                'functions': [{'function': 'minecraft:set_count',
+                               'count': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}}],
+            }],
+        }],
+        'random_sequence': 'magicboom:entities/' + name,
+    }
+
+
 def item_model(name, parent='minecraft:item/generated'):
     return {'parent': parent, 'textures': {'layer0': 'magicboom:item/' + name}}
 
@@ -139,7 +204,17 @@ def files():
          lambda path: png(path, (64, 32), armor_layer_pixels())),
         (os.path.join(ROOT, 'textures', 'models', 'armor', 'uniform_ignis_layer_2.png'),
          lambda path: png(path, (64, 32), armor_layer_pixels())),
+        (os.path.join(ROOT, 'textures', 'entity', 'ember_imp.png'), lambda path: png(path, (64, 32), imp_pixels())),
+        (os.path.join(ROOT, 'textures', 'entity', 'cinder_hound.png'), lambda path: png(path, (64, 32), hound_pixels())),
+        (os.path.join(ROOT, 'textures', 'entity', 'flame_warden.png'), lambda path: png(path, (64, 64), warden_pixels())),
     ]
+    for egg in ('ember_imp_spawn_egg', 'cinder_hound_spawn_egg', 'flame_warden_spawn_egg'):
+        out.append((model(egg), lambda path: write_json(path, {'parent': 'minecraft:item/template_spawn_egg'})))
+    for creature in ('ember_imp', 'cinder_hound'):
+        out.append((os.path.join(DATA, 'loot_table', 'entities', creature + '.json'),
+                    lambda path, c=creature: write_json(path, creature_loot(c))))
+    out.append((os.path.join(DATA, 'loot_table', 'entities', 'flame_warden.json'),
+                lambda path: write_json(path, elite_loot('flame_warden'))))
     for piece, leather in UNIFORM_PIECES:
         name = 'uniform_ignis_' + piece
         out.append((item_texture(name), lambda path, p=piece: png(path, (16, 16), uniform_pixels(p))))

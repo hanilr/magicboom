@@ -516,12 +516,50 @@ public final class SchoolGameTests {
         helper.succeed();
     }
 
-    public static void islandSpawnerRarelyPicksAWeaver(GameTestHelper helper) {
-        expect(helper, SchoolSites.pick(0.01, false) == SchoolSites.Creature.WEAVER, "a 1% roll is a Weaver");
-        expect(helper, SchoolSites.pick(0.01, true) != SchoolSites.Creature.WEAVER, "but never a second one");
-        expect(helper, SchoolSites.pick(0.06, false) == SchoolSites.Creature.CONSTRUCT, "a 6% roll is a construct");
-        expect(helper, SchoolSites.pick(0.80, false) == SchoolSites.Creature.WISP, "an 80% roll is a wisp");
+    public static void arcanumSpawnerKeepsItsMix(GameTestHelper helper) {
+        SchoolSites.SpawnTable table = SchoolSites.spawnTable(SpellSchool.ARCANUM);
+        expect(helper, table.pick(0.01, false).type() == ModEntities.THREAD_WEAVER.get(), "a 1% roll is a Weaver");
+        expect(helper, table.pick(0.01, true).type() != ModEntities.THREAD_WEAVER.get(), "but never a second one");
+        expect(helper, table.pick(0.06, false).type() == ModEntities.RUNE_CONSTRUCT.get(), "a 6% roll is a construct");
+        expect(helper, table.pick(0.80, false).type() == ModEntities.MIRROR_WISP.get(), "an 80% roll is a wisp");
+        expect(helper, table.pick(0.80, false).height() == 1 + 2, "a wisp still floats two blocks above the ground");
         helper.succeed();
+    }
+
+    public static void ignisSpawnerMakesItsCreatures(GameTestHelper helper) {
+        SchoolSites.SpawnTable table = SchoolSites.spawnTable(SpellSchool.IGNIS);
+        expect(helper, table.pick(0.01, false).type() == ModEntities.FLAME_WARDEN.get(), "a 1% roll is a Flame Warden");
+        expect(helper, table.pick(0.01, true).type() != ModEntities.FLAME_WARDEN.get(), "but never a second one");
+        expect(helper, table.pick(0.06, false).type() == ModEntities.CINDER_HOUND.get(), "a 6% roll is a Cinder Hound");
+        expect(helper, table.pick(0.80, false).type() == ModEntities.EMBER_IMP.get(), "an 80% roll is an Ember Imp");
+        expect(helper, table.pick(0.80, false).height() == 1 + 2, "the imp floats two blocks above the ground");
+        expect(helper, SchoolSites.creatureTypes(SpellSchool.IGNIS).size() == 3
+                        && ModEntities.EMBER_IMP.get().is(SchoolSites.creatures(SpellSchool.IGNIS))
+                        && ModEntities.CINDER_HOUND.get().is(SchoolSites.creatures(SpellSchool.IGNIS))
+                        && ModEntities.FLAME_WARDEN.get().is(SchoolSites.creatures(SpellSchool.IGNIS)),
+                "all three are Ignis creatures");
+        helper.succeed();
+    }
+
+    public static void flameWardenWavesFire(GameTestHelper helper) {
+        com.magicboom.entity.FlameWarden warden = helper.spawnWithNoFreeWill(ModEntities.FLAME_WARDEN.get(), 4.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        expect(helper, warden.getMaxHealth() == 30.0F, "the Warden has 30 health");
+        expect(helper, warden.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 6.0, "and hits for 6");
+        expect(helper, com.magicboom.spell.effect.Targets.isFixed(warden), "spells cannot swap, polymorph, or confuse an elite");
+
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+            float before = player.getHealth();
+            expect(helper, warden.flameWave() == 1, "the wave hits a player within 4 blocks");
+            expect(helper, player.getHealth() == before - 4.0F, "for 4 damage, health " + player.getHealth());
+            expect(helper, player.getRemainingFireTicks() >= 40, "and 3 s of fire, " + player.getRemainingFireTicks());
+
+            player.teleportTo(player.getX() + 8.0, player.getY(), player.getZ());
+            float after = player.getHealth();
+            expect(helper, warden.flameWave() == 0 && player.getHealth() == after, "a player out of range is not hit");
+            leave(player);
+            helper.succeed();
+        });
     }
 
     // --- Aetheron (M7c) -----------------------------------------------------------------------

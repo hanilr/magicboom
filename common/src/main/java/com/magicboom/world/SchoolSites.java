@@ -52,8 +52,8 @@ import java.util.Optional;
  * player on a school's island or bridge (outside the tower), up to {@link #CREATURE_CAP} of the
  * school's creatures are kept within {@link #COUNT_RADIUS} blocks, each new one placed
  * {@link #MIN_SPAWN_DISTANCE}–{@link #MAX_SPAWN_DISTANCE} blocks away on the island top or the bridge
- * deck, never in the tower; one in twenty is a Thread Weaver, the elite, while none is alive on the
- * site (M7c). Nothing spawns in peaceful.
+ * deck, never in the tower; one in twenty is the school's elite, while none is alive on the site
+ * (M7c). Nothing spawns in peaceful.
  */
 public final class SchoolSites {
     public static final int CREATURE_CAP = 6;
@@ -65,20 +65,48 @@ public final class SchoolSites {
     private static final int DISCOVERY_INTERVAL = 20;
     // Spots tried per player each time the spawner runs.
     private static final int SPAWN_TRIES = 8;
-    // The Rune Construct's share of new creatures; the rest are Mirror Wisps.
-    private static final double CONSTRUCT_SHARE = 0.6;
-    // The Thread Weaver's share of new creatures on the island (docs/world.md section 11: elites
-    // appear rarely, 5% of spawns), at most one alive on a site; the rest split as above.
-    public static final double WEAVER_SHARE = 0.05;
+    // The first normal creature's share of new creatures (Cinder Hound and Rune Construct); the
+    // rest are the other normal (Ember Imp and Mirror Wisp).
+    private static final double FIRST_NORMAL_SHARE = 0.6;
+    // The elite's share of new creatures on a site (docs/world.md section 11: elites appear
+    // rarely, 5% of spawns), at most one alive on a site; the rest split as above.
+    public static final double ELITE_SHARE = 0.05;
 
-    /** What the spawner places. */
-    public enum Creature { CONSTRUCT, WISP, WEAVER }
+    /**
+     * One kind of creature the spawner places: its entity type, its share of the normal roll (unused
+     * for the elite, whose share is the table's), and how many blocks above the ground it appears.
+     */
+    public record CreatureKind(EntityType<? extends Mob> type, double share, int height) {
+    }
+
+    /** The creatures of one school: the elite and its share, and the normal kinds in pick order. */
+    public record SpawnTable(CreatureKind elite, double eliteShare, List<CreatureKind> normals) {
+        /**
+         * Picks a new creature from a roll in [0, 1): the elite below {@link #eliteShare()} unless
+         * one is alive on the site, then the normal kinds in their shares.
+         */
+        public CreatureKind pick(double roll, boolean eliteAlive) {
+            if (roll < eliteShare && !eliteAlive) {
+                return elite;
+            }
+            double rest = (roll - eliteShare) / (1.0 - eliteShare);
+            double cumulative = 0.0;
+            for (CreatureKind kind : normals) {
+                cumulative += kind.share();
+                if (rest < cumulative) {
+                    return kind;
+                }
+            }
+            return normals.get(normals.size() - 1);
+        }
+    }
+
     // A player this close to a tower (squared) has its master put back when he is missing.
     private static final double MASTER_WATCH_DISTANCE_SQR = 64.0 * 64.0;
     // Nothing spawns on this many blocks of the bridge next to the hub.
     private static final int HUB_GAP = 16;
-    // A Mirror Wisp appears this far above the ground.
-    private static final int WISP_HEIGHT = 2;
+    // A flying creature appears this far above the ground (plus one).
+    private static final int FLYING_HEIGHT = 2;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/schools");
 
@@ -294,6 +322,25 @@ public final class SchoolSites {
     }
 
     /**
+     * The creatures of a school: its elite and normal kinds, with their shares and spawn heights.
+     */
+    public static SpawnTable spawnTable(SpellSchool school) {
+        return switch (school) {
+            case ARCANUM -> new SpawnTable(
+                    new CreatureKind(ModEntities.THREAD_WEAVER.get(), 0.0, 1),
+                    ELITE_SHARE,
+                    List.of(new CreatureKind(ModEntities.RUNE_CONSTRUCT.get(), FIRST_NORMAL_SHARE, 1),
+                            new CreatureKind(ModEntities.MIRROR_WISP.get(), 1.0 - FIRST_NORMAL_SHARE, 1 + FLYING_HEIGHT)));
+            case IGNIS -> new SpawnTable(
+                    new CreatureKind(ModEntities.FLAME_WARDEN.get(), 0.0, 1),
+                    ELITE_SHARE,
+                    List.of(new CreatureKind(ModEntities.CINDER_HOUND.get(), FIRST_NORMAL_SHARE, 1),
+                            new CreatureKind(ModEntities.EMBER_IMP.get(), 1.0 - FIRST_NORMAL_SHARE, 1 + FLYING_HEIGHT)));
+            default -> throw new IllegalArgumentException("No creatures for " + school);
+        };
+    }
+
+    /**
      * Spawns creatures around a player on the site until there are enough near them. Returns how
      * many it spawned.
      */
@@ -303,6 +350,7 @@ public final class SchoolSites {
             return 0;
         }
         TagKey<EntityType<?>> tag = creatures(site.school());
+        SpawnTable table = spawnTable(site.school());
         int near = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(COUNT_RADIUS),
                 mob -> mob.isAlive() && mob.getType().is(tag)).size();
         int spawned = 0;
@@ -320,18 +368,14 @@ public final class SchoolSites {
             if (level.getBlockState(ground).getCollisionShape(level, ground).isEmpty()) {
                 continue;
             }
-            boolean weaverAlive = !level.getEntitiesOfClass(com.magicboom.entity.ThreadWeaver.class, site.area()).isEmpty();
-            Creature kind = pick(random.nextDouble(), weaverAlive);
-            EntityType<? extends Mob> type = switch (kind) {
-                case CONSTRUCT -> ModEntities.RUNE_CONSTRUCT.get();
-                case WISP -> ModEntities.MIRROR_WISP.get();
-                case WEAVER -> ModEntities.THREAD_WEAVER.get();
-            };
-            BlockPos at = ground.above(kind == Creature.WISP ? 1 + WISP_HEIGHT : 1);
-            Mob mob = type.create(level);
+            boolean eliteAlive = !level.getEntitiesOfClass(Mob.class, site.area(),
+                    mob -> mob.getType() == table.elite().type()).isEmpty();
+            CreatureKind kind = table.pick(random.nextDouble(), eliteAlive);
+            Mob mob = kind.type().create(level);
             if (mob == null) {
                 continue;
             }
+            BlockPos at = ground.above(kind.height());
             mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
             if (!level.noCollision(mob)) {
                 continue;
@@ -341,18 +385,6 @@ public final class SchoolSites {
             spawned++;
         }
         return spawned;
-    }
-
-    /**
-     * Picks a new creature from a roll in [0, 1): a Thread Weaver below {@link #WEAVER_SHARE} unless
-     * one is alive on the site, then Rune Constructs and Mirror Wisps in their 60/40 split.
-     */
-    public static Creature pick(double roll, boolean weaverAlive) {
-        if (roll < WEAVER_SHARE && !weaverAlive) {
-            return Creature.WEAVER;
-        }
-        double rest = (roll - WEAVER_SHARE) / (1.0 - WEAVER_SHARE);
-        return rest < CONSTRUCT_SHARE ? Creature.CONSTRUCT : Creature.WISP;
     }
 
     /**
@@ -368,7 +400,13 @@ public final class SchoolSites {
     }
 
     /** The school creatures' entity types, for tests. */
-    public static List<EntityType<? extends Mob>> arcanumCreatures() {
-        return List.of(ModEntities.RUNE_CONSTRUCT.get(), ModEntities.MIRROR_WISP.get(), ModEntities.THREAD_WEAVER.get());
+    public static List<EntityType<? extends Mob>> creatureTypes(SpellSchool school) {
+        SpawnTable table = spawnTable(school);
+        List<EntityType<? extends Mob>> types = new java.util.ArrayList<>();
+        types.add(table.elite().type());
+        for (CreatureKind kind : table.normals()) {
+            types.add(kind.type());
+        }
+        return List.copyOf(types);
     }
 }

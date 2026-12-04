@@ -87,6 +87,16 @@ public final class SchoolItems {
             () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.THREAD_WEAVER,
                     0x4A2263, 0xE8E0F4, new Item.Properties()));
 
+    public static final RegistrySupplier<Item> EMBER_IMP_SPAWN_EGG = ITEMS.register("ember_imp_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.EMBER_IMP,
+                    0xB01E23, 0xF28C28, new Item.Properties()));
+    public static final RegistrySupplier<Item> CINDER_HOUND_SPAWN_EGG = ITEMS.register("cinder_hound_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.CINDER_HOUND,
+                    0x5E1416, 0xF28C28, new Item.Properties()));
+    public static final RegistrySupplier<Item> FLAME_WARDEN_SPAWN_EGG = ITEMS.register("flame_warden_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.FLAME_WARDEN,
+                    0xB01E23, 0xFFD86B, new Item.Properties()));
+
     public static final RegistrySupplier<Item> AETHERON_SPAWN_EGG = ITEMS.register("aetheron_spawn_egg",
             () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.AETHERON,
                     0xE8E0F4, 0x7B3FA0, new Item.Properties()));
@@ -130,6 +140,9 @@ public final class SchoolItems {
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, RUNE_CONSTRUCT_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, MIRROR_WISP_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, THREAD_WEAVER_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, EMBER_IMP_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, CINDER_HOUND_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, FLAME_WARDEN_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, AETHERON_SPAWN_EGG);
     }
 }

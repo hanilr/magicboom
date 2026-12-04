@@ -953,13 +953,15 @@ public final class WorldGameTests {
 
     /**
      * A stand-in Arcanum site laid over this test's floor: the island is the floor around the
-     * middle (radius 17), the tower the middle 11x11, and the bridge far away.
+     * middle (radius 17), the tower the middle 11x11, and the bridge far away. The bridge is
+     * zero-length: a real segment's hub-gap check would follow the segment's direction and could
+     * reach back across the test area, but a zero-length one only checks its own far spot.
      */
     static com.magicboom.world.SchoolSite standInSite(GameTestHelper helper) {
         BlockPos center = helper.absolutePos(new BlockPos(12, 1, 12));
         com.magicboom.world.SchoolSite real = com.magicboom.world.SchoolSite.ARCANUM;
         return new com.magicboom.world.SchoolSite(real.school(), center, 17, real.template(), real.templateCenter(),
-                new com.magicboom.world.Bridge(center.offset(1000, 0, 1000), center.offset(1001, 0, 1000),
+                new com.magicboom.world.Bridge(center.offset(1000, 0, 1000), center.offset(1000, 0, 1000),
                         null, null),
                 real.door());
     }
