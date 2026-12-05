@@ -334,8 +334,8 @@ public final class ArenaService {
 
     /**
      * Sends a fight's creature back to the floor when it has flown over the walls or been knocked
-     * out of the arena, so it neither ends its stage early nor stays behind for good. Aetheron keeps
-     * himself in.
+     * out of the arena, so it neither ends its stage early nor stays behind for good. Bosses keep
+     * themselves in.
      */
     private static void leash(ServerLevel level, ArenaSite site, List<Mob> creatures) {
         List<BlockPos> spots = site.waveSpawns();
