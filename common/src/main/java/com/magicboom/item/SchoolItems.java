@@ -56,6 +56,31 @@ public final class SchoolItems {
             () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
                     () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_lumen"))),
                     0.0F, 0.0F));
+    public static final RegistrySupplier<ArmorMaterial> UMBRA_UNIFORM = MATERIALS.register("uniform_umbra",
+            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_umbra"))),
+                    0.0F, 0.0F));
+    /** The Umbra school material, dropped by its creatures. */
+    public static final RegistrySupplier<Item> UMBRAL_ASH = ITEMS.register("umbral_ash", () -> new Item(new Item.Properties()));
+    /** The Umbra artifact, Tenebris's first-kill reward: forbidden spells cost 1 less mana (see {@link SchoolArtifacts}). */
+    public static final RegistrySupplier<Item> ARTIFACT_UMBRA = ITEMS.register("artifact_umbra",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** The Umbra school key, the Trial of Mastery's reward: opens the tower's vault. */
+    public static final RegistrySupplier<Item> SCHOOL_KEY_UMBRA = ITEMS.register("school_key_umbra",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final RegistrySupplier<Item> UMBRA_HOOD = uniform("uniform_umbra_hood", ArmorItem.Type.HELMET, UMBRA_UNIFORM);
+    public static final RegistrySupplier<Item> UMBRA_ROBE = uniform("uniform_umbra_robe", ArmorItem.Type.CHESTPLATE, UMBRA_UNIFORM);
+    public static final RegistrySupplier<Item> UMBRA_LEGGINGS = uniform("uniform_umbra_leggings", ArmorItem.Type.LEGGINGS, UMBRA_UNIFORM);
+    public static final RegistrySupplier<Item> UMBRA_BOOTS = uniform("uniform_umbra_boots", ArmorItem.Type.BOOTS, UMBRA_UNIFORM);
+    public static final RegistrySupplier<Item> SHADE_SPAWN_EGG = ITEMS.register("shade_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.SHADE,
+                    0x1B1B26, 0x6A4C93, new Item.Properties()));
+    public static final RegistrySupplier<Item> GRAVE_WISP_SPAWN_EGG = ITEMS.register("grave_wisp_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.GRAVE_WISP,
+                    0x3A3A4A, 0x8FD3C8, new Item.Properties()));
+    public static final RegistrySupplier<Item> HOLLOW_KNIGHT_SPAWN_EGG = ITEMS.register("hollow_knight_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.HOLLOW_KNIGHT,
+                    0x101018, 0x7B3FA0, new Item.Properties()));
     /** The Lumen school material, dropped by its creatures. */
     public static final RegistrySupplier<Item> LIGHT_SHARD = ITEMS.register("light_shard", () -> new Item(new Item.Properties()));
     /** The Lumen artifact, Solara's first-kill reward: healing spells heal 20% more (see {@link SchoolArtifacts}). */
@@ -197,6 +222,9 @@ public final class SchoolItems {
     /** The four Lumen uniform pieces, hood to boots. */
     public static final List<RegistrySupplier<Item>> LUMEN_UNIFORM_PIECES = List.of(LUMEN_HOOD, LUMEN_ROBE, LUMEN_LEGGINGS, LUMEN_BOOTS);
 
+    /** The four Umbra uniform pieces, hood to boots. */
+    public static final List<RegistrySupplier<Item>> UMBRA_UNIFORM_PIECES = List.of(UMBRA_HOOD, UMBRA_ROBE, UMBRA_LEGGINGS, UMBRA_BOOTS);
+
     private SchoolItems() {
     }
 
@@ -223,6 +251,13 @@ public final class SchoolItems {
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, LIVING_ROOT);
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, STORM_FEATHER);
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, LIGHT_SHARD);
+        CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, UMBRAL_ASH);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_UMBRA);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_UMBRA);
+        UMBRA_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, SHADE_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, GRAVE_WISP_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, HOLLOW_KNIGHT_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_LUMEN);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_LUMEN);
         LUMEN_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));

@@ -47,6 +47,11 @@ playtest, 2026-12-01).
   status effects and is put back at his spawn point if he leaves the arena. The rift pads (four, on
   the diagonals 4 blocks from the center) appear with phase 2 and go when the fight ends; a player
   is thrown at most once every 2 s.
+- **Tenebris (M8):** a shadow bolt (7 damage) every 2 s, 1.5 s in phase 3. Shadow step: he steps
+  behind the farthest player in reach (24 blocks) and strikes for 5. Fear aura: every player within
+  8 blocks takes 3 damage and 3 s of slowness. Life drain: every player within 12 blocks takes 3 and
+  he mends by what he took. Phase 2 opens the arena's shadow pools (1 mana drained a second within 2
+  blocks). The Hollow Knight's Hollow cry (every 8 s, within 5) takes 4 health and 3 mana.
 - **Solara (M8):** a light bolt (7 damage) every 2 s, 1.5 s in phase 3. Light spears: every player
   within 16 blocks takes 5 damage. Healing pulse: she mends 10 health. Blinding flash: every player
   within 10 blocks takes 2 damage and 3 s of blindness. Phase 2 opens the arena's flash lamps (3 s

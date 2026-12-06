@@ -94,6 +94,18 @@ class SchoolSiteTest {
     }
 
     @Test
+    void umbraBridgeRunsFromTheHubsBlackPathToItsSouthEastRim() {
+        SchoolSite umbra = SchoolSite.UMBRA;
+        assertEquals(new BlockPos(-55, 100, -95), umbra.center());
+        assertEquals(new BlockPos(-9, 100, -15), umbra.bridge().end());
+        assertEquals(new BlockPos(-48, 100, -83), umbra.bridge().start());
+        assertFalse(umbra.bridge().templated());
+        assertEquals(Direction.SOUTH, umbra.door());
+        assertEquals(umbra.center(), umbra.origin().offset(umbra.templateCenter()));
+        assertTrue(SchoolSite.of(SpellSchool.UMBRA).isPresent());
+    }
+
+    @Test
     void towerIsElevenWideAroundTheCenter() {
         assertTrue(ARCANUM.inTower(-110.5, 101.0, 0.5));
         assertTrue(ARCANUM.inTower(-114.5, 101.0, -4.5));

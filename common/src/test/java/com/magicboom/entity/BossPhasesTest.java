@@ -66,6 +66,13 @@ class BossPhasesTest {
     }
 
     @Test
+    void umbraAbilityRotation() {
+        assertEquals(BossPhases.UmbraAbility.SHADOW_STEP, BossPhases.umbraAbilityFor(1, 4));
+        assertEquals(BossPhases.UmbraAbility.FEAR_AURA, BossPhases.umbraAbilityFor(2, 1));
+        assertEquals(BossPhases.UmbraAbility.LIFE_DRAIN, BossPhases.umbraAbilityFor(3, 2));
+    }
+
+    @Test
     void intervals() {
         assertEquals(160, BossPhases.abilityInterval(1));
         assertEquals(160, BossPhases.abilityInterval(2));

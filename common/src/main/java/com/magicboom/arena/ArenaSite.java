@@ -68,6 +68,12 @@ public record ArenaSite(SpellSchool school, BlockPos center, int islandRadius, R
                     MagicBoom.id("bridge_arena_lumen"), new BlockPos(-101, 100, 93)),
             Direction.EAST);
 
+    public static final ArenaSite UMBRA = new ArenaSite(SpellSchool.UMBRA, new BlockPos(-120, 100, -95), 18,
+            MagicBoom.id("arena_umbra"), new BlockPos(18, CONE_DEPTH, 18),
+            new Bridge(new BlockPos(-101, 100, -95), new BlockPos(-70, 100, -95),
+                    MagicBoom.id("bridge_arena_umbra"), new BlockPos(-101, 100, -97)),
+            Direction.EAST);
+
     public static Optional<ArenaSite> of(SpellSchool school) {
         return switch (school) {
             case ARCANUM -> Optional.of(ARCANUM);
@@ -75,6 +81,7 @@ public record ArenaSite(SpellSchool school, BlockPos center, int islandRadius, R
             case TERRA -> Optional.of(TERRA);
             case AER -> Optional.of(AER);
             case LUMEN -> Optional.of(LUMEN);
+            case UMBRA -> Optional.of(UMBRA);
             default -> Optional.empty();
         };
     }

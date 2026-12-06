@@ -24,6 +24,9 @@ public final class BossPhases {
     /** Solara's abilities in phase order: spears first, then the healing pulse joins, then the flash. */
     public enum LumenAbility { LIGHT_SPEARS, HEALING_PULSE, BLINDING_FLASH }
 
+    /** Tenebris's abilities in phase order: the step first, then the fear joins, then the drain. */
+    public enum UmbraAbility { SHADOW_STEP, FEAR_AURA, LIFE_DRAIN }
+
     private BossPhases() {
     }
 
@@ -47,6 +50,10 @@ public final class BossPhases {
     }
 
     /** Picks the {@code count}-th ability for {@code phase} from an ordered ability list. */
+    public static UmbraAbility umbraAbilityFor(int phase, int count) {
+        return abilityFor(UmbraAbility.values(), phase, count);
+    }
+
     public static LumenAbility lumenAbilityFor(int phase, int count) {
         return abilityFor(LumenAbility.values(), phase, count);
     }

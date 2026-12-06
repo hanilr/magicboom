@@ -92,6 +92,7 @@ Every block in section 2 has an item, except `regnum_portal`, `magic_light`, `fo
 | `arena_rift` | Arena hazard pad: throws a player across the floor (M7c) |
 | `arena_vent` | Ignis arena hazard: erupts every 8 s from phase 2 on (M8) |
 | `arena_quicksand` | Terra arena hazard: slows players near it from phase 2 on (M8) |
+| `arena_shadow` | Umbra arena hazard: a shadow pool that drains 1 mana a second from players near it from phase 2 on (M8) |
 | `arena_flash` | Lumen arena hazard: a flash lamp that blinds players near it every 8 s from phase 2 on (M8) |
 | `arena_gust` | Aer arena hazard: a gust vent that throws players outward every 8 s from phase 2 on (M8) |
 | `force_wall` | One cell of `barrier`'s wall; removes itself after its scheduled tick, no item (M8) |
@@ -213,6 +214,7 @@ The shrine, towers, and arenas are built from vanilla blocks.
 | `school_mobs/arcanum` | Entity type tag | The Arcanum creatures, for the Trial of Entry and the spawner |
 | `school_mobs/ignis` | Entity type tag | The Ignis creatures, for the Trial of Entry and the spawner |
 | `school_mobs/terra` | Entity type tag | The Terra creatures, for the Trial of Entry and the spawner |
+| `school_mobs/umbra` | Entity type tag | The Umbra creatures, for the Trial of Entry and the spawner |
 | `school_mobs/lumen` | Entity type tag | The Lumen creatures, for the Trial of Entry and the spawner |
 | `school_mobs/aer` | Entity type tag | The Aer creatures, for the Trial of Entry and the spawner |
 | `natural_ground` | Block tag | Blocks that count as natural ground for `artifact_terra` |
@@ -228,15 +230,15 @@ The shrine, towers, and arenas are built from vanilla blocks.
 
 | Category | Count |
 |---|---|
-| Items | 283 |
-| Blocks | 51 |
-| Entities | 62 |
+| Items | 293 |
+| Blocks | 52 |
+| Entities | 67 |
 | Dimensions | 1 |
 
 Item count: 5 books + 112 wands + 4 potions + 24 uniforms + 6 materials + 6 artifacts + 6 keys +
 2 other + 8 branches + 38 spawn eggs + 42 block items = 253.
 
-Block count: 20 + 30 wand plant blocks + `launch_pad` = 51.
+Block count: 21 + 30 wand plant blocks + `launch_pad` = 52.
 
 Entity count: 12 normal + 6 elite + 6 bosses + 10 NPCs + 4 forbidden enemies + 5 summons + 3 spell
 entities = 46.

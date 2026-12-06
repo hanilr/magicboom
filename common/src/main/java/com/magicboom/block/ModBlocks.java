@@ -92,6 +92,12 @@ public final class ModBlocks {
                     .strength(-1.0F, 3600000.0F)
                     .noLootTable()));
 
+    // A shadow pool in the Umbra arena floor from Tenebris's second phase: drains the mana of players near it.
+    public static final RegistrySupplier<Block> ARENA_SHADOW = BLOCKS.register("arena_shadow",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.SOUL_SOIL)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()));
+
     // One cell of Obex's wall: solid, no item, no drops, and gone after its scheduled tick.
     public static final RegistrySupplier<Block> FORCE_WALL = BLOCKS.register("force_wall",
             () -> new ForceWallBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)

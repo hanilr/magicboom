@@ -171,6 +171,11 @@ decorated in the school's color and theme.
   basement holds the `school_vault` (M7c), and the training room has target blocks but no
   `training_dummy` (later). Plant islands keep 24 blocks clear of the island and the bridge. A Regnum whose hub
   is older gets the school when the server next starts.
+- **Umbra (M8):** the Umbra island is centered on (−55, 100, −95), radius 14, with a diagonal bridge
+  from (−9, 100, −15) at the hub's black path to the south-east rim (−48, 100, −83) and a south
+  tower door. Its arena sits west at (−120, 100, −95), joined by a 32-block bridge along x
+  (−101..−70), with an east arch and black glass seal. Placed once by hub version 9. The master only
+  speaks to a player who has learned a spell of every other school.
 - **Lumen (M8):** the Lumen island is centered on (−55, 100, 95), radius 14, with a diagonal bridge
   from (−9, 100, 15) at the hub's white path to the north-east rim (−48, 100, 83) and a south tower
   door reached by a white path round the island's east side. Its arena sits west at (−120, 100, 95),
@@ -373,6 +378,10 @@ Listed in phase order; timing is in `docs/combat.md`.
   3 s between stages; a fight with no living player inside for 10 s fails and its creatures vanish.
   The players inside when Aetheron dies get the credit (boss kill, cleared arena, artifact on their
   first kill). Details: `docs/superpowers/specs/2026-12-01-m7c-arcanum-arena-design.md`.
+- **Umbra (M8):** the Umbra arena stands on its own island at (−120, 100, −95), radius 18, with an
+  east arch (`arena_altar` inside, black stained glass seal), soul-soil floor, Shades (50%) and
+  Grave Wisps (50%) in waves 3/4/5, the Hollow Knight, then Tenebris. Phase 2 opens four shadow
+  pools (`arena_shadow`). Details: `docs/superpowers/specs/2026-12-06-m8-umbra-design.md`.
 - **Lumen (M8):** the Lumen arena stands on its own island at (−120, 100, 95), radius 18, with an
   east arch (`arena_altar` inside, white stained glass seal), calcite floor, Radiant Moths (50%) and
   Dawn Sentinels (50%) in waves 3/4/5, the Light Warden, then Solara. Phase 2 lights four flash
@@ -427,6 +436,11 @@ The Rogue Mage lives only in the Regnum (section 7).
   for 2 s and pulls them 3 blocks closer (Thread bind), within 12 blocks. Spells cannot swap,
   polymorph, or confuse it (tag `magicboom:elites`).
 - Bosses appear only in arenas.
+- **Umbra spawning (M8):** the same spawner runs on the Umbra island and bridge with Shades (18 HP,
+  4 melee damage and 2 mana drained a hit, 60%), Grave Wisps (10 HP, 3-damage shadow bolt from 14
+  blocks, flying, 40%), and Hollow Knights (30 HP, 6 damage, Hollow cry every 8 s for 4 damage and 3
+  mana within 5 blocks, 5% while none is alive). All three drop 0–1 `umbral_ash` (50% for normals,
+  1–2 always for the Knight).
 - **Lumen spawning (M8):** the same spawner runs on the Lumen island and bridge with Radiant Moths
   (10 HP, 3-damage light beam from 14 blocks, flying, 60%), Dawn Sentinels (18 HP, 4 melee damage +
   2 s blindness, 40%), and Light Wardens (30 HP, 6 damage, Radiant pulse every 8 s for 4 damage and

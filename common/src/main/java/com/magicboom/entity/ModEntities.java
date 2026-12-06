@@ -269,6 +269,45 @@ public final class ModEntities {
                     .eyeHeight(1.62F)
                     .clientTrackingRange(10)
                     .build("master_lumen"));
+    // The Umbra creatures: a walking shadow, a drifting wisp, and the Hollow Knight elite.
+    public static final RegistrySupplier<EntityType<Shade>> SHADE = ENTITIES.register(
+            "shade",
+            () -> EntityType.Builder.<Shade>of(Shade::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.7F)
+                    .clientTrackingRange(8)
+                    .build("shade"));
+    public static final RegistrySupplier<EntityType<GraveWisp>> GRAVE_WISP = ENTITIES.register(
+            "grave_wisp",
+            () -> EntityType.Builder.<GraveWisp>of(GraveWisp::new, MobCategory.MONSTER)
+                    .sized(0.8F, 0.8F)
+                    .eyeHeight(0.5F)
+                    .clientTrackingRange(8)
+                    .build("grave_wisp"));
+    public static final RegistrySupplier<EntityType<HollowKnight>> HOLLOW_KNIGHT = ENTITIES.register(
+            "hollow_knight",
+            () -> EntityType.Builder.<HollowKnight>of(HollowKnight::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.2F)
+                    .eyeHeight(1.9F)
+                    .clientTrackingRange(8)
+                    .build("hollow_knight"));
+    // Tenebris, the Umbra boss: the Hollow Crown in a tall frame.
+    public static final RegistrySupplier<EntityType<Tenebris>> TENEBRIS = ENTITIES.register(
+            "tenebris",
+            () -> EntityType.Builder.<Tenebris>of(Tenebris::new, MobCategory.MONSTER)
+                    .sized(1.2F, 3.2F)
+                    .eyeHeight(2.9F)
+                    .clientTrackingRange(10)
+                    .build("tenebris"));
+    // The Master of Ash in the Umbra tower, the Keeper's size.
+    public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_UMBRA = ENTITIES.register(
+            "master_umbra",
+            () -> EntityType.Builder.<SchoolMasterEntity>of((type, level) -> new SchoolMasterEntity(type, level, SpellSchool.UMBRA),
+                            MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build("master_umbra"));
     // The Master of Roots in the Terra tower, the Keeper's size.
     public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_TERRA = ENTITIES.register(
             "master_terra",
@@ -309,6 +348,7 @@ public final class ModEntities {
             case TERRA -> Optional.of(MASTER_TERRA.get());
             case AER -> Optional.of(MASTER_AER.get());
             case LUMEN -> Optional.of(MASTER_LUMEN.get());
+            case UMBRA -> Optional.of(MASTER_UMBRA.get());
             default -> Optional.empty();
         };
     }
@@ -348,5 +388,10 @@ public final class ModEntities {
         EntityAttributeRegistry.register(LIGHT_WARDEN, LightWarden::createAttributes);
         EntityAttributeRegistry.register(SOLARA, Solara::createAttributes);
         EntityAttributeRegistry.register(MASTER_LUMEN, StillNpc::createAttributes);
+        EntityAttributeRegistry.register(SHADE, Shade::createAttributes);
+        EntityAttributeRegistry.register(GRAVE_WISP, GraveWisp::createAttributes);
+        EntityAttributeRegistry.register(HOLLOW_KNIGHT, HollowKnight::createAttributes);
+        EntityAttributeRegistry.register(TENEBRIS, Tenebris::createAttributes);
+        EntityAttributeRegistry.register(MASTER_UMBRA, StillNpc::createAttributes);
     }
 }

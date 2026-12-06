@@ -69,6 +69,7 @@ public final class SchoolUniform {
     public static final Uniform TERRA = new Uniform(SchoolItems.TERRA_UNIFORM_PIECES);
     public static final Uniform AER = new Uniform(SchoolItems.AER_UNIFORM_PIECES);
     public static final Uniform LUMEN = new Uniform(SchoolItems.LUMEN_UNIFORM_PIECES);
+    public static final Uniform UMBRA = new Uniform(SchoolItems.UMBRA_UNIFORM_PIECES);
 
     private SchoolUniform() {
     }
@@ -96,6 +97,9 @@ public final class SchoolUniform {
      * What the spell costs this player: an Arcanum spell costs less for each worn Arcanum piece.
      */
     public static double manaCost(LivingEntity caster, Spell spell) {
+        if (spell.forbidden() && caster instanceof ServerPlayer player) {
+            return Math.max(0.0, spell.manaCost() - SchoolArtifacts.forbiddenDiscount(player));
+        }
         if (spell.school() != SpellSchool.ARCANUM) {
             return spell.manaCost();
         }
@@ -112,6 +116,7 @@ public final class SchoolUniform {
             case TERRA -> TERRA;
             case AER -> AER;
             case LUMEN -> LUMEN;
+            case UMBRA -> UMBRA;
             default -> null;
         };
         if (uniform == null) {

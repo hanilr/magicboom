@@ -154,6 +154,8 @@ shared line below.
 
 (Turned in, draft, M8, Lumen: "Good. The dawn is on your side. Take what you have earned.")
 
+(Turned in, draft, M8, Umbra: "Good. The dark has noted you. Take what you have earned.")
+
 ### `master_arcanum`
 
 - Greeting: "Every spell is a sentence. Learn the grammar."

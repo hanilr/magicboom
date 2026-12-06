@@ -944,7 +944,7 @@ public final class WorldGameTests {
         current.putInt("hub_version", RegnumHub.CURRENT_VERSION);
         current.putBoolean("hub_placed", true);
         expect(helper, RegnumHub.versionOf(current) == RegnumHub.CURRENT_VERSION, "the current version did not round trip");
-        expect(helper, RegnumHub.CURRENT_VERSION == 8, "the Lumen corner is hub version 8");
+        expect(helper, RegnumHub.CURRENT_VERSION == 9, "the Umbra corner is hub version 9");
         expect(helper, RegnumHub.needsIgnisCorner(4), "an M7c hub at version 4 still needs the Ignis corner");
         expect(helper, RegnumHub.needsIgnisCorner(0), "a fresh Regnum needs the whole Ignis corner");
         expect(helper, !RegnumHub.needsIgnisCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Ignis placement");
@@ -957,6 +957,9 @@ public final class WorldGameTests {
         expect(helper, RegnumHub.needsLumenCorner(7), "an M8 Aer hub at version 7 still needs the Lumen corner");
         expect(helper, RegnumHub.needsLumenCorner(0), "a fresh Regnum needs the whole Lumen corner");
         expect(helper, !RegnumHub.needsLumenCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Lumen placement");
+        expect(helper, RegnumHub.needsUmbraCorner(8), "an M8 Lumen hub at version 8 still needs the Umbra corner");
+        expect(helper, RegnumHub.needsUmbraCorner(0), "a fresh Regnum needs the whole Umbra corner");
+        expect(helper, !RegnumHub.needsUmbraCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Umbra placement");
         helper.succeed();
     }
 

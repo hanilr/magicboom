@@ -67,6 +67,7 @@ public class SchoolVaultBlock extends Block {
             case TERRA -> SchoolItems.SCHOOL_KEY_TERRA.get();
             case AER -> SchoolItems.SCHOOL_KEY_AER.get();
             case LUMEN -> SchoolItems.SCHOOL_KEY_LUMEN.get();
+            case UMBRA -> SchoolItems.SCHOOL_KEY_UMBRA.get();
             default -> SchoolItems.SCHOOL_KEY_ARCANUM.get();
         };
     }

@@ -75,6 +75,12 @@ public final class ArenaService {
     public static final double FLASH_RANGE = 3.0;
     /** How long a flash blinds (3 s). */
     public static final int FLASH_BLIND_TICKS = 60;
+    /** Ticks between the Umbra shadow pools' drains (1 s). */
+    public static final int SHADOW_INTERVAL = 20;
+    /** Reach of a shadow pool, in blocks. */
+    public static final double SHADOW_RANGE = 2.0;
+    /** How much mana a shadow pool drains each time. */
+    public static final double SHADOW_DRAIN = 1.0;
     /** Reach of a gust vent, in blocks. */
     public static final double GUST_RANGE = 3.0;
     /** How hard a gust throws a player away from the arena's center. */
@@ -293,6 +299,9 @@ public final class ArenaService {
         }
         if (step.next().running() && theme(site).hazard() == ArenaTheme.Hazard.FLASHES && now % FLASH_INTERVAL == 0) {
             flash(level, site);
+        }
+        if (step.next().running() && theme(site).hazard() == ArenaTheme.Hazard.SHADOWS && now % SHADOW_INTERVAL == 0) {
+            drainShadows(level, site);
         }
         switch (step.event()) {
             case FAILED -> {
@@ -547,6 +556,29 @@ public final class ArenaService {
             }
         }
         return blinded;
+    }
+
+    /** Every open shadow pool drains mana from the players within {@link #SHADOW_RANGE} blocks of it. */
+    public static int drainShadows(ServerLevel level, ArenaSite site) {
+        double rangeSqr = SHADOW_RANGE * SHADOW_RANGE;
+        int drained = 0;
+        for (BlockPos spot : site.hazardSpots()) {
+            if (!level.getBlockState(spot).is(ModBlocks.ARENA_SHADOW.get())) {
+                continue;
+            }
+            double x = spot.getX() + 0.5;
+            double y = spot.getY() + 1.0;
+            double z = spot.getZ() + 0.5;
+            level.sendParticles(ParticleTypes.SOUL, x, y, z, 4, 0.8, 0.1, 0.8, 0.01);
+            for (ServerPlayer player : level.players()) {
+                if (player.isAlive() && !player.isSpectator() && player.distanceToSqr(x, y, z) <= rangeSqr) {
+                    com.magicboom.mana.ManaService.set(player,
+                            Math.max(0.0, com.magicboom.mana.ManaService.get(player).current() - SHADOW_DRAIN));
+                    drained++;
+                }
+            }
+        }
+        return drained;
     }
 
     private static boolean ventsOpen(ServerLevel level, ArenaSite site) {

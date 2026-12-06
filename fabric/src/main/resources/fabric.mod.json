@@ -25,7 +25,8 @@
       "com.magicboom.fabric.gametest.SchoolFabricGameTests",
       "com.magicboom.fabric.gametest.TerraFabricGameTests",
       "com.magicboom.fabric.gametest.AerFabricGameTests",
-      "com.magicboom.fabric.gametest.LumenFabricGameTests"
+      "com.magicboom.fabric.gametest.LumenFabricGameTests",
+      "com.magicboom.fabric.gametest.UmbraFabricGameTests"
     ]
   },
   "mixins": [

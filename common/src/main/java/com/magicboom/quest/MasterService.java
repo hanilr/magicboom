@@ -85,9 +85,22 @@ public final class MasterService {
         if (chain.isEmpty()) {
             return;
         }
+        if (master.school() == SpellSchool.UMBRA && !umbraUnlocked(player)) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.magicboom.umbra.locked"));
+            return;
+        }
         QuestProgress before = progress(player, master.school());
         setProgress(player, master.school(), SchoolQuest.meet(before));
         show(player, master, MasterDialogue.open(before.stage()));
+    }
+
+    /** Whether the player has learned a spell from every school but Umbra, which opens its master. */
+    public static boolean umbraUnlocked(ServerPlayer player) {
+        java.util.Set<SpellSchool> schools = new java.util.HashSet<>();
+        for (net.minecraft.resources.ResourceLocation id : PlayerDataStore.get(player.serverLevel(), player.getUUID()).learnedSpells()) {
+            com.magicboom.spell.SpellRegistry.INSTANCE.get(id).ifPresent(spell -> schools.add(spell.school()));
+        }
+        return SchoolQuest.umbraUnlocked(schools);
     }
 
     public static void choose(ServerPlayer player, int masterId, String option) {

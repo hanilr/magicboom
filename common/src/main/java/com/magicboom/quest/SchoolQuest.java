@@ -133,6 +133,33 @@ public final class SchoolQuest {
                             ids("aegis", "sanctuary", "last_stand"),
                             ids("uniform_lumen_leggings", "uniform_lumen_boots", "school_key_lumen"))));
 
+    private static final Chain UMBRA = new Chain(
+            SpellSchool.UMBRA,
+            MagicBoom.id("umbral_ash"),
+            MagicBoom.id("bind"),
+            MagicBoom.id("school_mobs/umbra"),
+            Map.of(
+                    QuestStage.ENTRY, new Trial(ENTRY_KILLS, 0, ENTRY_MATERIALS, Optional.empty(),
+                            ids("bind", "veil"),
+                            ids("uniform_umbra_hood")),
+                    QuestStage.KNOWLEDGE, new Trial(0, KNOWLEDGE_CASTS, KNOWLEDGE_MATERIALS, Optional.empty(),
+                            ids("silence", "fear", "sleep"),
+                            ids("uniform_umbra_robe")),
+                    QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("tenebris")),
+                            ids("blind", "siphon", "spectral_wolf"),
+                            ids("uniform_umbra_leggings", "uniform_umbra_boots", "school_key_umbra"))));
+
+    /**
+     * Whether the hidden Umbra tower has revealed itself to a player: they have learned at least one
+     * spell from every other school (docs/world.md section 5). Takes the schools of the spells the
+     * player knows.
+     */
+    public static boolean umbraUnlocked(java.util.Set<SpellSchool> learnedSchools) {
+        return java.util.Arrays.stream(SpellSchool.values())
+                .filter(school -> school != SpellSchool.UMBRA)
+                .allMatch(learnedSchools::contains);
+    }
+
     private SchoolQuest() {
     }
 
@@ -150,6 +177,7 @@ public final class SchoolQuest {
             case TERRA -> Optional.of(TERRA);
             case AER -> Optional.of(AER);
             case LUMEN -> Optional.of(LUMEN);
+            case UMBRA -> Optional.of(UMBRA);
             default -> Optional.empty();
         };
     }

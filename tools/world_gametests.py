@@ -20,6 +20,7 @@ SUITES = [
     ('Terra', "the Terra school's", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
     ('Aer', "the Aer school's", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
     ('Lumen', "the Lumen school's", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
+    ('Umbra', "the Umbra school's", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
 ]
 
 

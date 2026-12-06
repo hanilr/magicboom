@@ -17,6 +17,17 @@ class ArenaSiteTest {
     private static final ArenaSite TERRA = ArenaSite.TERRA;
 
     @Test
+    void umbraArenaLiesWestOfItsSchoolWithItsArchEast() {
+        ArenaSite umbra = ArenaSite.UMBRA;
+        assertEquals(new BlockPos(-120, 100, -95), umbra.center());
+        assertEquals(Direction.EAST, umbra.archFacing());
+        assertEquals(32, umbra.bridge().length());
+        assertTrue(umbra.altar().getX() > umbra.center().getX(), "the altar is inside the east arch");
+        assertTrue(umbra.bossSpawn().getX() < umbra.center().getX(), "the boss appears opposite the arch");
+        assertEquals(4, umbra.hazardSpots().size());
+    }
+
+    @Test
     void lumenArenaLiesWestOfItsSchoolWithItsArchEast() {
         ArenaSite lumen = ArenaSite.LUMEN;
         assertEquals(new BlockPos(-120, 100, 95), lumen.center());

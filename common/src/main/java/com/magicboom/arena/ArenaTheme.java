@@ -34,7 +34,7 @@ public record ArenaTheme(
         Block floorRestore
 ) {
     /** Which phase-2 floor hazard an arena opens on its diagonal spots. */
-    public enum Hazard { RIFTS, VENTS, QUICKSAND, GUSTS, FLASHES }
+    public enum Hazard { RIFTS, VENTS, QUICKSAND, GUSTS, FLASHES, SHADOWS }
 
     public static final ArenaTheme ARCANUM = new ArenaTheme(
             SpellSchool.ARCANUM,
@@ -116,6 +116,22 @@ public record ArenaTheme(
             Blocks.CALCITE
     );
 
+    public static final ArenaTheme UMBRA = new ArenaTheme(
+            SpellSchool.UMBRA,
+            List.of(
+                    new SchoolSites.CreatureKind(ModEntities.SHADE.get(), 0.5, 0),
+                    new SchoolSites.CreatureKind(ModEntities.GRAVE_WISP.get(), 0.5, 2)
+            ),
+            ModEntities.HOLLOW_KNIGHT,
+            ModEntities.TENEBRIS,
+            MagicBoom.id("tenebris"),
+            SchoolItems.ARTIFACT_UMBRA,
+            Blocks.BLACK_STAINED_GLASS,
+            Hazard.SHADOWS,
+            ModBlocks.ARENA_SHADOW,
+            Blocks.SOUL_SOIL
+    );
+
     public static Optional<ArenaTheme> of(SpellSchool school) {
         return switch (school) {
             case ARCANUM -> Optional.of(ARCANUM);
@@ -123,6 +139,7 @@ public record ArenaTheme(
             case TERRA -> Optional.of(TERRA);
             case AER -> Optional.of(AER);
             case LUMEN -> Optional.of(LUMEN);
+            case UMBRA -> Optional.of(UMBRA);
             default -> Optional.empty();
         };
     }

@@ -389,7 +389,7 @@ public final class SchoolRenderers {
         }
     }
 
-    /** Solara: the zombie model, about twice a player's size, in cloud and lightning. */
+    /** Solara: the zombie model, about twice a player's size, in white light. */
     public static final class SolaraRenderer extends HumanoidMobRenderer<com.magicboom.entity.Solara, HumanoidModel<com.magicboom.entity.Solara>> {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/solara.png");
         private static final float SCALE = 1.7F;
@@ -402,6 +402,74 @@ public final class SchoolRenderers {
         }
         @Override
         public ResourceLocation getTextureLocation(com.magicboom.entity.Solara entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Grave Wisp: a small dark ghast. */
+    public static final class GraveWispRenderer extends MobRenderer<com.magicboom.entity.GraveWisp, GhastModel<com.magicboom.entity.GraveWisp>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/grave_wisp.png");
+        private static final float SCALE = 0.7F;
+        public GraveWispRenderer(EntityRendererProvider.Context context) {
+            super(context, new GhastModel<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.GraveWisp entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.GraveWisp entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Shade: the zombie model in living shadow. */
+    public static final class ShadeRenderer extends HumanoidMobRenderer<com.magicboom.entity.Shade, HumanoidModel<com.magicboom.entity.Shade>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/shade.png");
+        private static final float SCALE = 1.0F;
+        public ShadeRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.Shade entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.Shade entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Hollow Knight: the zombie model, taller, in black iron. */
+    public static final class KnightRenderer extends HumanoidMobRenderer<com.magicboom.entity.HollowKnight, HumanoidModel<com.magicboom.entity.HollowKnight>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/hollow_knight.png");
+        private static final float SCALE = 1.15F;
+        public KnightRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.HollowKnight entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.HollowKnight entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** Tenebris: the zombie model, about twice a player's size, in white light. */
+    public static final class TenebrisRenderer extends HumanoidMobRenderer<com.magicboom.entity.Tenebris, HumanoidModel<com.magicboom.entity.Tenebris>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/tenebris.png");
+        private static final float SCALE = 1.7F;
+        public TenebrisRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.9F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.Tenebris entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.Tenebris entity) {
             return TEXTURE;
         }
     }

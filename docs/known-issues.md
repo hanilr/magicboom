@@ -19,6 +19,24 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
   before publishing.
 
+## Umbra (M8)
+
+- The six Umbra spells (`silence`, `fear`, `sleep`, `blind`, `siphon`, `spectral_wolf`) are verbal
+  only; no book or wand lists them yet. The twelve forbidden spells, the hidden district, the dark
+  pact ritual, and the forbidden wands and books stay out of M8 (owner choice).
+- `silence` and `sleep` hold a non-boss mob by switching its AI off, so the mob cannot move either;
+  `silence` does not stop a player from casting. `fear` sends mobs 14 blocks away once; they may
+  turn back when their goal ends. `siphon` only takes mana from players, not mage mobs;
+  `spectral_wolf` calls the same wolf as `familiar` (one per caster) for 30 s.
+- The Umbra tower is not hidden: the island, bridge and tower stand from the start, and only the
+  master refuses to speak until the player knows a spell of every other school.
+- The forbidden-spell artifact and uniform effects (−1 mana, −1 point at the daily check, power on
+  Umbra spells) exist, but no forbidden spell does yet, so only the daily point and the power bonus
+  show in play; the −1 mana is covered by GameTests with a spell marked forbidden.
+- `arena_shadow` has no block item; creative players place it with `/setblock`. Textures are
+  placeholders from `tools/umbra_assets.py`; Shade, Hollow Knight and Tenebris use the zombie model,
+  the Grave Wisp the ghast model.
+
 ## Lumen (M8)
 
 - The six Lumen spells (`reflect`, `night_eye`, `dispel`, `aegis`, `sanctuary`, `last_stand`) are

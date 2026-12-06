@@ -68,6 +68,10 @@ public final class ForbiddenPoints {
             return;
         }
         PlayerDataStore.setLastForbiddenCheckDay(player.serverLevel(), player.getUUID(), day);
+        // The full Umbra uniform forgives one forbidden point at each check.
+        if (com.magicboom.item.SchoolUniform.UMBRA.full(player) && get(player) > 0) {
+            set(player, get(player) - 1);
+        }
         int tier = ForbiddenTiers.tier(get(player), ServerConfigLoader.get().forbiddenFightTiers());
         if (tier > 0) {
             fight.accept(player, tier);

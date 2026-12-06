@@ -39,7 +39,25 @@ class SchoolQuestTest {
         assertEquals(MagicBoom.id("school_mobs/lumen"), lumen.mobs());
         assertEquals(MagicBoom.id("solara"), lumen.trial(QuestStage.MASTERY).orElseThrow().boss().orElseThrow());
         assertEquals(4, lumen.trial(QuestStage.KNOWLEDGE).orElseThrow().spells().size());
-        assertTrue(SchoolQuest.chain(SpellSchool.UMBRA).isEmpty());
+        SchoolQuest.Chain umbra = SchoolQuest.chain(SpellSchool.UMBRA).orElseThrow();
+        assertEquals(MagicBoom.id("umbral_ash"), umbra.material());
+        assertEquals(MagicBoom.id("bind"), umbra.basicSpell());
+        assertEquals(MagicBoom.id("school_mobs/umbra"), umbra.mobs());
+        assertEquals(MagicBoom.id("tenebris"), umbra.trial(QuestStage.MASTERY).orElseThrow().boss().orElseThrow());
+        assertEquals(2, umbra.trial(QuestStage.ENTRY).orElseThrow().spells().size());
+        for (SpellSchool school : SpellSchool.values()) {
+            assertTrue(SchoolQuest.chain(school).isPresent(), school + " has a chain");
+        }
+    }
+
+    @Test
+    void umbraTowerOpensOnlyAfterASpellOfEveryOtherSchool() {
+        java.util.Set<SpellSchool> schools = java.util.EnumSet.allOf(SpellSchool.class);
+        schools.remove(SpellSchool.UMBRA);
+        assertTrue(SchoolQuest.umbraUnlocked(schools));
+        schools.remove(SpellSchool.LUMEN);
+        assertFalse(SchoolQuest.umbraUnlocked(schools));
+        assertFalse(SchoolQuest.umbraUnlocked(java.util.EnumSet.of(SpellSchool.UMBRA)));
     }
 
     @Test

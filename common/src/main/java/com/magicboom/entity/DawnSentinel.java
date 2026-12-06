@@ -20,9 +20,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
- * The Root Crawler, a Terra creature ({@code docs/world.md} section 11, M8): a low walker that
- * grabs its prey (18 HP, 4 damage; a netherite book's bolt kills it in two shots, like the other
- * walkers). Each hit roots the target in slowness for {@link #DAZZLE_TICKS} ticks.
+ * The Dawn Sentinel, a Lumen creature ({@code docs/world.md} section 11, M8): a white-and-gold
+ * walker (18 HP, 4 damage; a netherite book's bolt kills it in two shots, like the other walkers).
+ * Each hit dazzles the target with {@link #DAZZLE_TICKS} ticks of blindness.
  */
 public class DawnSentinel extends Monster {
     public static final int DAZZLE_TICKS = 40;
