@@ -309,6 +309,12 @@ def files():
         tags['axe'].append(item(name + '_log'))
         tags['hoe'].append(item(name + '_leaves'))
 
+    # The ground's woods (tools/dread_assets.py) are logs and leaves too.
+    for wood in ('blackwood', 'bloodwood', 'ghostwood'):
+        tags['logs'].append(item(wood + '_log'))
+        tags['leaves'].append(item(wood + '_leaves'))
+        tags['axe'].append(item(wood + '_log'))
+        tags['hoe'].append(item(wood + '_leaves'))
     def tag(path, values):
         put_json(path, {'replace': False, 'values': values})
 

@@ -1,6 +1,6 @@
 {
   "type": "magicboom:wizard_village",
-  "biomes": "magicboom:dread_depths",
+  "biomes": "#magicboom:ground",
   "step": "surface_structures",
   "terrain_adaptation": "none",
   "spawn_overrides": {

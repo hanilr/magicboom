@@ -1,0 +1,7 @@
+{
+  "type": "magicboom:cave_ruin",
+  "biomes": "#magicboom:ground",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

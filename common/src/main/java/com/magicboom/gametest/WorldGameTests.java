@@ -830,6 +830,22 @@ public final class WorldGameTests {
         expect(helper, registries.registryOrThrow(Registries.STRUCTURE_SET).get(MagicBoom.id("wizard_villages")) != null,
                 "the wizard_villages structure set did not load");
         expect(helper, registries.registryOrThrow(Registries.PLACED_FEATURE).get(MagicBoom.id("mana_lake")) != null, "the mana lake did not load");
+        for (String forest : new String[] {"black_forest", "blood_forest", "ghost_forest"}) {
+            var woods = registries.registryOrThrow(Registries.BIOME).get(MagicBoom.id(forest));
+            expect(helper, woods != null, "the biome " + forest + " did not load");
+            for (var spawn : woods.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.MONSTER).unwrap()) {
+                expect(helper, MagicBoom.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(spawn.type).getNamespace()),
+                        forest + " spawns a creature that is not the mod's: " + spawn.type);
+            }
+        }
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE).get(MagicBoom.id("cave_ruin")) instanceof com.magicboom.world.CaveRuinStructure,
+                "the cave_ruin structure did not load");
+        for (String wood : com.magicboom.plant.ModDreadwood.WOODS) {
+            expect(helper, registries.registryOrThrow(Registries.CONFIGURED_FEATURE).get(MagicBoom.id(wood + "_tree")) != null, wood + " has no tree");
+            expect(helper, com.magicboom.plant.ModDreadwood.log(wood).defaultBlockState().is(net.minecraft.tags.BlockTags.LOGS), wood + " logs are not logs");
+            expect(helper, com.magicboom.plant.ModDreadwood.leaves(wood).defaultBlockState().is(net.minecraft.tags.BlockTags.LEAVES), wood + " leaves are not leaves");
+        }
+        expect(helper, com.magicboom.entity.ModEntities.WIZARD_VILLAGER.get() != null, "no wizard villager");
         expect(helper, ModBlocks.MANA_POOL.get().defaultBlockState().getCollisionShape(helper.getLevel(), BlockPos.ZERO).isEmpty(),
                 "a mana pool can be stood on");
         double gained = com.magicboom.block.ManaPoolBlock.after(new com.magicboom.mana.ManaPool(10.0, 10.0));
@@ -838,6 +854,11 @@ public final class WorldGameTests {
                 "the pool pushes mana past its cap");
         expect(helper, com.magicboom.block.ManaPoolBlock.after(new com.magicboom.mana.ManaPool(30.0, 10.0)) == 30.0,
                 "the pool lowers mana that is already higher");
+        java.util.Set<Integer> kinds = new java.util.HashSet<>();
+        for (long s = 0; s < 200; s++) {
+            kinds.add(com.magicboom.world.WizardVillageLayout.roll(s).variant());
+        }
+        expect(helper, kinds.size() == com.magicboom.world.WizardVillageLayout.VARIANTS && kinds.size() >= 5, "villages come in " + kinds.size() + " kinds");
         var village = com.magicboom.world.WizardVillageLayout.roll(5L);
         expect(helper, village.houses().size() >= 3 && village.houses().size() <= 5, "a village has " + village.houses().size() + " houses");
         for (var house : village.houses()) {

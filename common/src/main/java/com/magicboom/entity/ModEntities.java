@@ -39,6 +39,14 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("keeper"));
 
+    // A wizard in a village on the Regnum's ground, the Keeper's size.
+    public static final RegistrySupplier<EntityType<com.magicboom.npc.WizardVillagerEntity>> WIZARD_VILLAGER = ENTITIES.register(
+            "wizard_villager",
+            () -> EntityType.Builder.<com.magicboom.npc.WizardVillagerEntity>of(com.magicboom.npc.WizardVillagerEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build("wizard_villager"));
     // The Island Guardian on the Regnum hub, the Keeper's size.
     public static final RegistrySupplier<EntityType<IslandGuardianEntity>> ISLAND_GUARDIAN = ENTITIES.register(
             "island_guardian",
@@ -374,30 +382,39 @@ public final class ModEntities {
         walker(THORN_BEAST);
         walker(SHADE);
         walker(RUNE_CONSTRUCT);
+        walker(HOLLOW_KNIGHT);
         flyer(GRAVE_WISP);
         flyer(EMBER_IMP);
         flyer(GALE_WISP);
         flyer(MIRROR_WISP);
     }
 
+    /** Any light, and only one attempt in four goes through, so the ground is not crowded. */
+    private static boolean rareSpawn(EntityType<? extends net.minecraft.world.entity.monster.Monster> type,
+                                     net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.entity.MobSpawnType reason,
+                                     net.minecraft.core.BlockPos pos, net.minecraft.util.RandomSource random) {
+        return random.nextInt(4) == 0 && net.minecraft.world.entity.monster.Monster.checkAnyLightMonsterSpawnRules(type, level, reason, pos, random);
+    }
+
     private static <T extends net.minecraft.world.entity.monster.Monster> void walker(RegistrySupplier<EntityType<T>> type) {
         dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(type,
                 net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                 net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                net.minecraft.world.entity.monster.Monster::checkAnyLightMonsterSpawnRules);
+                ModEntities::rareSpawn);
     }
 
     private static <T extends net.minecraft.world.entity.monster.Monster> void flyer(RegistrySupplier<EntityType<T>> type) {
         dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(type,
                 net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS,
                 net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                net.minecraft.world.entity.monster.Monster::checkAnyLightMonsterSpawnRules);
+                ModEntities::rareSpawn);
     }
 
     public static void init() {
         ENTITIES.register();
         EntityAttributeRegistry.register(KEEPER, StillNpc::createAttributes);
         EntityAttributeRegistry.register(ISLAND_GUARDIAN, StillNpc::createAttributes);
+        EntityAttributeRegistry.register(WIZARD_VILLAGER, StillNpc::createAttributes);
         EntityAttributeRegistry.register(POLYMORPH_CHICKEN, net.minecraft.world.entity.animal.Chicken::createAttributes);
         EntityAttributeRegistry.register(SENTRY, Sentry::createAttributes);
         EntityAttributeRegistry.register(FAMILIAR, Familiar::createAttributes);

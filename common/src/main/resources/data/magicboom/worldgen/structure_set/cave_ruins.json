@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "magicboom:cave_ruin",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 220981347,
+    "spacing": 9,
+    "separation": 4
+  }
+}

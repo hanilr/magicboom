@@ -24,6 +24,8 @@ EYES = (0xC9, 0x9C, 0xE8, 255)
 
 GUARDIAN_ROBE = (0xD8, 0xE4, 0xEC, 255)
 GUARDIAN_TRIM = (0xF2, 0xC3, 0x00, 255)
+WIZARD_ROBE = (0x4A, 0x2A, 0x6E, 255)
+WIZARD_TRIM = (0xC9, 0x9C, 0xE8, 255)
 
 
 def png(path, size, pixels, fill=(0, 0, 0, 0)):
@@ -154,6 +156,8 @@ def files():
          lambda path: png(path, (64, 64), keeper_pixels())),
         (os.path.join(ROOT, 'textures', 'entity', 'island_guardian.png'),
          lambda path: png(path, (64, 64), keeper_pixels(GUARDIAN_ROBE, GUARDIAN_TRIM))),
+        (os.path.join(ROOT, 'textures', 'entity', 'wizard_villager.png'),
+         lambda path: png(path, (64, 64), keeper_pixels(WIZARD_ROBE, WIZARD_TRIM))),
         (os.path.join(ROOT, 'textures', 'block', 'launch_pad_top.png'),
          lambda path: png(path, (16, 16), launch_pad_top())),
         (os.path.join(ROOT, 'textures', 'block', 'launch_pad_side.png'),

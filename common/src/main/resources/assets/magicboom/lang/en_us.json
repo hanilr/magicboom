@@ -476,5 +476,18 @@
   "message.magicboom.dread.arrives": "Something dreadful (tier %1$s) has found you.",
   "message.magicboom.dread.won": "The dread falls. You feel a little lighter.",
   "item.magicboom.forbidden_wand": "Forbidden Wand",
-  "item.magicboom.forbidden_spell_book": "Forbidden Tome"
+  "item.magicboom.forbidden_spell_book": "Forbidden Tome",
+  "block.magicboom.blackwood_log": "Blackwood Log",
+  "block.magicboom.blackwood_leaves": "Blackwood Leaves",
+  "block.magicboom.bloodwood_log": "Bloodwood Log",
+  "block.magicboom.bloodwood_leaves": "Bloodwood Leaves",
+  "block.magicboom.ghostwood_log": "Ghostwood Log",
+  "block.magicboom.ghostwood_leaves": "Ghostwood Leaves",
+  "entity.magicboom.wizard_villager": "Wizard",
+  "dialogue.magicboom.wizard_villager.1": "\"Mind the soul sand. It remembers every footstep.\"",
+  "dialogue.magicboom.wizard_villager.2": "\"The pools glow for those who need them. Do not drink; only wade.\"",
+  "dialogue.magicboom.wizard_villager.3": "\"We keep the lanterns lit. Whatever lives down here hates the light.\"",
+  "dialogue.magicboom.wizard_villager.4": "\"Blackwood, bloodwood, ghostwood: take what you need, but never after dusk. It is always dusk.\"",
+  "dialogue.magicboom.wizard_villager.5": "\"The bones in the deep stone are not ours. We build above them.\"",
+  "dialogue.magicboom.wizard_villager.6": "\"The islands above are the schools' business. Down here, we mind our own.\""
 }

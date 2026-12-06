@@ -1,0 +1,112 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 328456,
+    "fog_color": 656912,
+    "water_color": 1708080,
+    "water_fog_color": 656912,
+    "particle": {
+      "options": {
+        "type": "minecraft:sculk_soul"
+      },
+      "probability": 0.012
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.soul_sand_valley.mood",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "minecraft:ambient.soul_sand_valley.additions",
+      "tick_chance": 0.0111
+    },
+    "music": {
+      "sound": "minecraft:music.nether.soul_sand_valley",
+      "min_delay": 6000,
+      "max_delay": 24000,
+      "replace_current_music": true
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "magicboom:shade",
+        "weight": 100,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "magicboom:grave_wisp",
+        "weight": 70,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "magicboom:hollow_knight",
+        "weight": 25,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "magicboom:root_crawler",
+        "weight": 40,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ]
+  },
+  "spawn_costs": {
+    "magicboom:shade": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:grave_wisp": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:hollow_knight": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:root_crawler": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    }
+  },
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground"
+    ]
+  },
+  "features": [
+    [],
+    [
+      "magicboom:mana_lake"
+    ],
+    [],
+    [
+      "minecraft:fossil_lower"
+    ],
+    [],
+    [],
+    [
+      "magicboom:ore_redstone",
+      "magicboom:ore_lapis",
+      "magicboom:ore_gold",
+      "magicboom:ore_emerald",
+      "magicboom:ore_obsidian"
+    ],
+    [
+      "magicboom:deep_amethyst_geode"
+    ],
+    [],
+    [
+      "magicboom:blackwood_forest"
+    ],
+    []
+  ]
+}

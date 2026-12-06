@@ -32,6 +32,11 @@ public final class ModStructures {
     public static final RegistrySupplier<StructurePieceType> WIZARD_VILLAGE_PIECE =
             PIECES.register("wizard_village", () -> (StructurePieceType) WizardVillagePiece::new);
 
+    public static final RegistrySupplier<StructureType<CaveRuinStructure>> CAVE_RUIN =
+            TYPES.register("cave_ruin", () -> () -> CaveRuinStructure.CODEC);
+    public static final RegistrySupplier<StructurePieceType> CAVE_RUIN_PIECE =
+            PIECES.register("cave_ruin", () -> (StructurePieceType) CaveRuinPiece::new);
+
     private ModStructures() {
     }
 

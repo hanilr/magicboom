@@ -11,7 +11,9 @@ import java.util.List;
  * as offsets from the square's middle, worked out from a seed alone so every chunk the village
  * touches builds the same village. No world access: the rules are unit tested.
  */
-public record WizardVillageLayout(List<House> houses) {
+public record WizardVillageLayout(int variant, List<House> houses) {
+    /** How many kinds of village there are: each has its own look and its own square. */
+    public static final int VARIANTS = 6;
     /** The village's flattened ground reaches this far from the middle. */
     public static final int RADIUS = 18;
     /** The square in the middle is this far across on each side of the quest board. */
@@ -27,6 +29,7 @@ public record WizardVillageLayout(List<House> houses) {
 
     public static WizardVillageLayout roll(long seed) {
         RandomSource random = RandomSource.create(seed);
+        int variant = random.nextInt(VARIANTS);
         int count = 3 + random.nextInt(3);
         double start = random.nextDouble() * Math.PI * 2.0;
         List<House> houses = new ArrayList<>();
@@ -41,6 +44,6 @@ public record WizardVillageLayout(List<House> houses) {
                     : (dz > 0 ? Direction.NORTH : Direction.SOUTH);
             houses.add(new House(dx, dz, size, door));
         }
-        return new WizardVillageLayout(houses);
+        return new WizardVillageLayout(variant, houses);
     }
 }

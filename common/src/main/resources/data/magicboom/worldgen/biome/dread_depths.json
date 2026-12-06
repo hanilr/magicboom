@@ -36,7 +36,7 @@
         "type": "magicboom:shade",
         "weight": 100,
         "minCount": 1,
-        "maxCount": 3
+        "maxCount": 2
       },
       {
         "type": "magicboom:cinder_hound",
@@ -48,7 +48,7 @@
         "type": "magicboom:root_crawler",
         "weight": 80,
         "minCount": 1,
-        "maxCount": 3
+        "maxCount": 2
       },
       {
         "type": "magicboom:thorn_beast",
@@ -66,19 +66,19 @@
         "type": "magicboom:grave_wisp",
         "weight": 50,
         "minCount": 1,
-        "maxCount": 2
+        "maxCount": 1
       },
       {
         "type": "magicboom:ember_imp",
         "weight": 30,
         "minCount": 1,
-        "maxCount": 2
+        "maxCount": 1
       },
       {
         "type": "magicboom:gale_wisp",
         "weight": 30,
         "minCount": 1,
-        "maxCount": 2
+        "maxCount": 1
       },
       {
         "type": "magicboom:mirror_wisp",
@@ -88,8 +88,50 @@
       }
     ]
   },
-  "spawn_costs": {},
-  "carvers": {},
+  "spawn_costs": {
+    "magicboom:shade": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:cinder_hound": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:root_crawler": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:thorn_beast": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:rune_construct": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:grave_wisp": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:ember_imp": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:gale_wisp": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:mirror_wisp": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    }
+  },
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground"
+    ]
+  },
   "features": [
     [],
     [
@@ -102,20 +144,21 @@
     [],
     [],
     [
-      "minecraft:ore_redstone",
-      "minecraft:ore_redstone_lower",
-      "minecraft:ore_lapis",
-      "minecraft:ore_lapis_buried",
-      "minecraft:ore_gold",
-      "minecraft:ore_gold_lower",
-      "minecraft:ore_emerald",
+      "magicboom:ore_redstone",
+      "magicboom:ore_lapis",
+      "magicboom:ore_gold",
+      "magicboom:ore_emerald",
       "magicboom:ore_obsidian"
     ],
     [
-      "minecraft:amethyst_geode"
+      "magicboom:deep_amethyst_geode"
     ],
     [],
-    [],
+    [
+      "magicboom:blackwood_sparse",
+      "magicboom:bloodwood_sparse",
+      "magicboom:ghostwood_sparse"
+    ],
     []
   ]
 }

@@ -80,6 +80,7 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.SPELL_PROJECTILE, SpellProjectileRenderer::new);
         EntityRendererRegistry.register(ModEntities.KEEPER, KeeperRenderer::new);
         EntityRendererRegistry.register(ModEntities.ISLAND_GUARDIAN, KeeperRenderer.Guardian::new);
+        EntityRendererRegistry.register(ModEntities.WIZARD_VILLAGER, KeeperRenderer.Wizard::new);
         // The Arcanum spells' entities: Pullus' chicken, Porta's ends (particles only), and Vigil.
         EntityRendererRegistry.register(ModEntities.POLYMORPH_CHICKEN, PolymorphChickenRenderer::new);
         EntityRendererRegistry.register(ModEntities.SPELL_PORTAL, net.minecraft.client.renderer.entity.NoopRenderer::new);
@@ -130,6 +131,9 @@ public final class MagicBoomClient {
             ModPlants.LEAVES.values().forEach(leaves -> RenderTypeRegistry.register(RenderType.cutoutMipped(), leaves.get()));
             ModPlants.SAPLINGS.values().forEach(sapling -> RenderTypeRegistry.register(RenderType.cutout(), sapling.get()));
             RenderTypeRegistry.register(RenderType.cutout(), ModPlants.ECHINACEA.get());
+            for (String wood : com.magicboom.plant.ModDreadwood.WOODS) {
+                RenderTypeRegistry.register(RenderType.cutoutMipped(), com.magicboom.plant.ModDreadwood.leaves(wood));
+            }
         }
         // On Fabric the menu types exist by now; NeoForge registers the screens from its own
         // event in MagicBoomNeoForgeClient, because they are not registered yet at this point.
