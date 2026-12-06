@@ -283,6 +283,91 @@ def _stair_run(level):
     return runs[level]
 
 
+# --- Each school's own rooms on floors 1 and 2 (owner decision, 2026-12-06) ----------------------
+def _flavor(t, school, cx, fy, cz):
+    """Replaces the study hall and training room that every tower started with by rooms of the
+    school's own: clears floors 1 and 2 (but not the stairs' columns), then furnishes them."""
+    def stair_columns(level):
+        cols = {(dx, dz) for dx, dz, _ in _stair_run(level)}
+        cols |= {(dx, dz) for dx, dz, _ in _stair_run(level - 1)}
+        return cols
+    def furnish(level, items, surface=None):
+        floor = fy + LEVEL_HEIGHT * level
+        keep = stair_columns(level)
+        for dx in range(-TOWER_HALF + 1, TOWER_HALF):
+            for dz in range(-TOWER_HALF + 1, TOWER_HALF):
+                if (dx, dz) in keep:
+                    continue
+                for up in range(1, LEVEL_HEIGHT):
+                    t.set((cx + dx, floor + up, cz + dz), 'air')
+        for dx, dz, dy, name, props in items:
+            if (dx, dz) not in keep:
+                t.set((cx + dx, floor + dy, cz + dz), name, props)
+        for dx, dz, name, props in surface or []:
+            if (dx, dz) not in keep and (abs(dx) != 2 or abs(dz) != 2):
+                t.set((cx + dx, floor, cz + dz), name, props)
+    def facing(f):
+        return {'facing': f}
+    def row(dz, xs, dy, name, props=None):
+        return [(x, dz, dy, name, props) for x in xs]
+    if school == 'ignis':
+        # Floor 1: the forge. Floor 2: the ember pit, a ring of lava cauldrons round a shroomlight hearth.
+        furnish(1, row(3, range(-3, 4, 2), 1, 'blast_furnace', {'facing': 'north', 'lit': 'false'})
+                + row(-3, (-3, 3), 1, 'anvil', {'facing': 'east'}) + row(-3, (-1, 1), 1, 'smithing_table')
+                + [(0, 0, 1, 'lava_cauldron', None), (-3, 0, 1, 'grindstone', {'face': 'floor', 'facing': 'east'}),
+                   (3, 0, 1, 'grindstone', {'face': 'floor', 'facing': 'west'})],
+                [(dx, dz, 'blackstone', {}) for dx in range(-3, 4) for dz in range(-3, 4) if (dx + dz) % 2 == 0])
+        furnish(2, [(dx, dz, 1, 'lava_cauldron', None) for dx, dz in ((-1, -1), (1, -1), (-1, 1), (1, 1))]
+                + [(0, 0, 0, 'shroomlight', None), (0, 0, 1, 'soul_campfire', {'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false', 'facing': 'north'})]
+                + row(3, (-3, -1, 1, 3), 1, 'red_candle', {'candles': '3', 'lit': 'true', 'waterlogged': 'false'}),
+                [(dx, dz, 'magma_block', {}) for dx, dz in ((-1, 0), (1, 0), (0, -1), (0, 1))])
+    elif school == 'terra':
+        # Floor 1: the greenhouse. Floor 2: the stalls, hay and fences for the beasts the school keeps.
+        furnish(1, [(dx, dz, 1, 'azalea', None) for dx, dz in ((-3, 3), (3, 3), (-3, -3))]
+                + [(dx, dz, 1, 'flowering_azalea', None) for dx, dz in ((3, -3), (0, 3))]
+                + [(dx, dz, 1, 'fern', None) for dx in (-2, 2) for dz in (-2, 1)]
+                + [(0, 0, 1, 'oak_leaves', {'persistent': 'true', 'distance': '7', 'waterlogged': 'false'})],
+                [(dx, dz, 'moss_block', {}) for dx in range(-3, 4) for dz in range(-3, 4) if abs(dx) + abs(dz) > 1])
+        furnish(2, [(dx, dz, 1, 'hay_block', {'axis': 'y'}) for dx, dz in ((-3, 3), (-3, -3), (3, 3))]
+                + [(dx, dz, 1, 'oak_fence', {'east': 'false', 'north': 'false', 'south': 'false', 'west': 'false', 'waterlogged': 'false'}) for dx, dz in ((-3, 1), (-3, -1), (3, 1), (1, 3), (-1, 3))]
+                + [(0, 0, 1, 'composter', {'level': '4'}), (2, -3, 1, 'barrel', {'facing': 'up', 'open': 'false'})],
+                [(dx, dz, 'coarse_dirt', {}) for dx in range(-3, 4) for dz in range(-3, 4) if (dx * 3 + dz) % 3 == 0])
+    elif school == 'aer':
+        # Floor 1: the wind gallery, open and airy. Floor 2: the roost, perches and feathered banners.
+        furnish(1, [(dx, dz, 1, 'white_stained_glass_pane', {'east': 'false', 'north': 'false', 'south': 'false', 'west': 'false', 'waterlogged': 'false'}) for dx, dz in ((-3, -3), (3, 3), (-3, 3))]
+                + [(0, 0, 1, 'lightning_rod', {'facing': 'up', 'powered': 'false', 'waterlogged': 'false'}),
+                   (0, 3, 1, 'bamboo_block', None), (0, 3, 2, 'bamboo_block', None), (0, 3, 3, 'yellow_banner', {'rotation': '0'})]
+                + [(dx, -3, 1, 'yellow_carpet', None) for dx in (-2, -1, 0, 1, 2)],
+                [(dx, dz, 'smooth_sandstone', {}) for dx in range(-3, 4) for dz in range(-3, 4) if abs(dx) == abs(dz)])
+        furnish(2, [(dx, dz, 1, 'jungle_fence', {'east': 'false', 'north': 'false', 'south': 'false', 'west': 'false', 'waterlogged': 'false'}) for dx, dz in ((-3, 3), (3, 3), (3, -3), (-3, -3))]
+                + [(dx, dz, 2, 'jungle_fence', {'east': 'false', 'north': 'false', 'south': 'false', 'west': 'false', 'waterlogged': 'false'}) for dx, dz in ((-3, 3), (3, 3), (3, -3), (-3, -3))]
+                + [(0, -3, 1, 'white_wool', None), (1, -3, 1, 'white_wool', None), (-1, -3, 1, 'white_wool', None)]
+                + [(0, 3, 1, 'target', {'power': '0'})],
+                [(dx, dz, 'white_wool', {}) for dx in (-1, 0, 1) for dz in (-1, 0, 1)])
+    elif school == 'lumen':
+        # Floor 1: the chapel, pews facing an altar. Floor 2: the infirmary, beds and a candle-lit table.
+        pews = [(dx, dz, 1, 'quartz_stairs', {'facing': 'north', 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'}) for dx in (-3, -2, 2, 3) for dz in (0, 2)]
+        furnish(1, pews + [(0, -3, 1, 'quartz_slab', {'type': 'bottom', 'waterlogged': 'false'}), (0, -3, 2, 'white_candle', {'candles': '4', 'lit': 'true', 'waterlogged': 'false'}),
+                           (-1, -3, 1, 'lantern', {'hanging': 'false', 'waterlogged': 'false'}), (1, -3, 1, 'lantern', {'hanging': 'false', 'waterlogged': 'false'})],
+                [(0, dz, 'white_carpet', {}) for dz in range(-3, 4)] and [(0, dz, 'smooth_quartz', {}) for dz in range(-3, 4)])
+        furnish(2, [(-3, 2, 1, 'white_bed', {'facing': 'south', 'occupied': 'false', 'part': 'foot'}), (-3, 3, 1, 'white_bed', {'facing': 'south', 'occupied': 'false', 'part': 'head'})]
+                + [(3, 0, 1, 'brewing_stand', {'has_bottle_0': 'false', 'has_bottle_1': 'false', 'has_bottle_2': 'false'}), (2, 0, 1, 'white_candle', {'candles': '2', 'lit': 'true', 'waterlogged': 'false'}),
+                   (3, 2, 1, 'cauldron', None), (3, -2, 1, 'flower_pot', None)],
+                [(dx, dz, 'smooth_quartz', {}) for dx in range(-3, 4) for dz in range(-3, 4) if (dx + dz) % 2 == 0])
+    elif school == 'umbra':
+        # Floor 1: the crypt, sarcophagi of deepslate with soul fire. Floor 2: the cells, iron bars and chains.
+        furnish(1, [(dx, dz, 1, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'}) for dx in (-3, -2) for dz in (-3, -2, -1)]
+                + [(dx, dz, 1, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'}) for dx in (2, 3) for dz in (1, 2, 3)]
+                + [(0, 0, 1, 'soul_campfire', {'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false', 'facing': 'north'}),
+                   (-3, 3, 1, 'skeleton_skull', {'rotation': '4'}), (3, -3, 1, 'wither_skeleton_skull', {'rotation': '12'}),
+                   (0, 3, 1, 'black_candle', {'candles': '3', 'lit': 'true', 'waterlogged': 'false'})],
+                [(dx, dz, 'sculk', {}) for dx in range(-3, 4) for dz in range(-3, 4) if (dx * 5 + dz * 3) % 4 == 0])
+        furnish(2, [(dx, -3, dy, 'iron_bars', {'east': 'false', 'north': 'false', 'south': 'false', 'west': 'false', 'waterlogged': 'false'}) for dx in (-2, -1, 1, 2) for dy in (1, 2)]
+                + [(dx, 3, dy, 'iron_bars', {'east': 'false', 'north': 'false', 'south': 'false', 'west': 'false', 'waterlogged': 'false'}) for dx in (-2, -1, 1, 2) for dy in (1, 2)]
+                + [(0, 0, 1, 'cauldron', None), (2, 0, 1, 'black_candle', {'candles': '2', 'lit': 'true', 'waterlogged': 'false'})],
+                [(dx, dz, 'polished_blackstone', {}) for dx in range(-3, 4) for dz in range(-3, 4) if (dx + dz) % 2 == 1])
+
+
 def school_arcanum():
     t = Template(SCHOOL_SIZE)
     cx, fy, cz = SCHOOL_CENTER
@@ -520,6 +605,7 @@ def school_ignis():
             t.set((cx + dx, roof, cz + dz), 'iron_block')
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'red_stained_glass')
+    _flavor(t, 'ignis', cx, fy, cz)
     return t
 
 
@@ -815,6 +901,7 @@ def school_terra():
             t.set((cx + dx, roof, cz + dz), 'iron_block')
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'green_stained_glass')
+    _flavor(t, 'terra', cx, fy, cz)
     return t
 
 
@@ -1018,6 +1105,7 @@ def school_aer():
             t.set((cx + dx, roof, cz + dz), 'iron_block')
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'yellow_stained_glass')
+    _flavor(t, 'aer', cx, fy, cz)
     return t
 
 
@@ -1217,6 +1305,7 @@ def school_lumen():
             t.set((cx + dx, roof, cz + dz), 'iron_block')
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'white_stained_glass')
+    _flavor(t, 'lumen', cx, fy, cz)
     return t
 
 
@@ -1411,6 +1500,7 @@ def school_umbra():
             t.set((cx + dx, roof, cz + dz), 'iron_block')
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'purple_stained_glass')
+    _flavor(t, 'umbra', cx, fy, cz)
     return t
 
 

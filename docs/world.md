@@ -301,6 +301,12 @@ decorated in the school's color and theme.
   tower door. Its arena sits east at (120, 100, −95), joined by a 32-block bridge along x (70..101),
   with a west arch and red glass seal. Placed once by hub version 5.
 
+**Own rooms (2026-12-06):** Arcanum keeps the study hall (floor 1) and training room (floor 2).
+The others replace them: Ignis a forge and an ember pit, Terra a greenhouse and animal stalls, Aer a
+wind gallery and a roost, Lumen a chapel and an infirmary, Umbra a crypt and cells. The shell, the
+stairs, the master's chamber (floor 3), the vault and the roof are shared (`_flavor` in
+`tools/structures.py`).
+
 ### 5.2 School Uniforms
 
 Each school has a four-piece uniform: **hood, robe, leggings, boots**. Each piece gives a small
