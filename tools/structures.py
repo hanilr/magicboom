@@ -1,9 +1,7 @@
 """Writes the structure templates of the world milestone as gzip NBT (docs/tech.md section 3.1):
 
     black_shrine.nbt        the overworld shrine (docs/world.md section 2)
-    regnum_hub.nbt          the Regnum hub island (docs/world.md section 4)
     school_arcanum.nbt      the Arcanum island and tower (docs/world.md section 5.1)
-    bridge_arcanum.nbt      the bridge from the hub to the Arcanum island
     arena_arcanum.nbt       the Arcanum arena (docs/combat.md section 1)
     bridge_arena_arcanum.nbt the bridge from the Arcanum school to its arena
     school_ignis.nbt        the Ignis island and tower (M8)
@@ -197,60 +195,6 @@ HUB_RADIUS = 12
 GATE_BOTTOM_LEFT = (14, 6, 8)  # the return gate spans x 14-18 at z 8
 GUARDIAN = (19, 7, 16)  # the Island Guardian, three blocks east of the arrival point
 PATHS = ['red', 'green', 'yellow', 'white', 'purple', 'black']  # ignis, terra, aer, lumen, arcanum, umbra
-
-
-def regnum_hub():
-    t = Template(HUB_SIZE)
-    cx, fy, cz = HUB_CENTER
-    # The island: a plaza and an upside-down cone of blackstone under it.
-    for depth, radius in enumerate([HUB_RADIUS, 11, 9, 7, 5, 3, 1]):
-        y = fy - depth
-        for x in range(HUB_SIZE[0]):
-            for z in range(HUB_SIZE[2]):
-                d = math.hypot(x - cx, z - cz)
-                if d <= radius + 0.5:
-                    if depth == 0:
-                        block = 'deepslate_tiles' if d > HUB_RADIUS - 1.5 else 'polished_blackstone_bricks'
-                    else:
-                        block = 'blackstone'
-                    t.set((x, y, z), block)
-    t.set((cx, fy, cz), 'amethyst_block')
-    # Six paths to the schools, 3 wide, from the plaza's rim to the template's edge, skipping the
-    # gate's side (north).
-    for i, color in enumerate(PATHS):
-        angle = math.radians(30 + 60 * i)
-        dx, dz = math.sin(angle), -math.cos(angle)
-        for step in range(HUB_RADIUS - 1, 17):
-            for side in (-1, 0, 1):
-                x = round(cx + dx * step + dz * side)
-                z = round(cz + dz * step - dx * side)
-                if 0 <= x < HUB_SIZE[0] and 0 <= z < HUB_SIZE[2]:
-                    t.set((x, fy, z), color + '_concrete')
-    # No launch pads (owner decision, 2026-12-06): the paths run on into the bridges.
-    t.marker(GUARDIAN, 'magicboom:island_guardian')
-    # Lantern posts between the paths.
-    for i in range(6):
-        angle = math.radians(60 * i)
-        x = round(cx + math.sin(angle) * (HUB_RADIUS - 2))
-        z = round(cz - math.cos(angle) * (HUB_RADIUS - 2))
-        if angle == 0:
-            continue  # the gate stands there
-        t.set((x, fy + 1, z), 'polished_blackstone')
-        t.set((x, fy + 2, z), 'soul_lantern', {'hanging': 'false', 'waterlogged': 'false'})
-    # The return gate: a full frame with an open surface.
-    gx, gy, gz = GATE_BOTTOM_LEFT
-    for along in range(5):
-        for up in range(6):
-            pos = (gx + along, gy + up, gz)
-            edge_column = along in (0, 4)
-            edge_row = up in (0, 5)
-            if edge_column and edge_row:
-                t.set(pos, 'crying_obsidian')
-            elif edge_column or edge_row:
-                t.set(pos, 'polished_blackstone')
-            else:
-                t.set(pos, 'magicboom:regnum_portal', {'axis': 'x'})
-    return t
 
 
 # --- Arcanum school (SchoolSite.java) -----------------------------------------------------------
@@ -471,10 +415,6 @@ def school_arcanum():
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'purple_stained_glass')
     return t
-
-
-def bridge_arcanum():
-    return _bridge(BRIDGE_SIZE[0])
 
 
 # --- Ignis school (SchoolSite.java) -------------------------------------------------------------
@@ -962,10 +902,6 @@ def arena_terra():
         t.set((cx - ARENA_WALL_OUTER, fy + 1 + step, cz + 2 + step), 'stone_brick_stairs',
               {'facing': 'south', 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
     return t
-
-
-def bridge_terra():
-    return _bridge(TERRA_BRIDGE_LENGTH, middle='green_concrete', side='mossy_stone_bricks', wall='mossy_cobblestone')
 
 
 def bridge_arena_terra():
@@ -1617,15 +1553,15 @@ def world_test():
     return t
 
 
-TEMPLATES = {'black_shrine': black_shrine, 'regnum_hub': regnum_hub, 'school_arcanum': school_arcanum,
-             'bridge_arcanum': bridge_arcanum, 'arena_arcanum': arena_arcanum,
+TEMPLATES = {'black_shrine': black_shrine, 'school_arcanum': school_arcanum,
+             'arena_arcanum': arena_arcanum,
              'bridge_arena_arcanum': bridge_arena_arcanum, 'school_ignis': school_ignis,
              'arena_ignis': arena_ignis, 'bridge_arena_ignis': bridge_arena_ignis,
              'forbidden_district': forbidden_district, 'bridge_district': bridge_district,
              'school_umbra': school_umbra, 'arena_umbra': arena_umbra, 'bridge_arena_umbra': bridge_arena_umbra,
              'school_lumen': school_lumen, 'arena_lumen': arena_lumen, 'bridge_arena_lumen': bridge_arena_lumen,
              'school_aer': school_aer, 'arena_aer': arena_aer, 'bridge_arena_aer': bridge_arena_aer,
-             'school_terra': school_terra, 'bridge_terra': bridge_terra, 'arena_terra': arena_terra,
+             'school_terra': school_terra, 'arena_terra': arena_terra,
              'bridge_arena_terra': bridge_arena_terra, 'world_test': world_test}
 
 
