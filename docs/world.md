@@ -96,7 +96,7 @@ the Regnum.
   nothing spawns, and beds and respawn anchors do not work (as in the Nether).
 - **So far (M6b):** small floating islands fill the space around the hub (section 4.1). The Island
   Guardian stands on the plaza three blocks east of the arrival point and teaches `Pervenire`, the
-  glide spell. A launch pad at the end of each path throws a player who knows `Pervenire` about 85
+  glide spell (since the launch pads went, it is for leaping between islands and landing safely after a fall). A launch pad at the end of each path throws a player who knows `Pervenire` about 85
   blocks up and outward (4.8 blocks/tick up, 3.6 out; a glide from it reaches roughly 350 blocks), already gliding (the pad starts the glide
   without mana; owner decision, 2026-12-01), so the player glides to an island. There are no bridges. Hubs placed before M6b get the pads and the Guardian
   when the server next starts.
@@ -196,6 +196,24 @@ the Regnum.
   build, or die and respawn).
 - **Hub version 12** lays each path on, as wide as its bridge, from the plaza to the bridge's hub
   end (version 11 left a block open on the white and black paths).
+- **Ascent pylons.** A rare ground structure (spacing 26 chunks) with an Ascent Pad: standing on it
+  for 3 seconds carries a player to the hub's arrival point. Building up with blocks also works.
+- **Village life.** Wizards trade (`WizardRole`): the elder (village square) trades Dread Essence for
+  diamonds, echo shards, wither roses, experience and netherite; houses take the alchemist
+  (ores and shards), woodwright (dreadwood saplings and planks) and scribe in turn. A wandering
+  wizard trades emeralds and essence.
+- **Dread Essence.** Dropped (30%) by the mod's monsters killed on the ground; also needed (with
+  ground logs) in the forbidden wand and tome recipes. Blackwood, bloodwood and ghostwood have
+  planks and saplings (saplings root in soul sand or soul soil and grow only in the Regnum).
+- **Ground events (`GroundEvents`, in memory only).** Every 20-40 minutes a 90-second dread tide
+  brings extra creatures to players on the ground (boss bar); every 8-16 minutes a wandering wizard
+  camps near a player on the ground for 5 minutes.
+- **Forest creatures.** Blackwood Lurker (Black Forest, blinds), Bloodthorn Reaver (Blood Forest,
+  heals on hit), Ghostwood Phantom (Ghost Forest, slows); each cave ruin holds a Ruin Warden at its
+  chest (70 health, armored, knockback-resistant, weakens).
+- **Skins.** Villager-model skins come from `tools/npc_art.py` (robe folds, trim, face, hat); every
+  entity texture gets grain and lit tops from `world_assets.polish`.
+
 
 ## 5. The Schools of Magic
 
@@ -347,7 +365,7 @@ the spell through clickable chat lines (`/pact <spell>`).
 | NPC | Location | Role |
 |---|---|---|
 | The Keeper | Black shrine | Starts the story, builds the portal |
-| The Island Guardian | Regnum hub | Teaches `Pervenire` (glide) for the launch pads |
+| The Island Guardian | Regnum hub | Teaches `Pervenire` (glide) to cross between islands and survive falls |
 | Six school masters | Regnum towers | Teach spells, give quests |
 | Wandering Mage | Overworld, rare | Trades spell knowledge and potions |
 | Rogue Mage | Regnum, hostile | Uses wands, drops a random wand |

@@ -115,7 +115,10 @@ public final class GroundEvents {
             if (now >= nextTide) {
                 tideEnds = now + TIDE_TICKS;
                 nextTide = tideEnds + TIDE_MIN_WAIT + random.nextInt(TIDE_MAX_WAIT - TIDE_MIN_WAIT);
-                below.forEach(p -> p.displayClientMessage(Component.translatable("event.magicboom.dread_tide.rises"), true));
+                below.forEach(p -> {
+                    p.displayClientMessage(Component.translatable("event.magicboom.dread_tide.rises"), true);
+                    p.playNotifySound(net.minecraft.sounds.SoundEvents.WARDEN_NEARBY_CLOSER, net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 0.6F);
+                });
             }
         }
         if (now >= nextWanderer) {
@@ -130,6 +133,7 @@ public final class GroundEvents {
                     wizard.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
                     regnum.addFreshEntity(wizard);
                     host.displayClientMessage(Component.translatable("event.magicboom.wanderer"), false);
+                    host.playNotifySound(net.minecraft.sounds.SoundEvents.WANDERING_TRADER_REAPPEARED, net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 0.8F);
                 }
             }
         }
