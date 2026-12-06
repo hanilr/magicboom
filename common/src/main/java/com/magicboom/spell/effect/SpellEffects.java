@@ -60,6 +60,10 @@ public final class SpellEffects {
         effects.put(MagicBoom.id("dash"), new DashEffect());
         effects.put(MagicBoom.id("water_walk"), new WaterWalkEffect());
         effects.put(MagicBoom.id("whirlwind"), new WhirlwindEffect());
+        effects.put(MagicBoom.id("dispel"), new DispelEffect());
+        effects.put(MagicBoom.id("aegis"), new AegisEffect());
+        effects.put(MagicBoom.id("last_stand"), new LastStandEffect());
+        effects.put(MagicBoom.id("sanctuary"), new SanctuaryEffect());
         return Map.copyOf(effects);
     }
 

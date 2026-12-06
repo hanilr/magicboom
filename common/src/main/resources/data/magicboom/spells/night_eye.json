@@ -1,0 +1,33 @@
+{
+  "id": "magicboom:night_eye",
+  "display_name": "Oculus",
+  "effect": "magicboom:self_status",
+  "school": "lumen",
+  "tags": [
+    "utility"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "self",
+  "mana_cost": 3,
+  "cooldown_ticks": 200,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 0.0,
+  "duration_ticks": 1200,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [
+    {
+      "id": "minecraft:night_vision",
+      "duration_ticks": 1200,
+      "amplifier": 0
+    }
+  ],
+  "sound": "light_cast",
+  "particle": "minecraft:end_rod",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "magicboom:dispel",
+  "display_name": "Abigo",
+  "effect": "magicboom:dispel",
+  "school": "lumen",
+  "tags": [
+    "utility",
+    "control"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "target",
+  "mana_cost": 4,
+  "cooldown_ticks": 100,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 12.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "arcane_cast",
+  "particle": "minecraft:end_rod",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

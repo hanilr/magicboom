@@ -1,0 +1,27 @@
+{
+  "id": "magicboom:aegis",
+  "display_name": "Immunis",
+  "effect": "magicboom:aegis",
+  "school": "lumen",
+  "tags": [
+    "defense"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "self",
+  "mana_cost": 10,
+  "cooldown_ticks": 1200,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 0.0,
+  "duration_ticks": 40,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "shield_cast",
+  "particle": "minecraft:end_rod",
+  "allowed_sources": [
+    "verbal"
+  ]
+}
