@@ -76,6 +76,18 @@ public class WandItem extends Item {
     }
 
     /**
+     * The name of this wand's part of a kind, such as {@code mini}: the key of its spell in
+     * {@link WandParts}. {@link ForbiddenWandItem} has parts of its own.
+     */
+    public String partName(WandPart.Kind kind) {
+        return switch (kind) {
+            case SIZE -> size.getSerializedName();
+            case TEXTURE -> texture.getSerializedName();
+            case COLOR -> color.getSerializedName();
+        };
+    }
+
+    /**
      * The registered wand with the given attributes.
      */
     public static Optional<WandItem> of(WandSize size, WandTexture texture, WandColor color) {
@@ -203,9 +215,9 @@ public class WandItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         int selected = savedState(stack).map(WandState::selected).orElse(0);
         List<String> keys = List.of(
-                WandPart.key(WandPart.Kind.SIZE, size.getSerializedName()),
-                WandPart.key(WandPart.Kind.TEXTURE, texture.getSerializedName()),
-                WandPart.key(WandPart.Kind.COLOR, color.getSerializedName()));
+                WandPart.key(WandPart.Kind.SIZE, partName(WandPart.Kind.SIZE)),
+                WandPart.key(WandPart.Kind.TEXTURE, partName(WandPart.Kind.TEXTURE)),
+                WandPart.key(WandPart.Kind.COLOR, partName(WandPart.Kind.COLOR)));
         for (int slot = 0; slot < keys.size(); slot++) {
             MutableComponent name = partLookup.apply(keys.get(slot))
                     .map(WandItem::spellName)

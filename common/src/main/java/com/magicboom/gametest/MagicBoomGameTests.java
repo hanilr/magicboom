@@ -1379,8 +1379,8 @@ public final class MagicBoomGameTests {
     }
 
     public static void everyWandPartLoads(GameTestHelper helper) {
-        expect(helper, com.magicboom.wand.WandParts.INSTANCE.all().size() == 15,
-                "expected 15 wand parts, got " + com.magicboom.wand.WandParts.INSTANCE.all().size());
+        expect(helper, com.magicboom.wand.WandParts.INSTANCE.all().size() == 15 + 3,
+                "expected 15 wand parts and the forbidden wand's 3, got " + com.magicboom.wand.WandParts.INSTANCE.all().size());
         for (com.magicboom.wand.WandPart part : com.magicboom.wand.WandParts.INSTANCE.all()) {
             expect(helper, SpellRegistry.INSTANCE.get(part.spell()).isPresent(), part.key() + " names unloaded spell " + part.spell());
         }

@@ -1,0 +1,58 @@
+{
+  "id": "magicboom:forbidden_spell_book",
+  "tier": 5,
+  "power_range": [
+    1.6,
+    2.0
+  ],
+  "entries": [
+    {
+      "spell": "magicboom:soul_drain",
+      "cast_level": "MAX"
+    },
+    {
+      "spell": "magicboom:raise_dead",
+      "cast_level": "MAX"
+    },
+    {
+      "spell": "magicboom:curse",
+      "cast_level": "MAX"
+    },
+    {
+      "spell": "magicboom:dominate",
+      "cast_level": "MAX"
+    },
+    {
+      "spell": "magicboom:plague",
+      "cast_level": "MAX"
+    },
+    {
+      "spell": "magicboom:blood_pact",
+      "cast_level": "MAX"
+    },
+    {
+      "spell": "magicboom:oblivion",
+      "cast_level": "MAX"
+    },
+    {
+      "spell": "magicboom:soul_steal",
+      "cast_level": "MAX"
+    },
+    {
+      "spell": "magicboom:nightmare",
+      "cast_level": "MAX"
+    },
+    {
+      "spell": "magicboom:demon",
+      "cast_level": "MAX"
+    },
+    {
+      "spell": "magicboom:withering",
+      "cast_level": "MAX"
+    },
+    {
+      "spell": "magicboom:unmake",
+      "cast_level": "MAX"
+    }
+  ]
+}

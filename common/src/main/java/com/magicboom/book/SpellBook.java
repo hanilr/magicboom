@@ -101,11 +101,14 @@ public record SpellBook(ResourceLocation id, int tier, double minPower, double m
      * ({@code docs/design.md} section 3). A spell that only lacks the book casting path is not a
      * problem here; {@link #visibleEntries} hides that one entry and the rest of the book stays.
      */
+    /** The one book that may hold forbidden spells: the forbidden tome (M8, builder call). */
+    public static final ResourceLocation FORBIDDEN_TOME = ResourceLocation.fromNamespaceAndPath("magicboom", "forbidden_spell_book");
+
     public List<String> invalidEntries(SpellRegistry registry) {
         List<String> problems = new ArrayList<>();
         for (BookEntry entry : entries) {
             Optional<Spell> spell = registry.get(entry.spell());
-            if (spell.isPresent() && spell.get().forbidden()) {
+            if (spell.isPresent() && spell.get().forbidden() && !FORBIDDEN_TOME.equals(id)) {
                 problems.add("forbidden spell " + entry.spell() + " cannot be in a book");
             }
         }

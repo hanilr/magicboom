@@ -28,6 +28,11 @@ public final class ForbiddenNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void forbiddenSpellsHitOnPlayersCountDouble(GameTestHelper helper) {
+        ForbiddenGameTests.forbiddenSpellsHitOnPlayersCountDouble(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void servantsComeInTheirNumbers(GameTestHelper helper) {
         ForbiddenGameTests.servantsComeInTheirNumbers(helper);
     }
@@ -100,5 +105,15 @@ public final class ForbiddenNeoForgeGameTests {
     @GameTest(template = TEMPLATE)
     public static void dawnCheckSendsTheFightAndWinningLowersPoints(GameTestHelper helper) {
         ForbiddenGameTests.dawnCheckSendsTheFightAndWinningLowersPoints(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void forbiddenWandCastsItsSpellsOnce(GameTestHelper helper) {
+        ForbiddenGameTests.forbiddenWandCastsItsSpellsOnce(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void forbiddenTomeHoldsAllTwelveSpells(GameTestHelper helper) {
+        ForbiddenGameTests.forbiddenTomeHoldsAllTwelveSpells(helper);
     }
 }

@@ -473,5 +473,7 @@
   "spell.magicboom.unmake.desc": "Erases a small cube of blocks where you look.",
   "entity.magicboom.dread_enemy": "Dread",
   "message.magicboom.dread.arrives": "Something dreadful (tier %1$s) has found you.",
-  "message.magicboom.dread.won": "The dread falls. You feel a little lighter."
+  "message.magicboom.dread.won": "The dread falls. You feel a little lighter.",
+  "item.magicboom.forbidden_wand": "Forbidden Wand",
+  "item.magicboom.forbidden_spell_book": "Forbidden Tome"
 }

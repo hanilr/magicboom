@@ -23,6 +23,11 @@ public final class ForbiddenFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void forbiddenSpellsHitOnPlayersCountDouble(GameTestHelper helper) {
+        ForbiddenGameTests.forbiddenSpellsHitOnPlayersCountDouble(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void servantsComeInTheirNumbers(GameTestHelper helper) {
         ForbiddenGameTests.servantsComeInTheirNumbers(helper);
     }
@@ -95,5 +100,15 @@ public final class ForbiddenFabricGameTests {
     @GameTest(template = TEMPLATE)
     public void dawnCheckSendsTheFightAndWinningLowersPoints(GameTestHelper helper) {
         ForbiddenGameTests.dawnCheckSendsTheFightAndWinningLowersPoints(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void forbiddenWandCastsItsSpellsOnce(GameTestHelper helper) {
+        ForbiddenGameTests.forbiddenWandCastsItsSpellsOnce(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void forbiddenTomeHoldsAllTwelveSpells(GameTestHelper helper) {
+        ForbiddenGameTests.forbiddenTomeHoldsAllTwelveSpells(helper);
     }
 }

@@ -45,6 +45,11 @@ public final class ModItems {
      */
     public static final List<RegistrySupplier<Item>> WANDS = wands();
 
+    /** The forbidden wand and the forbidden tome (M8, builder calls): both made with an echo shard and a wither rose. */
+    public static final RegistrySupplier<Item> FORBIDDEN_WAND = ITEMS.register("forbidden_wand",
+            () -> new com.magicboom.wand.ForbiddenWandItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final RegistrySupplier<Item> FORBIDDEN_SPELL_BOOK = spellBook("forbidden_spell_book");
+
     private ModItems() {
     }
 
@@ -72,6 +77,8 @@ public final class ModItems {
         ITEMS.register();
         // Listed in the vanilla Tools & Utilities tab, next to the other utility items.
         SPELL_BOOKS.forEach(book -> CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, book));
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, FORBIDDEN_SPELL_BOOK);
+        CreativeTabRegistry.append(CreativeModeTabs.COMBAT, FORBIDDEN_WAND);
         // Wands are weapons first, so they sit in the Combat tab.
         WANDS.forEach(wand -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, wand));
         CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, WAND_CRAFTING_TABLE);

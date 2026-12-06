@@ -28,6 +28,10 @@ public record SpellContext(ServerPlayer caster, Spell spell, double power) {
      */
     public void landed(LivingEntity target) {
         if (target != caster) {
+            // Forbidden magic cast at a player counts double (docs/world.md section 6).
+            if (spell.forbidden() && target instanceof ServerPlayer) {
+                com.magicboom.progression.ForbiddenPoints.add(caster, spell.forbiddenPoints());
+            }
             MirrorWard.landed(target, caster, spell.id());
         }
     }

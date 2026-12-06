@@ -240,12 +240,39 @@ def altar_pixels(charged):
     return pixels
 
 
+def tome_pixels():
+    """The forbidden tome: a black book with a violet rune on its cover (16x16)."""
+    pixels = {}
+    for y in range(2, 14):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (2, 13)
+            pixels[(x, y)] = STONE_DARK if edge else STONE
+    for x, y in ((7, 5), (8, 5), (6, 6), (9, 6), (7, 7), (8, 7), (7, 8), (8, 8), (6, 9), (9, 9), (7, 10), (8, 10)):
+        pixels[(x, y)] = VIOLET_LIGHT
+    return pixels
+
+
+def forbidden_wand_pixels():
+    """The forbidden wand: a black rod rising to a violet crystal (16x16, drawn like a handheld item)."""
+    pixels = {}
+    for i in range(11):
+        pixels[(2 + i, 13 - i)] = BARK
+        pixels[(3 + i, 13 - i)] = BARK_DARK
+    for x, y in ((12, 3), (13, 2), (13, 3), (14, 2), (12, 2), (13, 4), (14, 3)):
+        pixels[(x, y)] = VIOLET_LIGHT if (x, y) == (13, 3) else VIOLET
+    return pixels
+
+
 def files():
     """Every file this script writes, as (path, writer)."""
     item_texture = lambda name: os.path.join(ROOT, 'textures', 'item', name + '.png')
     model = lambda name: os.path.join(ROOT, 'models', 'item', name + '.json')
     entity = lambda name: os.path.join(ROOT, 'textures', 'entity', name + '.png')
     out = [
+        (item_texture('forbidden_spell_book'), lambda path: png(path, (16, 16), tome_pixels())),
+        (model('forbidden_spell_book'), lambda path: write_json(path, item_model('forbidden_spell_book'))),
+        (item_texture('forbidden_wand'), lambda path: png(path, (16, 16), forbidden_wand_pixels())),
+        (model('forbidden_wand'), lambda path: write_json(path, item_model('forbidden_wand', 'minecraft:item/handheld'))),
         (item_texture('umbral_ash'), lambda path: png(path, (16, 16), root_pixels())),
         (model('umbral_ash'), lambda path: write_json(path, item_model('umbral_ash'))),
         (item_texture('artifact_umbra'), lambda path: png(path, (16, 16), artifact_pixels())),

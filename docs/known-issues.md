@@ -7,8 +7,13 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Open work
 
-- **Planned (owner request, 2026-11-30): forbidden wands and forbidden spell books.** Details to be
-  settled with the owner before planning; likely tied to the forbidden milestone.
+- **Forbidden wands and books (owner request, 2026-11-30), built as builder calls in M8:** one
+  forbidden wand (`forbidden_wand`: `soul_drain`, `curse`, `oblivion`; netherite ingot + echo shard +
+  wither rose + amethyst shard) and one Forbidden Tome (`forbidden_spell_book`: all twelve forbidden
+  spells; netherite book + echo shard + wither rose). The tome is the only book allowed to list
+  forbidden spells. Say if the owner wants other sets, more wands, or a different recipe.
+- The other new school spells (about 40) are still verbal only; no book or wand lists them. Adding
+  them changes every book's contents, so it waits for the owner's book layout.
 - **NeoForge manual playtest of books and the ten book spells.** Both are covered by GameTests on
   NeoForge, and the owner played them on Fabric, but the book screen and the new spells have not
   been tried by hand on NeoForge yet.
@@ -250,10 +255,12 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Progression (M5)
 
-- The daily forbidden fight is only logged (`ForbiddenPoints.fightHook`); the dread enemies come
-  with the forbidden milestone.
-- Hitting a player with a forbidden spell does not double the points yet; it needs the forbidden
-  spell effects to report who they hit.
+- The daily forbidden fight sends one `dread_enemy` (tier 1-4: 30/60/100/160 HP, 4/6/8/11 damage)
+  14-20 blocks away; the escape rule (more than 64 blocks) changes nothing and the enemy never
+  leaves by itself, so several can pile up for a player who keeps fleeing. One entity serves all
+  four tiers instead of four entity ids, and uses the Shade's placeholder texture.
+- Hitting a player with a forbidden spell counts double: effects report each target through
+  `SpellContext.landed`, which adds the spell's points once more for a player target.
 - The first-hit penalty mark is an entity tag per caster (`magicboom.harmed.<uuid>`); a creature
   hit by many players carries one tag each.
 - `/magicboom learn` with a variant id now fails with a message (the M4 known issue is fixed).

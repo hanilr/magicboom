@@ -38,6 +38,7 @@
   "sound": "dark_cast",
   "particle": "minecraft:soul",
   "allowed_sources": [
-    "verbal"
+    "verbal",
+    "book"
   ]
 }

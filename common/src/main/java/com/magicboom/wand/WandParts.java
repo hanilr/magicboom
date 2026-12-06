@@ -24,6 +24,7 @@ public final class WandParts {
     public void replaceAll(Collection<WandPart> parts) {
         Map<String, WandPart> keys = new LinkedHashMap<>();
         parts.forEach(part -> keys.put(part.key(), part));
+        ForbiddenWandItem.parts().forEach(part -> keys.put(part.key(), part));
         this.byKey = Map.copyOf(keys);
         this.version++;
     }
@@ -48,7 +49,9 @@ public final class WandParts {
      * The wand's three parts in spell order (size, texture, color); empty where a part is missing.
      */
     public List<Optional<WandPart>> parts(WandItem wand) {
-        return List.of(size(wand.size()), texture(wand.texture()), color(wand.color()));
+        return List.of(get(WandPart.Kind.SIZE, wand.partName(WandPart.Kind.SIZE)),
+                get(WandPart.Kind.TEXTURE, wand.partName(WandPart.Kind.TEXTURE)),
+                get(WandPart.Kind.COLOR, wand.partName(WandPart.Kind.COLOR)));
     }
 
     /**

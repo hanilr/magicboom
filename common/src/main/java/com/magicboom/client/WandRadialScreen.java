@@ -49,9 +49,9 @@ public final class WandRadialScreen extends Screen {
 
     private static List<Optional<WandDataSyncPayload.Part>> parts(WandItem wand) {
         return List.of(
-                ClientWandData.part(WandPart.key(WandPart.Kind.SIZE, wand.size().getSerializedName())),
-                ClientWandData.part(WandPart.key(WandPart.Kind.TEXTURE, wand.texture().getSerializedName())),
-                ClientWandData.part(WandPart.key(WandPart.Kind.COLOR, wand.color().getSerializedName())));
+                ClientWandData.part(WandPart.key(WandPart.Kind.SIZE, wand.partName(WandPart.Kind.SIZE))),
+                ClientWandData.part(WandPart.key(WandPart.Kind.TEXTURE, wand.partName(WandPart.Kind.TEXTURE))),
+                ClientWandData.part(WandPart.key(WandPart.Kind.COLOR, wand.partName(WandPart.Kind.COLOR))));
     }
 
     @Override

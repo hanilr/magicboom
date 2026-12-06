@@ -33,7 +33,7 @@ Scope, milestones, and the placeholder asset plan.
 ### v0.4 — All Schools
 
 - The remaining five schools.
-- Forbidden district, dark pact ritual, and the daily forbidden fight.
+- Forbidden district, dark pact ritual, and the daily forbidden fight (done in M8).
 - The remaining school arenas (special mob areas).
 - Uniforms, artifacts, and advancements.
 

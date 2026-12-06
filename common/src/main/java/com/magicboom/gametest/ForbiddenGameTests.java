@@ -79,6 +79,16 @@ public final class ForbiddenGameTests {
         helper.succeed();
     }
 
+    public static void forbiddenSpellsHitOnPlayersCountDouble(GameTestHelper helper) {
+        ServerPlayer target = com.magicboom.gametest.MagicBoomGameTests.casterAt(helper, 4.5, 6.5, 90.0F);
+        ServerPlayer player = caster(helper);
+        expect(helper, apply(helper, player, "soul_drain") == CastResult.SUCCESS, "the drain lands on the player");
+        expect(helper, ForbiddenPoints.get(player) == 2, "1 for casting and 1 more for hitting a player, points " + ForbiddenPoints.get(player));
+        leave(target);
+        leave(player);
+        helper.succeed();
+    }
+
     public static void servantsComeInTheirNumbers(GameTestHelper helper) {
         ServerPlayer player = caster(helper);
         expect(helper, apply(helper, player, "raise_dead") == CastResult.SUCCESS, "raise_dead works");
@@ -322,6 +332,34 @@ public final class ForbiddenGameTests {
         ForbiddenPoints.set(player, 0);
         ForbiddenPoints.checkDawn(player, 51L, DreadFight::start);
         expect(helper, dread(helper, player).stream().noneMatch(DreadEnemy::isAlive), "no points, no fight");
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- The forbidden wand and tome --------------------------------------------------------------
+
+    public static void forbiddenWandCastsItsSpellsOnce(GameTestHelper helper) {
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper, "soul_drain");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.magicboom.item.ModItems.FORBIDDEN_WAND.get()));
+        var spells = com.magicboom.wand.WandParts.INSTANCE.spells((com.magicboom.wand.WandItem) com.magicboom.item.ModItems.FORBIDDEN_WAND.get());
+        expect(helper, spells.stream().map(spell -> spell.orElseThrow().getPath()).toList().equals(List.of("soul_drain", "curse", "oblivion")),
+                "the wand holds soul_drain, curse and oblivion, got " + spells);
+        CastResult cast = SpellCaster.castWand(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        expect(helper, cast == CastResult.SUCCESS, "the wand casts soul_drain, got " + cast);
+        expect(helper, cow.getHealth() < 10.0F && ForbiddenPoints.get(player) == 1, "it hurts the cow and marks the caster");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void forbiddenTomeHoldsAllTwelveSpells(GameTestHelper helper) {
+        var book = com.magicboom.book.SpellBookRegistry.INSTANCE.get(MagicBoom.id("forbidden_spell_book")).orElseThrow();
+        expect(helper, book.entries().size() == 12, "the tome lists 12 spells, got " + book.entries().size());
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper, "soul_drain");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.magicboom.item.ModItems.FORBIDDEN_SPELL_BOOK.get()));
+        expect(helper, SpellCaster.castBook(player, net.minecraft.world.InteractionHand.MAIN_HAND) == CastResult.SUCCESS, "the tome casts its first spell");
+        expect(helper, cow.getHealth() < 10.0F, "it hurts the cow");
         leave(player);
         helper.succeed();
     }
