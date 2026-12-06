@@ -127,6 +127,24 @@ the Regnum.
   flower.
 - Saplings can be planted anywhere, but they (and Echinacea's bone meal) work only in the Regnum.
 
+### 4.2 Realms and Island Terrain
+
+- The Regnum is no longer one flat biome: it is a void world (noise generator, all air) whose
+  **six realms** are biomes picked by two slow noises (temperature, humidity), regions a few
+  hundred blocks wide. Each has its own sky, fog, water, ambient particles and sounds.
+  The hub and school islands are fixed structures and sit in whatever realm they land in.
+- A plant island's terrain follows the realm at its center (`IslandTerrain`); plants root on every
+  top. Worlds made before the realms keep the old `magicboom:regnum` biome, which counts as a meadow.
+
+| Realm (biome) | Terrain | Top / core | Extras | Air |
+|---|---|---|---|---|
+| Ember Barrens | ember | coarse dirt / blackstone | blackstone speckles | ash |
+| Verdant Hollows | verdant | moss / stone | rooted dirt, moss carpet | spores |
+| Gale Heights | gale | grass / calcite | short grass | clouds |
+| Radiant Meadows | radiant | grass / diorite | sea lantern speckles | end rods |
+| Arcane Reaches | arcane | podzol / tuff | amethyst speckles | witch sparks |
+| Umbral Fens | umbral | mycelium / deepslate | brown mushrooms | souls |
+
 ## 5. The Schools of Magic
 
 Six schools. Each school has a tower, a master NPC, its own spells, and a chest of rewards.

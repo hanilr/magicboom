@@ -223,6 +223,11 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void regnumRealmsAndTerrainsLoad(GameTestHelper helper) {
+        WorldGameTests.regnumRealmsAndTerrainsLoad(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void plantIslandStructureIsRegistered(GameTestHelper helper) {
         WorldGameTests.plantIslandStructureIsRegistered(helper);
     }

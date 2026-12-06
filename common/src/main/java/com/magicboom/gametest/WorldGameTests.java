@@ -799,6 +799,21 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    /** The six realm biomes load, and every island terrain has a top that plants can root in. */
+    public static void regnumRealmsAndTerrainsLoad(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        for (String realm : new String[] {"ember_barrens", "verdant_hollows", "gale_heights", "radiant_meadows", "arcane_reaches", "umbral_fens"}) {
+            expect(helper, biomes.get(MagicBoom.id(realm)) != null, "the realm biome " + realm + " did not load");
+            expect(helper, com.magicboom.world.IslandTerrain.forBiome(realm) != com.magicboom.world.IslandTerrain.MEADOW,
+                    realm + " has no terrain of its own");
+        }
+        for (var terrain : com.magicboom.world.IslandTerrain.values()) {
+            expect(helper, terrain.top().defaultBlockState().is(net.minecraft.tags.BlockTags.DIRT),
+                    terrain + " has a top that plants cannot root in");
+        }
+        helper.succeed();
+    }
+
     // --- Pervenire ---
 
     public static void pervenireStartsAGlide(GameTestHelper helper) {

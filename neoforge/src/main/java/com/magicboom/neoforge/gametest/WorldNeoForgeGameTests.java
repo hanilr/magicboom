@@ -228,6 +228,11 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void regnumRealmsAndTerrainsLoad(GameTestHelper helper) {
+        WorldGameTests.regnumRealmsAndTerrainsLoad(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void plantIslandStructureIsRegistered(GameTestHelper helper) {
         WorldGameTests.plantIslandStructureIsRegistered(helper);
     }
