@@ -467,7 +467,7 @@ public final class SchoolGameTests {
         for (SchoolSite site : List.of(SchoolSite.ARCANUM, SchoolSite.IGNIS)) {
             StructureTemplate school = helper.getLevel().getStructureManager().get(site.template()).orElseThrow();
             List<StructureTemplate.StructureBlockInfo> markers = school.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
-            BlockPos chamber = site.templateCenter().above(SchoolSite.MASTER_LEVEL * SchoolSite.LEVEL_HEIGHT + 1);
+            BlockPos chamber = site.templateCenter().above(site.masterLevel() * SchoolSite.LEVEL_HEIGHT + 1);
             expect(helper, markers.size() == 1 && markers.get(0).pos().equals(chamber) && site.origin().offset(chamber).equals(site.masterSpot())
                     && SchoolSite.masterMarker(site.school()).equals(markers.get(0).nbt().getString("metadata")),
                     "the master's marker is not in the master's chamber of " + site.school());

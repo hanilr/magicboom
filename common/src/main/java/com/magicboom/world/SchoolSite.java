@@ -18,40 +18,36 @@ import java.util.Optional;
  * <p>The Arcanum school is the first one: a compass in the arrival chest points to it.
  */
 public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, ResourceLocation template,
-                         BlockPos templateCenter, Direction door) {
+                         BlockPos templateCenter, int levels, Direction door) {
     /** Half the tower's width: towers are 11×11 ({@code docs/world.md} section 5.1). */
     public static final int TOWER_HALF = 5;
     /** Height of one tower level, floor included. */
     public static final int LEVEL_HEIGHT = 5;
-    /** The tower's levels above ground (ground, three floors); the roof is on top of them. */
-    public static final int LEVELS = 4;
-    /** Floor number of the master's chamber (ground is 0). */
-    public static final int MASTER_LEVEL = 3;
 
     public static final SchoolSite ARCANUM = new SchoolSite(SpellSchool.ARCANUM,
-            new BlockPos(-900, 100, 300), 14, MagicBoom.id("school_arcanum"), new BlockPos(15, 8, 15),
+            new BlockPos(-900, 100, 300), 14, MagicBoom.id("school_arcanum"), new BlockPos(15, 8, 15), 4,
             Direction.EAST);
 
     public static final SchoolSite IGNIS = new SchoolSite(SpellSchool.IGNIS,
-            new BlockPos(400, 100, -1000), 14, MagicBoom.id("school_ignis"), new BlockPos(15, 8, 15),
+            new BlockPos(400, 100, -1000), 14, MagicBoom.id("school_ignis"), new BlockPos(15, 8, 15), 3,
             Direction.SOUTH);
 
     // Aer sits south-east on the hub's yellow path, the mirror of Ignis; its door faces south.
     public static final SchoolSite AER = new SchoolSite(SpellSchool.AER,
-            new BlockPos(700, 100, 900), 14, MagicBoom.id("school_aer"), new BlockPos(15, 8, 15),
+            new BlockPos(700, 100, 900), 14, MagicBoom.id("school_aer"), new BlockPos(15, 8, 15), 6,
             Direction.SOUTH);
     // Lumen sits south-west on the hub's white path, the mirror of Aer; its door faces south.
     public static final SchoolSite LUMEN = new SchoolSite(SpellSchool.LUMEN,
-            new BlockPos(-500, 100, 1000), 14, MagicBoom.id("school_lumen"), new BlockPos(15, 8, 15),
+            new BlockPos(-500, 100, 1000), 14, MagicBoom.id("school_lumen"), new BlockPos(15, 8, 15), 4,
             Direction.SOUTH);
     // Umbra sits north-west on the hub's black path, the mirror of Ignis; its door faces south.
     public static final SchoolSite UMBRA = new SchoolSite(SpellSchool.UMBRA,
-            new BlockPos(-1100, 100, -600), 14, MagicBoom.id("school_umbra"), new BlockPos(15, 8, 15),
+            new BlockPos(-1100, 100, -600), 14, MagicBoom.id("school_umbra"), new BlockPos(15, 8, 15), 5,
             Direction.SOUTH);
     /** The master's marker in the school template. */
     // Terra sits due east on the hub's green path, the mirror of Arcanum; its door faces south.
     public static final SchoolSite TERRA = new SchoolSite(SpellSchool.TERRA,
-            new BlockPos(1100, 100, 200), 14, MagicBoom.id("school_terra"), new BlockPos(15, 8, 15),
+            new BlockPos(1100, 100, 200), 14, MagicBoom.id("school_terra"), new BlockPos(15, 8, 15), 5,
             Direction.SOUTH);
 
     public static String masterMarker(SpellSchool school) {
@@ -70,9 +66,19 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
         };
     }
 
+    /** The tower's levels above ground (ground and floors); the roof is on top of them. */
+    public int levels() {
+        return levels;
+    }
+
+    /** Floor number of the master's chamber, the top floor (ground is 0). */
+    public int masterLevel() {
+        return levels - 1;
+    }
+
     /** Where the master stands: in the middle of his chamber, on its floor. */
     public BlockPos masterSpot() {
-        return center.above(MASTER_LEVEL * LEVEL_HEIGHT + 1);
+        return center.above(masterLevel() * LEVEL_HEIGHT + 1);
     }
 
     /** The school vault, in the middle of the basement floor. */
@@ -100,7 +106,7 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
      */
     public AABB tower() {
         return new AABB(center.getX() - TOWER_HALF, floorY() - LEVEL_HEIGHT, center.getZ() - TOWER_HALF,
-                center.getX() + TOWER_HALF + 1, floorY() + LEVEL_HEIGHT * (LEVELS + 1) + 3, center.getZ() + TOWER_HALF + 1);
+                center.getX() + TOWER_HALF + 1, floorY() + LEVEL_HEIGHT * (levels + 1) + 3, center.getZ() + TOWER_HALF + 1);
     }
 
     /**
@@ -125,7 +131,7 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
      */
     public AABB area() {
         AABB island = new AABB(center.getX() - islandRadius, floorY() - 2, center.getZ() - islandRadius,
-                center.getX() + islandRadius + 1, floorY() + LEVEL_HEIGHT * (LEVELS + 1) + 8, center.getZ() + islandRadius + 1);
+                center.getX() + islandRadius + 1, floorY() + LEVEL_HEIGHT * (levels + 1) + 8, center.getZ() + islandRadius + 1);
         return island;
     }
 
@@ -138,7 +144,7 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
         double z = pos.getZ() + 0.5;
         int y = pos.getY();
         int islandBottom = floorY() - templateCenter.getY();
-        int top = floorY() + LEVEL_HEIGHT * (LEVELS + 1) + 3;
+        int top = floorY() + LEVEL_HEIGHT * (levels + 1) + 3;
         return onIsland(x, z) && y >= islandBottom && y <= top;
     }
 

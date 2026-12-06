@@ -1025,7 +1025,7 @@ public final class WorldGameTests {
     static com.magicboom.world.SchoolSite standInSite(GameTestHelper helper) {
         BlockPos center = helper.absolutePos(new BlockPos(12, 1, 12));
         com.magicboom.world.SchoolSite real = com.magicboom.world.SchoolSite.ARCANUM;
-        return new com.magicboom.world.SchoolSite(real.school(), center, 17, real.template(), real.templateCenter(),
+        return new com.magicboom.world.SchoolSite(real.school(), center, 17, real.template(), real.templateCenter(), real.levels(),
                 real.door());
     }
 

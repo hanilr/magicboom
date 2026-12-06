@@ -204,8 +204,10 @@ SCHOOL_CENTER = (15, 8, 15)  # the island's middle floor block, under the tower'
 SCHOOL_RADIUS = 14
 TOWER_HALF = 5
 LEVEL_HEIGHT = 5
-LEVELS = 4  # ground and three floors; the roof is on top of them
+LEVELS = 4  # Arcanum: ground and three floors; the roof is on top of them
 MASTER_LEVEL = 3
+# Levels per school (SchoolSite.java): the master's chamber is always the top floor.
+SCHOOL_LEVELS = {'arcanum': 4, 'ignis': 3, 'terra': 5, 'aer': 6, 'lumen': 4, 'umbra': 5}
 BRIDGE_SIZE = (79, 3, 5)  # from the island's rim (x -95) to the end of the hub's purple path (x -17)
 
 TOWER_WALL = 'deepslate_bricks'
@@ -224,11 +226,11 @@ def _stair_run(level):
         2: [(3 - i, 4, 'west') for i in range(5)],
         3: [(-4, 3 - i, 'north') for i in range(5)],
     }
-    return runs[level]
+    return runs[level % 4 if level >= 0 else -1]
 
 
 # --- Each school's own rooms on floors 1 and 2 (owner decision, 2026-12-06) ----------------------
-def _flavor(t, school, cx, fy, cz):
+def _flavor(t, school, cx, fy, cz, levels):
     """Replaces the study hall and training room that every tower started with by rooms of the
     school's own: clears floors 1 and 2 (but not the stairs' columns), then furnishes them."""
     def stair_columns(level):
@@ -261,10 +263,9 @@ def _flavor(t, school, cx, fy, cz):
                 + [(0, 0, 1, 'lava_cauldron', None), (-3, 0, 1, 'grindstone', {'face': 'floor', 'facing': 'east'}),
                    (3, 0, 1, 'grindstone', {'face': 'floor', 'facing': 'west'})],
                 [(dx, dz, 'blackstone', {}) for dx in range(-3, 4) for dz in range(-3, 4) if (dx + dz) % 2 == 0])
-        furnish(2, [(dx, dz, 1, 'lava_cauldron', None) for dx, dz in ((-1, -1), (1, -1), (-1, 1), (1, 1))]
-                + [(0, 0, 0, 'shroomlight', None), (0, 0, 1, 'soul_campfire', {'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false', 'facing': 'north'})]
-                + row(3, (-3, -1, 1, 3), 1, 'red_candle', {'candles': '3', 'lit': 'true', 'waterlogged': 'false'}),
-                [(dx, dz, 'magma_block', {}) for dx, dz in ((-1, 0), (1, 0), (0, -1), (0, 1))])
+        # Three levels only: floor 2 is the master's chamber, so the training room's targets go.
+        for dz in (-2, 0, 2):
+            t.set((cx - TOWER_HALF + 1, fy + 2 * LEVEL_HEIGHT + 2, cz + dz), 'air')
     elif school == 'terra':
         # Floor 1: the greenhouse. Floor 2: the stalls, hay and fences for the beasts the school keeps.
         furnish(1, [(dx, dz, 1, 'azalea', None) for dx, dz in ((-3, 3), (3, 3), (-3, -3))]
@@ -311,11 +312,37 @@ def _flavor(t, school, cx, fy, cz):
                 + [(0, 0, 1, 'cauldron', None), (2, 0, 1, 'black_candle', {'candles': '2', 'lit': 'true', 'waterlogged': 'false'})],
                 [(dx, dz, 'polished_blackstone', {}) for dx in range(-3, 4) for dz in range(-3, 4) if (dx + dz) % 2 == 1])
 
+    if levels > 4 and school == 'terra':
+        # Floor 3: the canopy loft, moss and hanging blossoms under the roots of the school.
+        furnish(3, [(dx, dz, 1, 'moss_carpet', None) for dx in range(-3, 4) for dz in (-3, 3)]
+                + [(dx, dz, 1, 'flowering_azalea', None) for dx, dz in ((-3, 0), (3, 0), (0, -3))]
+                + [(0, 0, 1, 'bee_nest', {'facing': 'south', 'honey_level': '0'}), (0, 3, 1, 'beehive', {'facing': 'north', 'honey_level': '0'})],
+                [(dx, dz, 'rooted_dirt', {}) for dx in range(-3, 4) for dz in range(-3, 4) if abs(dx) + abs(dz) == 3])
+    if school == 'aer':
+        # Floor 3: the observatory. Floor 4: the bell loft, note blocks hung like wind chimes.
+        furnish(3, [(0, 0, 1, 'cartography_table', None), (-3, 0, 1, 'lectern', {'facing': 'east', 'has_book': 'false', 'powered': 'false'}),
+                    (3, 0, 1, 'lectern', {'facing': 'west', 'has_book': 'false', 'powered': 'false'})]
+                + [(dx, dz, 1, 'glass_pane', {'east': 'false', 'north': 'false', 'south': 'false', 'west': 'false', 'waterlogged': 'false'}) for dx, dz in ((-3, -3), (3, -3), (3, 3))],
+                [(dx, dz, 'light_gray_concrete', {}) for dx in range(-3, 4) for dz in range(-3, 4) if abs(dx) == 3 or abs(dz) == 3])
+        furnish(4, [(dx, dz, 3, 'chain', {'axis': 'y', 'waterlogged': 'false'}) for dx, dz in ((-2, -2), (2, -2), (-2, 2), (0, 0))]
+                + [(dx, dz, 2, 'note_block', {'instrument': 'chime', 'note': '12', 'powered': 'false'}) for dx, dz in ((-2, -2), (2, -2), (-2, 2), (0, 0))],
+                [(dx, dz, 'bamboo_planks', {}) for dx in range(-3, 4) for dz in range(-3, 4) if (dx + dz) % 2 == 0])
+    if school == 'umbra':
+        # Floor 3: the ossuary, bone blocks and skulls under a ring of soul lanterns.
+        furnish(3, [(dx, dz, 1, 'bone_block', {'axis': 'y'}) for dx, dz in ((-3, -3), (3, -3), (-3, 3), (3, 3))]
+                + [(dx, dz, 2, 'skeleton_skull', {'rotation': '8'}) for dx, dz in ((-3, -3), (3, -3), (-3, 3), (3, 3))]
+                + [(dx, 0, 1, 'soul_lantern', {'hanging': 'false', 'waterlogged': 'false'}) for dx in (-3, 3)]
+                + [(0, 0, 1, 'cauldron', None)],
+                [(dx, dz, 'bone_block', {'axis': 'y'}) for dx in range(-3, 4) for dz in range(-3, 4) if abs(dx) == abs(dz) and dx != 0])
+
 
 def school_arcanum():
-    t = Template(SCHOOL_SIZE)
+    levels = SCHOOL_LEVELS['arcanum']
+    master_level = levels - 1
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
+    t = Template(size)
     cx, fy, cz = SCHOOL_CENTER
-    top = SCHOOL_SIZE[1] - 1
+    top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
     radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
@@ -340,7 +367,7 @@ def school_arcanum():
                 t.set((x, fy, z), 'purple_concrete')
     # The tower shell: basement under the island top, ground and three floors, and the roof floor.
     bottom = fy - LEVEL_HEIGHT
-    roof = fy + LEVEL_HEIGHT * LEVELS
+    roof = fy + LEVEL_HEIGHT * levels
     for y in range(bottom, roof + 1):
         for dx in range(-TOWER_HALF, TOWER_HALF + 1):
             for dz in range(-TOWER_HALF, TOWER_HALF + 1):
@@ -360,14 +387,14 @@ def school_arcanum():
                 else:
                     t.set(pos, 'air')
     # Lights set into every floor, away from the stairs.
-    for level in range(-1, LEVELS + 1):
+    for level in range(-1, levels + 1):
         y = fy + LEVEL_HEIGHT * level
         for dx, dz in [(-2, 2), (2, -2), (2, 2)]:
             t.set((cx + dx, y, cz + dz), 'pearlescent_froglight', {'axis': 'y'})
     # The spiral staircase: each run climbs one level along the next wall, one block per step, so
     # it is walked without jumping. Its fifth step takes the place of a floor block above, and the
     # floor above is opened over the first four.
-    for level in range(-1, LEVELS):
+    for level in range(-1, levels):
         base = fy + LEVEL_HEIGHT * level
         for step, (dx, dz, facing) in enumerate(_stair_run(level)):
             t.set((cx + dx, base + 1 + step, cz + dz), 'deepslate_brick_stairs',
@@ -399,7 +426,7 @@ def school_arcanum():
     for dz in (-2, 0, 2):
         t.set((cx - TOWER_HALF + 1, r + 1, cz + dz), 'target', {'power': '0'})
     # Floor 3: the master's chamber, with the master and the quest board.
-    m = fy + MASTER_LEVEL * LEVEL_HEIGHT + 1
+    m = fy + master_level * LEVEL_HEIGHT + 1
     t.marker((cx, m, cz), 'magicboom:master_arcanum')
     t.set((cx + 1, m, cz - TOWER_HALF + 1), 'magicboom:quest_board', {'facing': 'south'})
     # Roof: a parapet, and a purple beacon beam from the middle.
@@ -426,12 +453,15 @@ IGNIS_TOWER_FLOOR = 'polished_blackstone_bricks'
 
 
 def school_ignis():
+    levels = SCHOOL_LEVELS['ignis']
+    master_level = levels - 1
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
     """The Ignis island and tower (docs/world.md section 5.1, M8): the same six-level 11x11 tower
     as Arcanum, in crimson. Its south door ends the short red path from the diagonal bridge's
     landing on the south-west rim; the roof's beacon beam is red."""
-    t = Template(SCHOOL_SIZE)
+    t = Template(size)
     cx, fy, cz = SCHOOL_CENTER
-    top = SCHOOL_SIZE[1] - 1
+    top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
     radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
@@ -459,7 +489,7 @@ def school_ignis():
             t.set((x, fy, z), 'red_concrete')
     # The tower shell: basement under the island top, ground and three floors, and the roof floor.
     bottom = fy - LEVEL_HEIGHT
-    roof = fy + LEVEL_HEIGHT * LEVELS
+    roof = fy + LEVEL_HEIGHT * levels
     for y in range(bottom, roof + 1):
         for dx in range(-TOWER_HALF, TOWER_HALF + 1):
             for dz in range(-TOWER_HALF, TOWER_HALF + 1):
@@ -486,19 +516,19 @@ def school_ignis():
                 else:
                     t.set(pos, 'air')
     # Magma-block accents set into the north wall, one pair per level.
-    for level in range(-1, LEVELS):
+    for level in range(-1, levels):
         y = fy + LEVEL_HEIGHT * level + 1
         for dx in (-2, 2):
             t.set((cx + dx, y, cz - TOWER_HALF), 'magma_block')
     # Lights set into every floor, away from the stairs.
-    for level in range(-1, LEVELS + 1):
+    for level in range(-1, levels + 1):
         y = fy + LEVEL_HEIGHT * level
         for dx, dz in [(-2, 2), (2, -2), (2, 2)]:
             t.set((cx + dx, y, cz + dz), 'shroomlight')
     # The spiral staircase: each run climbs one level along the next wall, one block per step, so
     # it is walked without jumping. Its fifth step takes the place of a floor block above, and the
     # floor above is opened over the first four.
-    for level in range(-1, LEVELS):
+    for level in range(-1, levels):
         base = fy + LEVEL_HEIGHT * level
         for step, (dx, dz, facing) in enumerate(_stair_run(level)):
             t.set((cx + dx, base + 1 + step, cz + dz), 'deepslate_brick_stairs',
@@ -530,7 +560,7 @@ def school_ignis():
     for dz in (-2, 0, 2):
         t.set((cx - TOWER_HALF + 1, r + 1, cz + dz), 'target', {'power': '0'})
     # Floor 3: the master's chamber, with the master and the quest board.
-    m = fy + MASTER_LEVEL * LEVEL_HEIGHT + 1
+    m = fy + master_level * LEVEL_HEIGHT + 1
     t.marker((cx, m, cz), 'magicboom:master_ignis')
     t.set((cx + 1, m, cz - TOWER_HALF + 1), 'magicboom:quest_board', {'facing': 'south'})
     # Roof: a parapet, and a red beacon beam from the middle.
@@ -545,7 +575,7 @@ def school_ignis():
             t.set((cx + dx, roof, cz + dz), 'iron_block')
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'red_stained_glass')
-    _flavor(t, 'ignis', cx, fy, cz)
+    _flavor(t, 'ignis', cx, fy, cz, levels)
     return t
 
 
@@ -720,12 +750,15 @@ TERRA_ARENA_BRIDGE_LENGTH = 17  # from the school island's east rim (x 125) to t
 
 
 def school_terra():
+    levels = SCHOOL_LEVELS['terra']
+    master_level = levels - 1
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
     """The Terra island and tower (docs/world.md section 5.1, M8): the same six-level 11x11 tower as
     Arcanum, in moss and stone. Its south door ends the green path from the bridge's landing on the
     west rim; the roof's beacon beam is green."""
-    t = Template(SCHOOL_SIZE)
+    t = Template(size)
     cx, fy, cz = SCHOOL_CENTER
-    top = SCHOOL_SIZE[1] - 1
+    top = size[1] - 1
     # The island: an upside-down cone of stone with a mossy rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
     radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
@@ -755,7 +788,7 @@ def school_terra():
                 t.set((x, fy, z), 'green_concrete')
     # The tower shell: basement under the island top, ground and three floors, and the roof floor.
     bottom = fy - LEVEL_HEIGHT
-    roof = fy + LEVEL_HEIGHT * LEVELS
+    roof = fy + LEVEL_HEIGHT * levels
     for y in range(bottom, roof + 1):
         for dx in range(-TOWER_HALF, TOWER_HALF + 1):
             for dz in range(-TOWER_HALF, TOWER_HALF + 1):
@@ -782,19 +815,19 @@ def school_terra():
                 else:
                     t.set(pos, 'air')
     # Moss-block accents set into the north wall, one pair per level.
-    for level in range(-1, LEVELS):
+    for level in range(-1, levels):
         y = fy + LEVEL_HEIGHT * level + 1
         for dx in (-2, 2):
             t.set((cx + dx, y, cz - TOWER_HALF), 'moss_block')
     # Lights set into every floor, away from the stairs.
-    for level in range(-1, LEVELS + 1):
+    for level in range(-1, levels + 1):
         y = fy + LEVEL_HEIGHT * level
         for dx, dz in [(-2, 2), (2, -2), (2, 2)]:
             t.set((cx + dx, y, cz + dz), 'shroomlight')
     # The spiral staircase: each run climbs one level along the next wall, one block per step, so
     # it is walked without jumping. Its fifth step takes the place of a floor block above, and the
     # floor above is opened over the first four.
-    for level in range(-1, LEVELS):
+    for level in range(-1, levels):
         base = fy + LEVEL_HEIGHT * level
         for step, (dx, dz, facing) in enumerate(_stair_run(level)):
             t.set((cx + dx, base + 1 + step, cz + dz), 'deepslate_brick_stairs',
@@ -826,7 +859,7 @@ def school_terra():
     for dz in (-2, 0, 2):
         t.set((cx - TOWER_HALF + 1, r + 1, cz + dz), 'target', {'power': '0'})
     # Floor 3: the master's chamber, with the master and the quest board.
-    m = fy + MASTER_LEVEL * LEVEL_HEIGHT + 1
+    m = fy + master_level * LEVEL_HEIGHT + 1
     t.marker((cx, m, cz), 'magicboom:master_terra')
     t.set((cx + 1, m, cz - TOWER_HALF + 1), 'magicboom:quest_board', {'facing': 'south'})
     # Roof: a parapet, and a green beacon beam from the middle.
@@ -841,7 +874,7 @@ def school_terra():
             t.set((cx + dx, roof, cz + dz), 'iron_block')
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'green_stained_glass')
-    _flavor(t, 'terra', cx, fy, cz)
+    _flavor(t, 'terra', cx, fy, cz, levels)
     return t
 
 
@@ -917,12 +950,15 @@ ARENA_AER_BRIDGE_LENGTH = 32  # from the school island's east rim (x 70) to the 
 
 
 def school_aer():
+    levels = SCHOOL_LEVELS['aer']
+    master_level = levels - 1
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
     """The Aer island and tower (docs/world.md section 5.1, M8): the same six-level 11x11 tower as
     Arcanum, in sandstone and quartz. Its south door ends the yellow path from the diagonal
     bridge's landing on the north-west rim; the roof's beacon beam is yellow."""
-    t = Template(SCHOOL_SIZE)
+    t = Template(size)
     cx, fy, cz = SCHOOL_CENTER
-    top = SCHOOL_SIZE[1] - 1
+    top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
     radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
@@ -955,7 +991,7 @@ def school_aer():
             t.set((x, fy, z), 'yellow_concrete')
     # The tower shell: basement under the island top, ground and three floors, and the roof floor.
     bottom = fy - LEVEL_HEIGHT
-    roof = fy + LEVEL_HEIGHT * LEVELS
+    roof = fy + LEVEL_HEIGHT * levels
     for y in range(bottom, roof + 1):
         for dx in range(-TOWER_HALF, TOWER_HALF + 1):
             for dz in range(-TOWER_HALF, TOWER_HALF + 1):
@@ -982,19 +1018,19 @@ def school_aer():
                 else:
                     t.set(pos, 'air')
     # Gold-block accents set into the north wall, one pair per level.
-    for level in range(-1, LEVELS):
+    for level in range(-1, levels):
         y = fy + LEVEL_HEIGHT * level + 1
         for dx in (-2, 2):
             t.set((cx + dx, y, cz - TOWER_HALF), 'gold_block')
     # Lights set into every floor, away from the stairs.
-    for level in range(-1, LEVELS + 1):
+    for level in range(-1, levels + 1):
         y = fy + LEVEL_HEIGHT * level
         for dx, dz in [(-2, 2), (2, -2), (2, 2)]:
             t.set((cx + dx, y, cz + dz), 'shroomlight')
     # The spiral staircase: each run climbs one level along the next wall, one block per step, so
     # it is walked without jumping. Its fifth step takes the place of a floor block above, and the
     # floor above is opened over the first four.
-    for level in range(-1, LEVELS):
+    for level in range(-1, levels):
         base = fy + LEVEL_HEIGHT * level
         for step, (dx, dz, facing) in enumerate(_stair_run(level)):
             t.set((cx + dx, base + 1 + step, cz + dz), 'deepslate_brick_stairs',
@@ -1026,7 +1062,7 @@ def school_aer():
     for dz in (-2, 0, 2):
         t.set((cx - TOWER_HALF + 1, r + 1, cz + dz), 'target', {'power': '0'})
     # Floor 3: the master's chamber, with the master and the quest board.
-    m = fy + MASTER_LEVEL * LEVEL_HEIGHT + 1
+    m = fy + master_level * LEVEL_HEIGHT + 1
     t.marker((cx, m, cz), 'magicboom:master_aer')
     t.set((cx + 1, m, cz - TOWER_HALF + 1), 'magicboom:quest_board', {'facing': 'south'})
     # Roof: a parapet, and a yellow beacon beam from the middle.
@@ -1041,7 +1077,7 @@ def school_aer():
             t.set((cx + dx, roof, cz + dz), 'iron_block')
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'yellow_stained_glass')
-    _flavor(t, 'aer', cx, fy, cz)
+    _flavor(t, 'aer', cx, fy, cz, levels)
     return t
 
 
@@ -1117,12 +1153,15 @@ ARENA_LUMEN_BRIDGE_LENGTH = 32  # from the school island's west rim (x -70) to t
 
 
 def school_lumen():
+    levels = SCHOOL_LEVELS['lumen']
+    master_level = levels - 1
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
     """The Lumen island and tower (docs/world.md section 5.1, M8): the same six-level 11x11 tower as
     Arcanum, in quartz and calcite. Its south door ends the white path from the diagonal bridge's
     landing on the north-east rim; the roof's beacon beam is white."""
-    t = Template(SCHOOL_SIZE)
+    t = Template(size)
     cx, fy, cz = SCHOOL_CENTER
-    top = SCHOOL_SIZE[1] - 1
+    top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
     radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
@@ -1155,7 +1194,7 @@ def school_lumen():
             t.set((x, fy, z), 'white_concrete')
     # The tower shell: basement under the island top, ground and three floors, and the roof floor.
     bottom = fy - LEVEL_HEIGHT
-    roof = fy + LEVEL_HEIGHT * LEVELS
+    roof = fy + LEVEL_HEIGHT * levels
     for y in range(bottom, roof + 1):
         for dx in range(-TOWER_HALF, TOWER_HALF + 1):
             for dz in range(-TOWER_HALF, TOWER_HALF + 1):
@@ -1182,19 +1221,19 @@ def school_lumen():
                 else:
                     t.set(pos, 'air')
     # Sea-lantern accents set into the north wall, one pair per level.
-    for level in range(-1, LEVELS):
+    for level in range(-1, levels):
         y = fy + LEVEL_HEIGHT * level + 1
         for dx in (-2, 2):
             t.set((cx + dx, y, cz - TOWER_HALF), 'sea_lantern')
     # Lights set into every floor, away from the stairs.
-    for level in range(-1, LEVELS + 1):
+    for level in range(-1, levels + 1):
         y = fy + LEVEL_HEIGHT * level
         for dx, dz in [(-2, 2), (2, -2), (2, 2)]:
             t.set((cx + dx, y, cz + dz), 'shroomlight')
     # The spiral staircase: each run climbs one level along the next wall, one block per step, so
     # it is walked without jumping. Its fifth step takes the place of a floor block above, and the
     # floor above is opened over the first four.
-    for level in range(-1, LEVELS):
+    for level in range(-1, levels):
         base = fy + LEVEL_HEIGHT * level
         for step, (dx, dz, facing) in enumerate(_stair_run(level)):
             t.set((cx + dx, base + 1 + step, cz + dz), 'deepslate_brick_stairs',
@@ -1226,7 +1265,7 @@ def school_lumen():
     for dz in (-2, 0, 2):
         t.set((cx - TOWER_HALF + 1, r + 1, cz + dz), 'target', {'power': '0'})
     # Floor 3: the master's chamber, with the master and the quest board.
-    m = fy + MASTER_LEVEL * LEVEL_HEIGHT + 1
+    m = fy + master_level * LEVEL_HEIGHT + 1
     t.marker((cx, m, cz), 'magicboom:master_lumen')
     t.set((cx + 1, m, cz - TOWER_HALF + 1), 'magicboom:quest_board', {'facing': 'south'})
     # Roof: a parapet, and a white beacon beam from the middle.
@@ -1241,7 +1280,7 @@ def school_lumen():
             t.set((cx + dx, roof, cz + dz), 'iron_block')
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'white_stained_glass')
-    _flavor(t, 'lumen', cx, fy, cz)
+    _flavor(t, 'lumen', cx, fy, cz, levels)
     return t
 
 
@@ -1317,12 +1356,15 @@ ARENA_UMBRA_BRIDGE_LENGTH = 32  # from the school island's west rim (x -70) to t
 
 
 def school_umbra():
+    levels = SCHOOL_LEVELS['umbra']
+    master_level = levels - 1
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
     """The Umbra island and tower (docs/world.md section 5.1, M8): the same six-level 11x11 tower as
     Arcanum, in deepslate and blackstone. Its south door ends the black path from the diagonal
     bridge's landing on the south-east rim; the roof's beacon beam is violet."""
-    t = Template(SCHOOL_SIZE)
+    t = Template(size)
     cx, fy, cz = SCHOOL_CENTER
-    top = SCHOOL_SIZE[1] - 1
+    top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
     radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
@@ -1350,7 +1392,7 @@ def school_umbra():
             t.set((x, fy, z), 'black_concrete')
     # The tower shell: basement under the island top, ground and three floors, and the roof floor.
     bottom = fy - LEVEL_HEIGHT
-    roof = fy + LEVEL_HEIGHT * LEVELS
+    roof = fy + LEVEL_HEIGHT * levels
     for y in range(bottom, roof + 1):
         for dx in range(-TOWER_HALF, TOWER_HALF + 1):
             for dz in range(-TOWER_HALF, TOWER_HALF + 1):
@@ -1377,19 +1419,19 @@ def school_umbra():
                 else:
                     t.set(pos, 'air')
     # Crying-obsidian accents set into the north wall, one pair per level.
-    for level in range(-1, LEVELS):
+    for level in range(-1, levels):
         y = fy + LEVEL_HEIGHT * level + 1
         for dx in (-2, 2):
             t.set((cx + dx, y, cz - TOWER_HALF), 'crying_obsidian')
     # Lights set into every floor, away from the stairs.
-    for level in range(-1, LEVELS + 1):
+    for level in range(-1, levels + 1):
         y = fy + LEVEL_HEIGHT * level
         for dx, dz in [(-2, 2), (2, -2), (2, 2)]:
             t.set((cx + dx, y, cz + dz), 'shroomlight')
     # The spiral staircase: each run climbs one level along the next wall, one block per step, so
     # it is walked without jumping. Its fifth step takes the place of a floor block above, and the
     # floor above is opened over the first four.
-    for level in range(-1, LEVELS):
+    for level in range(-1, levels):
         base = fy + LEVEL_HEIGHT * level
         for step, (dx, dz, facing) in enumerate(_stair_run(level)):
             t.set((cx + dx, base + 1 + step, cz + dz), 'deepslate_brick_stairs',
@@ -1421,7 +1463,7 @@ def school_umbra():
     for dz in (-2, 0, 2):
         t.set((cx - TOWER_HALF + 1, r + 1, cz + dz), 'target', {'power': '0'})
     # Floor 3: the master's chamber, with the master and the quest board.
-    m = fy + MASTER_LEVEL * LEVEL_HEIGHT + 1
+    m = fy + master_level * LEVEL_HEIGHT + 1
     t.marker((cx, m, cz), 'magicboom:master_umbra')
     t.set((cx + 1, m, cz - TOWER_HALF + 1), 'magicboom:quest_board', {'facing': 'south'})
     # Roof: a parapet, and a violet beacon beam from the middle.
@@ -1436,7 +1478,7 @@ def school_umbra():
             t.set((cx + dx, roof, cz + dz), 'iron_block')
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'purple_stained_glass')
-    _flavor(t, 'umbra', cx, fy, cz)
+    _flavor(t, 'umbra', cx, fy, cz, levels)
     return t
 
 
