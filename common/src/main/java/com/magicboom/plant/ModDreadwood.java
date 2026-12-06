@@ -38,9 +38,9 @@ public final class ModDreadwood {
 
     static {
         for (String wood : WOODS) {
-            LOGS.put(wood, block(wood + "_log", () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG))));
+            LOGS.put(wood, block(wood + "_log", () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).sound(com.magicboom.block.ModSoundTypes.DREAD_WOOD))));
             LEAVES.put(wood, block(wood + "_leaves", () -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES))));
-            PLANKS.put(wood, block(wood + "_planks", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS))));
+            PLANKS.put(wood, block(wood + "_planks", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS).sound(com.magicboom.block.ModSoundTypes.DREAD_WOOD))));
             net.minecraft.world.level.block.grower.TreeGrower grower = new net.minecraft.world.level.block.grower.TreeGrower(
                     MagicBoom.MOD_ID + ":" + wood, java.util.Optional.empty(),
                     java.util.Optional.of(net.minecraft.resources.ResourceKey.create(Registries.CONFIGURED_FEATURE, MagicBoom.id(wood + "_tree"))),
@@ -54,7 +54,7 @@ public final class ModDreadwood {
 
     static {
         for (String sand : SANDS) {
-            block(sand, () -> new net.minecraft.world.level.block.SoulSandBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SOUL_SAND)));
+            block(sand, () -> new net.minecraft.world.level.block.SoulSandBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SOUL_SAND).sound(com.magicboom.block.ModSoundTypes.DREAD_SAND)));
         }
     }
 

@@ -246,3 +246,7 @@ entities = 46.
 
 Spells are data, not registry entries: the 73 roster spells plus the 7 wand-only `bolt` variants
 (`docs/design.md`, section 4) are loaded from JSON.
+
+## Sounds (owner decision, 2026-12-06)
+
+Every spell (`spell.<name>`), creature (`entity.<name>.ambient|hurt|death`), the dread sands and dreadwood (`block.dread_sand.*`, `block.dread_wood.*`), the machines (`interact.*`), the portal (`portal.ambient`, `portal.arrive`) and the quest and school chimes have their own sound. They are synthesised by `python tools/sounds.py`, which writes the `.ogg` files, `sounds.json` and the subtitles; `ModSounds` registers whatever `sounds.json` lists. A game test checks that each spell and creature has a sound and a file.

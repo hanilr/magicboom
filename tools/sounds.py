@@ -53,49 +53,6 @@ def sound(name):
     return deco
 
 
-@sound('cast_arcanum')
-def _():
-    return bell([880, 1318, 1760, 2349], 0.9, 4.0, 0.004) * 0.8
-
-
-@sound('cast_ignis')
-def _():
-    x = t(0.7)
-    crackle = noise(0.7) * (rng.random(len(x)) > 0.985)
-    rumble = lowpass(noise(0.7), 40) * 6
-    return norm((rumble * env(len(x), 0.02, 4.0) + lowpass(crackle, 3) * 8) * env(len(x), 0.01, 3.0))
-
-
-@sound('cast_terra')
-def _():
-    x = t(0.6)
-    thump = np.sin(2 * np.pi * (70 - 30 * x) * x) * env(len(x), 0.003, 9.0)
-    knock = lowpass(noise(0.6), 25) * env(len(x), 0.002, 25.0) * 3
-    return norm(thump + knock)
-
-
-@sound('cast_aer')
-def _():
-    n = int(RATE * 0.8)
-    x = np.arange(n) / RATE
-    band = lowpass(noise(0.8), 6) - lowpass(noise(0.8), 40)
-    sweep = np.sin(np.pi * x / 0.8) ** 2
-    return norm(band * sweep)
-
-
-@sound('cast_lumen')
-def _():
-    return norm(bell([523, 659, 784, 1047], 1.4, 2.2, 0.002))
-
-
-@sound('cast_umbra')
-def _():
-    x = t(1.0)
-    drone = np.sin(2 * np.pi * 55 * x) + np.sin(2 * np.pi * 55.8 * x) + 0.4 * np.sin(2 * np.pi * 110.5 * x)
-    swell = np.sin(np.pi * x / 1.0) ** 1.5
-    return norm(drone * swell * (0.7 + 0.3 * np.sin(2 * np.pi * 7 * x)))
-
-
 @sound('portal_arrive')
 def _():
     x = t(1.5)
@@ -124,16 +81,144 @@ def _():
     return norm(out)
 
 
+# --- A voice for every spell, creature, block family and machine -------------------------------------
+import hashlib
+import re
+
+DATA = os.path.join(ROOT, '..', '..', 'data', 'magicboom')
+JAVA = os.path.join(ROOT, '..', '..', '..', 'java', 'com', 'magicboom')
+
+
+def unit(name, salt=''):
+    """A repeatable number in 0..1 from a name."""
+    return int(hashlib.sha256((salt + name).encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+
+
+def tone(freq, seconds, wave='sine'):
+    x = t(seconds)
+    ph = 2 * np.pi * freq * x if np.isscalar(freq) else 2 * np.pi * np.cumsum(freq) / RATE
+    if wave == 'saw':
+        return 2 * ((ph / (2 * np.pi)) % 1.0) - 1
+    if wave == 'square':
+        return np.sign(np.sin(ph))
+    return np.sin(ph)
+
+
+def sweep(f0, f1, seconds):
+    return np.linspace(f0, f1, int(RATE * seconds))
+
+
+def school_voice(school, name, seconds, kind='cast'):
+    """One sound in a school's style, its pitch, length and shape taken from the name, so every name
+    sounds its own."""
+    u1, u2, u3 = unit(name, 'a'), unit(name, 'b'), unit(name, 'c')
+    n = int(RATE * seconds)
+    x = t(seconds)
+    base = 180 + 700 * u1
+    rise = 1.0 + (u2 - 0.5) * 0.9  # the pitch ends above or below where it began
+    if school == 'arcanum':
+        fs = [base * r for r in (1, 1.5 + 0.3 * u2, 2 + u3, 3 + 0.5 * u1)]
+        return bell(fs, seconds, 2.5 + 3 * u3, 0.003 * (1 + u2))
+    if school == 'ignis':
+        body = tone(sweep(base * 0.5, base * 0.5 * rise, seconds), seconds, 'saw') * 0.4
+        crackle = lowpass(noise(seconds) * (rng.random(n) > 0.97), 3) * 5
+        return (body + lowpass(noise(seconds), 8) * 0.5 + crackle) * env(n, 0.01, 2.0 + 3 * u3)
+    if school == 'terra':
+        thump = tone(sweep(40 + 80 * u1, 25 + 20 * u2, seconds), seconds) * env(n, 0.004, 4 + 6 * u3)
+        grit = lowpass(noise(seconds), 10 + int(40 * u2)) * env(n, 0.002, 8 + 10 * u1) * 3
+        return thump + grit
+    if school == 'aer':
+        band = lowpass(noise(seconds), 4 + int(6 * u1)) - lowpass(noise(seconds), 30 + int(30 * u2))
+        whistle = tone(sweep(base * 2, base * 2 * rise, seconds), seconds) * 0.25
+        return (band * 3 + whistle) * np.sin(np.pi * np.arange(n) / n) ** 1.3
+    if school == 'lumen':
+        fs = [base * 0.6 * r for r in (1, 1.25, 1.5, 2)]
+        return bell(fs, seconds, 1.4 + 2 * u3, 0.002)
+    # umbra
+    d = tone(sweep(base * 0.25, base * 0.25 * rise, seconds), seconds, 'saw') * 0.5 + tone(base * 0.26, seconds) * 0.5
+    return d * np.sin(np.pi * np.arange(n) / n) ** 1.5 * (0.7 + 0.3 * np.sin(2 * np.pi * (4 + 6 * u2) * x))
+
+
+def spells():
+    out = {}
+    folder = os.path.join(DATA, 'spells')
+    for fn in sorted(os.listdir(folder)):
+        if fn.endswith('.json'):
+            spell = json.load(open(os.path.join(folder, fn), encoding='utf8'))
+            out[fn[:-5]] = spell['school']
+    return out
+
+
+# the school each creature belongs to; the keepers and guardians sound like Arcanum
+CREATURES = {
+    'rune_construct': 'arcanum', 'mirror_wisp': 'arcanum', 'thread_weaver': 'arcanum', 'aetheron': 'arcanum',
+    'ember_imp': 'ignis', 'cinder_hound': 'ignis', 'flame_warden': 'ignis', 'pyraxis': 'ignis',
+    'root_crawler': 'terra', 'thorn_beast': 'terra', 'stone_sentinel': 'terra', 'terramach': 'terra', 'familiar': 'terra',
+    'gale_wisp': 'aer', 'storm_falcon': 'aer', 'tempest_herald': 'aer', 'zephyros': 'aer',
+    'radiant_moth': 'lumen', 'dawn_sentinel': 'lumen', 'light_warden': 'lumen', 'solara': 'lumen',
+    'shade': 'umbra', 'grave_wisp': 'umbra', 'hollow_knight': 'umbra', 'tenebris': 'umbra', 'dread_enemy': 'umbra',
+    'keeper': 'arcanum', 'island_guardian': 'arcanum', 'wizard_villager': 'terra', 'sentry': 'arcanum', 'polymorph_chicken': 'aer',
+    'master_arcanum': 'arcanum', 'master_ignis': 'ignis', 'master_terra': 'terra', 'master_aer': 'aer',
+    'master_lumen': 'lumen', 'master_umbra': 'umbra',
+    'lurker': 'umbra', 'reaver': 'ignis', 'phantom': 'aer', 'ruin_warden': 'terra',
+}
+BOSSES = {'aetheron', 'pyraxis', 'terramach', 'zephyros', 'solara', 'tenebris'}
+FAMILIES = {'dread_sand': 'umbra', 'dread_wood': 'umbra'}
+MACHINES = {'altar': 'ignis', 'vault': 'arcanum', 'board': 'terra', 'pool': 'lumen', 'table': 'terra', 'pad': 'aer'}
+
+
+def creature_sounds():
+    for name, school in CREATURES.items():
+        big = name in BOSSES
+        scale = 0.6 if big else 1.0   # bosses sound lower and longer
+        yield 'entity.%s.ambient' % name, school_voice(school, name + 'amb', (1.4 if big else 0.9)) * 0.5
+        yield 'entity.%s.hurt' % name, school_voice(school, name + 'hurt', 0.35 * (1.4 if big else 1.0)) * 0.9
+        yield 'entity.%s.death' % name, school_voice(school, name + 'death', 1.3 if big else 0.9) * 0.9
+
+
+def block_sounds():
+    for family, school in FAMILIES.items():
+        for kind, seconds in (('break', 0.35), ('step', 0.18), ('place', 0.25), ('hit', 0.2), ('fall', 0.3)):
+            yield 'block.%s.%s' % (family, kind), school_voice(school, family + kind, seconds) * (0.4 if kind == 'step' else 0.8)
+
+
+def machine_sounds():
+    for name, school in MACHINES.items():
+        yield 'interact.' + name, school_voice(school, 'machine' + name, 0.9)
+    yield 'portal.ambient', norm(bell([392, 523], 3.0, 1.2, 0.01) * np.sin(np.pi * t(3.0) / 3.0)) * 0.6
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(ROOT, 'sounds.json')
     registry = json.load(open(path, encoding='utf8'))
+    for key in [k for k in registry if k.startswith(('cast.', 'spell.', 'block.', 'interact.'))  or k.startswith('entity.')]:
+        registry.pop(key)
+    for old in os.listdir(OUT):
+        if old.startswith('cast_'):
+            os.remove(os.path.join(OUT, old))
+
+    def write(key, data):
+        file = key.replace('.', '/')
+        path = os.path.join(OUT, file + '.ogg')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        sf.write(path, norm(data).astype(np.float32), RATE, format='OGG', subtype='VORBIS')
+        registry[key] = {'sounds': [{'name': 'magicboom:' + file}], 'subtitle': 'subtitles.magicboom.' + key}
+
+    count = 0
     for name, fn in SOUNDS.items():
-        sf.write(os.path.join(OUT, name + '.ogg'), fn().astype(np.float32), RATE, format='OGG', subtype='VORBIS')
         key = name.replace('_', '.', 1)
-        registry[key] = {'sounds': [{'name': 'magicboom:' + name}], 'subtitle': 'subtitles.magicboom.' + key}
+        write(key, fn())
+        count += 1
+    for name, school in spells().items():
+        write('spell.' + name, school_voice(school, name, 0.5 + 0.9 * unit(name, 'len')))
+        count += 1
+    for gen in (creature_sounds, block_sounds, machine_sounds):
+        for key, data in gen():
+            write(key, data)
+            count += 1
     json.dump(registry, open(path, 'w', encoding='utf8', newline='\n'), indent=2)
-    print('wrote %d sounds' % len(SOUNDS))
+    print('wrote %d sounds' % count)
 
 
 if __name__ == '__main__':

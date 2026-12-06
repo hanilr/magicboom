@@ -1,176 +1,8 @@
 {
-  "entity.lurker.ambient": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.warden.ambient",
-        "type": "event",
-        "pitch": 1.5
-      }
-    ],
-    "subtitle": "subtitles.magicboom.lurker.ambient"
-  },
-  "entity.lurker.hurt": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.warden.hurt",
-        "type": "event",
-        "pitch": 1.5
-      }
-    ],
-    "subtitle": "subtitles.magicboom.lurker.hurt"
-  },
-  "entity.lurker.death": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.warden.death",
-        "type": "event",
-        "pitch": 1.5
-      }
-    ],
-    "subtitle": "subtitles.magicboom.lurker.death"
-  },
-  "entity.reaver.ambient": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.ravager.ambient",
-        "type": "event",
-        "pitch": 0.8
-      }
-    ],
-    "subtitle": "subtitles.magicboom.reaver.ambient"
-  },
-  "entity.reaver.hurt": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.ravager.hurt",
-        "type": "event",
-        "pitch": 0.8
-      }
-    ],
-    "subtitle": "subtitles.magicboom.reaver.hurt"
-  },
-  "entity.reaver.death": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.ravager.death",
-        "type": "event",
-        "pitch": 0.8
-      }
-    ],
-    "subtitle": "subtitles.magicboom.reaver.death"
-  },
-  "entity.phantom.ambient": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.vex.ambient",
-        "type": "event",
-        "pitch": 0.6
-      }
-    ],
-    "subtitle": "subtitles.magicboom.phantom.ambient"
-  },
-  "entity.phantom.hurt": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.vex.hurt",
-        "type": "event",
-        "pitch": 0.6
-      }
-    ],
-    "subtitle": "subtitles.magicboom.phantom.hurt"
-  },
-  "entity.phantom.death": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.vex.death",
-        "type": "event",
-        "pitch": 0.6
-      }
-    ],
-    "subtitle": "subtitles.magicboom.phantom.death"
-  },
-  "entity.ruin_warden.ambient": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.iron_golem.step",
-        "type": "event",
-        "pitch": 0.6
-      }
-    ],
-    "subtitle": "subtitles.magicboom.ruin_warden.ambient"
-  },
-  "entity.ruin_warden.hurt": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.iron_golem.hurt",
-        "type": "event",
-        "pitch": 0.6
-      }
-    ],
-    "subtitle": "subtitles.magicboom.ruin_warden.hurt"
-  },
-  "entity.ruin_warden.death": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.iron_golem.death",
-        "type": "event",
-        "pitch": 0.6
-      }
-    ],
-    "subtitle": "subtitles.magicboom.ruin_warden.death"
-  },
-  "cast.arcanum": {
-    "sounds": [
-      {
-        "name": "magicboom:cast_arcanum"
-      }
-    ],
-    "subtitle": "subtitles.magicboom.cast.arcanum"
-  },
-  "cast.ignis": {
-    "sounds": [
-      {
-        "name": "magicboom:cast_ignis"
-      }
-    ],
-    "subtitle": "subtitles.magicboom.cast.ignis"
-  },
-  "cast.terra": {
-    "sounds": [
-      {
-        "name": "magicboom:cast_terra"
-      }
-    ],
-    "subtitle": "subtitles.magicboom.cast.terra"
-  },
-  "cast.aer": {
-    "sounds": [
-      {
-        "name": "magicboom:cast_aer"
-      }
-    ],
-    "subtitle": "subtitles.magicboom.cast.aer"
-  },
-  "cast.lumen": {
-    "sounds": [
-      {
-        "name": "magicboom:cast_lumen"
-      }
-    ],
-    "subtitle": "subtitles.magicboom.cast.lumen"
-  },
-  "cast.umbra": {
-    "sounds": [
-      {
-        "name": "magicboom:cast_umbra"
-      }
-    ],
-    "subtitle": "subtitles.magicboom.cast.umbra"
-  },
   "portal.arrive": {
     "sounds": [
       {
-        "name": "magicboom:portal_arrive"
+        "name": "magicboom:portal/arrive"
       }
     ],
     "subtitle": "subtitles.magicboom.portal.arrive"
@@ -178,7 +10,7 @@
   "school.discover": {
     "sounds": [
       {
-        "name": "magicboom:school_discover"
+        "name": "magicboom:school/discover"
       }
     ],
     "subtitle": "subtitles.magicboom.school.discover"
@@ -186,9 +18,1769 @@
   "quest.complete": {
     "sounds": [
       {
-        "name": "magicboom:quest_complete"
+        "name": "magicboom:quest/complete"
       }
     ],
     "subtitle": "subtitles.magicboom.quest.complete"
+  },
+  "portal.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:portal/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.portal.ambient"
+  },
+  "spell.aegis": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/aegis"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.aegis"
+  },
+  "spell.barrier": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/barrier"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.barrier"
+  },
+  "spell.beam": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/beam"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.beam"
+  },
+  "spell.bind": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/bind"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.bind"
+  },
+  "spell.blind": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/blind"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.blind"
+  },
+  "spell.blink": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/blink"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.blink"
+  },
+  "spell.blood_pact": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/blood_pact"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.blood_pact"
+  },
+  "spell.bolt": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/bolt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.bolt"
+  },
+  "spell.bolt_arcane": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/bolt_arcane"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.bolt_arcane"
+  },
+  "spell.bolt_fire": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/bolt_fire"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.bolt_fire"
+  },
+  "spell.bolt_frost": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/bolt_frost"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.bolt_frost"
+  },
+  "spell.bolt_light": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/bolt_light"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.bolt_light"
+  },
+  "spell.bolt_lightning": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/bolt_lightning"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.bolt_lightning"
+  },
+  "spell.bolt_shadow": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/bolt_shadow"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.bolt_shadow"
+  },
+  "spell.bolt_venom": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/bolt_venom"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.bolt_venom"
+  },
+  "spell.chain": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/chain"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.chain"
+  },
+  "spell.cleanse": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/cleanse"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.cleanse"
+  },
+  "spell.confuse": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/confuse"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.confuse"
+  },
+  "spell.crush": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/crush"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.crush"
+  },
+  "spell.curse": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/curse"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.curse"
+  },
+  "spell.dash": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/dash"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.dash"
+  },
+  "spell.demon": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/demon"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.demon"
+  },
+  "spell.disarm": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/disarm"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.disarm"
+  },
+  "spell.dispel": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/dispel"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.dispel"
+  },
+  "spell.dominate": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/dominate"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.dominate"
+  },
+  "spell.enchant": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/enchant"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.enchant"
+  },
+  "spell.familiar": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/familiar"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.familiar"
+  },
+  "spell.fear": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/fear"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.fear"
+  },
+  "spell.feather": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/feather"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.feather"
+  },
+  "spell.fire_burst": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/fire_burst"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.fire_burst"
+  },
+  "spell.force_push": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/force_push"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.force_push"
+  },
+  "spell.frost": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/frost"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.frost"
+  },
+  "spell.glide": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/glide"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.glide"
+  },
+  "spell.lance": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/lance"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.lance"
+  },
+  "spell.last_stand": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/last_stand"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.last_stand"
+  },
+  "spell.levitate": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/levitate"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.levitate"
+  },
+  "spell.light": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/light"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.light"
+  },
+  "spell.mark": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/mark"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.mark"
+  },
+  "spell.mend": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/mend"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.mend"
+  },
+  "spell.meteor": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/meteor"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.meteor"
+  },
+  "spell.mirror_ward": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/mirror_ward"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.mirror_ward"
+  },
+  "spell.night_eye": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/night_eye"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.night_eye"
+  },
+  "spell.nightmare": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/nightmare"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.nightmare"
+  },
+  "spell.nova": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/nova"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.nova"
+  },
+  "spell.oblivion": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/oblivion"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.oblivion"
+  },
+  "spell.petrify": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/petrify"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.petrify"
+  },
+  "spell.plague": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/plague"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.plague"
+  },
+  "spell.pocket": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/pocket"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.pocket"
+  },
+  "spell.polymorph": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/polymorph"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.polymorph"
+  },
+  "spell.portal": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/portal"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.portal"
+  },
+  "spell.quake": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/quake"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.quake"
+  },
+  "spell.raise_dead": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/raise_dead"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.raise_dead"
+  },
+  "spell.recall": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/recall"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.recall"
+  },
+  "spell.reflect": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/reflect"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.reflect"
+  },
+  "spell.repair": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/repair"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.repair"
+  },
+  "spell.reveal": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/reveal"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.reveal"
+  },
+  "spell.ricochet": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/ricochet"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.ricochet"
+  },
+  "spell.sanctuary": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/sanctuary"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.sanctuary"
+  },
+  "spell.seeker": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/seeker"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.seeker"
+  },
+  "spell.sentry": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/sentry"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.sentry"
+  },
+  "spell.shatter": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/shatter"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.shatter"
+  },
+  "spell.silence": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/silence"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.silence"
+  },
+  "spell.siphon": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/siphon"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.siphon"
+  },
+  "spell.sleep": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/sleep"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.sleep"
+  },
+  "spell.soul_drain": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/soul_drain"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.soul_drain"
+  },
+  "spell.soul_steal": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/soul_steal"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.soul_steal"
+  },
+  "spell.spectral_wolf": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/spectral_wolf"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.spectral_wolf"
+  },
+  "spell.swap": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/swap"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.swap"
+  },
+  "spell.swarm": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/swarm"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.swarm"
+  },
+  "spell.telekinesis": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/telekinesis"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.telekinesis"
+  },
+  "spell.thorns": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/thorns"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.thorns"
+  },
+  "spell.thunder": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/thunder"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.thunder"
+  },
+  "spell.unlock": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/unlock"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.unlock"
+  },
+  "spell.unmake": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/unmake"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.unmake"
+  },
+  "spell.veil": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/veil"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.veil"
+  },
+  "spell.venom": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/venom"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.venom"
+  },
+  "spell.ward": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/ward"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.ward"
+  },
+  "spell.water_walk": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/water_walk"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.water_walk"
+  },
+  "spell.whirlwind": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/whirlwind"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.whirlwind"
+  },
+  "spell.withering": {
+    "sounds": [
+      {
+        "name": "magicboom:spell/withering"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.spell.withering"
+  },
+  "entity.rune_construct.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/rune_construct/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.rune_construct.ambient"
+  },
+  "entity.rune_construct.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/rune_construct/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.rune_construct.hurt"
+  },
+  "entity.rune_construct.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/rune_construct/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.rune_construct.death"
+  },
+  "entity.mirror_wisp.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/mirror_wisp/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.mirror_wisp.ambient"
+  },
+  "entity.mirror_wisp.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/mirror_wisp/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.mirror_wisp.hurt"
+  },
+  "entity.mirror_wisp.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/mirror_wisp/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.mirror_wisp.death"
+  },
+  "entity.thread_weaver.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/thread_weaver/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.thread_weaver.ambient"
+  },
+  "entity.thread_weaver.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/thread_weaver/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.thread_weaver.hurt"
+  },
+  "entity.thread_weaver.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/thread_weaver/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.thread_weaver.death"
+  },
+  "entity.aetheron.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/aetheron/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.aetheron.ambient"
+  },
+  "entity.aetheron.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/aetheron/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.aetheron.hurt"
+  },
+  "entity.aetheron.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/aetheron/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.aetheron.death"
+  },
+  "entity.ember_imp.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ember_imp/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ember_imp.ambient"
+  },
+  "entity.ember_imp.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ember_imp/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ember_imp.hurt"
+  },
+  "entity.ember_imp.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ember_imp/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ember_imp.death"
+  },
+  "entity.cinder_hound.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/cinder_hound/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.cinder_hound.ambient"
+  },
+  "entity.cinder_hound.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/cinder_hound/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.cinder_hound.hurt"
+  },
+  "entity.cinder_hound.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/cinder_hound/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.cinder_hound.death"
+  },
+  "entity.flame_warden.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/flame_warden/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.flame_warden.ambient"
+  },
+  "entity.flame_warden.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/flame_warden/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.flame_warden.hurt"
+  },
+  "entity.flame_warden.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/flame_warden/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.flame_warden.death"
+  },
+  "entity.pyraxis.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/pyraxis/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.pyraxis.ambient"
+  },
+  "entity.pyraxis.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/pyraxis/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.pyraxis.hurt"
+  },
+  "entity.pyraxis.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/pyraxis/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.pyraxis.death"
+  },
+  "entity.root_crawler.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/root_crawler/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.root_crawler.ambient"
+  },
+  "entity.root_crawler.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/root_crawler/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.root_crawler.hurt"
+  },
+  "entity.root_crawler.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/root_crawler/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.root_crawler.death"
+  },
+  "entity.thorn_beast.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/thorn_beast/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.thorn_beast.ambient"
+  },
+  "entity.thorn_beast.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/thorn_beast/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.thorn_beast.hurt"
+  },
+  "entity.thorn_beast.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/thorn_beast/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.thorn_beast.death"
+  },
+  "entity.stone_sentinel.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/stone_sentinel/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.stone_sentinel.ambient"
+  },
+  "entity.stone_sentinel.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/stone_sentinel/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.stone_sentinel.hurt"
+  },
+  "entity.stone_sentinel.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/stone_sentinel/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.stone_sentinel.death"
+  },
+  "entity.terramach.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/terramach/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.terramach.ambient"
+  },
+  "entity.terramach.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/terramach/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.terramach.hurt"
+  },
+  "entity.terramach.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/terramach/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.terramach.death"
+  },
+  "entity.familiar.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/familiar/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.familiar.ambient"
+  },
+  "entity.familiar.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/familiar/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.familiar.hurt"
+  },
+  "entity.familiar.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/familiar/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.familiar.death"
+  },
+  "entity.gale_wisp.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/gale_wisp/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.gale_wisp.ambient"
+  },
+  "entity.gale_wisp.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/gale_wisp/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.gale_wisp.hurt"
+  },
+  "entity.gale_wisp.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/gale_wisp/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.gale_wisp.death"
+  },
+  "entity.storm_falcon.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/storm_falcon/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.storm_falcon.ambient"
+  },
+  "entity.storm_falcon.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/storm_falcon/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.storm_falcon.hurt"
+  },
+  "entity.storm_falcon.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/storm_falcon/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.storm_falcon.death"
+  },
+  "entity.tempest_herald.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/tempest_herald/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.tempest_herald.ambient"
+  },
+  "entity.tempest_herald.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/tempest_herald/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.tempest_herald.hurt"
+  },
+  "entity.tempest_herald.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/tempest_herald/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.tempest_herald.death"
+  },
+  "entity.zephyros.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/zephyros/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.zephyros.ambient"
+  },
+  "entity.zephyros.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/zephyros/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.zephyros.hurt"
+  },
+  "entity.zephyros.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/zephyros/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.zephyros.death"
+  },
+  "entity.radiant_moth.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/radiant_moth/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.radiant_moth.ambient"
+  },
+  "entity.radiant_moth.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/radiant_moth/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.radiant_moth.hurt"
+  },
+  "entity.radiant_moth.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/radiant_moth/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.radiant_moth.death"
+  },
+  "entity.dawn_sentinel.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/dawn_sentinel/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.dawn_sentinel.ambient"
+  },
+  "entity.dawn_sentinel.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/dawn_sentinel/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.dawn_sentinel.hurt"
+  },
+  "entity.dawn_sentinel.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/dawn_sentinel/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.dawn_sentinel.death"
+  },
+  "entity.light_warden.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/light_warden/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.light_warden.ambient"
+  },
+  "entity.light_warden.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/light_warden/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.light_warden.hurt"
+  },
+  "entity.light_warden.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/light_warden/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.light_warden.death"
+  },
+  "entity.solara.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/solara/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.solara.ambient"
+  },
+  "entity.solara.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/solara/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.solara.hurt"
+  },
+  "entity.solara.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/solara/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.solara.death"
+  },
+  "entity.shade.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/shade/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.shade.ambient"
+  },
+  "entity.shade.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/shade/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.shade.hurt"
+  },
+  "entity.shade.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/shade/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.shade.death"
+  },
+  "entity.grave_wisp.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/grave_wisp/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.grave_wisp.ambient"
+  },
+  "entity.grave_wisp.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/grave_wisp/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.grave_wisp.hurt"
+  },
+  "entity.grave_wisp.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/grave_wisp/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.grave_wisp.death"
+  },
+  "entity.hollow_knight.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/hollow_knight/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.hollow_knight.ambient"
+  },
+  "entity.hollow_knight.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/hollow_knight/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.hollow_knight.hurt"
+  },
+  "entity.hollow_knight.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/hollow_knight/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.hollow_knight.death"
+  },
+  "entity.tenebris.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/tenebris/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.tenebris.ambient"
+  },
+  "entity.tenebris.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/tenebris/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.tenebris.hurt"
+  },
+  "entity.tenebris.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/tenebris/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.tenebris.death"
+  },
+  "entity.dread_enemy.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/dread_enemy/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.dread_enemy.ambient"
+  },
+  "entity.dread_enemy.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/dread_enemy/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.dread_enemy.hurt"
+  },
+  "entity.dread_enemy.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/dread_enemy/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.dread_enemy.death"
+  },
+  "entity.keeper.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/keeper/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.keeper.ambient"
+  },
+  "entity.keeper.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/keeper/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.keeper.hurt"
+  },
+  "entity.keeper.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/keeper/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.keeper.death"
+  },
+  "entity.island_guardian.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/island_guardian/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.island_guardian.ambient"
+  },
+  "entity.island_guardian.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/island_guardian/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.island_guardian.hurt"
+  },
+  "entity.island_guardian.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/island_guardian/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.island_guardian.death"
+  },
+  "entity.wizard_villager.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/wizard_villager/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.wizard_villager.ambient"
+  },
+  "entity.wizard_villager.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/wizard_villager/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.wizard_villager.hurt"
+  },
+  "entity.wizard_villager.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/wizard_villager/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.wizard_villager.death"
+  },
+  "entity.sentry.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/sentry/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.sentry.ambient"
+  },
+  "entity.sentry.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/sentry/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.sentry.hurt"
+  },
+  "entity.sentry.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/sentry/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.sentry.death"
+  },
+  "entity.polymorph_chicken.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/polymorph_chicken/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.polymorph_chicken.ambient"
+  },
+  "entity.polymorph_chicken.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/polymorph_chicken/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.polymorph_chicken.hurt"
+  },
+  "entity.polymorph_chicken.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/polymorph_chicken/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.polymorph_chicken.death"
+  },
+  "entity.master_arcanum.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_arcanum/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_arcanum.ambient"
+  },
+  "entity.master_arcanum.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_arcanum/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_arcanum.hurt"
+  },
+  "entity.master_arcanum.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_arcanum/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_arcanum.death"
+  },
+  "entity.master_ignis.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_ignis/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_ignis.ambient"
+  },
+  "entity.master_ignis.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_ignis/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_ignis.hurt"
+  },
+  "entity.master_ignis.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_ignis/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_ignis.death"
+  },
+  "entity.master_terra.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_terra/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_terra.ambient"
+  },
+  "entity.master_terra.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_terra/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_terra.hurt"
+  },
+  "entity.master_terra.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_terra/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_terra.death"
+  },
+  "entity.master_aer.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_aer/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_aer.ambient"
+  },
+  "entity.master_aer.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_aer/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_aer.hurt"
+  },
+  "entity.master_aer.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_aer/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_aer.death"
+  },
+  "entity.master_lumen.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_lumen/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_lumen.ambient"
+  },
+  "entity.master_lumen.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_lumen/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_lumen.hurt"
+  },
+  "entity.master_lumen.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_lumen/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_lumen.death"
+  },
+  "entity.master_umbra.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_umbra/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_umbra.ambient"
+  },
+  "entity.master_umbra.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_umbra/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_umbra.hurt"
+  },
+  "entity.master_umbra.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/master_umbra/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.master_umbra.death"
+  },
+  "entity.lurker.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/lurker/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.lurker.ambient"
+  },
+  "entity.lurker.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/lurker/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.lurker.hurt"
+  },
+  "entity.lurker.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/lurker/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.lurker.death"
+  },
+  "entity.reaver.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/reaver/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.reaver.ambient"
+  },
+  "entity.reaver.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/reaver/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.reaver.hurt"
+  },
+  "entity.reaver.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/reaver/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.reaver.death"
+  },
+  "entity.phantom.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/phantom/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.phantom.ambient"
+  },
+  "entity.phantom.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/phantom/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.phantom.hurt"
+  },
+  "entity.phantom.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/phantom/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.phantom.death"
+  },
+  "entity.ruin_warden.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ruin_warden/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ruin_warden.ambient"
+  },
+  "entity.ruin_warden.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ruin_warden/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ruin_warden.hurt"
+  },
+  "entity.ruin_warden.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ruin_warden/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ruin_warden.death"
+  },
+  "block.dread_sand.break": {
+    "sounds": [
+      {
+        "name": "magicboom:block/dread_sand/break"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.block.dread_sand.break"
+  },
+  "block.dread_sand.step": {
+    "sounds": [
+      {
+        "name": "magicboom:block/dread_sand/step"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.block.dread_sand.step"
+  },
+  "block.dread_sand.place": {
+    "sounds": [
+      {
+        "name": "magicboom:block/dread_sand/place"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.block.dread_sand.place"
+  },
+  "block.dread_sand.hit": {
+    "sounds": [
+      {
+        "name": "magicboom:block/dread_sand/hit"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.block.dread_sand.hit"
+  },
+  "block.dread_sand.fall": {
+    "sounds": [
+      {
+        "name": "magicboom:block/dread_sand/fall"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.block.dread_sand.fall"
+  },
+  "block.dread_wood.break": {
+    "sounds": [
+      {
+        "name": "magicboom:block/dread_wood/break"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.block.dread_wood.break"
+  },
+  "block.dread_wood.step": {
+    "sounds": [
+      {
+        "name": "magicboom:block/dread_wood/step"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.block.dread_wood.step"
+  },
+  "block.dread_wood.place": {
+    "sounds": [
+      {
+        "name": "magicboom:block/dread_wood/place"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.block.dread_wood.place"
+  },
+  "block.dread_wood.hit": {
+    "sounds": [
+      {
+        "name": "magicboom:block/dread_wood/hit"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.block.dread_wood.hit"
+  },
+  "block.dread_wood.fall": {
+    "sounds": [
+      {
+        "name": "magicboom:block/dread_wood/fall"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.block.dread_wood.fall"
+  },
+  "interact.altar": {
+    "sounds": [
+      {
+        "name": "magicboom:interact/altar"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.interact.altar"
+  },
+  "interact.vault": {
+    "sounds": [
+      {
+        "name": "magicboom:interact/vault"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.interact.vault"
+  },
+  "interact.board": {
+    "sounds": [
+      {
+        "name": "magicboom:interact/board"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.interact.board"
+  },
+  "interact.pool": {
+    "sounds": [
+      {
+        "name": "magicboom:interact/pool"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.interact.pool"
+  },
+  "interact.table": {
+    "sounds": [
+      {
+        "name": "magicboom:interact/table"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.interact.table"
+  },
+  "interact.pad": {
+    "sounds": [
+      {
+        "name": "magicboom:interact/pad"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.interact.pad"
   }
 }

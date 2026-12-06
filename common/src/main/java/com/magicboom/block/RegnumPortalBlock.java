@@ -105,6 +105,10 @@ public final class RegnumPortalBlock extends Block implements Portal {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (random.nextInt(100) == 0) {
+            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, com.magicboom.entity.ModSounds.get("portal.ambient"),
+                    net.minecraft.sounds.SoundSource.BLOCKS, 0.5F, 1.0F, false);
+        }
         if (random.nextInt(3) == 0) {
             level.addParticle(ModParticles.ARCANE.get(), pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble(),
                     pos.getZ() + random.nextDouble(), 0.0, 0.02, 0.0);

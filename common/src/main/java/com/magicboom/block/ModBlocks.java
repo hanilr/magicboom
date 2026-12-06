@@ -27,9 +27,9 @@ public final class ModBlocks {
 
     // Wood like the vanilla crafting table: same hardness, sound, and axe as the right tool.
     public static final RegistrySupplier<Block> WAND_CRAFTING_TABLE = BLOCKS.register("wand_crafting_table",
-            () -> new WandCraftingTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE)));
+            () -> new WandCraftingTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE).sound(ModSoundTypes.TABLE)));
     public static final RegistrySupplier<Block> WAND_REPAIR_TABLE = BLOCKS.register("wand_repair_table",
-            () -> new WandRepairTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE)));
+            () -> new WandRepairTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE).sound(ModSoundTypes.TABLE)));
 
     // The open portal's surface: no item, no drops, unbreakable by hand like a nether portal, and
     // lit so the frame glows.
@@ -44,21 +44,21 @@ public final class ModBlocks {
 
     // The quest board in a master's chamber: a dark oak board that reports quest progress.
     public static final RegistrySupplier<Block> QUEST_BOARD = BLOCKS.register("quest_board",
-            () -> new QuestBoardBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS)));
+            () -> new QuestBoardBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS).sound(ModSoundTypes.BOARD)));
 
     // The arena's altar, which starts a fight: unbreakable, no item drop, like the hub's machinery.
     public static final RegistrySupplier<Block> ARENA_ALTAR = BLOCKS.register("arena_altar",
             () -> new ArenaAltarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRYING_OBSIDIAN)
                     .strength(-1.0F, 3600000.0F)
                     .noLootTable()
-                    .lightLevel(state -> 10)));
+                    .lightLevel(state -> 10).sound(ModSoundTypes.ALTAR)));
 
     // The dark altar of the forbidden district: unbreakable, no drop.
     public static final RegistrySupplier<Block> DARK_ALTAR = BLOCKS.register("dark_altar",
             () -> new DarkAltarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRYING_OBSIDIAN)
                     .strength(-1.0F, 3600000.0F)
                     .noLootTable()
-                    .lightLevel(state -> state.getValue(DarkAltarBlock.CHARGED) ? 12 : 4)));
+                    .lightLevel(state -> state.getValue(DarkAltarBlock.CHARGED) ? 12 : 4).sound(ModSoundTypes.ALTAR)));
 
     // A rift pad in the arena floor from Aetheron's second phase: steps throw players elsewhere.
     public static final RegistrySupplier<Block> ARENA_RIFT = BLOCKS.register("arena_rift",
@@ -106,7 +106,7 @@ public final class ModBlocks {
                     .noLootTable()
                     .replaceable()
                     .strength(100.0F)
-                    .sound(net.minecraft.world.level.block.SoundType.HONEY_BLOCK)
+                    .sound(ModSoundTypes.POOL)
                     .lightLevel(state -> 9)));
     // The pad of an ascent pylon on the Regnum's ground: stand on it and be carried up to the hub.
     public static final RegistrySupplier<Block> ASCENT_PAD = BLOCKS.register("ascent_pad",
@@ -114,7 +114,7 @@ public final class ModBlocks {
                     .noOcclusion()
                     .noLootTable()
                     .strength(-1.0F, 3600000.0F)
-                    .sound(net.minecraft.world.level.block.SoundType.AMETHYST)
+                    .sound(ModSoundTypes.PAD)
                     .lightLevel(state -> 13)));
     // One cell of Obex's wall: solid, no item, no drops, and gone after its scheduled tick.
     public static final RegistrySupplier<Block> FORCE_WALL = BLOCKS.register("force_wall",
@@ -127,7 +127,7 @@ public final class ModBlocks {
             () -> new SchoolVaultBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.REINFORCED_DEEPSLATE)
                     .strength(-1.0F, 3600000.0F)
                     .noLootTable()
-                    .lightLevel(state -> 5)));
+                    .lightLevel(state -> 5).sound(ModSoundTypes.VAULT)));
 
     private ModBlocks() {
     }

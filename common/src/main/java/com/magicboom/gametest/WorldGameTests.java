@@ -845,6 +845,37 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    /** Every spell, creature and dread block has a sound of its own, with its file, and the guide book names no command. */
+    public static void everythingHasItsOwnSound(GameTestHelper helper) {
+        java.util.function.Predicate<String> hasFile = key -> ModSoundsProbe.hasFile(key);
+        for (com.magicboom.spell.Spell spell : com.magicboom.spell.SpellRegistry.INSTANCE.all()) {
+            String key = "spell." + spell.id().getPath();
+            expect(helper, com.magicboom.entity.ModSounds.get(key) != null && hasFile.test(key), "the spell has no sound: " + key);
+        }
+        for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            if (!id.getNamespace().equals(MagicBoom.MOD_ID) || id.getPath().startsWith("spell_")) {
+                continue;
+            }
+            for (String kind : new String[] {"ambient", "hurt", "death"}) {
+                String key = "entity." + id.getPath() + "." + kind;
+                expect(helper, com.magicboom.entity.ModSounds.get(key) != null && hasFile.test(key), "the creature has no sound: " + key);
+            }
+        }
+        for (String key : new String[] {"block.dread_sand.step", "block.dread_wood.break", "interact.altar", "portal.ambient", "portal.arrive", "quest.complete", "school.discover"}) {
+            expect(helper, com.magicboom.entity.ModSounds.get(key) != null && hasFile.test(key), "no sound: " + key);
+        }
+        String page = net.minecraft.network.chat.Component.translatable("book.magicboom.guide.page3").getString();
+        expect(helper, !page.contains("/magicboom"), "the guide book names a command");
+        helper.succeed();
+    }
+
+    private static final class ModSoundsProbe {
+        static boolean hasFile(String key) {
+            return ModSoundsProbe.class.getResource("/assets/" + MagicBoom.MOD_ID + "/sounds/" + key.replace('.', '/') + ".ogg") != null;
+        }
+    }
+
     /** A portal's arrival platform: a floor, a return portal, the Guardian, and a chest with a compass pointing at the Arcanum school. */
     public static void arrivalPlatformHoldsTheCompassChest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

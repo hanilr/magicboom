@@ -238,6 +238,11 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void everythingHasItsOwnSound(GameTestHelper helper) {
+        WorldGameTests.everythingHasItsOwnSound(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void arrivalPlatformHoldsTheCompassChest(GameTestHelper helper) {
         WorldGameTests.arrivalPlatformHoldsTheCompassChest(helper);
     }

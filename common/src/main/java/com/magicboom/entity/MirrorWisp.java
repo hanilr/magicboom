@@ -95,4 +95,23 @@ public class MirrorWisp extends Monster implements RangedAttackMob {
     @Override
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
     }
+
+    // Voices from tools/sounds.py; a creature without one keeps the vanilla sound.
+    @Override
+    protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        net.minecraft.sounds.SoundEvent voice = com.magicboom.entity.ModSounds.voice(this, "ambient");
+        return voice != null ? voice : super.getAmbientSound();
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source) {
+        net.minecraft.sounds.SoundEvent voice = com.magicboom.entity.ModSounds.voice(this, "hurt");
+        return voice != null ? voice : super.getHurtSound(source);
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        net.minecraft.sounds.SoundEvent voice = com.magicboom.entity.ModSounds.voice(this, "death");
+        return voice != null ? voice : super.getDeathSound();
+    }
 }
