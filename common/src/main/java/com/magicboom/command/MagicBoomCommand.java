@@ -106,6 +106,14 @@ public final class MagicBoomCommand {
                         .then(Commands.literal("reset").executes(MagicBoomCommand::resetKeeper))))
                 .then(Commands.literal("reset").then(Commands.argument("players", EntityArgument.players())
                         .executes(MagicBoomCommand::reset)))
+                .then(Commands.literal("locate")
+                        .executes(context -> locate(context, null))
+                        .then(Commands.argument("school", StringArgumentType.word())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        java.util.Arrays.stream(com.magicboom.spell.SpellSchool.values())
+                                                .filter(school -> com.magicboom.world.SchoolSite.of(school).isPresent())
+                                                .map(com.magicboom.spell.SpellSchool::getSerializedName), b))
+                                .executes(context -> locate(context, StringArgumentType.getString(context, "school")))))
                 .then(Commands.literal("world")
                         .then(Commands.literal("tide").executes(context -> {
                             com.magicboom.world.GroundEvents.forceTide();
@@ -274,6 +282,28 @@ public final class MagicBoomCommand {
      * Reloads the server config, then the datapacks (spell JSON included) the same way vanilla
      * {@code /reload} does, then applies the new maximum mana to everyone online.
      */
+    /** Tells where a school's tower stands in the Regnum (all of them without a name), with a click-to-teleport. */
+    private static int locate(CommandContext<CommandSourceStack> context, String name) {
+        int found = 0;
+        for (com.magicboom.spell.SpellSchool school : com.magicboom.spell.SpellSchool.values()) {
+            java.util.Optional<com.magicboom.world.SchoolSite> site = com.magicboom.world.SchoolSite.of(school);
+            if (site.isEmpty() || name != null && !school.getSerializedName().equals(name)) {
+                continue;
+            }
+            net.minecraft.core.BlockPos at = site.get().center();
+            String where = at.getX() + " " + (at.getY() + 1) + " " + at.getZ();
+            context.getSource().sendSuccess(() -> Component.literal(school.getSerializedName() + " school, in the Regnum: " + where)
+                    .withStyle(style -> style.withClickEvent(new net.minecraft.network.chat.ClickEvent(
+                            net.minecraft.network.chat.ClickEvent.Action.SUGGEST_COMMAND, "/execute in magicboom:regnum run tp @s " + where))
+                            .withColor(net.minecraft.ChatFormatting.AQUA)), false);
+            found++;
+        }
+        if (found == 0) {
+            context.getSource().sendFailure(Component.literal("No school named " + name));
+        }
+        return found;
+    }
+
     private static int reload(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         MinecraftServer server = source.getServer();
