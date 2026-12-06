@@ -583,5 +583,6 @@
   "block.magicboom.dread_sand": "Dread Sand",
   "block.magicboom.umbral_sand": "Umbral Sand",
   "block.magicboom.blood_sand": "Blood Sand",
-  "block.magicboom.ghost_sand": "Ghost Sand"
+  "block.magicboom.ghost_sand": "Ghost Sand",
+  "message.magicboom.arena.school_only": "Only %s magic harms this creature."
 }

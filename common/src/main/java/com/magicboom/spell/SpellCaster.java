@@ -221,7 +221,7 @@ public final class SpellCaster {
             LOGGER.error("Spell {} names unknown effect {}", spell.id(), spell.effect());
             return CastResult.NO_TARGET;
         }
-        if (!effect.get().apply(new SpellContext(player, spell, power * SchoolUniform.powerMultiplier(player, spell)))) {
+        if (!com.magicboom.spell.effect.SpellDamage.during(spell.school(), () -> effect.get().apply(new SpellContext(player, spell, power * SchoolUniform.powerMultiplier(player, spell))))) {
             return CastResult.NO_TARGET;
         }
 

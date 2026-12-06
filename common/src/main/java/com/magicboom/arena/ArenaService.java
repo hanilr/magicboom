@@ -118,6 +118,7 @@ public final class ArenaService {
     public static void init() {
         ArenaAltarBlock.useHandler = ArenaService::useAltar;
         TickEvent.SERVER_POST.register(ArenaService::serverTick);
+        dev.architectury.event.events.common.EntityEvent.LIVING_HURT.register(ArenaService::onHurt);
         PlayerEvent.PLAYER_QUIT.register(player -> RIFT_READY.keySet().removeIf(key -> key.player().equals(player.getUUID())));
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             FIGHTS.clear();
@@ -136,6 +137,32 @@ public final class ArenaService {
                 regnum.getRandom(), Block.UPDATE_CLIENTS);
         StructureTemplate arena = regnum.getStructureManager().getOrCreate(site.template());
         arena.placeInWorld(regnum, site.origin(), site.origin(), settings, regnum.getRandom(), Block.UPDATE_CLIENTS);
+    }
+
+    /**
+     * A fight's creature is hurt only by spells of the arena's own school (owner decision, 2026-12-06):
+     * blows, arrows and other schools' spells do nothing. Fire, falls and the like still count.
+     */
+    private static dev.architectury.event.EventResult onHurt(net.minecraft.world.entity.LivingEntity victim,
+                                                              net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (!(victim instanceof Mob mob) || victim.level().isClientSide() || !(source.getEntity() instanceof net.minecraft.world.entity.player.Player)) {
+            return dev.architectury.event.EventResult.pass();
+        }
+        for (com.magicboom.spell.SpellSchool school : com.magicboom.spell.SpellSchool.values()) {
+            ArenaSite site = ArenaSite.of(school).orElse(null);
+            if (site == null || !belongsTo(mob, site)) {
+                continue;
+            }
+            if (com.magicboom.spell.effect.SpellDamage.isSpell(source) && com.magicboom.spell.effect.SpellDamage.currentSchool() == school) {
+                return dev.architectury.event.EventResult.pass();
+            }
+            if (source.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) {
+                player.displayClientMessage(Component.translatable("message.magicboom.arena.school_only",
+                        Component.translatable("school.magicboom." + school.getSerializedName())), true);
+            }
+            return dev.architectury.event.EventResult.interruptFalse();
+        }
+        return dev.architectury.event.EventResult.pass();
     }
 
     /** The arena's current fight (idle when none has run). */
@@ -379,8 +406,15 @@ public final class ArenaService {
         for (Mob mob : creatures) {
             double dx = mob.getX() - (site.center().getX() + 0.5);
             double dz = mob.getZ() - (site.center().getZ() + 0.5);
+            double ceiling = site.floorY() + ArenaSite.WALL_HEIGHT + LEASH_HEIGHT + flyingHeight;
+            if (mob.getY() > ceiling && mob.getY() <= ceiling + 40 && !(mob instanceof SchoolBoss)) {
+                // A flyer that climbed too high comes down where it is, instead of vanishing and reappearing.
+                mob.setDeltaMovement(mob.getDeltaMovement().x, -0.3, mob.getDeltaMovement().z);
+                mob.hurtMarked = true;
+                continue;
+            }
             boolean out = Math.sqrt(dx * dx + dz * dz) > ArenaSite.FLOOR_RADIUS + 0.5
-                    || mob.getY() < site.floorY() || mob.getY() > site.floorY() + ArenaSite.WALL_HEIGHT + LEASH_HEIGHT;
+                    || mob.getY() < site.floorY() || mob.getY() > ceiling + 40;
             if (out && !(mob instanceof SchoolBoss)) {
                 BlockPos spot = spots.get(level.getRandom().nextInt(spots.size()));
                 double up = mob.isNoGravity() ? flyingHeight : 0.0;

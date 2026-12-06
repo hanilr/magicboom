@@ -234,6 +234,15 @@ public class SpellProjectile extends Projectile {
      * part of it, in which case the reduction is worked out here (as {@code shatter} does).
      */
     private void hit(Entity target, Entity owner) {
+        com.magicboom.spell.SpellSchool school = spell.flatMap(com.magicboom.spell.SpellRegistry.INSTANCE::get)
+                .map(com.magicboom.spell.Spell::school).orElse(null);
+        SpellDamage.during(school, () -> {
+            hitNow(target, owner);
+            return null;
+        });
+    }
+
+    private void hitNow(Entity target, Entity owner) {
         ServerLevel level = (ServerLevel) level();
         if (damage > 0.0) {
             DamageSource source = SpellDamage.spell(level, this, owner);

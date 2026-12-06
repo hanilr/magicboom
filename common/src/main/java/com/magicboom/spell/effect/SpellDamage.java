@@ -23,7 +23,26 @@ public final class SpellDamage {
     public static final ResourceKey<DamageType> SPELL_ARMOR_PIERCING =
             ResourceKey.create(Registries.DAMAGE_TYPE, MagicBoom.id("spell_armor_piercing"));
 
+    // The school of the spell whose effect is running on this thread (null outside a spell); the arena
+    // only lets a creature be hurt by its own school's spells.
+    private static com.magicboom.spell.SpellSchool current;
+
     private SpellDamage() {
+    }
+
+    public static com.magicboom.spell.SpellSchool currentSchool() {
+        return current;
+    }
+
+    /** Runs the spell's effect with its school noted for {@link #currentSchool()}. */
+    public static <T> T during(com.magicboom.spell.SpellSchool school, java.util.function.Supplier<T> run) {
+        com.magicboom.spell.SpellSchool before = current;
+        current = school;
+        try {
+            return run.get();
+        } finally {
+            current = before;
+        }
     }
 
     /**

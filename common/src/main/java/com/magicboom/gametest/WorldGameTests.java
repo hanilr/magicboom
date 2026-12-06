@@ -1296,7 +1296,7 @@ public final class WorldGameTests {
         com.magicboom.arena.ArenaService.tick(level, arena, now);
         net.minecraft.world.entity.Mob stray = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, arena.area(),
                 mob -> com.magicboom.arena.ArenaService.belongsTo(mob, arena)).get(0);
-        stray.teleportTo(arena.center().getX() + 0.5, arena.floorY() + 12.0, arena.center().getZ() + 0.5);
+        stray.teleportTo(arena.center().getX() + 0.5, arena.floorY() + 80.0, arena.center().getZ() + 0.5);
 
         com.magicboom.arena.ArenaService.tick(level, arena, now + 1);
 
