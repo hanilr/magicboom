@@ -273,6 +273,9 @@ public final class TerraGameTests {
         expect(helper, terra(player).casts() == 0, "casts do not count during the Trial of Entry");
         PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.TERRA, new QuestProgress(QuestStage.KNOWLEDGE, 0, 0));
         SpellCaster.applySpell(player, SpellRegistry.INSTANCE.get(MagicBoom.id("shatter")).orElseThrow(), now(helper), 1.0, 1.0);
+        expect(helper, terra(player).casts() == 0, "a cast made the wrong way does not count");
+        player.level().setBlock(player.blockPosition().below(), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
+        SpellCaster.applySpell(player, SpellRegistry.INSTANCE.get(MagicBoom.id("shatter")).orElseThrow(), now(helper), 1.0, 1.0);
         expect(helper, terra(player).casts() == 1, "Comminuere counts for the Terra Trial of Knowledge, counted " + terra(player).casts());
         leave(player);
         helper.succeed();

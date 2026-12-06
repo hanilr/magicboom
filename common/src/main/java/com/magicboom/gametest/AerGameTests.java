@@ -207,6 +207,10 @@ public final class AerGameTests {
         SpellCaster.applySpell(player, SpellRegistry.INSTANCE.get(MagicBoom.id("force_push")).orElseThrow(), now(helper), 1.0, 1.0);
         expect(helper, aer(player).casts() == 0, "casts do not count during the Trial of Entry");
         PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.AER, new QuestProgress(QuestStage.KNOWLEDGE, 0, 0));
+        player.setOnGround(true);
+        SpellCaster.applySpell(player, SpellRegistry.INSTANCE.get(MagicBoom.id("force_push")).orElseThrow(), now(helper), 1.0, 1.0);
+        expect(helper, aer(player).casts() == 0, "a cast made the wrong way does not count");
+        player.setOnGround(false);
         SpellCaster.applySpell(player, SpellRegistry.INSTANCE.get(MagicBoom.id("force_push")).orElseThrow(), now(helper), 1.0, 1.0);
         expect(helper, aer(player).casts() == 1, "Impelle counts for the Aer Trial of Knowledge, counted " + aer(player).casts());
         leave(player);

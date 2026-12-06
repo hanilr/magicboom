@@ -199,6 +199,9 @@ public final class LumenGameTests {
         expect(helper, lumen(player).casts() == 0, "casts do not count during the Trial of Entry");
         PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.LUMEN, new QuestProgress(QuestStage.KNOWLEDGE, 0, 0));
         SpellCaster.applySpell(player, ward, now(helper), 1.0, 1.0);
+        expect(helper, lumen(player).casts() == 0, "a cast made the wrong way does not count");
+        player.setHealth(player.getMaxHealth() - 4.0F);
+        SpellCaster.applySpell(player, ward, now(helper), 1.0, 1.0);
         expect(helper, lumen(player).casts() == 1, "Custodia counts for the Lumen Trial of Knowledge, counted " + lumen(player).casts());
         leave(player);
         helper.succeed();

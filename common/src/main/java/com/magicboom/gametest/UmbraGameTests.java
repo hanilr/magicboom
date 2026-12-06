@@ -238,7 +238,11 @@ public final class UmbraGameTests {
         expect(helper, umbra(player).casts() == 0, "casts do not count during the Trial of Entry");
         PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.UMBRA, new QuestProgress(QuestStage.KNOWLEDGE, 0, 0));
         SpellCaster.applySpell(player, bind, now(helper), 1.0, 1.0);
+        expect(helper, umbra(player).casts() == 0, "a cast made the wrong way does not count");
+        player.setShiftKeyDown(true);
+        SpellCaster.applySpell(player, bind, now(helper), 1.0, 1.0);
         expect(helper, umbra(player).casts() == 1, "Vincire counts for the Umbra Trial of Knowledge, counted " + umbra(player).casts());
+        player.setShiftKeyDown(false);
         leave(player);
         helper.succeed();
     }

@@ -317,7 +317,11 @@ public final class SchoolGameTests {
         PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.IGNIS, new QuestProgress(QuestStage.KNOWLEDGE, 0, 0));
         long now = player.server.overworld().getGameTime();
         SpellCaster.applySpell(player, SpellRegistry.INSTANCE.get(MagicBoom.id("fire_burst")).orElseThrow(), now, 1.0, 1.0);
+        expect(helper, ignis(player).casts() == 0, "a cast made the wrong way does not count");
+        player.level().setBlock(player.blockPosition().east(), net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 3);
+        SpellCaster.applySpell(player, SpellRegistry.INSTANCE.get(MagicBoom.id("fire_burst")).orElseThrow(), now, 1.0, 1.0);
         expect(helper, ignis(player).casts() == 1, "Erumpere counts for the Ignis Trial of Knowledge, counted " + ignis(player).casts());
+        player.level().setBlock(player.blockPosition().east(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         leave(player);
         helper.succeed();
     }

@@ -258,11 +258,34 @@ public final class MasterService {
     public static void spellCast(ServerPlayer player, Spell spell) {
         for (SpellSchool school : SpellSchool.values()) {
             SchoolQuest.chain(school).ifPresent(chain -> {
-                if (spell.baseId().equals(chain.basicSpell())) {
+                if (spell.baseId().equals(chain.basicSpell()) && castCounts(player, school)) {
                     setProgress(player, school, SchoolQuest.cast(chain, progress(player, school)));
                 }
             });
         }
+    }
+
+    /**
+     * Each school's Trial of Knowledge counts only casts made in its own way (owner decision,
+     * 2026-12-06): Ignis beside fire or lava, Terra on natural ground, Aer in the air, Lumen when
+     * hurt, Umbra sneaking. Arcanum counts every cast.
+     */
+    public static boolean castCounts(ServerPlayer player, SpellSchool school) {
+        net.minecraft.world.level.Level level = player.level();
+        net.minecraft.core.BlockPos feet = player.blockPosition();
+        return switch (school) {
+            case IGNIS -> net.minecraft.core.BlockPos.betweenClosedStream(feet.offset(-3, -1, -3), feet.offset(3, 2, 3))
+                    .anyMatch(pos -> {
+                        net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+                        return state.is(net.minecraft.tags.BlockTags.FIRE) || state.is(net.minecraft.world.level.block.Blocks.LAVA)
+                                || state.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK);
+                    });
+            case TERRA -> level.getBlockState(feet.below()).is(net.minecraft.tags.BlockTags.DIRT);
+            case AER -> !player.onGround();
+            case LUMEN -> player.getHealth() < player.getMaxHealth();
+            case UMBRA -> player.isShiftKeyDown();
+            default -> true;
+        };
     }
 
     /**

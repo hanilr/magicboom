@@ -342,6 +342,11 @@ Arcanum, Terra, Aer, Lumen, Ignis, then Umbra once unlocked):**
 | Ignis | 20 / 4 | 15 / 8 |
 | Umbra | 12 / 10 | 35 / 14 |
 
+**How casts count in the Trial of Knowledge (2026-12-06):** Arcanum counts every cast. The other
+schools count only casts made in their own way: Ignis beside fire, lava or magma (3 blocks),
+Terra standing on bare earth (dirt-type block underfoot), Aer while airborne, Lumen while
+wounded, Umbra while sneaking. The master says so in his dialogue.
+
 - The groups are listed in `docs/books.md`, section 4.
 - The basic spell is the one named in the master's dialogue (`docs/dialogue.md`). Casts from any
   source count.
