@@ -34,7 +34,7 @@ public final class CaveRuinStructure extends Structure {
         }
         int y = LOWEST + context.random().nextInt(highest - LOWEST + 1);
         long seed = context.random().nextLong();
-        CaveRuinPiece piece = new CaveRuinPiece(new BlockPos(x, y, z), seed);
+        CaveRuinPiece piece = new CaveRuinPiece(new BlockPos(x, y, z), seed, surface);
         return Optional.of(new GenerationStub(new BlockPos(x, y, z), builder -> builder.addPiece(piece)));
     }
 

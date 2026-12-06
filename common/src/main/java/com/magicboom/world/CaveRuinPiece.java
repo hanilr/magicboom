@@ -35,10 +35,13 @@ public final class CaveRuinPiece extends StructurePiece {
     private final BlockPos middle;
     private final long seed;
     private final int variant;
+    /** The ground's surface above the ruin: a ladder shaft climbs to it. */
+    private final int top;
 
-    public CaveRuinPiece(BlockPos middle, long seed) {
-        super(ModStructures.CAVE_RUIN_PIECE.get(), 0, box(middle));
+    public CaveRuinPiece(BlockPos middle, long seed, int top) {
+        super(ModStructures.CAVE_RUIN_PIECE.get(), 0, box(middle, top));
         this.middle = middle.immutable();
+        this.top = top;
         this.seed = seed;
         this.variant = (int) Math.floorMod(seed, (long) VARIANTS);
     }
@@ -47,6 +50,7 @@ public final class CaveRuinPiece extends StructurePiece {
         super(ModStructures.CAVE_RUIN_PIECE.get(), tag);
         this.middle = new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
         this.seed = tag.getLong("seed");
+        this.top = tag.getInt("top");
         this.variant = (int) Math.floorMod(seed, (long) VARIANTS);
     }
 
@@ -54,9 +58,9 @@ public final class CaveRuinPiece extends StructurePiece {
         return variant;
     }
 
-    private static BoundingBox box(BlockPos middle) {
+    private static BoundingBox box(BlockPos middle, int top) {
         return new BoundingBox(middle.getX() - RADIUS - 1, middle.getY() - 2, middle.getZ() - RADIUS - 1,
-                middle.getX() + RADIUS + 1, middle.getY() + HEIGHT + 2, middle.getZ() + RADIUS + 1);
+                middle.getX() + RADIUS + 1, Math.max(middle.getY() + HEIGHT + 2, top + 1), middle.getZ() + RADIUS + 1);
     }
 
     @Override
@@ -65,6 +69,7 @@ public final class CaveRuinPiece extends StructurePiece {
         tag.putInt("y", middle.getY());
         tag.putInt("z", middle.getZ());
         tag.putLong("seed", seed);
+        tag.putInt("top", top);
     }
 
     @Override
@@ -89,10 +94,30 @@ public final class CaveRuinPiece extends StructurePiece {
                 }
             }
         }
+        shaft(level, chunkBox, floor);
         switch (variant) {
             case 0 -> crypt(level, chunkBox);
             case 1 -> grotto(level, chunkBox);
             default -> shrine(level, chunkBox);
+        }
+    }
+
+    /** A way in: a brick pillar in the room and a ladder up a one-block shaft to the surface. */
+    private void shaft(WorldGenLevel level, BoundingBox box, Block pillar) {
+        for (int up = 0; up < HEIGHT; up++) {
+            set(level, box, middle.offset(RADIUS - 4, up, 0), pillar);
+        }
+        net.minecraft.world.level.block.state.BlockState ladder = Blocks.LADDER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.EAST);
+        for (int y = middle.getY(); y <= top; y++) {
+            BlockPos pos = new BlockPos(middle.getX() + RADIUS - 3, y, middle.getZ());
+            if (y >= middle.getY() + HEIGHT) {
+                set(level, box, pos, Blocks.AIR);
+                set(level, box, pos.west(), y < top - 1 ? Blocks.DEEPSLATE_BRICKS : Blocks.SOUL_SOIL);
+            }
+            if (inChunk(box, pos.getX(), pos.getZ())) {
+                level.setBlock(pos, ladder, 2);
+            }
         }
     }
 
