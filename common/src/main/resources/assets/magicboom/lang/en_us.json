@@ -506,5 +506,9 @@
   "entity.magicboom.wizard_wanderer": "Wandering Wizard",
   "event.magicboom.dread_tide": "Dread Tide",
   "event.magicboom.dread_tide.rises": "The dread tide rises. Hold the light.",
-  "event.magicboom.wanderer": "A wandering wizard has set up camp nearby. He will not stay long."
+  "event.magicboom.wanderer": "A wandering wizard has set up camp nearby. He will not stay long.",
+  "entity.magicboom.lurker": "Blackwood Lurker",
+  "entity.magicboom.reaver": "Bloodthorn Reaver",
+  "entity.magicboom.phantom": "Ghostwood Phantom",
+  "entity.magicboom.ruin_warden": "Ruin Warden"
 }

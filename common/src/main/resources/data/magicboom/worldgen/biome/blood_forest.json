@@ -33,26 +33,36 @@
   "spawners": {
     "monster": [
       {
-        "type": "magicboom:cinder_hound",
-        "weight": 90,
+        "type": "magicboom:reaver",
+        "weight": 100,
         "minCount": 1,
         "maxCount": 2
       },
       {
-        "type": "magicboom:ember_imp",
+        "type": "magicboom:cinder_hound",
         "weight": 60,
         "minCount": 1,
         "maxCount": 2
       },
       {
-        "type": "magicboom:thorn_beast",
+        "type": "magicboom:ember_imp",
         "weight": 50,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "magicboom:thorn_beast",
+        "weight": 40,
         "minCount": 1,
         "maxCount": 1
       }
     ]
   },
   "spawn_costs": {
+    "magicboom:reaver": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
     "magicboom:cinder_hound": {
       "energy_budget": 0.1,
       "charge": 0.7

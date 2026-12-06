@@ -850,6 +850,8 @@ public final class WorldGameTests {
                 "the ascent_pylon structure did not load");
         expect(helper, !com.magicboom.block.AscentPadBlock.charged(com.magicboom.block.AscentPadBlock.CHARGE_TICKS - 1)
                 && com.magicboom.block.AscentPadBlock.charged(com.magicboom.block.AscentPadBlock.CHARGE_TICKS), "the pad's charge time is off");
+        expect(helper, com.magicboom.entity.ModEntities.LURKER.get() != null && com.magicboom.entity.ModEntities.REAVER.get() != null
+                && com.magicboom.entity.ModEntities.PHANTOM.get() != null && com.magicboom.entity.ModEntities.RUIN_WARDEN.get() != null, "a forest creature is missing");
         for (var role : com.magicboom.npc.WizardRole.values()) {
             expect(helper, !role.offers().isEmpty(), role + " has nothing to trade");
         }

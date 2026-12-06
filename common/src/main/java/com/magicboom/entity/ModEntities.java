@@ -285,6 +285,11 @@ public final class ModEntities {
                     .eyeHeight(1.7F)
                     .clientTrackingRange(8)
                     .build("shade"));
+    // One stalker for each ground forest, and the guardian of the cave ruins.
+    public static final RegistrySupplier<EntityType<ForestStalker.Lurker>> LURKER = stalker("lurker", ForestStalker.Lurker::new, 0.6F, 1.95F);
+    public static final RegistrySupplier<EntityType<ForestStalker.Reaver>> REAVER = stalker("reaver", ForestStalker.Reaver::new, 0.7F, 2.1F);
+    public static final RegistrySupplier<EntityType<ForestStalker.Phantom>> PHANTOM = stalker("phantom", ForestStalker.Phantom::new, 0.6F, 1.95F);
+    public static final RegistrySupplier<EntityType<ForestStalker.RuinWarden>> RUIN_WARDEN = stalker("ruin_warden", ForestStalker.RuinWarden::new, 0.9F, 2.6F);
     public static final RegistrySupplier<EntityType<GraveWisp>> GRAVE_WISP = ENTITIES.register(
             "grave_wisp",
             () -> EntityType.Builder.<GraveWisp>of(GraveWisp::new, MobCategory.MONSTER)
@@ -376,7 +381,16 @@ public final class ModEntities {
      * Where the Regnum's own creatures may spawn naturally (the Dread Depths, {@code docs/world.md}
      * section 4.3), in any light. The walkers need ground under them; the wisps and the imp fly.
      */
+    private static <T extends net.minecraft.world.entity.monster.Monster> RegistrySupplier<EntityType<T>> stalker(
+            String name, EntityType.EntityFactory<T> factory, float width, float height) {
+        return ENTITIES.register(name, () -> EntityType.Builder.<T>of(factory, MobCategory.MONSTER)
+                .sized(width, height).eyeHeight(height * 0.87F).clientTrackingRange(8).build(name));
+    }
+
     private static void registerGroundSpawns() {
+        walker(LURKER);
+        walker(REAVER);
+        walker(PHANTOM);
         walker(CINDER_HOUND);
         walker(ROOT_CRAWLER);
         walker(THORN_BEAST);
@@ -444,6 +458,10 @@ public final class ModEntities {
         EntityAttributeRegistry.register(SOLARA, Solara::createAttributes);
         EntityAttributeRegistry.register(MASTER_LUMEN, StillNpc::createAttributes);
         EntityAttributeRegistry.register(SHADE, Shade::createAttributes);
+        EntityAttributeRegistry.register(LURKER, ForestStalker.Lurker::createAttributes);
+        EntityAttributeRegistry.register(REAVER, ForestStalker.Reaver::createAttributes);
+        EntityAttributeRegistry.register(PHANTOM, ForestStalker.Phantom::createAttributes);
+        EntityAttributeRegistry.register(RUIN_WARDEN, ForestStalker.RuinWarden::createAttributes);
         registerGroundSpawns();
         EntityAttributeRegistry.register(DREAD_ENEMY, DreadEnemy::createAttributes);
         EntityAttributeRegistry.register(GRAVE_WISP, GraveWisp::createAttributes);

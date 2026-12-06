@@ -33,32 +33,36 @@
   "spawners": {
     "monster": [
       {
-        "type": "magicboom:mirror_wisp",
-        "weight": 70,
+        "type": "magicboom:phantom",
+        "weight": 100,
         "minCount": 1,
         "maxCount": 2
       },
       {
-        "type": "magicboom:grave_wisp",
+        "type": "magicboom:mirror_wisp",
         "weight": 60,
         "minCount": 1,
         "maxCount": 2
       },
       {
-        "type": "magicboom:rune_construct",
-        "weight": 40,
+        "type": "magicboom:grave_wisp",
+        "weight": 50,
         "minCount": 1,
-        "maxCount": 1
+        "maxCount": 2
       },
       {
-        "type": "magicboom:gale_wisp",
-        "weight": 40,
+        "type": "magicboom:rune_construct",
+        "weight": 30,
         "minCount": 1,
         "maxCount": 1
       }
     ]
   },
   "spawn_costs": {
+    "magicboom:phantom": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
     "magicboom:mirror_wisp": {
       "energy_budget": 0.1,
       "charge": 0.7
@@ -68,10 +72,6 @@
       "charge": 0.7
     },
     "magicboom:rune_construct": {
-      "energy_budget": 0.1,
-      "charge": 0.7
-    },
-    "magicboom:gale_wisp": {
       "energy_budget": 0.1,
       "charge": 0.7
     }

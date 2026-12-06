@@ -32,8 +32,9 @@ def polish(pixels):
     """Gives flat creature paint some life: fixed per-pixel grain, a lit top and a dark underside on
     every run of opaque pixels, and a dark rim where paint meets nothing. Glowing pixels stay bright."""
     out = {}
+    pixels = {k: (tuple(v) + (255,) if len(v) == 3 else tuple(v)) for k, v in pixels.items()}
     for (x, y), c in pixels.items():
-        if len(c) < 4 or c[3] == 0 or sum(c[:3]) > 600:
+        if c[3] == 0 or sum(c[:3]) > 600:
             out[(x, y)] = c
             continue
         h = ((x * 73856093) ^ (y * 19349663)) & 0xFF

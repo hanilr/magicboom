@@ -31,13 +31,13 @@ GROUND = {
                       ('mirror_wisp', 20, 1, 1)]),
     'black_forest': (0x050308, 0x0A0610, 0x1A1030, 'minecraft:sculk_soul', 0.012, [0.7, 2.0],
                      [('blackwood', 'forest')],
-                     [('shade', 100, 1, 3), ('grave_wisp', 70, 1, 2), ('hollow_knight', 25, 1, 1), ('root_crawler', 40, 1, 2)]),
+                     [('shade', 60, 1, 2), ('lurker', 100, 1, 2), ('grave_wisp', 60, 1, 2), ('hollow_knight', 25, 1, 1)]),
     'blood_forest': (0x1A0508, 0x2A0A0E, 0x5A1018, 'minecraft:crimson_spore', 0.012, [-1.1, -0.6],
                      [('bloodwood', 'forest')],
-                     [('cinder_hound', 90, 1, 2), ('ember_imp', 60, 1, 2), ('thorn_beast', 50, 1, 1)]),
+                     [('reaver', 100, 1, 2), ('cinder_hound', 60, 1, 2), ('ember_imp', 50, 1, 2), ('thorn_beast', 40, 1, 1)]),
     'ghost_forest': (0x141824, 0x2A3040, 0x506078, 'minecraft:white_ash', 0.02, [-2.0, -1.1],
                      [('ghostwood', 'forest')],
-                     [('mirror_wisp', 70, 1, 2), ('grave_wisp', 60, 1, 2), ('rune_construct', 40, 1, 1), ('gale_wisp', 40, 1, 1)]),
+                     [('phantom', 100, 1, 2), ('mirror_wisp', 60, 1, 2), ('grave_wisp', 50, 1, 2), ('rune_construct', 30, 1, 1)]),
 }
 
 # Wood species of the ground: name: (title, bark, wood, leaves, trunk placer, foliage placer)

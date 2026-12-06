@@ -34,13 +34,19 @@
     "monster": [
       {
         "type": "magicboom:shade",
+        "weight": 60,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "magicboom:lurker",
         "weight": 100,
         "minCount": 1,
-        "maxCount": 3
+        "maxCount": 2
       },
       {
         "type": "magicboom:grave_wisp",
-        "weight": 70,
+        "weight": 60,
         "minCount": 1,
         "maxCount": 2
       },
@@ -49,12 +55,6 @@
         "weight": 25,
         "minCount": 1,
         "maxCount": 1
-      },
-      {
-        "type": "magicboom:root_crawler",
-        "weight": 40,
-        "minCount": 1,
-        "maxCount": 2
       }
     ]
   },
@@ -63,15 +63,15 @@
       "energy_budget": 0.1,
       "charge": 0.7
     },
+    "magicboom:lurker": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
     "magicboom:grave_wisp": {
       "energy_budget": 0.1,
       "charge": 0.7
     },
     "magicboom:hollow_knight": {
-      "energy_budget": 0.1,
-      "charge": 0.7
-    },
-    "magicboom:root_crawler": {
       "energy_budget": 0.1,
       "charge": 0.7
     }

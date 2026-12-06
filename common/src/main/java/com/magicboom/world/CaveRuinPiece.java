@@ -153,6 +153,12 @@ public final class CaveRuinPiece extends StructurePiece {
 
     private void chest(WorldGenLevel level, BoundingBox box, BlockPos pos, Direction facing) {
         if (inChunk(box, pos.getX(), pos.getZ())) {
+            com.magicboom.entity.ForestStalker.RuinWarden warden = com.magicboom.entity.ModEntities.RUIN_WARDEN.get().create(level.getLevel());
+            if (warden != null) {
+                warden.moveTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 0.0F, 0.0F);
+                warden.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
+                level.addFreshEntity(warden);
+            }
             level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, facing), 2);
             RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(seed ^ pos.asLong()), pos, LOOT);
         }
