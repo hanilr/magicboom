@@ -1,21 +1,20 @@
-"""Raises every texture of the mod to twice its resolution and gives it depth (owner decision,
-2026-12-06). The asset scripts still draw the 16x16 (or 64x32) originals; run them first, then this:
+"""Raises every texture of the mod to high resolution (owner decisions, 2026-12-06). The asset
+scripts still draw the 16x16 (or 64x32) originals; run them first, then this:
 
-    python tools/hires.py
+    python tools/hires.py            (needs numpy, like tools/sounds.py)
 
-What it does, per kind of texture:
-  blocks   Scale2x (smooth corners, hard pixels), a gentle contrast curve and a fine grain, all
-           tileable, so a wall of them still joins.
-  items    Scale2x, a one-pixel dark outline round the shape, a light edge on the top left and a
-           shaded edge on the bottom right, and a few sparkles in the school's colour for
-           the school's own items.
-  armor    Scale2x with the same edge shading (the armor layers keep their size ratio, which is all
-           the model needs).
-  entities Scale2x with the grain.
-A texture is processed once: .hires.json remembers the hash of each result, so running the script
-again leaves finished files alone, and a file an asset script has redrawn is processed again.
-Standard library only.
+  items    256x256. The shape is rounded by smooth (Catmull-Rom) scaling, then lit like a small relief
+           from the top left: shading, a specular glint, seams where the colours of the original
+           meet, brushed lines on metal, a soft outline, and four-point glints in the school's
+           colour on the school's own items.
+  blocks   256x256, easy on the eyes: smooth scaling, softened contrast and colour, a faint mottling
+           and no hard speckle. Tiles stay tileable (the scaling wraps round the edges).
+  armor    4x (256x128) by Scale2x twice with a faint grain, so the cube faces of the layer stay crisp.
+  entities 2x (Scale2x with a grain).
+A texture is processed once: .hires.json remembers the hash of each result, so running again leaves
+finished files alone, and a file an asset script has redrawn is processed again.
 """
+import numpy as np
 import hashlib
 import json
 import os
@@ -84,8 +83,6 @@ def write(path, w, h, pix):
     return hashlib.sha256(out).hexdigest()
 
 
-# --- The passes -----------------------------------------------------------------------------------
-
 def scale2x(w, h, pix, wrap):
     """EPX: each pixel becomes four, corners following the neighbours. wrap=True treats the image as
     a tile, so the edges join their opposite sides."""
@@ -126,40 +123,6 @@ def grain(w, h, pix, rng, amount):
             pix[y][x] = shade(p, f)
 
 
-def outline_and_edges(w, h, pix):
-    """Dark outline round the shape, a light top-left edge and a shaded bottom-right edge inside it."""
-    def alpha(x, y):
-        return pix[y][x][3] if 0 <= x < w and 0 <= y < h else 0
-    out = [row[:] for row in pix]
-    for y in range(h):
-        for x in range(w):
-            p = pix[y][x]
-            if p[3] == 0:
-                near = [pix[y + dy][x + dx] for dx in (-1, 0, 1) for dy in (-1, 0, 1)
-                        if (dx or dy) and 0 <= x + dx < w and 0 <= y + dy < h and pix[y + dy][x + dx][3] > 0]
-                if near and (alpha(x - 1, y) or alpha(x + 1, y) or alpha(x, y - 1) or alpha(x, y + 1)):
-                    base = max(near, key=lambda q: q[0] + q[1] + q[2])
-                    out[y][x] = shade(base, 0.32)[:3] + (255,)
-            else:
-                if alpha(x - 1, y) == 0 or alpha(x, y - 1) == 0:
-                    out[y][x] = shade(p, 1.0) if False else shade(p, 1.0)
-                if alpha(x - 1, y - 1) and alpha(x - 1, y) and alpha(x, y - 1) and (alpha(x - 2, y) == 0 or alpha(x, y - 2) == 0):
-                    out[y][x] = shade(p, 1.16)
-                if alpha(x + 1, y + 1) and alpha(x + 1, y) and alpha(x, y + 1) and (alpha(x + 2, y) == 0 or alpha(x, y + 2) == 0):
-                    out[y][x] = shade(p, 0.82)
-    return out
-
-
-def sparkles(w, h, pix, color, rng, count=3):
-    cells = [(x, y) for y in range(h) for x in range(w) if pix[y][x][3] == 255]
-    for x, y in rng.sample(cells, min(count, len(cells))):
-        pix[y][x] = color + (255,)
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            if 0 <= x + dx < w and 0 <= y + dy < h and pix[y + dy][x + dx][3] == 255:
-                p = pix[y + dy][x + dx]
-                pix[y + dy][x + dx] = tuple(int(p[i] * 0.6 + color[i] * 0.4) for i in range(3)) + (255,)
-
-
 def school_of(name):
     for school in SCHOOL_COLOR:
         if school in name:
@@ -167,23 +130,180 @@ def school_of(name):
     return None
 
 
+# --- Numpy passes ----------------------------------------------------------------------------------
+
+def to_array(pix):
+    return np.array(pix, dtype=np.float64)
+
+
+def to_pixels(arr):
+    arr = np.clip(arr, 0, 255).round().astype(np.uint8)
+    return [[tuple(int(c) for c in px) for px in row] for row in arr]
+
+
+def catmull(a, factor, wrap):
+    """Catmull-Rom upscaling of an (h, w, c) array by an integer factor."""
+    h, w = a.shape[:2]
+
+    def weights(n):
+        u = (np.arange(n * factor) + 0.5) / factor - 0.5
+        i0 = np.floor(u).astype(int)
+        t = u - i0
+        idx = np.stack([i0 - 1, i0, i0 + 1, i0 + 2], axis=1)
+        idx = idx % n if wrap else np.clip(idx, 0, n - 1)
+        wt = np.stack([-0.5 * t ** 3 + t ** 2 - 0.5 * t, 1.5 * t ** 3 - 2.5 * t ** 2 + 1, -1.5 * t ** 3 + 2 * t ** 2 + 0.5 * t, 0.5 * t ** 3 - 0.5 * t ** 2], axis=1)
+        return idx, wt
+    yi, yw = weights(h)
+    xi, xw = weights(w)
+    out = np.zeros((h * factor, w * factor, a.shape[2]))
+    for dy in range(4):
+        rows = a[yi[:, dy]]
+        for dx in range(4):
+            out += rows[:, xi[:, dx]] * (yw[:, dy][:, None, None] * xw[:, dx][None, :, None])
+    return out
+
+
+def blur(a, sigma, wrap=False):
+    """Separable gaussian blur of an (h, w) or (h, w, c) array."""
+    radius = int(sigma * 3)
+    k = np.exp(-0.5 * (np.arange(-radius, radius + 1) / sigma) ** 2)
+    k /= k.sum()
+    for axis in (0, 1):
+        padded = np.pad(a, [(radius, radius) if i == axis else (0, 0) for i in range(a.ndim)], mode='wrap' if wrap else 'edge')
+        out = np.zeros_like(a)
+        for i, weight in enumerate(k):
+            sl = [slice(None)] * a.ndim
+            sl[axis] = slice(i, i + a.shape[axis])
+            out += padded[tuple(sl)] * weight
+        a = out
+    return a
+
+
+def smoothstep(lo, hi, x):
+    t = np.clip((x - lo) / (hi - lo), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def noise(rng, size, cells, wrap=True):
+    base = rng.random((cells, cells, 1))
+    return catmull(base, size // cells, wrap)[:, :, 0]
+
+
+def luminance(rgb):
+    return rgb[..., 0] * 0.3 + rgb[..., 1] * 0.59 + rgb[..., 2] * 0.11
+
+
+def star(size, cx, cy, radius, color):
+    """A four-point glint: an additive layer of shape (size, size, 3)."""
+    y, x = np.mgrid[0:size, 0:size]
+    dx, dy = np.abs(x - cx), np.abs(y - cy)
+    arm = np.exp(-(np.minimum(dx, dy) / (radius * 0.12)) ** 2) * np.clip(1 - np.maximum(dx, dy) / radius, 0, 1) ** 1.5
+    core = np.exp(-((dx ** 2 + dy ** 2) / (radius * 0.28) ** 2))
+    k = np.clip(arm + core, 0, 1)
+    return k[..., None] * np.array(color, dtype=float)[None, None, :]
+
+
+def make_item(w, h, pix, name, size=256):
+    rng = np.random.default_rng(int(hashlib.sha256(name.encode()).hexdigest()[:8], 16))
+    src = to_array(pix)
+    alpha = src[..., 3:4] / 255.0
+    pre = np.concatenate([src[..., :3] * alpha, alpha], axis=2)
+    up = catmull(pre, size // w, wrap=False)
+    a_up = np.clip(up[..., 3], 0, 1)
+    mask = smoothstep(0.42, 0.58, a_up)
+    rgb = np.clip(up[..., :3] / np.maximum(a_up[..., None], 1e-3), 0, 255)
+    # Colour seams: where the original's colours meet, a thin darker line, like ink.
+    gx = np.gradient(luminance(rgb), axis=1)
+    gy = np.gradient(luminance(rgb), axis=0)
+    seam = smoothstep(2.0, 9.0, np.hypot(gx, gy))
+    rgb = rgb * (1 - 0.30 * seam[..., None])
+    # Lighting: the shape is a soft relief; the light comes from the top left.
+    height = blur(mask, size / 22.0)
+    hx, hy = np.gradient(height, axis=1), np.gradient(height, axis=0)
+    k = size / 5.0
+    normal = np.stack([-hx * k, -hy * k, np.ones_like(hx)], axis=2)
+    normal /= np.linalg.norm(normal, axis=2, keepdims=True)
+    light = np.array([-0.55, -0.62, 0.56])
+    light /= np.linalg.norm(light)
+    diffuse = normal @ light
+    shade = 1.0 + 1.05 * (diffuse - light[2])
+    half = light + np.array([0, 0, 1.0])
+    half /= np.linalg.norm(half)
+    spec = np.clip(normal @ half, 0, 1) ** 18
+    sat = (rgb.max(axis=2) - rgb.min(axis=2)) / np.maximum(rgb.max(axis=2), 1)
+    shiny = np.clip(luminance(rgb) / 255 * 1.2, 0.15, 1) * (1.0 - 0.5 * sat)
+    rgb = rgb * shade[..., None] + (spec * shiny * 90)[..., None]
+    # Material: fine grain everywhere, brushed lines on pale low-colour (metal) areas.
+    grain = (noise(rng, size, 64, wrap=False) - 0.5) * 0.10 + (rng.random((size, size)) - 0.5) * 0.04
+    y, x = np.mgrid[0:size, 0:size]
+    brushed = np.sin((x * 0.9 + y * 0.35) * 0.9 + noise(rng, size, 16, wrap=False) * 9) * 0.035
+    metal = smoothstep(0.55, 0.8, luminance(rgb) / 255) * (1 - smoothstep(0.25, 0.5, sat))
+    rgb = rgb * (1 + grain + brushed * metal)[..., None]
+    # A soft dark outline round the shape.
+    near = blur(mask, size / 70.0)
+    ring = smoothstep(0.02, 0.35, near) * (1 - mask)
+    spread = blur(pre[..., :3].repeat(size // w, 0).repeat(size // w, 1) / 255.0, size / 26.0)
+    spread_a = blur(np.clip(pre[..., 3], 0, 1).repeat(size // w, 0).repeat(size // w, 1), size / 26.0)
+    edge_color = np.clip(spread / np.maximum(spread_a[..., None], 1e-3), 0, 1) * 255 * 0.28
+    out_a = np.clip(np.maximum(mask, ring), 0, 1)
+    out_rgb = np.where(mask[..., None] > 0.5, rgb, edge_color)
+    out_rgb = out_rgb * mask[..., None] + edge_color * (1 - mask[..., None])
+    school = school_of(name)
+    if school:
+        cells = np.argwhere(mask > 0.9)
+        if len(cells):
+            for _ in range(3):
+                cy, cx = cells[rng.integers(len(cells))]
+                out_rgb = out_rgb + star(size, cx, cy, size * rng.uniform(0.05, 0.085), SCHOOL_COLOR[school]) * 0.9
+    result = np.concatenate([np.clip(out_rgb, 0, 255), (out_a * 255)[..., None]], axis=2)
+    return size, size, to_pixels(result)
+
+
+def make_block(w, h, pix, name, size=256):
+    rng = np.random.default_rng(int(hashlib.sha256(name.encode()).hexdigest()[:8], 16))
+    src = to_array(pix)
+    alpha = src[..., 3] / 255.0
+    binary = bool(np.all((alpha == 0) | (alpha == 1)))
+    solid = bool(np.all(alpha == 1))
+    if solid:
+        # Smooth scaling that wraps (a tile stays a tile), then everything softened.
+        rgb = catmull(src[..., :3], size // w, wrap=True)
+        rgb = blur(rgb, size / 120.0, wrap=True)
+        lum = luminance(rgb)
+        mean = lum.mean()
+        rgb = rgb + ((mean - lum) * 0.30)[..., None]           # contrast pulled in
+        lum = luminance(rgb)
+        rgb = lum[..., None] + (rgb - lum[..., None]) * 0.92    # colour a little calmer
+        mottle = (noise(rng, size, 8) - 0.5) * 0.05 + (noise(rng, size, 32) - 0.5) * 0.025 + (rng.random((size, size)) - 0.5) * 0.015
+        rgb = rgb * (1 + mottle)[..., None]
+        out = np.concatenate([np.clip(rgb, 0, 255), np.full((size, size, 1), 255.0)], axis=2)
+        return size, size, to_pixels(out)
+    pre = np.concatenate([src[..., :3] * alpha[..., None], alpha[..., None]], axis=2)
+    up = catmull(pre, size // w, wrap=False)
+    a_up = np.clip(up[..., 3], 0, 1)
+    if binary:
+        a_up = smoothstep(0.42, 0.58, a_up)
+    rgb = np.clip(up[..., :3] / np.maximum(a_up[..., None], 1e-3), 0, 255)
+    lum = luminance(rgb)
+    rgb = rgb + ((lum.mean() - lum) * 0.20)[..., None]
+    rgb = rgb * (1 + (noise(rng, size, 16, wrap=False) - 0.5) * 0.05)[..., None]
+    out = np.concatenate([np.clip(rgb, 0, 255), (a_up * 255)[..., None]], axis=2)
+    return size, size, to_pixels(out)
+
+
 def process(path, kind, name):
     img = read(path)
     if img is None:
         return None
     w, h, pix = img
-    rng = random.Random(name)
-    tile = kind == 'block' and all(p[3] == 255 for row in pix for p in row)
-    w, h, pix = scale2x(w, h, pix, wrap=tile)
+    if kind == 'item':
+        return make_item(w, h, pix, name)
     if kind == 'block':
-        grain(w, h, pix, rng, 0.07 if tile else 0.04)
-    elif kind == 'item':
-        pix = outline_and_edges(w, h, pix)
-        school = school_of(name)
-        if school:
-            sparkles(w, h, pix, SCHOOL_COLOR[school], rng)
-    elif kind == 'armor':
-        pix = outline_and_edges(w, h, pix) if False else pix
+        return make_block(w, h, pix, name)
+    rng = random.Random(name)
+    w, h, pix = scale2x(w, h, pix, wrap=False)
+    if kind == 'armor':
+        w, h, pix = scale2x(w, h, pix, wrap=False)
         grain(w, h, pix, rng, 0.05)
     else:
         grain(w, h, pix, rng, 0.04)
