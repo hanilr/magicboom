@@ -4,7 +4,9 @@ import com.magicboom.MagicBoom;
 import com.magicboom.block.DarkAltarBlock;
 import com.magicboom.block.ModBlocks;
 import com.magicboom.data.PlayerDataStore;
+import com.magicboom.entity.DreadEnemy;
 import com.magicboom.entity.Familiar;
+import com.magicboom.progression.DreadFight;
 import com.magicboom.entity.ModEntities;
 import com.magicboom.mana.ManaService;
 import com.magicboom.progression.ForbiddenPoints;
@@ -283,6 +285,44 @@ public final class ForbiddenGameTests {
         expect(helper, ForbiddenDistrict.reveal(level) && ForbiddenDistrict.revealed(level), "revealing lays it");
         expect(helper, !ForbiddenDistrict.reveal(level), "and only once");
         expect(helper, ForbiddenDistrict.protects(altar) && !ForbiddenDistrict.protects(altar.offset(60, 0, 0)), "spells leave the district alone");
+        helper.succeed();
+    }
+
+    // --- The daily forbidden fight ----------------------------------------------------------------
+
+    private static List<DreadEnemy> dread(GameTestHelper helper, ServerPlayer player) {
+        return helper.getLevel().getEntitiesOfClass(DreadEnemy.class, player.getBoundingBox().inflate(40.0));
+    }
+
+    public static void dreadEnemiesScaleWithTheTier(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        int[] health = {30, 60, 100, 160};
+        int[] damage = {4, 6, 8, 11};
+        for (int tier = 1; tier <= 4; tier++) {
+            DreadFight.start(player, tier);
+            List<DreadEnemy> found = dread(helper, player);
+            expect(helper, found.size() == 1 && found.get(0).getMaxHealth() == health[tier - 1]
+                            && found.get(0).getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == damage[tier - 1]
+                            && player.getUUID().equals(found.get(0).owner()),
+                    "tier " + tier + " has " + health[tier - 1] + " health and " + damage[tier - 1] + " damage");
+            found.forEach(DreadEnemy::discard);
+        }
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void dawnCheckSendsTheFightAndWinningLowersPoints(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        ForbiddenPoints.set(player, 3);
+        ForbiddenPoints.checkDawn(player, 50L, DreadFight::start);
+        List<DreadEnemy> found = dread(helper, player);
+        expect(helper, found.size() == 1 && found.get(0).tier() == 2, "3 points send a tier 2 enemy");
+        found.get(0).hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
+        expect(helper, ForbiddenPoints.get(player) == 2, "killing it takes a point, points " + ForbiddenPoints.get(player));
+        ForbiddenPoints.set(player, 0);
+        ForbiddenPoints.checkDawn(player, 51L, DreadFight::start);
+        expect(helper, dread(helper, player).stream().noneMatch(DreadEnemy::isAlive), "no points, no fight");
+        leave(player);
         helper.succeed();
     }
 }

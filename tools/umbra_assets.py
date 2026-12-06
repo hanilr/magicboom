@@ -258,6 +258,7 @@ def files():
          lambda path: png(path, (64, 32), armor_layer_pixels())),
         (entity('grave_wisp'), lambda path: png(path, (64, 32), wisp_pixels())),
         (entity('shade'), lambda path: png(path, (64, 32), shade_pixels())),
+        (entity('dread_enemy'), lambda path: png(path, (64, 32), shade_pixels())),
         (entity('hollow_knight'), lambda path: png(path, (64, 64), knight_pixels())),
         (entity('tenebris'), lambda path: png(path, (64, 64), tenebris_pixels())),
         (entity('master_umbra'), lambda path: png(path, (64, 64), keeper_pixels(VIOLET, BARK))),

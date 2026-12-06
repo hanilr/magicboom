@@ -86,4 +86,14 @@ public final class ForbiddenFabricGameTests {
     public void districtIslandAndHiddenBridge(GameTestHelper helper) {
         ForbiddenGameTests.districtIslandAndHiddenBridge(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void dreadEnemiesScaleWithTheTier(GameTestHelper helper) {
+        ForbiddenGameTests.dreadEnemiesScaleWithTheTier(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void dawnCheckSendsTheFightAndWinningLowersPoints(GameTestHelper helper) {
+        ForbiddenGameTests.dawnCheckSendsTheFightAndWinningLowersPoints(helper);
+    }
 }

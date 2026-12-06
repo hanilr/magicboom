@@ -116,6 +116,7 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.SOLARA, SchoolRenderers.SolaraRenderer::new);
         EntityRendererRegistry.register(ModEntities.MASTER_LUMEN, SchoolRenderers.Master::new);
         // The Umbra school: its two normal creatures, its elite, its boss, and its master.
+        EntityRendererRegistry.register(ModEntities.DREAD_ENEMY, SchoolRenderers.DreadRenderer::new);
         EntityRendererRegistry.register(ModEntities.SHADE, SchoolRenderers.ShadeRenderer::new);
         EntityRendererRegistry.register(ModEntities.GRAVE_WISP, SchoolRenderers.GraveWispRenderer::new);
         EntityRendererRegistry.register(ModEntities.HOLLOW_KNIGHT, SchoolRenderers.KnightRenderer::new);

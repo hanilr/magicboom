@@ -474,6 +474,23 @@ public final class SchoolRenderers {
         }
     }
 
+    /** The DreadEnemy: the zombie model in the dark of a forbidden day. */
+    public static final class DreadRenderer extends HumanoidMobRenderer<com.magicboom.entity.DreadEnemy, HumanoidModel<com.magicboom.entity.DreadEnemy>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/dread_enemy.png");
+        private static final float SCALE = 1.1F;
+        public DreadRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.DreadEnemy entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.DreadEnemy entity) {
+            return TEXTURE;
+        }
+    }
+
     /** A school master: the villager model in the school's robe. */
     public static final class Master extends MobRenderer<SchoolMasterEntity, VillagerModel<SchoolMasterEntity>> {
         public Master(EntityRendererProvider.Context context) {

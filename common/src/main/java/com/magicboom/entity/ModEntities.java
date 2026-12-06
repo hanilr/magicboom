@@ -291,6 +291,14 @@ public final class ModEntities {
                     .eyeHeight(1.9F)
                     .clientTrackingRange(8)
                     .build("hollow_knight"));
+    // The enemy of the daily forbidden fight; all four tiers share it.
+    public static final RegistrySupplier<EntityType<DreadEnemy>> DREAD_ENEMY = ENTITIES.register(
+            "dread_enemy",
+            () -> EntityType.Builder.<DreadEnemy>of(DreadEnemy::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.7F)
+                    .clientTrackingRange(8)
+                    .build("dread_enemy"));
     // Tenebris, the Umbra boss: the Hollow Crown in a tall frame.
     public static final RegistrySupplier<EntityType<Tenebris>> TENEBRIS = ENTITIES.register(
             "tenebris",
@@ -389,6 +397,7 @@ public final class ModEntities {
         EntityAttributeRegistry.register(SOLARA, Solara::createAttributes);
         EntityAttributeRegistry.register(MASTER_LUMEN, StillNpc::createAttributes);
         EntityAttributeRegistry.register(SHADE, Shade::createAttributes);
+        EntityAttributeRegistry.register(DREAD_ENEMY, DreadEnemy::createAttributes);
         EntityAttributeRegistry.register(GRAVE_WISP, GraveWisp::createAttributes);
         EntityAttributeRegistry.register(HOLLOW_KNIGHT, HollowKnight::createAttributes);
         EntityAttributeRegistry.register(TENEBRIS, Tenebris::createAttributes);

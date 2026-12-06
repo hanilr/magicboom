@@ -470,5 +470,8 @@
   "spell.magicboom.nightmare.desc": "The target sees darkness and sickens.",
   "spell.magicboom.demon.desc": "Calls a powerful servant for a minute.",
   "spell.magicboom.withering.desc": "Lowers the target's max health by ten for half a minute.",
-  "spell.magicboom.unmake.desc": "Erases a small cube of blocks where you look."
+  "spell.magicboom.unmake.desc": "Erases a small cube of blocks where you look.",
+  "entity.magicboom.dread_enemy": "Dread",
+  "message.magicboom.dread.arrives": "Something dreadful (tier %1$s) has found you.",
+  "message.magicboom.dread.won": "The dread falls. You feel a little lighter."
 }

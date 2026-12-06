@@ -91,4 +91,14 @@ public final class ForbiddenNeoForgeGameTests {
     public static void districtIslandAndHiddenBridge(GameTestHelper helper) {
         ForbiddenGameTests.districtIslandAndHiddenBridge(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void dreadEnemiesScaleWithTheTier(GameTestHelper helper) {
+        ForbiddenGameTests.dreadEnemiesScaleWithTheTier(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void dawnCheckSendsTheFightAndWinningLowersPoints(GameTestHelper helper) {
+        ForbiddenGameTests.dawnCheckSendsTheFightAndWinningLowersPoints(helper);
+    }
 }
