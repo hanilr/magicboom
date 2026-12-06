@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ArenaSiteTest {
     private static final ArenaSite ARCANUM = ArenaSite.ARCANUM;
     private static final ArenaSite IGNIS = ArenaSite.IGNIS;
+    private static final ArenaSite TERRA = ArenaSite.TERRA;
 
     @Test
     void arenaLiesWestOfTheSchoolJoinedByABridge() {
@@ -37,6 +38,22 @@ class ArenaSiteTest {
         assertTrue(IGNIS.bossSpawn().getX() > IGNIS.center().getX(), "the boss appears opposite the arch");
         IGNIS.arch().forEach(pos -> assertTrue(pos.getX() < IGNIS.center().getX(), "the arch is in the west wall"));
         IGNIS.waveSpawns().forEach(pos -> assertTrue(pos.getX() > IGNIS.center().getX(), "the waves come from the east half"));
+    }
+
+    @Test
+    void terraArenaLiesEastOfItsSchoolWithItsArchWest() {
+        assertEquals(new BlockPos(160, 100, 0), TERRA.center());
+        SchoolSite school = SchoolSite.TERRA;
+        assertEquals(Direction.WEST, TERRA.archFacing());
+        assertEquals(TERRA.center().getX() - TERRA.islandRadius() - 1, TERRA.bridge().start().getX());
+        assertEquals(school.center().getX() + school.islandRadius() + 1, TERRA.bridge().end().getX());
+        assertEquals(17, TERRA.bridge().length());
+        assertTrue(TERRA.altar().getX() < TERRA.center().getX(), "the altar is inside the west arch");
+        assertTrue(TERRA.bossSpawn().getX() > TERRA.center().getX(), "the boss appears opposite the arch");
+        TERRA.arch().forEach(pos -> assertTrue(pos.getX() < TERRA.center().getX(), "the arch is in the west wall"));
+        assertEquals(4, TERRA.hazardSpots().size());
+        assertFalse(TERRA.clearOf(160, 40, 8, 24));
+        assertTrue(TERRA.clearOf(160, 100, 8, 24));
     }
 
     @Test

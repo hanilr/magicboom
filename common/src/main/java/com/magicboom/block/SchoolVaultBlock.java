@@ -64,6 +64,7 @@ public class SchoolVaultBlock extends Block {
     private static Item keyFor(SpellSchool school) {
         return switch (school) {
             case IGNIS -> SchoolItems.SCHOOL_KEY_IGNIS.get();
+            case TERRA -> SchoolItems.SCHOOL_KEY_TERRA.get();
             default -> SchoolItems.SCHOOL_KEY_ARCANUM.get();
         };
     }

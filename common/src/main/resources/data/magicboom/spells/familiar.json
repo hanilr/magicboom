@@ -1,0 +1,28 @@
+{
+  "id": "magicboom:familiar",
+  "display_name": "Suetus",
+  "effect": "magicboom:familiar",
+  "school": "terra",
+  "tags": [
+    "summon",
+    "combat"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "summon",
+  "mana_cost": 10,
+  "cooldown_ticks": 2400,
+  "damage": 4.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 4.0,
+  "duration_ticks": 2400,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "summon_cast",
+  "particle": "minecraft:crit",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

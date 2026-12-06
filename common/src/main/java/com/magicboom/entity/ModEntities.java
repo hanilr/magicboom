@@ -76,6 +76,14 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .build("sentry"));
 
+    // The wolf Suetus calls, a wolf's size.
+    public static final RegistrySupplier<EntityType<Familiar>> FAMILIAR = ENTITIES.register(
+            "familiar",
+            () -> EntityType.Builder.<Familiar>of(Familiar::new, MobCategory.CREATURE)
+                    .sized(0.6F, 0.85F)
+                    .eyeHeight(0.68F)
+                    .clientTrackingRange(8)
+                    .build("familiar"));
     // The Arcanum creatures: a golem-sized construct and a small flying wisp.
     public static final RegistrySupplier<EntityType<RuneConstruct>> RUNE_CONSTRUCT = ENTITIES.register(
             "rune_construct",
@@ -148,6 +156,51 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("pyraxis"));
 
+    // The Terra creatures: a low crawler, a boar-like beast, and the Stone Sentinel elite.
+    public static final RegistrySupplier<EntityType<RootCrawler>> ROOT_CRAWLER = ENTITIES.register(
+            "root_crawler",
+            () -> EntityType.Builder.<RootCrawler>of(RootCrawler::new, MobCategory.MONSTER)
+                    .sized(0.9F, 0.7F)
+                    .eyeHeight(0.5F)
+                    .clientTrackingRange(8)
+                    .build("root_crawler"));
+
+    public static final RegistrySupplier<EntityType<ThornBeast>> THORN_BEAST = ENTITIES.register(
+            "thorn_beast",
+            () -> EntityType.Builder.<ThornBeast>of(ThornBeast::new, MobCategory.MONSTER)
+                    .sized(0.9F, 0.9F)
+                    .eyeHeight(0.7F)
+                    .clientTrackingRange(8)
+                    .build("thorn_beast"));
+
+    // The Stone Sentinel, the Terra elite: the Thread Weaver's size.
+    public static final RegistrySupplier<EntityType<StoneSentinel>> STONE_SENTINEL = ENTITIES.register(
+            "stone_sentinel",
+            () -> EntityType.Builder.<StoneSentinel>of(StoneSentinel::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.3F)
+                    .eyeHeight(2.0F)
+                    .clientTrackingRange(8)
+                    .build("stone_sentinel"));
+
+    // Terramach, the Terra boss: a stone titan.
+    public static final RegistrySupplier<EntityType<Terramach>> TERRAMACH = ENTITIES.register(
+            "terramach",
+            () -> EntityType.Builder.<Terramach>of(Terramach::new, MobCategory.MONSTER)
+                    .sized(1.4F, 3.6F)
+                    .eyeHeight(3.2F)
+                    .clientTrackingRange(10)
+                    .build("terramach"));
+
+    // The Master of Roots in the Terra tower, the Keeper's size.
+    public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_TERRA = ENTITIES.register(
+            "master_terra",
+            () -> EntityType.Builder.<SchoolMasterEntity>of((type, level) -> new SchoolMasterEntity(type, level, SpellSchool.TERRA),
+                            MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build("master_terra"));
+
     // The Master of Threads in the Arcanum tower, the Keeper's size.
     public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_ARCANUM = ENTITIES.register(
             "master_arcanum",
@@ -175,6 +228,7 @@ public final class ModEntities {
         return switch (school) {
             case ARCANUM -> Optional.of(MASTER_ARCANUM.get());
             case IGNIS -> Optional.of(MASTER_IGNIS.get());
+            case TERRA -> Optional.of(MASTER_TERRA.get());
             default -> Optional.empty();
         };
     }
@@ -188,6 +242,7 @@ public final class ModEntities {
         EntityAttributeRegistry.register(ISLAND_GUARDIAN, StillNpc::createAttributes);
         EntityAttributeRegistry.register(POLYMORPH_CHICKEN, net.minecraft.world.entity.animal.Chicken::createAttributes);
         EntityAttributeRegistry.register(SENTRY, Sentry::createAttributes);
+        EntityAttributeRegistry.register(FAMILIAR, Familiar::createAttributes);
         EntityAttributeRegistry.register(RUNE_CONSTRUCT, RuneConstruct::createAttributes);
         EntityAttributeRegistry.register(MIRROR_WISP, MirrorWisp::createAttributes);
         EntityAttributeRegistry.register(THREAD_WEAVER, ThreadWeaver::createAttributes);
@@ -198,5 +253,10 @@ public final class ModEntities {
         EntityAttributeRegistry.register(PYRAXIS, Pyraxis::createAttributes);
         EntityAttributeRegistry.register(MASTER_ARCANUM, StillNpc::createAttributes);
         EntityAttributeRegistry.register(MASTER_IGNIS, StillNpc::createAttributes);
+        EntityAttributeRegistry.register(ROOT_CRAWLER, RootCrawler::createAttributes);
+        EntityAttributeRegistry.register(THORN_BEAST, ThornBeast::createAttributes);
+        EntityAttributeRegistry.register(STONE_SENTINEL, StoneSentinel::createAttributes);
+        EntityAttributeRegistry.register(TERRAMACH, Terramach::createAttributes);
+        EntityAttributeRegistry.register(MASTER_TERRA, StillNpc::createAttributes);
     }
 }

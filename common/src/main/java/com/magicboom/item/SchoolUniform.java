@@ -64,12 +64,14 @@ public final class SchoolUniform {
 
     public static final Uniform ARCANUM = new Uniform(SchoolItems.ARCANUM_UNIFORM_PIECES);
     public static final Uniform IGNIS = new Uniform(SchoolItems.IGNIS_UNIFORM_PIECES);
+    public static final Uniform TERRA = new Uniform(SchoolItems.TERRA_UNIFORM_PIECES);
 
     private SchoolUniform() {
     }
 
     public static void init() {
         TickEvent.SERVER_POST.register(SchoolUniform::refreshSetBonuses);
+        TickEvent.SERVER_POST.register(SchoolUniform::clearPoison);
     }
 
     /**
@@ -101,10 +103,15 @@ public final class SchoolUniform {
      * The multiplier the worn Ignis uniform puts on an Ignis spell's power; 1 for every other school.
      */
     public static double powerMultiplier(LivingEntity caster, Spell spell) {
-        if (spell.school() != SpellSchool.IGNIS) {
+        Uniform uniform = switch (spell.school()) {
+            case IGNIS -> IGNIS;
+            case TERRA -> TERRA;
+            default -> null;
+        };
+        if (uniform == null) {
             return 1.0;
         }
-        return 1.0 + ServerConfigLoader.get().uniformPiecePowerBonus() * ignisPieces(caster);
+        return 1.0 + ServerConfigLoader.get().uniformPiecePowerBonus() * uniform.worn(caster);
     }
 
     /**
@@ -122,6 +129,16 @@ public final class SchoolUniform {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ManaService.refreshMaxIfChanged(player);
             refreshFireResistance(player);
+        }
+    }
+
+    // The full Terra set makes the wearer immune to poison: any poison is removed. Runs every tick
+    // for those wearing the set, because poison hurts every few ticks.
+    private static void clearPoison(MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player.hasEffect(MobEffects.POISON) && TERRA.full(player)) {
+                player.removeEffect(MobEffects.POISON);
+            }
         }
     }
 

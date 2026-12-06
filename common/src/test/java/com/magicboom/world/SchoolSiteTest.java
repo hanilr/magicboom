@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SchoolSiteTest {
     private static final SchoolSite ARCANUM = SchoolSite.ARCANUM;
     private static final SchoolSite IGNIS = SchoolSite.IGNIS;
+    private static final SchoolSite TERRA = SchoolSite.TERRA;
 
     @Test
     void bridgeRunsFromTheIslandRimToTheHubsPurplePath() {
@@ -43,6 +44,28 @@ class SchoolSiteTest {
         assertFalse(IGNIS.onBridge(29.0, -43.0));
         assertEquals(SpellSchool.IGNIS, IGNIS.school());
         assertTrue(SchoolSite.of(SpellSchool.IGNIS).isPresent());
+    }
+
+    @Test
+    void terraBridgeRunsFromTheHubsGreenPathToItsWestRim() {
+        assertEquals(new BlockPos(110, 100, 0), TERRA.center());
+        assertEquals(TERRA.center().getX() - TERRA.islandRadius() - 1, TERRA.bridge().start().getX());
+        assertEquals(new BlockPos(17, 100, 0), TERRA.bridge().end());
+        assertEquals(new BlockPos(17, 100, -2), TERRA.bridge().templateOrigin());
+        assertEquals(79, TERRA.bridge().length());
+        assertTrue(TERRA.bridge().templated());
+        assertEquals(Direction.SOUTH, TERRA.door());
+        assertEquals(new BlockPos(110, 101, 5), TERRA.doorPos());
+        assertTrue(TERRA.onBridge(50.5, 0.5));
+        assertFalse(TERRA.onBridge(50.5, 2.5));
+        assertFalse(TERRA.onBridge(10.5, 0.5));
+        assertTrue(TERRA.protects(new net.minecraft.core.BlockPos(50, 100, 2)), "the Terra bridge wall");
+        assertFalse(TERRA.clearOf(60, 10, 8, 24), "too close to the Terra bridge");
+        assertTrue(TERRA.clearOf(110, 80, 8, 24));
+        assertTrue(TERRA.bridge().nearEnd(RegnumHub.CENTER, 17.5, 0.5, 16.0));
+        assertFalse(TERRA.bridge().nearEnd(RegnumHub.CENTER, 40.5, 0.5, 16.0));
+        assertTrue(SchoolSite.of(SpellSchool.TERRA).isPresent());
+        assertEquals(TERRA.center(), TERRA.origin().offset(TERRA.templateCenter()));
     }
 
     @Test

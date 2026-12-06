@@ -74,6 +74,18 @@ public final class ModBlocks {
                     .noLootTable()
                     .lightLevel(state -> 12)));
 
+    // A quicksand patch in the Terra arena floor from Terramach's second phase: slows players near it.
+    public static final RegistrySupplier<Block> ARENA_QUICKSAND = BLOCKS.register("arena_quicksand",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.SAND)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()));
+
+    // One cell of Obex's wall: solid, no item, no drops, and gone after its scheduled tick.
+    public static final RegistrySupplier<Block> FORCE_WALL = BLOCKS.register("force_wall",
+            () -> new ForceWallBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)
+                    .strength(0.5F)
+                    .noLootTable()
+                    .lightLevel(state -> 8)));
     // The school vault in a tower's basement, opened with the school key: unbreakable.
     public static final RegistrySupplier<Block> SCHOOL_VAULT = BLOCKS.register("school_vault",
             () -> new SchoolVaultBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.REINFORCED_DEEPSLATE)

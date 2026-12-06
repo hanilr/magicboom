@@ -27,6 +27,7 @@ import com.magicboom.spell.effect.GlideEffect;
 import com.magicboom.spell.effect.EnchantEffect;
 import com.magicboom.spell.effect.MirrorWard;
 import com.magicboom.spell.effect.PocketEffect;
+import com.magicboom.spell.effect.ThornsEffect;
 import com.magicboom.spell.effect.WardEffect;
 import com.magicboom.spell.SpellDataLoader;
 import com.magicboom.wand.WandPartsLoader;
@@ -84,6 +85,7 @@ public final class MagicBoom {
         MagicBoomNetwork.init();
         // Wards end on a timer that the effect itself keeps.
         WardEffect.init();
+        ThornsEffect.init();
         // Pervenire's glide: its mob effect and the tick that ends it on landing.
         GlideEffect.init();
         // The Arcanum spells' marker effects (marked, confused, mirror ward) and Reddo's copies.
@@ -109,6 +111,7 @@ public final class MagicBoom {
         // The schools: their masters' quests, the uniform's bonuses, discovery, and creatures.
         MasterService.init();
         SchoolUniform.init();
+        com.magicboom.item.SchoolArtifacts.init();
         SchoolSites.init();
         com.magicboom.arena.ArenaService.init();
         // Book contents, wand parts, and learned spells for the client's screens and tooltips.

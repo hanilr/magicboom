@@ -42,6 +42,15 @@ class BossPhasesTest {
     }
 
     @Test
+    void terraAbilityRotation() {
+        assertEquals(BossPhases.TerraAbility.GROUND_SLAM, BossPhases.terraAbilityFor(1, 0));
+        assertEquals(BossPhases.TerraAbility.GROUND_SLAM, BossPhases.terraAbilityFor(1, 3));
+        assertEquals(BossPhases.TerraAbility.GROUND_SLAM, BossPhases.terraAbilityFor(2, 0));
+        assertEquals(BossPhases.TerraAbility.ROCK_ARMOR, BossPhases.terraAbilityFor(2, 1));
+        assertEquals(BossPhases.TerraAbility.ROOT_PRISON, BossPhases.terraAbilityFor(3, 2));
+    }
+
+    @Test
     void intervals() {
         assertEquals(160, BossPhases.abilityInterval(1));
         assertEquals(160, BossPhases.abilityInterval(2));

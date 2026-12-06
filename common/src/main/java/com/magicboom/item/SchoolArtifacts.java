@@ -1,7 +1,17 @@
 package com.magicboom.item;
 
+import com.magicboom.MagicBoom;
+import dev.architectury.event.events.common.TickEvent;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.level.block.Block;
 
 /**
  * What the school artifacts do ({@code docs/combat.md}, school artifacts). An artifact works while
@@ -15,7 +25,55 @@ public final class SchoolArtifacts {
     /** The extra burn the Ignis artifact gives a spell's fire, in ticks (2 s). */
     public static final int IGNIS_IGNITE_BONUS = 40;
 
+    /** The armor the Terra artifact gives on natural ground. */
+    public static final double TERRA_ARMOR = 2.0;
+    /** The blocks that count as natural ground for the Terra artifact. */
+    public static final TagKey<Block> NATURAL_GROUND = TagKey.create(Registries.BLOCK, MagicBoom.id("natural_ground"));
+
+    private static final ResourceLocation TERRA_MODIFIER = MagicBoom.id("artifact_terra");
+    // How often the Terra artifact's armor is checked, in ticks.
+    private static final int CHECK_INTERVAL = 5;
+
     private SchoolArtifacts() {
+    }
+
+    /**
+     * Registers the tick that keeps the Terra artifact's armor in step. Called once from mod
+     * initialization.
+     */
+    public static void init() {
+        TickEvent.SERVER_POST.register(SchoolArtifacts::refreshTerraArmor);
+    }
+
+    private static void refreshTerraArmor(MinecraftServer server) {
+        if (server.getTickCount() % CHECK_INTERVAL != 0) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            AttributeInstance armor = player.getAttribute(Attributes.ARMOR);
+            if (armor != null) {
+                setTerraArmor(player, armor, terraArmorActive(player));
+            }
+        }
+    }
+
+    /**
+     * Whether the player's Terra artifact is giving armor right now: carried, and standing on a
+     * block of {@link #NATURAL_GROUND}.
+     */
+    public static boolean terraArmorActive(ServerPlayer player) {
+        return player.onGround() && carries(player, SchoolItems.ARTIFACT_TERRA.get())
+                && player.serverLevel().getBlockState(player.blockPosition().below()).is(NATURAL_GROUND);
+    }
+
+    /** Puts the artifact's armor on the player or takes it off. */
+    public static void setTerraArmor(ServerPlayer player, AttributeInstance armor, boolean active) {
+        boolean has = armor.getModifier(TERRA_MODIFIER) != null;
+        if (active && !has) {
+            armor.addTransientModifier(new AttributeModifier(TERRA_MODIFIER, TERRA_ARMOR, AttributeModifier.Operation.ADD_VALUE));
+        } else if (!active && has) {
+            armor.removeModifier(TERRA_MODIFIER);
+        }
     }
 
     /**

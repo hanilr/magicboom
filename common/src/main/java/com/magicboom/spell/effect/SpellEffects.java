@@ -51,6 +51,11 @@ public final class SpellEffects {
         effects.put(MagicBoom.id("area_burst"), new AreaBurstEffect());
         effects.put(MagicBoom.id("chain"), new ChainEffect());
         effects.put(MagicBoom.id("meteor"), new MeteorEffect());
+        effects.put(MagicBoom.id("barrier"), new BarrierEffect());
+        effects.put(MagicBoom.id("thorns"), new ThornsEffect());
+        effects.put(MagicBoom.id("target_damage_status"), new StatusEffects.DamageAndStatus());
+        effects.put(MagicBoom.id("non_boss_status"), new StatusEffects.OnNonBoss());
+        effects.put(MagicBoom.id("familiar"), new FamiliarEffect());
         return Map.copyOf(effects);
     }
 

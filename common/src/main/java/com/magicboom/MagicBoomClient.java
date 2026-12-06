@@ -33,6 +33,7 @@ import net.minecraft.client.Minecraft;
 import com.magicboom.client.ClientParticles;
 import com.magicboom.client.PolymorphChickenRenderer;
 import com.magicboom.client.SchoolRenderers;
+import com.magicboom.client.FamiliarRenderer;
 import com.magicboom.client.SentryRenderer;
 import com.magicboom.client.SpellProjectileRenderer;
 import com.magicboom.entity.ModEntities;
@@ -83,6 +84,7 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.POLYMORPH_CHICKEN, PolymorphChickenRenderer::new);
         EntityRendererRegistry.register(ModEntities.SPELL_PORTAL, net.minecraft.client.renderer.entity.NoopRenderer::new);
         EntityRendererRegistry.register(ModEntities.SENTRY, SentryRenderer::new);
+        EntityRendererRegistry.register(ModEntities.FAMILIAR, FamiliarRenderer::new);
         // The Arcanum school: its two creatures and its master.
         EntityRendererRegistry.register(ModEntities.RUNE_CONSTRUCT, SchoolRenderers.Construct::new);
         EntityRendererRegistry.register(ModEntities.THREAD_WEAVER, SchoolRenderers.Weaver::new);
@@ -95,6 +97,12 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.FLAME_WARDEN, SchoolRenderers.FlameWardenRenderer::new);
         EntityRendererRegistry.register(ModEntities.PYRAXIS, SchoolRenderers.PyraxisRenderer::new);
         EntityRendererRegistry.register(ModEntities.MASTER_IGNIS, SchoolRenderers.Master::new);
+        // The Terra school: its two normal creatures, its elite, its boss, and its master.
+        EntityRendererRegistry.register(ModEntities.ROOT_CRAWLER, SchoolRenderers.CrawlerRenderer::new);
+        EntityRendererRegistry.register(ModEntities.THORN_BEAST, SchoolRenderers.BeastRenderer::new);
+        EntityRendererRegistry.register(ModEntities.STONE_SENTINEL, SchoolRenderers.SentinelRenderer::new);
+        EntityRendererRegistry.register(ModEntities.TERRAMACH, SchoolRenderers.TerramachRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MASTER_TERRA, SchoolRenderers.Master::new);
         // The portal surface is see-through. NeoForge reads this from the block model's
         // render_type; Fabric needs it registered here.
         if (Platform.isFabric()) {

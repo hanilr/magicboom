@@ -65,6 +65,12 @@ public final class ArenaService {
     public static final int RIFT_WAIT = 40;
     /** Max mana a player's first clear of an arena gives ({@code docs/world.md} section 11). */
     public static final int FIRST_CLEAR_MAX_MANA = 1;
+    /** Ticks between Terra quicksand slowdowns (0.5 s). */
+    public static final int QUICKSAND_INTERVAL = 10;
+    /** Reach of a quicksand patch, in blocks. */
+    public static final double QUICKSAND_RANGE = 2.0;
+    /** How long a quicksand slowdown lasts (2 s). */
+    public static final int QUICKSAND_SLOW_TICKS = 40;
     /** Ticks between Ignis lava vent eruptions (8 s). */
     public static final int VENT_INTERVAL = 160;
     /** Reach of an erupting lava vent, in blocks. */
@@ -267,6 +273,9 @@ public final class ArenaService {
                 && ventsOpen(level, site)) {
             eruptVents(level, site);
         }
+        if (step.next().running() && theme(site).hazard() == ArenaTheme.Hazard.QUICKSAND && now % QUICKSAND_INTERVAL == 0) {
+            sinkInQuicksand(level, site);
+        }
         switch (step.event()) {
             case FAILED -> {
                 tell(level, site, Component.translatable("message.magicboom.arena.failed"));
@@ -442,6 +451,29 @@ public final class ArenaService {
         for (BlockPos spot : site.hazardSpots()) {
             if (level.getBlockState(spot).is(hazard)) {
                 level.setBlock(spot, restore, Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    /**
+     * Slows every player within {@link #QUICKSAND_RANGE} blocks of an open quicksand patch for
+     * {@link #QUICKSAND_SLOW_TICKS} ticks; the tick refreshes it while they stay.
+     */
+    public static void sinkInQuicksand(ServerLevel level, ArenaSite site) {
+        double rangeSqr = QUICKSAND_RANGE * QUICKSAND_RANGE;
+        for (BlockPos spot : site.hazardSpots()) {
+            if (!level.getBlockState(spot).is(ModBlocks.ARENA_QUICKSAND.get())) {
+                continue;
+            }
+            double x = spot.getX() + 0.5;
+            double y = spot.getY() + 1.0;
+            double z = spot.getZ() + 0.5;
+            level.sendParticles(ParticleTypes.CRIT, x, y, z, 2, 0.8, 0.1, 0.8, 0.01);
+            for (ServerPlayer player : level.players()) {
+                if (player.isAlive() && !player.isSpectator() && player.distanceToSqr(x, y, z) <= rangeSqr) {
+                    player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, QUICKSAND_SLOW_TICKS, 1, true, false, true));
+                }
             }
         }
     }

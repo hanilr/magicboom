@@ -207,6 +207,69 @@ public final class SchoolRenderers {
         }
     }
 
+    /** The Root Crawler: the spider model, low and wide, in moss and bark. */
+    public static final class CrawlerRenderer extends MobRenderer<com.magicboom.entity.RootCrawler, net.minecraft.client.model.SpiderModel<com.magicboom.entity.RootCrawler>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/root_crawler.png");
+        public CrawlerRenderer(EntityRendererProvider.Context context) {
+            super(context, new net.minecraft.client.model.SpiderModel<>(context.bakeLayer(ModelLayers.SPIDER)), 0.6F);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.RootCrawler entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Thorn Beast: the pig model, a little larger, in bark and thorns. */
+    public static final class BeastRenderer extends MobRenderer<com.magicboom.entity.ThornBeast, net.minecraft.client.model.PigModel<com.magicboom.entity.ThornBeast>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/thorn_beast.png");
+        private static final float SCALE = 1.2F;
+        public BeastRenderer(EntityRendererProvider.Context context) {
+            super(context, new net.minecraft.client.model.PigModel<>(context.bakeLayer(ModelLayers.PIG)), 0.5F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.ThornBeast entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.ThornBeast entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Stone Sentinel: the zombie model, taller, in carved stone. */
+    public static final class SentinelRenderer extends HumanoidMobRenderer<com.magicboom.entity.StoneSentinel, HumanoidModel<com.magicboom.entity.StoneSentinel>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/stone_sentinel.png");
+        private static final float SCALE = 1.2F;
+        public SentinelRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.7F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.StoneSentinel entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.StoneSentinel entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** Terramach: the zombie model, twice a player's size, in stone and moss. */
+    public static final class TerramachRenderer extends HumanoidMobRenderer<com.magicboom.entity.Terramach, HumanoidModel<com.magicboom.entity.Terramach>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/terramach.png");
+        private static final float SCALE = 1.9F;
+        public TerramachRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 1.0F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.Terramach entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.Terramach entity) {
+            return TEXTURE;
+        }
+    }
+
     /** A school master: the villager model in the school's robe. */
     public static final class Master extends MobRenderer<SchoolMasterEntity, VillagerModel<SchoolMasterEntity>> {
         public Master(EntityRendererProvider.Context context) {

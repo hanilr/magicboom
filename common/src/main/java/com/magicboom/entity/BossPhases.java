@@ -15,6 +15,9 @@ public final class BossPhases {
     /** Pyraxis's three abilities, in phase order. */
     public enum IgnisAbility { FIRE_NOVA, FLAME_TRAIL, METEOR_RAIN }
 
+    /** Terramach's abilities in phase order: slam first, then the armor joins, then the prison. */
+    public enum TerraAbility { GROUND_SLAM, ROCK_ARMOR, ROOT_PRISON }
+
     private BossPhases() {
     }
 
@@ -38,6 +41,10 @@ public final class BossPhases {
     }
 
     /** Picks the {@code count}-th ability for {@code phase} from an ordered ability list. */
+    public static TerraAbility terraAbilityFor(int phase, int count) {
+        return abilityFor(TerraAbility.values(), phase, count);
+    }
+
     public static <T> T abilityFor(T[] all, int phase, int count) {
         int known = Math.max(1, Math.min(phase, all.length));
         return all[Math.floorMod(count, known)];

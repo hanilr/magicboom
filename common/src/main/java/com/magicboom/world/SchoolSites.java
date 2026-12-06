@@ -336,6 +336,11 @@ public final class SchoolSites {
                     ELITE_SHARE,
                     List.of(new CreatureKind(ModEntities.CINDER_HOUND.get(), FIRST_NORMAL_SHARE, 1),
                             new CreatureKind(ModEntities.EMBER_IMP.get(), 1.0 - FIRST_NORMAL_SHARE, 1 + FLYING_HEIGHT)));
+            case TERRA -> new SpawnTable(
+                    new CreatureKind(ModEntities.STONE_SENTINEL.get(), 0.0, 1),
+                    ELITE_SHARE,
+                    List.of(new CreatureKind(ModEntities.ROOT_CRAWLER.get(), FIRST_NORMAL_SHARE, 1),
+                            new CreatureKind(ModEntities.THORN_BEAST.get(), 1.0 - FIRST_NORMAL_SHARE, 1)));
             default -> throw new IllegalArgumentException("No creatures for " + school);
         };
     }

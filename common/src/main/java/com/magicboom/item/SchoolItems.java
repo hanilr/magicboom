@@ -43,6 +43,37 @@ public final class SchoolItems {
                     () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_ignis"))),
                     0.0F, 0.0F));
 
+    public static final RegistrySupplier<ArmorMaterial> TERRA_UNIFORM = MATERIALS.register("uniform_terra",
+            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_terra"))),
+                    0.0F, 0.0F));
+
+    /** The Terra school material, dropped by its creatures. */
+    public static final RegistrySupplier<Item> LIVING_ROOT = ITEMS.register("living_root", () -> new Item(new Item.Properties()));
+
+    /** The Terra artifact, Terramach's first-kill reward: +2 armor on natural ground (see {@link SchoolArtifacts}). */
+    public static final RegistrySupplier<Item> ARTIFACT_TERRA = ITEMS.register("artifact_terra",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    /** The Terra school key, the Trial of Mastery's reward: opens the tower's vault. */
+    public static final RegistrySupplier<Item> SCHOOL_KEY_TERRA = ITEMS.register("school_key_terra",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
+
+    public static final RegistrySupplier<Item> TERRA_HOOD = uniform("uniform_terra_hood", ArmorItem.Type.HELMET, TERRA_UNIFORM);
+    public static final RegistrySupplier<Item> TERRA_ROBE = uniform("uniform_terra_robe", ArmorItem.Type.CHESTPLATE, TERRA_UNIFORM);
+    public static final RegistrySupplier<Item> TERRA_LEGGINGS = uniform("uniform_terra_leggings", ArmorItem.Type.LEGGINGS, TERRA_UNIFORM);
+    public static final RegistrySupplier<Item> TERRA_BOOTS = uniform("uniform_terra_boots", ArmorItem.Type.BOOTS, TERRA_UNIFORM);
+
+    public static final RegistrySupplier<Item> ROOT_CRAWLER_SPAWN_EGG = ITEMS.register("root_crawler_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.ROOT_CRAWLER,
+                    0x2E7D32, 0x8D6E3F, new Item.Properties()));
+    public static final RegistrySupplier<Item> THORN_BEAST_SPAWN_EGG = ITEMS.register("thorn_beast_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.THORN_BEAST,
+                    0x1B5E20, 0xC5E1A5, new Item.Properties()));
+    public static final RegistrySupplier<Item> STONE_SENTINEL_SPAWN_EGG = ITEMS.register("stone_sentinel_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.STONE_SENTINEL,
+                    0x6B6F63, 0x2E7D32, new Item.Properties()));
+
     /** The Arcanum school material, dropped by its creatures. */
     public static final RegistrySupplier<Item> RUNE_FRAGMENT = ITEMS.register("rune_fragment", () -> new Item(new Item.Properties()));
 
@@ -107,6 +138,9 @@ public final class SchoolItems {
     /** The four Ignis uniform pieces, hood to boots. */
     public static final List<RegistrySupplier<Item>> IGNIS_UNIFORM_PIECES = List.of(IGNIS_HOOD, IGNIS_ROBE, IGNIS_LEGGINGS, IGNIS_BOOTS);
 
+    /** The four Terra uniform pieces, hood to boots. */
+    public static final List<RegistrySupplier<Item>> TERRA_UNIFORM_PIECES = List.of(TERRA_HOOD, TERRA_ROBE, TERRA_LEGGINGS, TERRA_BOOTS);
+
     private SchoolItems() {
     }
 
@@ -130,6 +164,13 @@ public final class SchoolItems {
         ITEMS.register();
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, RUNE_FRAGMENT);
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, EMBER);
+        CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, LIVING_ROOT);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_TERRA);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_TERRA);
+        TERRA_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, ROOT_CRAWLER_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, THORN_BEAST_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, STONE_SENTINEL_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_ARCANUM);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_IGNIS);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_ARCANUM);

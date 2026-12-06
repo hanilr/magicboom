@@ -85,6 +85,22 @@ public final class SchoolQuest {
                             ids("chain", "meteor"),
                             ids("uniform_ignis_leggings", "uniform_ignis_boots", "school_key_ignis"))));
 
+    private static final Chain TERRA = new Chain(
+            SpellSchool.TERRA,
+            MagicBoom.id("living_root"),
+            MagicBoom.id("shatter"),
+            MagicBoom.id("school_mobs/terra"),
+            Map.of(
+                    QuestStage.ENTRY, new Trial(ENTRY_KILLS, 0, ENTRY_MATERIALS, Optional.empty(),
+                            ids("shatter", "venom", "quake"),
+                            ids("uniform_terra_hood")),
+                    QuestStage.KNOWLEDGE, new Trial(0, KNOWLEDGE_CASTS, KNOWLEDGE_MATERIALS, Optional.empty(),
+                            ids("barrier", "thorns", "lance"),
+                            ids("uniform_terra_robe")),
+                    QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("terramach")),
+                            ids("crush", "petrify", "familiar"),
+                            ids("uniform_terra_leggings", "uniform_terra_boots", "school_key_terra"))));
+
     private SchoolQuest() {
     }
 
@@ -99,6 +115,7 @@ public final class SchoolQuest {
         return switch (school) {
             case ARCANUM -> Optional.of(ARCANUM);
             case IGNIS -> Optional.of(IGNIS);
+            case TERRA -> Optional.of(TERRA);
             default -> Optional.empty();
         };
     }

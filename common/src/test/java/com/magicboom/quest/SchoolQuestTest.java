@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SchoolQuestTest {
     private static final SchoolQuest.Chain ARCANUM = SchoolQuest.chain(SpellSchool.ARCANUM).orElseThrow();
     private static final SchoolQuest.Chain IGNIS = SchoolQuest.chain(SpellSchool.IGNIS).orElseThrow();
+    private static final SchoolQuest.Chain TERRA = SchoolQuest.chain(SpellSchool.TERRA).orElseThrow();
 
     private static QuestProgress at(QuestStage stage, int kills, int casts) {
         return new QuestProgress(stage, kills, casts);
@@ -23,7 +24,10 @@ class SchoolQuestTest {
         assertEquals(MagicBoom.id("ember"), IGNIS.material());
         assertEquals(MagicBoom.id("fire_burst"), IGNIS.basicSpell());
         assertEquals(MagicBoom.id("school_mobs/ignis"), IGNIS.mobs());
-        assertTrue(SchoolQuest.chain(SpellSchool.TERRA).isEmpty());
+        assertEquals(MagicBoom.id("living_root"), TERRA.material());
+        assertEquals(MagicBoom.id("shatter"), TERRA.basicSpell());
+        assertEquals(MagicBoom.id("school_mobs/terra"), TERRA.mobs());
+        assertTrue(SchoolQuest.chain(SpellSchool.AER).isEmpty());
     }
 
     @Test
@@ -100,6 +104,17 @@ class SchoolQuestTest {
         assertEquals(SchoolQuest.KNOWLEDGE_MATERIALS, IGNIS.trial(QuestStage.KNOWLEDGE).orElseThrow().materials());
         assertEquals(MagicBoom.id("uniform_ignis_hood"), IGNIS.trial(QuestStage.ENTRY).orElseThrow().items().get(0));
         assertEquals(MagicBoom.id("pyraxis"), IGNIS.trial(QuestStage.MASTERY).orElseThrow().boss().orElseThrow());
+    }
+
+    @Test
+    void terraGroupsMatchTheBooks() {
+        assertEquals(3, TERRA.trial(QuestStage.ENTRY).orElseThrow().spells().size());
+        assertEquals(3, TERRA.trial(QuestStage.KNOWLEDGE).orElseThrow().spells().size());
+        assertEquals(3, TERRA.trial(QuestStage.MASTERY).orElseThrow().spells().size());
+        assertEquals(SchoolQuest.ENTRY_KILLS, TERRA.trial(QuestStage.ENTRY).orElseThrow().kills());
+        assertEquals(SchoolQuest.KNOWLEDGE_CASTS, TERRA.trial(QuestStage.KNOWLEDGE).orElseThrow().casts());
+        assertEquals(MagicBoom.id("uniform_terra_hood"), TERRA.trial(QuestStage.ENTRY).orElseThrow().items().get(0));
+        assertEquals(MagicBoom.id("terramach"), TERRA.trial(QuestStage.MASTERY).orElseThrow().boss().orElseThrow());
     }
 
     @Test

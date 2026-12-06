@@ -1,0 +1,28 @@
+{
+  "id": "magicboom:barrier",
+  "display_name": "Obex",
+  "effect": "magicboom:barrier",
+  "school": "terra",
+  "tags": [
+    "defense",
+    "utility"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "ground",
+  "mana_cost": 4,
+  "cooldown_ticks": 200,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 8.0,
+  "duration_ticks": 100,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "arcane_cast",
+  "particle": "minecraft:crit",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

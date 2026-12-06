@@ -1,0 +1,39 @@
+{
+  "id": "magicboom:petrify",
+  "display_name": "Lapis",
+  "effect": "magicboom:non_boss_status",
+  "school": "terra",
+  "tags": [
+    "attack",
+    "control"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "target",
+  "mana_cost": 8,
+  "cooldown_ticks": 320,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 12.0,
+  "duration_ticks": 60,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [
+    {
+      "id": "minecraft:slowness",
+      "duration_ticks": 60,
+      "amplifier": 9
+    },
+    {
+      "id": "minecraft:weakness",
+      "duration_ticks": 60,
+      "amplifier": 4
+    }
+  ],
+  "sound": "earth_cast",
+  "particle": "minecraft:crit",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

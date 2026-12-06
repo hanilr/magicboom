@@ -44,6 +44,13 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
             Direction.SOUTH);
 
     /** The master's marker in the school template. */
+    // Terra sits due east on the hub's green path, the mirror of Arcanum; its door faces south.
+    public static final SchoolSite TERRA = new SchoolSite(SpellSchool.TERRA,
+            new BlockPos(110, 100, 0), 14, MagicBoom.id("school_terra"), new BlockPos(15, 8, 15),
+            new Bridge(new BlockPos(95, 100, 0), new BlockPos(17, 100, 0), MagicBoom.id("bridge_terra"),
+                    new BlockPos(17, 100, -2)),
+            Direction.SOUTH);
+
     public static String masterMarker(SpellSchool school) {
         return "magicboom:master_" + school.getSerializedName();
     }
@@ -52,6 +59,7 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
         return switch (school) {
             case ARCANUM -> Optional.of(ARCANUM);
             case IGNIS -> Optional.of(IGNIS);
+            case TERRA -> Optional.of(TERRA);
             default -> Optional.empty();
         };
     }

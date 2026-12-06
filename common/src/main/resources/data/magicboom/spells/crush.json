@@ -1,0 +1,34 @@
+{
+  "id": "magicboom:crush",
+  "display_name": "Contere",
+  "effect": "magicboom:target_damage_status",
+  "school": "terra",
+  "tags": [
+    "attack",
+    "control"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "target",
+  "mana_cost": 7,
+  "cooldown_ticks": 240,
+  "damage": 6.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 16.0,
+  "duration_ticks": 60,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [
+    {
+      "id": "minecraft:slowness",
+      "duration_ticks": 60,
+      "amplifier": 9
+    }
+  ],
+  "sound": "earth_cast",
+  "particle": "minecraft:crit",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

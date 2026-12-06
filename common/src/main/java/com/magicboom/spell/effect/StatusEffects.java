@@ -89,6 +89,24 @@ public final class StatusEffects {
     }
 
     /**
+     * {@code magicboom:target_damage_status} ({@code crush}, Contere): the entity the caster looks at
+     * takes the spell's damage and gets its effects. A miss costs nothing.
+     */
+    public static final class DamageAndStatus implements SpellEffect {
+        @Override
+        public boolean apply(SpellContext context) {
+            ServerPlayer caster = context.caster();
+            Optional<LivingEntity> target = Targets.entityInSight(caster, context.scaled(context.spell().range()))
+                    .filter(entity -> Targets.mayAffect(caster, entity));
+            target.ifPresent(entity -> {
+                SpellDamage.deal(entity, SpellDamage.spell(context.level(), caster, caster), (float) context.scaled(context.spell().damage()));
+                StatusEffects.apply(context, entity);
+            });
+            return target.isPresent();
+        }
+    }
+
+    /**
      * {@code magicboom:levitate}: the entity the caster looks at, or the caster when nothing is in
      * reach ({@code docs/design.md} section 7: "lifts the target or the caster"). Aiming at a player
      * the caster may not affect is a miss, not a reason to lift the caster.

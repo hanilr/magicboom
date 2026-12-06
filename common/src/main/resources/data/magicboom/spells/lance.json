@@ -1,0 +1,28 @@
+{
+  "id": "magicboom:lance",
+  "display_name": "Hasta",
+  "effect": "magicboom:beam",
+  "school": "terra",
+  "tags": [
+    "attack",
+    "damage"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "raycast",
+  "mana_cost": 8,
+  "cooldown_ticks": 120,
+  "damage": 10.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 28.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "arcane_cast",
+  "particle": "minecraft:crit",
+  "allowed_sources": [
+    "verbal"
+  ]
+}
