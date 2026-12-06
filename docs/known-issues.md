@@ -21,8 +21,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   not yet tried by hand on NeoForge.
 - **No remote, so CI has never run.** `.github/workflows/build.yml` builds both loaders and runs
   the unit tests once the repository is pushed to GitHub.
-- **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
-  before publishing.
+
 
 ## Umbra (M8)
 

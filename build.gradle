@@ -29,7 +29,8 @@ allprojects {
     apply plugin: "maven-publish"
 
     base {
-        archivesName = rootProject.archives_base_name
+        // The loaders' jars must not share a name: magicboom-fabric-0.1.0.jar, magicboom-neoforge-0.1.0.jar.
+        archivesName = project.name in ['fabric', 'neoforge'] ? rootProject.archives_base_name + '-' + project.name : rootProject.archives_base_name
     }
 
     version = rootProject.mod_version
