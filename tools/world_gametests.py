@@ -1,5 +1,5 @@
-"""Regenerates the loader classes that declare the WorldGameTests, ArcanumGameTests, and
-SchoolGameTests, from their public static methods. A test that needs more annotation arguments gets
+"""Regenerates the loader classes that declare the WorldGameTests, ArcanumGameTests,
+IgnisGameTests, SchoolGameTests, and TerraGameTests, from their public static methods. A test that needs more annotation arguments gets
 a comment in its class:
 
     // gametest: <name> timeoutTicks = 200, batch = "x"
@@ -17,6 +17,7 @@ SUITES = [
     ('Arcanum', "the Arcanum spells'", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
     ('Ignis', "the Ignis spells'", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
     ('School', "the Arcanum school's", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
+    ('Terra', "the Terra school's", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
 ]
 
 

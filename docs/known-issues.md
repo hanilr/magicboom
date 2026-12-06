@@ -19,6 +19,20 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
   before publishing.
 
+## Terra (M8)
+
+- The eight Terra spells (`venom`, `quake`, `barrier`, `thorns`, `lance`, `crush`, `petrify`,
+  `familiar`) are verbal only; no book or wand lists them yet.
+- The Terra creature, boss, quicksand, uniform, and item numbers (Terramach's abilities, the
+  quicksand range, the Sentinel's slam, the Thorn Beast's thorn) are Java constants, not config or
+  data.
+- `arena_quicksand` and `force_wall` have no block item; creative players place them with
+  `/setblock`.
+- Terra textures, models, uniform armor layers, and creature skins are placeholders from
+  `tools/terra_assets.py`; the Root Crawler and Thorn Beast reuse the spider and pig models, and
+  Terramach the zombie model scaled up. The uniform cannot be dyed.
+- `barrier` skips cells that hold an entity, so a wall raised around a creature has a gap there.
+
 ## Ignis (M8)
 
 - The three new Ignis spells (`nova`, `chain`, `meteor`) are verbal only; no book or wand lists

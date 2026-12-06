@@ -133,6 +133,7 @@ shared line below.
 - Trial of Mastery: "Terramach sleeps beneath the arena. Wake him."
 - Mastered: "The ground knows your name now."
 
+- Turned in (draft, M8): "Good. The roots hold. Take what you have earned."
 ### `master_aer`
 
 - Greeting: "Stand still and you will be blown away."

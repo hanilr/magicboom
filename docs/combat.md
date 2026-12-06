@@ -47,6 +47,10 @@ playtest, 2026-12-01).
   status effects and is put back at his spawn point if he leaves the arena. The rift pads (four, on
   the diagonals 4 blocks from the center) appear with phase 2 and go when the fight ends; a player
   is thrown at most once every 2 s.
+- **Terramach (M8):** a thrown boulder (7 damage) every 2 s, 1.5 s in phase 3. Ground slam: 6
+  damage and a hop within 5 blocks. Rock armor: 4 s of 70% less damage taken. Root prison: every
+  player inside is rooted for 2 s and takes 3 damage. Phase 2 opens the arena's quicksand (slowness
+  II for 2 s within 2 blocks, refreshed every 0.5 s).
 - **Pyraxis (M8):** a fire bolt (7 damage + 2 s fire) every 2 s, 1.5 s in phase 3. Fire nova: 6
   damage + 3 s fire within 5 blocks. Flame trail: 3 s burning wake (2 damage + 1 s fire within 1.5
   blocks). Meteor rain: four strikes of 6 damage + 2 s fire in radius 2. Phase 2 opens the arena's

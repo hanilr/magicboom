@@ -171,6 +171,10 @@ decorated in the school's color and theme.
   basement holds the `school_vault` (M7c), and the training room has target blocks but no
   `training_dummy` (later). Plant islands keep 24 blocks clear of the island and the bridge. A Regnum whose hub
   is older gets the school when the server next starts.
+- **Terra (M8):** the Terra island is centered on (110, 100, 0), radius 14, due east of the hub, with
+  a bridge from (17, 100, 0) at the hub's green path to the west rim (95, 100, 0) and a south tower
+  door. Its arena sits further east at (160, 100, 0), joined by a 17-block bridge along x (125..141),
+  with a west arch and green glass seal. Placed once by hub version 6.
 - **Ignis (M8):** the Ignis island is centered on (55, 100, −95), radius 14, with a diagonal
   bridge from (9, 100, −15) at the hub's red path to the south-west rim (48, 100, −83) and a south
   tower door. Its arena sits east at (120, 100, −95), joined by a 32-block bridge along x (70..101),
@@ -359,6 +363,10 @@ Listed in phase order; timing is in `docs/combat.md`.
   3 s between stages; a fight with no living player inside for 10 s fails and its creatures vanish.
   The players inside when Aetheron dies get the credit (boss kill, cleared arena, artifact on their
   first kill). Details: `docs/superpowers/specs/2026-12-01-m7c-arcanum-arena-design.md`.
+- **Terra (M8):** the Terra arena stands on its own island at (160, 100, 0), radius 18, with a west
+  arch (`arena_altar` inside, green stained glass seal), moss floor, Root Crawlers (60%) and Thorn
+  Beasts (40%) in waves 3/4/5, the Stone Sentinel, then Terramach. Phase 2 opens four quicksand
+  patches (`arena_quicksand`). Details: `docs/superpowers/specs/2026-12-06-m8-terra-design.md`.
 - **Ignis (M8):** the Ignis arena stands on its own island at (120, 100, −95), radius 18, with a
   west arch (`arena_altar` inside, red stained glass seal), basalt floor, Cinder Hounds (60%) and
   Ember Imps (40%) in waves 3/4/5, the Flame Warden, then Pyraxis. Phase 2 opens four lava vents
@@ -401,6 +409,11 @@ The Rogue Mage lives only in the Regnum (section 7).
   for 2 s and pulls them 3 blocks closer (Thread bind), within 12 blocks. Spells cannot swap,
   polymorph, or confuse it (tag `magicboom:elites`).
 - Bosses appear only in arenas.
+- **Terra spawning (M8):** the same spawner runs on the Terra island and bridge with Root Crawlers
+  (18 HP, 4 melee damage + 2 s slowness, 60%), Thorn Beasts (18 HP, 3-damage thorn with 2 s poison
+  from 14 blocks, 40%), and Stone Sentinels (30 HP, 6 damage, Stone slam every 8 s for 4 damage +
+  3 s slowness within 4 blocks, 5% while none is alive). All three drop 0–1 `living_root` (50% for
+  normals, 1–2 always for the Sentinel).
 - **Ignis spawning (M8):** the same spawner runs on the Ignis island and bridge with Cinder Hounds
   (18 HP, 4 melee damage, 60%), Ember Imps (10 HP, 4-damage fire bolt with 2 s fire, 40%), and
   Flame Wardens (30 HP, 6 damage, Flame wave every 8 s for 4 damage + 3 s fire within 4 blocks, 5%

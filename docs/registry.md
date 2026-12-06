@@ -91,6 +91,8 @@ Every block in section 2 has an item, except `regnum_portal`, `magic_light`, `fo
 | `arena_altar` | Starts an arena fight (M7c) |
 | `arena_rift` | Arena hazard pad: throws a player across the floor (M7c) |
 | `arena_vent` | Ignis arena hazard: erupts every 8 s from phase 2 on (M8) |
+| `arena_quicksand` | Terra arena hazard: slows players near it from phase 2 on (M8) |
+| `force_wall` | One cell of `barrier`'s wall; removes itself after its scheduled tick, no item (M8) |
 | `magic_light` | Light placed by `light` (Lux); removes itself after 60s |
 | `force_wall` | Wall placed by `barrier` (Obex); removes itself after 5s |
 | `regnum_portal` | Portal surface block |
@@ -208,6 +210,8 @@ The shrine, towers, and arenas are built from vanilla blocks.
 | `bosses` | Entity type tag | Creatures spells cannot swap, polymorph, or confuse |
 | `school_mobs/arcanum` | Entity type tag | The Arcanum creatures, for the Trial of Entry and the spawner |
 | `school_mobs/ignis` | Entity type tag | The Ignis creatures, for the Trial of Entry and the spawner |
+| `school_mobs/terra` | Entity type tag | The Terra creatures, for the Trial of Entry and the spawner |
+| `natural_ground` | Block tag | Blocks that count as natural ground for `artifact_terra` |
 | `wand_planks` | Item tag | Planks the wand repair table accepts |
 
 ## 4. Dimension
@@ -220,15 +224,15 @@ The shrine, towers, and arenas are built from vanilla blocks.
 
 | Category | Count |
 |---|---|
-| Items | 253 |
-| Blocks | 47 |
-| Entities | 46 |
+| Items | 263 |
+| Blocks | 49 |
+| Entities | 52 |
 | Dimensions | 1 |
 
 Item count: 5 books + 112 wands + 4 potions + 24 uniforms + 6 materials + 6 artifacts + 6 keys +
 2 other + 8 branches + 38 spawn eggs + 42 block items = 253.
 
-Block count: 16 + 30 wand plant blocks + `launch_pad` = 47.
+Block count: 18 + 30 wand plant blocks + `launch_pad` = 49.
 
 Entity count: 12 normal + 6 elite + 6 bosses + 10 NPCs + 4 forbidden enemies + 5 summons + 3 spell
 entities = 46.
