@@ -58,7 +58,7 @@
     },
     "ridges": {
       "type": "minecraft:mul",
-      "argument1": 2.5,
+      "argument1": 1.5,
       "argument2": {
         "type": "minecraft:flat_cache",
         "argument": {

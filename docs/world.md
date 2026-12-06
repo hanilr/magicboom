@@ -158,21 +158,39 @@ the Regnum.
   above it (their undersides stay above y 60). The biome source tells the two apart by height:
   below about y 66 it is the **Dread Depths**, above it one of the six realms. The realms are
   several hundred blocks across.
-- **The Dread Depths** (`magicboom:dread_depths`): a dark, ashen biome. **Only the Regnum's own
-  creatures spawn there** (no vanilla mobs), in any light: Shades, Cinder Hounds, Root Crawlers,
-  Thorn Beasts and Rune Constructs on the ground; Grave Wisps, Ember Imps, Gale Wisps and Mirror
-  Wisps in the air. Nothing hostile spawns on the islands, because only this biome has spawners.
-- **Wand materials under the soul sand** (the seven wand colors, section 4.1's design in
-  `docs/design.md`): redstone, lapis, gold and emerald ores, obsidian pockets
-  (`magicboom:ore_obsidian`), amethyst geodes, and fossils whose bone blocks make bone meal
-  (skeletons no longer drop bones here).
+- **The ground's biomes** (picked by a slow weirdness noise, regions about 100–200 blocks across):
+  the **Dread Depths** (`magicboom:dread_depths`), and three forests: the **Black Forest**
+  (blackwood), the **Blood Forest** (bloodwood) and the **Ghost Forest** (ghostwood). **Only the
+  Regnum's own creatures spawn there** (no vanilla mobs), in any light, but rarely (one attempt
+  in four goes through, and each creature keeps others away from it). Dread Depths: Shades,
+  Cinder Hounds, Root Crawlers, Thorn Beasts, Rune Constructs, Grave Wisps, Ember Imps, Gale
+  Wisps, Mirror Wisps. Black Forest: Shades, Grave Wisps, Hollow Knights, Root Crawlers. Blood
+  Forest: Cinder Hounds, Ember Imps, Thorn Beasts. Ghost Forest: Mirror Wisps, Grave Wisps, Rune
+  Constructs, Gale Wisps. Nothing hostile spawns on the islands, because only the ground has
+  spawners.
+- **Ground woods** (`ModDreadwood`): blackwood, bloodwood and ghostwood each have a log and
+  leaves and grow only on soul sand (a forest biome packs them; the Dread Depths has a few). They
+  are raw material for the forbidden items to come; they have no planks or saplings yet.
+- **Wand materials under the soul sand:** redstone, lapis, gold and emerald ores, about twice
+  vanilla's amounts and only below y 24 (`ore_*` features), obsidian pockets, **amethyst geodes
+  only deep down** (y -58 to -16, never at the surface), and fossils whose bone blocks make
+  bone meal (skeletons no longer drop bones here).
 - **Mana pools:** purple lakes on the ground (`magicboom:mana_lake`, filled with the
   `magicboom:mana_pool` block, which has no collision). A player standing in one gains 0.5 mana a
   tick, up to 5 above the maximum as overcharge, which drains away again by itself.
-- **Wizard villages** (`magicboom:wizard_village`, about one per 14 chunks): levelled soul sand
-  round a square with a quest board and soul lanterns, and 3–5 wizards' houses (dark oak, purple
-  stepped roofs, bookshelves, a brewing stand). Nothing hostile spawns inside one. They have no
-  residents yet.
+- **Caves:** the vanilla cave carvers cut the ground, with lava pools near the bottom. **Cave
+  ruins** (`magicboom:cave_ruin`, about one per 9 chunks, y -48 and up to 14 below the surface)
+  are round chambers in three kinds: a **crypt** (coffins, skulls, cobwebs), a **mana grotto** (a
+  pool, amethyst and glowstone) and a **shrine** (an obsidian altar, pillars, soul fire). Each
+  has a chest (`chests/regnum_ruin`) of the wands' materials.
+- **Wizard villages** (`magicboom:wizard_village`, about one per 32 chunks): levelled soul sand
+  round a square, 3–5 wizards' houses, and **six kinds**, each with its own materials and
+  centerpiece: Hat Hollow (dark oak, purple roofs, a cauldron), Bone Hamlet (bone and basalt, a
+  heap of bones), Crimson Cloister (crimson wood, a soul campfire), Moss Coven (mossy stone, a
+  mana basin), Black Spires (tall blackstone towers, an obsidian obelisk) and Amber Camp
+  (terracotta, a lectern and campfire). Every village has a quest board, a wizard in each house
+  and one in the square (`wizard_villager`, who says one of six lines). Nothing hostile spawns
+  inside one.
 - A fall to the ground hurts and leaves the player among the creatures; the void return now only
   catches a player who falls below y -48. There is no way up from the ground yet (a player can
   build, or die and respawn).
