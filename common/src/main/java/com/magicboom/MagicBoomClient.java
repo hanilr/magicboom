@@ -126,6 +126,7 @@ public final class MagicBoomClient {
         // render_type; Fabric needs it registered here.
         if (Platform.isFabric()) {
             RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.REGNUM_PORTAL.get());
+            RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.MANA_POOL.get());
             ModPlants.LEAVES.values().forEach(leaves -> RenderTypeRegistry.register(RenderType.cutoutMipped(), leaves.get()));
             ModPlants.SAPLINGS.values().forEach(sapling -> RenderTypeRegistry.register(RenderType.cutout(), sapling.get()));
             RenderTypeRegistry.register(RenderType.cutout(), ModPlants.ECHINACEA.get());

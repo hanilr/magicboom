@@ -105,6 +105,16 @@ public final class ModBlocks {
                     .strength(-1.0F, 3600000.0F)
                     .noLootTable()));
 
+    // The purple liquid of the Regnum's mana pools: no collision, no item, no drops; mana climbs while a player stands in it.
+    public static final RegistrySupplier<Block> MANA_POOL = BLOCKS.register("mana_pool",
+            () -> new ManaPoolBlock(BlockBehaviour.Properties.of()
+                    .noCollission()
+                    .noOcclusion()
+                    .noLootTable()
+                    .replaceable()
+                    .strength(100.0F)
+                    .sound(net.minecraft.world.level.block.SoundType.HONEY_BLOCK)
+                    .lightLevel(state -> 9)));
     // One cell of Obex's wall: solid, no item, no drops, and gone after its scheduled tick.
     public static final RegistrySupplier<Block> FORCE_WALL = BLOCKS.register("force_wall",
             () -> new ForceWallBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)

@@ -814,6 +814,39 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    /** The Regnum's ground: its biome spawns only the mod's creatures, its village and pool load, and the pool's mana rule holds. */
+    public static void regnumGroundLoads(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        var biome = registries.registryOrThrow(Registries.BIOME).get(MagicBoom.id("dread_depths"));
+        expect(helper, biome != null, "the dread_depths biome did not load");
+        var monsters = biome.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.MONSTER).unwrap();
+        expect(helper, !monsters.isEmpty(), "the ground spawns nothing");
+        for (var spawn : monsters) {
+            expect(helper, MagicBoom.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(spawn.type).getNamespace()),
+                    "the ground spawns a creature that is not the mod's: " + spawn.type);
+        }
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE).get(MagicBoom.id("wizard_village")) instanceof com.magicboom.world.WizardVillageStructure,
+                "the wizard_village structure did not load");
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE_SET).get(MagicBoom.id("wizard_villages")) != null,
+                "the wizard_villages structure set did not load");
+        expect(helper, registries.registryOrThrow(Registries.PLACED_FEATURE).get(MagicBoom.id("mana_lake")) != null, "the mana lake did not load");
+        expect(helper, ModBlocks.MANA_POOL.get().defaultBlockState().getCollisionShape(helper.getLevel(), BlockPos.ZERO).isEmpty(),
+                "a mana pool can be stood on");
+        double gained = com.magicboom.block.ManaPoolBlock.after(new com.magicboom.mana.ManaPool(10.0, 10.0));
+        expect(helper, gained == 10.0 + com.magicboom.block.ManaPoolBlock.GAIN_PER_TICK, "the pool does not push mana past the maximum: " + gained);
+        expect(helper, com.magicboom.block.ManaPoolBlock.after(new com.magicboom.mana.ManaPool(14.9, 10.0)) == 10.0 + com.magicboom.block.ManaPoolBlock.OVERCHARGE,
+                "the pool pushes mana past its cap");
+        expect(helper, com.magicboom.block.ManaPoolBlock.after(new com.magicboom.mana.ManaPool(30.0, 10.0)) == 30.0,
+                "the pool lowers mana that is already higher");
+        var village = com.magicboom.world.WizardVillageLayout.roll(5L);
+        expect(helper, village.houses().size() >= 3 && village.houses().size() <= 5, "a village has " + village.houses().size() + " houses");
+        for (var house : village.houses()) {
+            expect(helper, house.door().getStepX() * house.dx() <= 0 && house.door().getStepZ() * house.dz() <= 0,
+                    "a house's door faces away from the square: " + house);
+        }
+        helper.succeed();
+    }
+
     // --- Pervenire ---
 
     public static void pervenireStartsAGlide(GameTestHelper helper) {
@@ -960,7 +993,7 @@ public final class WorldGameTests {
         current.putInt("hub_version", RegnumHub.CURRENT_VERSION);
         current.putBoolean("hub_placed", true);
         expect(helper, RegnumHub.versionOf(current) == RegnumHub.CURRENT_VERSION, "the current version did not round trip");
-        expect(helper, RegnumHub.CURRENT_VERSION == 11, "joining the paths to the bridges is hub version 11");
+        expect(helper, RegnumHub.CURRENT_VERSION == 12, "joining the paths to the bridges is hub version 12");
         expect(helper, RegnumHub.needsIgnisCorner(4), "an M7c hub at version 4 still needs the Ignis corner");
         expect(helper, RegnumHub.needsIgnisCorner(0), "a fresh Regnum needs the whole Ignis corner");
         expect(helper, !RegnumHub.needsIgnisCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Ignis placement");

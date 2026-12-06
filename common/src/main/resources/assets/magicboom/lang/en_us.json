@@ -175,6 +175,7 @@
   "message.magicboom.launch_pad.not_learned": "The stone does not stir. The Island Guardian can teach you Pervenire.",
   "message.magicboom.void.returned": "The void throws you back through the gate.",
   "block.magicboom.launch_pad": "Launch Pad",
+  "block.magicboom.mana_pool": "Mana Pool",
   "spell.magicboom.beam.desc": "Fires a beam of arcane force in a straight line that hurts every creature it passes through.",
   "spell.magicboom.seeker.desc": "Fires a bolt that turns toward the nearest creature ahead of it.",
   "spell.magicboom.repair.desc": "Mends part of the wear of the item in your hand. Wands need the repair table.",

@@ -27,6 +27,11 @@ public final class ModStructures {
     public static final RegistrySupplier<StructurePieceType> PLANT_ISLAND_PIECE =
             PIECES.register("plant_island", () -> (StructurePieceType) PlantIslandPiece::new);
 
+    public static final RegistrySupplier<StructureType<WizardVillageStructure>> WIZARD_VILLAGE =
+            TYPES.register("wizard_village", () -> () -> WizardVillageStructure.CODEC);
+    public static final RegistrySupplier<StructurePieceType> WIZARD_VILLAGE_PIECE =
+            PIECES.register("wizard_village", () -> (StructurePieceType) WizardVillagePiece::new);
+
     private ModStructures() {
     }
 

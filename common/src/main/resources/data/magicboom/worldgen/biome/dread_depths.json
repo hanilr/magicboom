@@ -33,50 +33,89 @@
   "spawners": {
     "monster": [
       {
-        "type": "minecraft:zombie",
-        "weight": 100,
-        "minCount": 2,
-        "maxCount": 4
-      },
-      {
-        "type": "minecraft:skeleton",
-        "weight": 100,
-        "minCount": 2,
-        "maxCount": 3
-      },
-      {
-        "type": "minecraft:spider",
+        "type": "magicboom:shade",
         "weight": 100,
         "minCount": 1,
         "maxCount": 3
       },
       {
-        "type": "minecraft:creeper",
+        "type": "magicboom:cinder_hound",
         "weight": 60,
         "minCount": 1,
-        "maxCount": 1
+        "maxCount": 2
       },
       {
-        "type": "minecraft:witch",
-        "weight": 15,
+        "type": "magicboom:root_crawler",
+        "weight": 80,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "magicboom:thorn_beast",
+        "weight": 40,
         "minCount": 1,
         "maxCount": 1
       },
       {
-        "type": "minecraft:enderman",
-        "weight": 10,
+        "type": "magicboom:rune_construct",
+        "weight": 30,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "magicboom:grave_wisp",
+        "weight": 50,
         "minCount": 1,
         "maxCount": 2
       },
       {
-        "type": "minecraft:wither_skeleton",
-        "weight": 10,
+        "type": "magicboom:ember_imp",
+        "weight": 30,
         "minCount": 1,
         "maxCount": 2
+      },
+      {
+        "type": "magicboom:gale_wisp",
+        "weight": 30,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "magicboom:mirror_wisp",
+        "weight": 20,
+        "minCount": 1,
+        "maxCount": 1
       }
     ]
   },
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [
+      "magicboom:mana_lake"
+    ],
+    [],
+    [
+      "minecraft:fossil_lower"
+    ],
+    [],
+    [],
+    [
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_emerald",
+      "magicboom:ore_obsidian"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [],
+    [],
+    []
+  ]
 }

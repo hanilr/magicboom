@@ -364,6 +364,36 @@ public final class ModEntities {
     private ModEntities() {
     }
 
+    /**
+     * Where the Regnum's own creatures may spawn naturally (the Dread Depths, {@code docs/world.md}
+     * section 4.3), in any light. The walkers need ground under them; the wisps and the imp fly.
+     */
+    private static void registerGroundSpawns() {
+        walker(CINDER_HOUND);
+        walker(ROOT_CRAWLER);
+        walker(THORN_BEAST);
+        walker(SHADE);
+        walker(RUNE_CONSTRUCT);
+        flyer(GRAVE_WISP);
+        flyer(EMBER_IMP);
+        flyer(GALE_WISP);
+        flyer(MIRROR_WISP);
+    }
+
+    private static <T extends net.minecraft.world.entity.monster.Monster> void walker(RegistrySupplier<EntityType<T>> type) {
+        dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(type,
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.minecraft.world.entity.monster.Monster::checkAnyLightMonsterSpawnRules);
+    }
+
+    private static <T extends net.minecraft.world.entity.monster.Monster> void flyer(RegistrySupplier<EntityType<T>> type) {
+        dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(type,
+                net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.minecraft.world.entity.monster.Monster::checkAnyLightMonsterSpawnRules);
+    }
+
     public static void init() {
         ENTITIES.register();
         EntityAttributeRegistry.register(KEEPER, StillNpc::createAttributes);
@@ -397,6 +427,7 @@ public final class ModEntities {
         EntityAttributeRegistry.register(SOLARA, Solara::createAttributes);
         EntityAttributeRegistry.register(MASTER_LUMEN, StillNpc::createAttributes);
         EntityAttributeRegistry.register(SHADE, Shade::createAttributes);
+        registerGroundSpawns();
         EntityAttributeRegistry.register(DREAD_ENEMY, DreadEnemy::createAttributes);
         EntityAttributeRegistry.register(GRAVE_WISP, GraveWisp::createAttributes);
         EntityAttributeRegistry.register(HOLLOW_KNIGHT, HollowKnight::createAttributes);

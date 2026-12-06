@@ -122,6 +122,23 @@ def write_json(path, value):
         f.write('\n')
 
 
+MANA = (0x6A, 0x2C, 0xB8, 170)
+MANA_LIGHT = (0x9A, 0x5C, 0xE0, 185)
+MANA_SPARK = (0xE4, 0xC8, 0xFF, 220)
+
+
+def mana_pool_pixels():
+    """Purple liquid with lighter ripples and a few bright motes."""
+    pixels = {}
+    for y in range(16):
+        for x in range(16):
+            ripple = (x * 2 + y * 3 + (x * y) % 5) % 9
+            pixels[(x, y)] = MANA_LIGHT if ripple in (0, 1, 2) else MANA
+    for spark in [(2, 3), (9, 1), (6, 9), (13, 7), (4, 14), (11, 12)]:
+        pixels[spark] = MANA_SPARK
+    return pixels
+
+
 def files():
     """Every file this script writes, as (path, writer)."""
     portal_texture = 'magicboom:block/regnum_portal'
@@ -147,6 +164,21 @@ def files():
              'bottom': 'minecraft:block/polished_blackstone'}})),
         (os.path.join(ROOT, 'blockstates', 'launch_pad.json'),
          lambda path: write_json(path, {'variants': {'': {'model': 'magicboom:block/launch_pad'}}})),
+        (os.path.join(ROOT, 'textures', 'block', 'mana_pool.png'),
+         lambda path: png(path, (16, 16), mana_pool_pixels())),
+        (os.path.join(ROOT, 'models', 'block', 'mana_pool.json'),
+         lambda path: write_json(path, {
+             'render_type': 'minecraft:translucent',
+             'textures': {'all': 'magicboom:block/mana_pool', 'particle': 'magicboom:block/mana_pool'},
+             'elements': [{'from': [0, 0, 0], 'to': [16, 14, 16], 'faces': {
+                 'down': {'texture': '#all', 'cullface': 'down'},
+                 'up': {'texture': '#all'},
+                 'north': {'texture': '#all', 'cullface': 'north'},
+                 'south': {'texture': '#all', 'cullface': 'south'},
+                 'west': {'texture': '#all', 'cullface': 'west'},
+                 'east': {'texture': '#all', 'cullface': 'east'}}}]})),
+        (os.path.join(ROOT, 'blockstates', 'mana_pool.json'),
+         lambda path: write_json(path, {'variants': {'': {'model': 'magicboom:block/mana_pool'}}})),
         (os.path.join(ROOT, 'textures', 'mob_effect', 'gliding.png'),
          lambda path: png(path, (18, 18), gliding_pixels())),
         (os.path.join(ROOT, 'models', 'block', 'regnum_portal_ns.json'),
