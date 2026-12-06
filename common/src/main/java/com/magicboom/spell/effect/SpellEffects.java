@@ -20,6 +20,13 @@ public final class SpellEffects {
 
     private static Map<ResourceLocation, SpellEffect> effects() {
         Map<ResourceLocation, SpellEffect> effects = new LinkedHashMap<>();
+        effects.put(MagicBoom.id("soul_drain"), new ForbiddenEffects.SoulDrain());
+        effects.put(MagicBoom.id("summon_servants"), new ForbiddenEffects.SummonServants());
+        effects.put(MagicBoom.id("dominate"), new ForbiddenEffects.Dominate());
+        effects.put(MagicBoom.id("blood_pact"), new ForbiddenEffects.BloodPact());
+        effects.put(MagicBoom.id("oblivion"), new ForbiddenEffects.Oblivion());
+        effects.put(MagicBoom.id("steal_health"), new ForbiddenEffects.StealHealth());
+        effects.put(MagicBoom.id("unmake"), new ForbiddenEffects.Unmake());
         effects.put(MagicBoom.id("heal"), new HealEffect());
         effects.put(MagicBoom.id("ward"), new WardEffect());
         effects.put(MagicBoom.id("teleport"), new TeleportEffect());

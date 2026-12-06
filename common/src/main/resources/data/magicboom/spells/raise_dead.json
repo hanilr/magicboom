@@ -1,0 +1,27 @@
+{
+  "id": "magicboom:raise_dead",
+  "display_name": "Tolle",
+  "effect": "magicboom:summon_servants",
+  "school": "umbra",
+  "tags": [
+    "summon"
+  ],
+  "forbidden": true,
+  "forbidden_points": 2,
+  "target": "self",
+  "mana_cost": 10,
+  "cooldown_ticks": 1200,
+  "damage": 4.0,
+  "heal": 20.0,
+  "absorb": 2.0,
+  "range": 6.0,
+  "duration_ticks": 1200,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "dark_cast",
+  "particle": "minecraft:soul",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

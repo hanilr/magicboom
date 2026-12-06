@@ -1,0 +1,27 @@
+{
+  "id": "magicboom:demon",
+  "display_name": "Daemon",
+  "effect": "magicboom:summon_servants",
+  "school": "umbra",
+  "tags": [
+    "summon"
+  ],
+  "forbidden": true,
+  "forbidden_points": 4,
+  "target": "self",
+  "mana_cost": 12,
+  "cooldown_ticks": 2400,
+  "damage": 9.0,
+  "heal": 60.0,
+  "absorb": 1.0,
+  "range": 6.0,
+  "duration_ticks": 1200,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "dark_cast",
+  "particle": "minecraft:soul",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

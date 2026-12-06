@@ -1,0 +1,43 @@
+{
+  "id": "magicboom:nightmare",
+  "display_name": "Malus",
+  "effect": "magicboom:target_status",
+  "school": "umbra",
+  "tags": [
+    "control"
+  ],
+  "forbidden": true,
+  "forbidden_points": 2,
+  "target": "target",
+  "mana_cost": 8,
+  "cooldown_ticks": 600,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 16.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [
+    {
+      "id": "minecraft:darkness",
+      "duration_ticks": 200,
+      "amplifier": 0
+    },
+    {
+      "id": "minecraft:nausea",
+      "duration_ticks": 200,
+      "amplifier": 0
+    },
+    {
+      "id": "minecraft:wither",
+      "duration_ticks": 160,
+      "amplifier": 0
+    }
+  ],
+  "sound": "dark_cast",
+  "particle": "minecraft:soul",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

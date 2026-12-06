@@ -1,0 +1,27 @@
+{
+  "id": "magicboom:soul_steal",
+  "display_name": "Furari",
+  "effect": "magicboom:steal_health",
+  "school": "umbra",
+  "tags": [
+    "damage"
+  ],
+  "forbidden": true,
+  "forbidden_points": 3,
+  "target": "target",
+  "mana_cost": 10,
+  "cooldown_ticks": 800,
+  "damage": 0.0,
+  "heal": 4.0,
+  "absorb": 4.0,
+  "range": 16.0,
+  "duration_ticks": 1200,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "dark_cast",
+  "particle": "minecraft:soul",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

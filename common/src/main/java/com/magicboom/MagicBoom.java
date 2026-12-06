@@ -107,6 +107,7 @@ public final class MagicBoom {
         SpellKills.init();
         // The daily dawn check of forbidden points.
         ForbiddenPoints.init();
+        com.magicboom.spell.effect.ForbiddenEffects.init();
         // The Keeper's dialogue: his right-click, the screens, and the choices sent back.
         KeeperService.init();
         // The Island Guardian, who teaches Pervenire on the Regnum hub.

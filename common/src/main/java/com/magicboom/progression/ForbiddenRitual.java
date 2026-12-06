@@ -1,0 +1,156 @@
+package com.magicboom.progression;
+
+import com.magicboom.block.DarkAltarBlock;
+import com.magicboom.block.ModBlocks;
+import com.magicboom.data.PlayerDataStore;
+import com.magicboom.quest.MasterService;
+import com.magicboom.quest.QuestStage;
+import com.magicboom.spell.Spell;
+import com.magicboom.spell.SpellRegistry;
+import com.magicboom.spell.SpellSchool;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * The dark pact ({@code docs/world.md} section 6): a player who has mastered Umbra learns one
+ * forbidden spell at a charged dark altar on its platform, for 2 hearts, 8 amethyst shards, an echo
+ * shard and the altar's charge. The player picks the spell from clickable chat lines, which run
+ * {@code /pact <spell>}.
+ */
+public final class ForbiddenRitual {
+    public static final float HEALTH_COST = 4.0F;
+    public static final int SHARDS = 8;
+    public static final double REACH = 8.0;
+
+    public enum Result {
+        OK, NOT_MASTER, NO_ALTAR, BAD_PLATFORM, NOT_CHARGED, NO_ITEMS, TOO_WEAK, UNKNOWN_SPELL, ALREADY_KNOWN
+    }
+
+    // The altar each player last opened. Server thread only.
+    private static final Map<UUID, BlockPos> OPENED = new HashMap<>();
+
+    private ForbiddenRitual() {
+    }
+
+    /** Whether the altar stands on a 3x3 polished blackstone platform with soul torches on its corners. */
+    public static boolean platformValid(Level level, BlockPos altar) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (!level.getBlockState(altar.offset(dx, -1, dz)).is(Blocks.POLISHED_BLACKSTONE)) {
+                    return false;
+                }
+            }
+        }
+        for (int dx = -1; dx <= 1; dx += 2) {
+            for (int dz = -1; dz <= 1; dz += 2) {
+                if (!level.getBlockState(altar.offset(dx, 0, dz)).is(Blocks.SOUL_TORCH)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    public static boolean mastered(ServerPlayer player) {
+        return MasterService.progress(player, SpellSchool.UMBRA).stage() == QuestStage.MASTERED;
+    }
+
+    /** The forbidden spells the player has not learned yet, easiest first. */
+    public static List<Spell> available(ServerPlayer player) {
+        var known = PlayerDataStore.get(player.serverLevel(), player.getUUID()).learnedSpells();
+        return SpellRegistry.INSTANCE.all().stream()
+                .filter(spell -> spell.forbidden() && !known.contains(spell.id()))
+                .sorted(Comparator.comparingInt(Spell::forbiddenPoints).thenComparing(spell -> spell.id().toString()))
+                .toList();
+    }
+
+    public static Result check(ServerPlayer player, BlockPos altar) {
+        if (!mastered(player)) {
+            return Result.NOT_MASTER;
+        }
+        var state = player.serverLevel().getBlockState(altar);
+        if (!state.is(ModBlocks.DARK_ALTAR.get()) || player.distanceToSqr(altar.getCenter()) > REACH * REACH) {
+            return Result.NO_ALTAR;
+        }
+        if (!platformValid(player.serverLevel(), altar)) {
+            return Result.BAD_PLATFORM;
+        }
+        return state.getValue(DarkAltarBlock.CHARGED) ? Result.OK : Result.NOT_CHARGED;
+    }
+
+    /** A click on the altar: says what is missing, or lists the spells that can be inscribed. */
+    public static void open(ServerPlayer player, BlockPos altar) {
+        Result result = check(player, altar);
+        if (result != Result.OK) {
+            player.sendSystemMessage(Component.translatable("message.magicboom.pact." + result.name().toLowerCase()));
+            return;
+        }
+        OPENED.put(player.getUUID(), altar.immutable());
+        player.sendSystemMessage(Component.translatable("message.magicboom.pact.choose"));
+        for (Spell spell : available(player)) {
+            player.sendSystemMessage(Component.literal("  " + spell.displayName().orElse(spell.id().getPath()) + " (" + spell.forbiddenPoints() + ")")
+                    .setStyle(Style.EMPTY.withColor(0xB39DDB)
+                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/pact " + spell.id().getPath()))));
+        }
+    }
+
+    /** Carries out the pact for the spell the player picked. */
+    public static Result perform(ServerPlayer player, ResourceLocation spellId) {
+        BlockPos altar = OPENED.get(player.getUUID());
+        Result result = altar == null ? Result.NO_ALTAR : check(player, altar);
+        if (result == Result.OK) {
+            Spell spell = SpellRegistry.INSTANCE.get(spellId).filter(Spell::forbidden).orElse(null);
+            if (spell == null) {
+                result = Result.UNKNOWN_SPELL;
+            } else if (PlayerDataStore.get(player.serverLevel(), player.getUUID()).learnedSpells().contains(spellId)) {
+                result = Result.ALREADY_KNOWN;
+            } else if (player.getHealth() <= HEALTH_COST) {
+                result = Result.TOO_WEAK;
+            } else if (player.getInventory().countItem(Items.AMETHYST_SHARD) < SHARDS
+                    || player.getInventory().countItem(Items.ECHO_SHARD) < 1) {
+                result = Result.NO_ITEMS;
+            } else {
+                consume(player, Items.AMETHYST_SHARD, SHARDS);
+                consume(player, Items.ECHO_SHARD, 1);
+                player.setHealth(player.getHealth() - HEALTH_COST);
+                var level = player.serverLevel();
+                level.setBlock(altar, level.getBlockState(altar).setValue(DarkAltarBlock.CHARGED, false), 3);
+                PlayerDataStore.learn(level, player.getUUID(), spellId);
+                ForbiddenPoints.add(player, 1);
+                OPENED.remove(player.getUUID());
+                player.sendSystemMessage(Component.translatable("message.magicboom.pact.done", spell.displayName().orElse(spell.id().getPath())));
+                return Result.OK;
+            }
+        }
+        player.sendSystemMessage(Component.translatable("message.magicboom.pact." + result.name().toLowerCase()));
+        return result;
+    }
+
+    private static void consume(ServerPlayer player, net.minecraft.world.item.Item item, int count) {
+        int left = count;
+        for (var stack : player.getInventory().items) {
+            if (left > 0 && stack.is(item)) {
+                int take = Math.min(left, stack.getCount());
+                stack.shrink(take);
+                left -= take;
+            }
+        }
+    }
+
+    public static void forget(UUID player) {
+        OPENED.remove(player);
+    }
+}

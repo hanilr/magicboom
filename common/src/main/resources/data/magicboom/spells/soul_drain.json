@@ -1,0 +1,28 @@
+{
+  "id": "magicboom:soul_drain",
+  "display_name": "Cloaca",
+  "effect": "magicboom:soul_drain",
+  "school": "umbra",
+  "tags": [
+    "attack",
+    "damage"
+  ],
+  "forbidden": true,
+  "forbidden_points": 1,
+  "target": "target",
+  "mana_cost": 8,
+  "cooldown_ticks": 300,
+  "damage": 6.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 16.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "dark_cast",
+  "particle": "minecraft:soul",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

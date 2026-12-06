@@ -54,7 +54,7 @@ public final class RegnumHub {
      * its bridge, and the vault in the tower's basement (M7c). Version 5: the Ignis island, tower,
      * bridge, and arena (M8).
      */
-    public static final int CURRENT_VERSION = 9;
+    public static final int CURRENT_VERSION = 10;
     /** The first version with the schools; a hub older than this gets them whole. */
     private static final int SCHOOLS_VERSION = 3;
     /** The first version with the arenas and the vaults; a hub older than this gets them. */
@@ -69,6 +69,8 @@ public final class RegnumHub {
     private static final int LUMEN_VERSION = 8;
     /** The first version with the Umbra corner: its school, bridge, and arena. */
     private static final int UMBRA_VERSION = 9;
+    /** The first version with the forbidden district island. */
+    private static final int DISTRICT_VERSION = 10;
 
     /** The first version with the launch pads; a hub older than this is placed again. */
     private static final int PADS_VERSION = 2;
@@ -119,6 +121,9 @@ public final class RegnumHub {
             if (needsUmbraCorner(data.version)) {
                 SchoolSites.place(regnum, SchoolSite.UMBRA);
                 com.magicboom.arena.ArenaService.place(regnum, com.magicboom.arena.ArenaSite.UMBRA);
+            }
+            if (needsDistrict(data.version)) {
+                ForbiddenDistrict.placeIsland(regnum);
             }
             data.version = CURRENT_VERSION;
             data.setDirty();
@@ -218,6 +223,11 @@ public final class RegnumHub {
      */
     public static boolean needsUmbraCorner(int version) {
         return version < UMBRA_VERSION;
+    }
+
+    /** Whether a hub stored at this version still needs the forbidden district island (version 10). */
+    public static boolean needsDistrict(int version) {
+        return version < DISTRICT_VERSION;
     }
 
     private static final class HubData extends SavedData {

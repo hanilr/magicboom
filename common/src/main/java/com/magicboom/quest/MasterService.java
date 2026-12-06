@@ -90,8 +90,25 @@ public final class MasterService {
             return;
         }
         QuestProgress before = progress(player, master.school());
+        revealDistrict(player, master.school());
         setProgress(player, master.school(), SchoolQuest.meet(before));
         show(player, master, MasterDialogue.open(before.stage()));
+    }
+
+    /**
+     * A player who has mastered Umbra learns of the forbidden district: its bridge is laid (once) and
+     * the master says where it lies.
+     */
+    public static void revealDistrict(ServerPlayer player, SpellSchool school) {
+        if (school != SpellSchool.UMBRA || progress(player, school).stage() != QuestStage.MASTERED) {
+            return;
+        }
+        var regnum = player.getServer().getLevel(com.magicboom.world.RegnumHub.REGNUM);
+        if (regnum != null) {
+            com.magicboom.world.ForbiddenDistrict.reveal(regnum);
+        }
+        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.magicboom.district.revealed",
+                com.magicboom.world.ForbiddenDistrict.CENTER.getX(), com.magicboom.world.ForbiddenDistrict.CENTER.getZ()));
     }
 
     /** Whether the player has learned a spell from every school but Umbra, which opens its master. */
@@ -153,6 +170,7 @@ public final class MasterService {
         SchoolQuest.Trial trial = chain.get().trial(progress.stage()).orElseThrow();
         take(player, item(chain.get().material()), trial.materials());
         setProgress(player, school, SchoolQuest.turnIn(progress));
+        revealDistrict(player, school);
 
         List<Spell> spells = new ArrayList<>();
         for (ResourceLocation id : trial.spells()) {

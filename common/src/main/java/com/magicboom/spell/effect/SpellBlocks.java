@@ -91,6 +91,9 @@ public final class SpellBlocks {
      * Whether the block belongs to a Regnum structure that spells must leave alone.
      */
     private static boolean inStructure(BlockPos pos) {
+        if (com.magicboom.world.ForbiddenDistrict.protects(pos)) {
+            return true;
+        }
         for (SpellSchool school : SpellSchool.values()) {
             if (SchoolSite.of(school).map(site -> site.protects(pos)).orElse(false)) {
                 return true;

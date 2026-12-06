@@ -1,0 +1,288 @@
+package com.magicboom.gametest;
+
+import com.magicboom.MagicBoom;
+import com.magicboom.block.DarkAltarBlock;
+import com.magicboom.block.ModBlocks;
+import com.magicboom.data.PlayerDataStore;
+import com.magicboom.entity.Familiar;
+import com.magicboom.entity.ModEntities;
+import com.magicboom.mana.ManaService;
+import com.magicboom.progression.ForbiddenPoints;
+import com.magicboom.progression.ForbiddenRitual;
+import com.magicboom.quest.QuestProgress;
+import com.magicboom.quest.QuestStage;
+import com.magicboom.spell.Spell;
+import com.magicboom.spell.SpellCaster;
+import com.magicboom.spell.SpellRegistry;
+import com.magicboom.spell.SpellSchool;
+import com.magicboom.spell.cast.CastResult;
+import com.magicboom.world.ForbiddenDistrict;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.List;
+
+import static com.magicboom.gametest.MagicBoomGameTests.caster;
+import static com.magicboom.gametest.MagicBoomGameTests.changed;
+import static com.magicboom.gametest.MagicBoomGameTests.expect;
+import static com.magicboom.gametest.MagicBoomGameTests.leave;
+import static com.magicboom.gametest.MagicBoomGameTests.now;
+
+/**
+ * GameTest bodies for the forbidden magic (M8): the twelve spells, the dark pact, and the hidden
+ * district. Run {@code python tools/world_gametests.py} after adding one.
+ */
+public final class ForbiddenGameTests {
+    private ForbiddenGameTests() {
+    }
+
+    private static Spell spell(String id) {
+        return SpellRegistry.INSTANCE.get(MagicBoom.id(id)).orElseThrow();
+    }
+
+    private static CastResult apply(GameTestHelper helper, ServerPlayer player, String id) {
+        return SpellCaster.applySpell(player, spell(id), now(helper), 1.0, 1.0);
+    }
+
+    public static void everyForbiddenSpellExistsWithItsPoints(GameTestHelper helper) {
+        String[] ids = {"soul_drain", "raise_dead", "curse", "dominate", "plague", "blood_pact", "oblivion",
+                "soul_steal", "nightmare", "demon", "withering", "unmake"};
+        int[] points = {1, 2, 2, 3, 3, 1, 5, 3, 2, 4, 4, 4};
+        for (int i = 0; i < ids.length; i++) {
+            Spell spell = spell(ids[i]);
+            expect(helper, spell.forbidden() && spell.forbiddenPoints() == points[i] && spell.school() == SpellSchool.UMBRA,
+                    ids[i] + " is a forbidden Umbra spell worth " + points[i]);
+        }
+        helper.succeed();
+    }
+
+    public static void soulDrainHealsTheCaster(GameTestHelper helper) {
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        player.setHealth(10.0F);
+        expect(helper, apply(helper, player, "soul_drain") == CastResult.SUCCESS, "the drain lands");
+        expect(helper, cow.getHealth() == 4.0F, "the cow loses 6, health " + cow.getHealth());
+        expect(helper, player.getHealth() == 16.0F, "the caster gains 6, health " + player.getHealth());
+        expect(helper, ForbiddenPoints.get(player) == 1, "and earns a forbidden point, points " + ForbiddenPoints.get(player));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void servantsComeInTheirNumbers(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        expect(helper, apply(helper, player, "raise_dead") == CastResult.SUCCESS, "raise_dead works");
+        List<Familiar> dead = helper.getLevel().getEntitiesOfClass(Familiar.class, player.getBoundingBox().inflate(16.0));
+        expect(helper, dead.size() == 2 && dead.get(0).getMaxHealth() == 20.0F, "two servants with 20 health, got " + dead.size());
+        dead.forEach(Familiar::discard);
+        apply(helper, player, "demon");
+        List<Familiar> demons = helper.getLevel().getEntitiesOfClass(Familiar.class, player.getBoundingBox().inflate(16.0));
+        expect(helper, demons.size() == 1 && demons.get(0).getMaxHealth() == 60.0F, "one demon with 60 health");
+        demons.forEach(Familiar::discard);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void curseAndPlagueAffectCreaturesAround(GameTestHelper helper) {
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, 3.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        apply(helper, player, "curse");
+        expect(helper, cow.hasEffect(MobEffects.WITHER) && cow.hasEffect(MobEffects.WEAKNESS), "the curse withers and weakens");
+        apply(helper, player, "plague");
+        expect(helper, cow.hasEffect(MobEffects.POISON) && cow.hasEffect(MobEffects.HUNGER), "the plague poisons and starves");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void dominateTurnsAMobOnItsNeighbor(GameTestHelper helper) {
+        Zombie near = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 4.5F, 2.0F, 6.5F);
+        Zombie far = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 8.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        expect(helper, apply(helper, player, "dominate") == CastResult.SUCCESS, "the spell lands");
+        expect(helper, near.getTarget() == far, "the nearer zombie targets the farther one");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void bloodPactPaysHeartsForMana(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        ManaService.set(player, 2.0);
+        expect(helper, apply(helper, player, "blood_pact") == CastResult.SUCCESS, "the pact works");
+        expect(helper, player.getHealth() == 16.0F, "it costs 2 hearts, health " + player.getHealth());
+        expect(helper, ManaService.get(player).current() == 8.0, "and gives 6 mana, mana " + ManaService.get(player).current());
+        expect(helper, player.hasEffect(MobEffects.DAMAGE_BOOST), "and strength");
+        player.setHealth(4.0F);
+        expect(helper, apply(helper, player, "blood_pact") != CastResult.SUCCESS && player.getHealth() == 4.0F,
+                "a caster at 2 hearts is refused and loses nothing");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void oblivionKillsOnlyTheWeak(GameTestHelper helper) {
+        Cow weak = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        weak.setHealth(1.5F);
+        ServerPlayer player = caster(helper);
+        apply(helper, player, "oblivion");
+        expect(helper, !weak.isAlive(), "a cow below 20% health dies");
+        Cow strong = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        apply(helper, player, "oblivion");
+        expect(helper, strong.isAlive() && strong.getHealth() == 6.0F, "a healthy cow only takes 4, health " + strong.getHealth());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void stealingMaxHealthEnds(GameTestHelper helper) {
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        Spell brief = changed("soul_steal", json -> json.addProperty("duration_ticks", 10));
+        SpellCaster.applySpell(player, brief, now(helper), 1.0, 1.0);
+        expect(helper, cow.getMaxHealth() == 6.0F && player.getMaxHealth() == 24.0F,
+                "the cow has 6 max health and the caster 24, got " + cow.getMaxHealth() + " and " + player.getMaxHealth());
+        helper.runAfterDelay(40, () -> {
+            expect(helper, cow.getMaxHealth() == 10.0F && player.getMaxHealth() == 20.0F, "both go back to normal");
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void witheringNeverKillsOutright(GameTestHelper helper) {
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        apply(helper, player, "withering");
+        expect(helper, cow.getMaxHealth() == 2.0F && cow.isAlive(), "the cow keeps 2 max health, got " + cow.getMaxHealth());
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void nightmareSickensTheTarget(GameTestHelper helper) {
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
+        ServerPlayer player = caster(helper);
+        apply(helper, player, "nightmare");
+        expect(helper, cow.hasEffect(MobEffects.DARKNESS) && cow.hasEffect(MobEffects.CONFUSION) && cow.hasEffect(MobEffects.WITHER),
+                "darkness, nausea and decay");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void unmakeErasesACube(GameTestHelper helper) {
+        for (int x = 5; x <= 7; x++) {
+            for (int y = 2; y <= 4; y++) {
+                for (int z = 5; z <= 7; z++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                }
+            }
+        }
+        ServerPlayer player = caster(helper);
+        expect(helper, apply(helper, player, "unmake") == CastResult.SUCCESS, "unmake lands");
+        int left = 0;
+        for (int x = 5; x <= 7; x++) {
+            for (int y = 2; y <= 4; y++) {
+                for (int z = 5; z <= 7; z++) {
+                    left += helper.getBlockState(new BlockPos(x, y, z)).isAir() ? 0 : 1;
+                }
+            }
+        }
+        // The first block hit is on the near face (x 5), so only two of the three columns are inside the cube.
+        expect(helper, left == 9, "18 of the 27 blocks are gone, " + left + " left");
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- The dark pact ----------------------------------------------------------------------------
+
+    private static BlockPos buildAltar(GameTestHelper helper, boolean charged) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                helper.setBlock(new BlockPos(8 + dx, 2, 8 + dz), Blocks.POLISHED_BLACKSTONE);
+            }
+        }
+        for (int dx = -1; dx <= 1; dx += 2) {
+            for (int dz = -1; dz <= 1; dz += 2) {
+                helper.setBlock(new BlockPos(8 + dx, 3, 8 + dz), Blocks.SOUL_TORCH);
+            }
+        }
+        helper.setBlock(new BlockPos(8, 3, 8), ModBlocks.DARK_ALTAR.get().defaultBlockState().setValue(DarkAltarBlock.CHARGED, charged));
+        return helper.absolutePos(new BlockPos(8, 3, 8));
+    }
+
+    private static void master(ServerPlayer player) {
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.UMBRA, new QuestProgress(QuestStage.MASTERED, 0, 0));
+    }
+
+    public static void ritualChecksEveryCondition(GameTestHelper helper) {
+        BlockPos altar = buildAltar(helper, false);
+        ServerPlayer player = caster(helper);
+        player.teleportTo(altar.getX() - 2.0, altar.getY(), altar.getZ());
+        expect(helper, ForbiddenRitual.check(player, altar) == ForbiddenRitual.Result.NOT_MASTER, "an unmastered player is refused");
+        master(player);
+        expect(helper, ForbiddenRitual.check(player, altar) == ForbiddenRitual.Result.NOT_CHARGED, "a cold altar is refused");
+        helper.setBlock(new BlockPos(8, 3, 8), ModBlocks.DARK_ALTAR.get().defaultBlockState().setValue(DarkAltarBlock.CHARGED, true));
+        expect(helper, ForbiddenRitual.check(player, altar) == ForbiddenRitual.Result.OK, "a charged altar on its platform is ready");
+        helper.setBlock(new BlockPos(7, 3, 7), Blocks.AIR);
+        expect(helper, ForbiddenRitual.check(player, altar) == ForbiddenRitual.Result.BAD_PLATFORM, "a missing torch breaks the platform");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void ritualTeachesOneSpellAtItsPrice(GameTestHelper helper) {
+        BlockPos altar = buildAltar(helper, true);
+        ServerPlayer player = caster(helper);
+        player.teleportTo(altar.getX() - 2.0, altar.getY(), altar.getZ());
+        master(player);
+        ForbiddenRitual.open(player, altar);
+        expect(helper, ForbiddenRitual.perform(player, MagicBoom.id("soul_drain")) == ForbiddenRitual.Result.NO_ITEMS,
+                "without the shards and the echo shard nothing happens");
+        player.getInventory().add(new ItemStack(Items.AMETHYST_SHARD, 9));
+        player.getInventory().add(new ItemStack(Items.ECHO_SHARD, 1));
+        expect(helper, ForbiddenRitual.perform(player, MagicBoom.id("soul_drain")) == ForbiddenRitual.Result.OK, "the pact is sealed");
+        expect(helper, PlayerDataStore.get(player.serverLevel(), player.getUUID()).hasLearned(MagicBoom.id("soul_drain")), "the spell is learned");
+        expect(helper, player.getHealth() == 16.0F, "it cost 2 hearts, health " + player.getHealth());
+        expect(helper, player.getInventory().countItem(Items.AMETHYST_SHARD) == 1 && player.getInventory().countItem(Items.ECHO_SHARD) == 0,
+                "it took 8 shards and the echo shard");
+        expect(helper, ForbiddenPoints.get(player) == 1, "and gave one forbidden point");
+        expect(helper, !helper.getBlockState(new BlockPos(8, 3, 8)).getValue(DarkAltarBlock.CHARGED), "the altar went cold");
+        expect(helper, ForbiddenRitual.perform(player, MagicBoom.id("curse")) == ForbiddenRitual.Result.NO_ALTAR, "one spell per ritual");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void ritualRefusesAWeakPlayer(GameTestHelper helper) {
+        BlockPos altar = buildAltar(helper, true);
+        ServerPlayer player = caster(helper);
+        player.teleportTo(altar.getX() - 2.0, altar.getY(), altar.getZ());
+        master(player);
+        player.getInventory().add(new ItemStack(Items.AMETHYST_SHARD, 8));
+        player.getInventory().add(new ItemStack(Items.ECHO_SHARD, 1));
+        player.setHealth(4.0F);
+        ForbiddenRitual.open(player, altar);
+        expect(helper, ForbiddenRitual.perform(player, MagicBoom.id("curse")) == ForbiddenRitual.Result.TOO_WEAK, "2 hearts is too few");
+        expect(helper, player.getInventory().countItem(Items.AMETHYST_SHARD) == 8 && player.getHealth() == 4.0F, "nothing was consumed");
+        leave(player);
+        helper.succeed();
+    }
+
+    // --- The hidden district ----------------------------------------------------------------------
+
+    public static void districtIslandAndHiddenBridge(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ForbiddenDistrict.placeIsland(level);
+        BlockPos altar = ForbiddenDistrict.CENTER.above();
+        expect(helper, level.getBlockState(altar).is(ModBlocks.DARK_ALTAR.get()), "the dark altar stands at the island's middle");
+        expect(helper, ForbiddenRitual.platformValid(level, altar), "its platform and torches are in place");
+        // The test world may keep an earlier run's bridge; take out the deck block that tells.
+        level.removeBlock(ForbiddenDistrict.BRIDGE_ORIGIN.offset(ForbiddenDistrict.BRIDGE_LENGTH / 2, 0, 2), false);
+        expect(helper, !ForbiddenDistrict.revealed(level), "the bridge is not there yet");
+        expect(helper, ForbiddenDistrict.reveal(level) && ForbiddenDistrict.revealed(level), "revealing lays it");
+        expect(helper, !ForbiddenDistrict.reveal(level), "and only once");
+        expect(helper, ForbiddenDistrict.protects(altar) && !ForbiddenDistrict.protects(altar.offset(60, 0, 0)), "spells leave the district alone");
+        helper.succeed();
+    }
+}

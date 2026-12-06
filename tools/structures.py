@@ -19,6 +19,8 @@
     school_lumen.nbt        the Lumen island and tower (M8)
     arena_lumen.nbt         the Lumen arena (M8)
     bridge_arena_lumen.nbt  the bridge from the Lumen school to its arena
+    forbidden_district.nbt  the hidden island with the dark altar (M8)
+    bridge_district.nbt     the bridge to it, laid when Umbra is mastered
     school_umbra.nbt        the Umbra island and tower (M8)
     arena_umbra.nbt         the Umbra arena (M8)
     bridge_arena_umbra.nbt  the bridge from the Umbra school to its arena
@@ -1481,6 +1483,47 @@ def bridge_arena_umbra():
     return _bridge(ARENA_UMBRA_BRIDGE_LENGTH, middle='black_concrete', side='blackstone', wall='polished_blackstone')
 
 
+# --- Forbidden district (ForbiddenDistrict.java) -------------------------------------------------
+DISTRICT_SIZE = (21, 10, 21)
+DISTRICT_CENTER = (10, 6, 10)  # the platform's middle block, on the island's top
+DISTRICT_RADIUS = 10
+DISTRICT_BRIDGE_LENGTH = 35  # from the Umbra school's east rim (x -40) to the district's west rim (x -6)
+
+
+def forbidden_district():
+    """The hidden island of the dark pact (docs/world.md section 6): a round blackstone island with
+    soul-soil patches, wither roses, and in the middle the 3x3 polished blackstone platform with the
+    dark altar and a soul torch on each platform corner."""
+    t = Template(DISTRICT_SIZE)
+    cx, fy, cz = DISTRICT_CENTER
+    radii = [DISTRICT_RADIUS, 9, 8, 6, 4, 2]
+    for depth, radius in enumerate(radii):
+        y = fy - depth
+        for x in range(DISTRICT_SIZE[0]):
+            for z in range(DISTRICT_SIZE[2]):
+                d = math.hypot(x - cx, z - cz)
+                if d <= radius:
+                    if depth == 0:
+                        block = 'soul_soil' if (x * 7 + z * 3) % 11 == 0 else ('deepslate_bricks' if d > radius - 1.5 else 'blackstone')
+                    else:
+                        block = 'blackstone' if depth == 1 else 'deepslate'
+                    t.set((x, y, z), block)
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            t.set((cx + dx, fy, cz + dz), 'polished_blackstone')
+    t.set((cx, fy + 1, cz), 'magicboom:dark_altar', {'charged': 'false'})
+    for dx in (-1, 1):
+        for dz in (-1, 1):
+            t.set((cx + dx, fy + 1, cz + dz), 'soul_torch')
+    for x, z in ((4, 10), (16, 7), (7, 16), (13, 15), (10, 3), (15, 11)):
+        t.set((x, fy + 1, z), 'wither_rose')
+    return t
+
+
+def bridge_district():
+    return _bridge(DISTRICT_BRIDGE_LENGTH, middle='black_concrete', side='blackstone', wall='polished_blackstone')
+
+
 # --- GameTest area ------------------------------------------------------------------------------
 
 def world_test():
@@ -1494,6 +1537,7 @@ TEMPLATES = {'black_shrine': black_shrine, 'regnum_hub': regnum_hub, 'school_arc
              'bridge_arcanum': bridge_arcanum, 'arena_arcanum': arena_arcanum,
              'bridge_arena_arcanum': bridge_arena_arcanum, 'school_ignis': school_ignis,
              'arena_ignis': arena_ignis, 'bridge_arena_ignis': bridge_arena_ignis,
+             'forbidden_district': forbidden_district, 'bridge_district': bridge_district,
              'school_umbra': school_umbra, 'arena_umbra': arena_umbra, 'bridge_arena_umbra': bridge_arena_umbra,
              'school_lumen': school_lumen, 'arena_lumen': arena_lumen, 'bridge_arena_lumen': bridge_arena_lumen,
              'school_aer': school_aer, 'arena_aer': arena_aer, 'bridge_arena_aer': bridge_arena_aer,

@@ -1,0 +1,33 @@
+{
+  "id": "magicboom:withering",
+  "display_name": "Marcor",
+  "effect": "magicboom:steal_health",
+  "school": "umbra",
+  "tags": [
+    "damage"
+  ],
+  "forbidden": true,
+  "forbidden_points": 4,
+  "target": "target",
+  "mana_cost": 11,
+  "cooldown_ticks": 1200,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 10.0,
+  "range": 16.0,
+  "duration_ticks": 600,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [
+    {
+      "id": "minecraft:wither",
+      "duration_ticks": 60,
+      "amplifier": 0
+    }
+  ],
+  "sound": "dark_cast",
+  "particle": "minecraft:soul",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

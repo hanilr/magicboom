@@ -21,9 +21,19 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Umbra (M8)
 
-- The six Umbra spells (`silence`, `fear`, `sleep`, `blind`, `siphon`, `spectral_wolf`) are verbal
-  only; no book or wand lists them yet. The twelve forbidden spells, the hidden district, the dark
-  pact ritual, and the forbidden wands and books stay out of M8 (owner choice).
+- The six Umbra spells (`silence`, `fear`, `sleep`, `blind`, `siphon`, `spectral_wolf`) and the
+  twelve forbidden spells are verbal only; no book or wand lists them yet.
+- Forbidden spells (builder calls, all numbers in the spell JSON): `raise_dead` and `demon` call
+  wolf-bodied servants (`Familiar` with more health and damage, no own model); `dominate` points a
+  mob at its nearest enemy once, it does not control it for the whole time; `curse` and `plague` are
+  plain area status spells (the plague does not spread); `nightmare` is darkness, nausea and decay
+  (not "while asleep"); `soul_steal` and `withering` change max health with a timed, unsaved
+  modifier; `unmake` erases a 3x3x3 cube only where spells may break blocks and does nothing when
+  `spell_block_damage` is off.
+- The dark pact: the district is an island east of the Umbra school (5, 100, -95) from hub version
+  10; its bridge is laid when a player masters Umbra and the master tells the coordinates. The
+  altar lists spells as clickable chat lines that run `/pact <spell>` (no screen). Pact cost: 2
+  hearts, 8 amethyst shards, an echo shard, the wither rose charge; the spell gives 1 point.
 - `silence` and `sleep` hold a non-boss mob by switching its AI off, so the mob cannot move either;
   `silence` does not stop a player from casting. `fear` sends mobs 14 blocks away once; they may
   turn back when their goal ends. `siphon` only takes mana from players, not mage mobs;

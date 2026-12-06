@@ -224,6 +224,22 @@ def shadow_pixels():
     return pixels
 
 
+def altar_pixels(charged):
+    """The dark altar: black stone with a violet rune ring; charged, the ring and core glow."""
+    pixels = {}
+    for y in range(16):
+        for x in range(16):
+            ring = x in (3, 12) or y in (3, 12)
+            core = 6 <= x <= 9 and 6 <= y <= 9
+            if core:
+                pixels[(x, y)] = VIOLET_LIGHT if charged else VIOLET_DARK
+            elif ring:
+                pixels[(x, y)] = VIOLET if charged else STONE
+            else:
+                pixels[(x, y)] = STONE_DARK
+    return pixels
+
+
 def files():
     """Every file this script writes, as (path, writer)."""
     item_texture = lambda name: os.path.join(ROOT, 'textures', 'item', name + '.png')
@@ -254,6 +270,17 @@ def files():
                                                             'textures': {'all': 'magicboom:block/' + b}})))
         out.append((os.path.join(ROOT, 'blockstates', block + '.json'),
                     lambda path, b=block: write_json(path, {'variants': {'': {'model': 'magicboom:block/' + b}}})))
+    for charged in (False, True):
+        name = 'dark_altar_charged' if charged else 'dark_altar'
+        out.append((os.path.join(ROOT, 'textures', 'block', name + '.png'),
+                    lambda path, c=charged: png(path, (16, 16), altar_pixels(c))))
+        out.append((os.path.join(ROOT, 'models', 'block', name + '.json'),
+                    lambda path, n=name: write_json(path, {'parent': 'minecraft:block/cube_all',
+                                                           'textures': {'all': 'magicboom:block/' + n}})))
+    out.append((os.path.join(ROOT, 'blockstates', 'dark_altar.json'),
+                lambda path: write_json(path, {'variants': {
+                    'charged=false': {'model': 'magicboom:block/dark_altar'},
+                    'charged=true': {'model': 'magicboom:block/dark_altar_charged'}}})))
     for egg in ('grave_wisp_spawn_egg', 'shade_spawn_egg', 'hollow_knight_spawn_egg'):
         out.append((model(egg), lambda path: write_json(path, {'parent': 'minecraft:item/template_spawn_egg'})))
     for creature in ('grave_wisp', 'shade'):

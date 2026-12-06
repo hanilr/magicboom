@@ -1,0 +1,44 @@
+{
+  "id": "magicboom:plague",
+  "display_name": "Pestis",
+  "effect": "magicboom:area_status",
+  "school": "umbra",
+  "tags": [
+    "area",
+    "curse"
+  ],
+  "forbidden": true,
+  "forbidden_points": 3,
+  "target": "area",
+  "mana_cost": 9,
+  "cooldown_ticks": 600,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 0.0,
+  "duration_ticks": 200,
+  "radius": 8.0,
+  "knockback": 0.0,
+  "status_effects": [
+    {
+      "id": "minecraft:poison",
+      "duration_ticks": 200,
+      "amplifier": 1
+    },
+    {
+      "id": "minecraft:wither",
+      "duration_ticks": 100,
+      "amplifier": 0
+    },
+    {
+      "id": "minecraft:hunger",
+      "duration_ticks": 200,
+      "amplifier": 1
+    }
+  ],
+  "sound": "dark_cast",
+  "particle": "minecraft:soul",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

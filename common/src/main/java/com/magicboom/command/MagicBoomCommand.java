@@ -70,6 +70,14 @@ public final class MagicBoomCommand {
     }
 
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        // Clicked from the dark altar's chat lines; open to everyone, and the ritual checks the rest.
+        dispatcher.register(Commands.literal("pact").then(Commands.argument("spell", com.mojang.brigadier.arguments.StringArgumentType.word())
+                .executes(context -> {
+                    var player = context.getSource().getPlayerOrException();
+                    var result = com.magicboom.progression.ForbiddenRitual.perform(player, com.magicboom.MagicBoom.id(
+                            com.mojang.brigadier.arguments.StringArgumentType.getString(context, "spell")));
+                    return result == com.magicboom.progression.ForbiddenRitual.Result.OK ? 1 : 0;
+                })));
         dispatcher.register(Commands.literal("magicboom")
                 .requires(source -> source.hasPermission(PERMISSION_LEVEL))
                 .then(Commands.literal("learn").then(Commands.argument("players", EntityArgument.players())

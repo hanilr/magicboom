@@ -60,6 +60,13 @@ public final class ModBlocks {
                     .noLootTable()
                     .lightLevel(state -> 10)));
 
+    // The dark altar of the forbidden district: unbreakable, no drop.
+    public static final RegistrySupplier<Block> DARK_ALTAR = BLOCKS.register("dark_altar",
+            () -> new DarkAltarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRYING_OBSIDIAN)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .lightLevel(state -> state.getValue(DarkAltarBlock.CHARGED) ? 12 : 4)));
+
     // A rift pad in the arena floor from Aetheron's second phase: steps throw players elsewhere.
     public static final RegistrySupplier<Block> ARENA_RIFT = BLOCKS.register("arena_rift",
             () -> new ArenaRiftBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.PURPUR_BLOCK)

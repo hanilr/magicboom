@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "charged=false": {
+      "model": "magicboom:block/dark_altar"
+    },
+    "charged=true": {
+      "model": "magicboom:block/dark_altar_charged"
+    }
+  }
+}

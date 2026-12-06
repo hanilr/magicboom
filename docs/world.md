@@ -254,6 +254,10 @@ Each school has three quests, given by its master.
 - Each forbidden spell requires a **dark pact** at the district's only altar, the `dark_altar`.
 - **Altar layout:** a 3×3 platform of polished blackstone with the `dark_altar` block in the center.
 
+Built in M8: the district is an island at (5, 100, -95) east of the Umbra school, placed with hub
+version 10; the bridge from the school is laid when the first player masters Umbra. The altar picks
+the spell through clickable chat lines (`/pact <spell>`).
+
 ### Dark Pact Ritual
 
 1. Place **4 soul torches** on the four corner blocks of the platform.

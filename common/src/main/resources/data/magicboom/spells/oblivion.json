@@ -1,0 +1,27 @@
+{
+  "id": "magicboom:oblivion",
+  "display_name": "Lethe",
+  "effect": "magicboom:oblivion",
+  "school": "umbra",
+  "tags": [
+    "attack"
+  ],
+  "forbidden": true,
+  "forbidden_points": 5,
+  "target": "target",
+  "mana_cost": 12,
+  "cooldown_ticks": 1200,
+  "damage": 4.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 16.0,
+  "duration_ticks": 0,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "dark_cast",
+  "particle": "minecraft:soul",
+  "allowed_sources": [
+    "verbal"
+  ]
+}
