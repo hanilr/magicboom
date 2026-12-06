@@ -56,6 +56,10 @@ public final class SpellEffects {
         effects.put(MagicBoom.id("target_damage_status"), new StatusEffects.DamageAndStatus());
         effects.put(MagicBoom.id("non_boss_status"), new StatusEffects.OnNonBoss());
         effects.put(MagicBoom.id("familiar"), new FamiliarEffect());
+        effects.put(MagicBoom.id("pull"), new PullEffect());
+        effects.put(MagicBoom.id("dash"), new DashEffect());
+        effects.put(MagicBoom.id("water_walk"), new WaterWalkEffect());
+        effects.put(MagicBoom.id("whirlwind"), new WhirlwindEffect());
         return Map.copyOf(effects);
     }
 

@@ -86,6 +86,7 @@ public final class MagicBoom {
         // Wards end on a timer that the effect itself keeps.
         WardEffect.init();
         ThornsEffect.init();
+        com.magicboom.spell.effect.WaterWalkEffect.init();
         // Pervenire's glide: its mob effect and the tick that ends it on landing.
         GlideEffect.init();
         // The Arcanum spells' marker effects (marked, confused, mirror ward) and Reddo's copies.

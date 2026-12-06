@@ -1,0 +1,28 @@
+{
+  "id": "magicboom:whirlwind",
+  "display_name": "Turbo",
+  "effect": "magicboom:whirlwind",
+  "school": "aer",
+  "tags": [
+    "attack",
+    "control"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "area",
+  "mana_cost": 8,
+  "cooldown_ticks": 240,
+  "damage": 8.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 0.0,
+  "duration_ticks": 0,
+  "radius": 4.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "wind_cast",
+  "particle": "minecraft:cloud",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

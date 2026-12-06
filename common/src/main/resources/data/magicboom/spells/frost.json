@@ -1,0 +1,40 @@
+{
+  "id": "magicboom:frost",
+  "display_name": "Pruina",
+  "effect": "magicboom:projectile_damage",
+  "school": "aer",
+  "tags": [
+    "attack",
+    "control"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "projectile",
+  "mana_cost": 4,
+  "cooldown_ticks": 100,
+  "damage": 4.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 20.0,
+  "duration_ticks": 60,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [
+    {
+      "id": "minecraft:slowness",
+      "duration_ticks": 60,
+      "amplifier": 0
+    }
+  ],
+  "sound": "wind_cast",
+  "particle": "minecraft:snowflake",
+  "projectile": {
+    "speed": 1.4,
+    "gravity": 0.0,
+    "homing": false,
+    "ignite_ticks": 0
+  },
+  "allowed_sources": [
+    "verbal"
+  ]
+}

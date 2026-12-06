@@ -1,0 +1,34 @@
+{
+  "id": "magicboom:feather",
+  "display_name": "Penna",
+  "effect": "magicboom:self_status",
+  "school": "aer",
+  "tags": [
+    "utility",
+    "defense"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "self",
+  "mana_cost": 3,
+  "cooldown_ticks": 400,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 0.0,
+  "duration_ticks": 200,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [
+    {
+      "id": "minecraft:slow_falling",
+      "duration_ticks": 200,
+      "amplifier": 0
+    }
+  ],
+  "sound": "wind_cast",
+  "particle": "minecraft:cloud",
+  "allowed_sources": [
+    "verbal"
+  ]
+}
