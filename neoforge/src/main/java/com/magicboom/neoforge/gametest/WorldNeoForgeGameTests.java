@@ -233,6 +233,11 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void advancementsFollowThePlayersState(GameTestHelper helper) {
+        WorldGameTests.advancementsFollowThePlayersState(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void arrivalPlatformHoldsTheCompassChest(GameTestHelper helper) {
         WorldGameTests.arrivalPlatformHoldsTheCompassChest(helper);
     }

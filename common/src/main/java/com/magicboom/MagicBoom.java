@@ -122,6 +122,7 @@ public final class MagicBoom {
         RegnumTravel.init();
         // The schools: their masters' quests, the uniform's bonuses, discovery, and creatures.
         MasterService.init();
+        com.magicboom.progression.ModAdvancements.init();
         SchoolUniform.init();
         com.magicboom.item.SchoolArtifacts.init();
         SchoolSites.init();

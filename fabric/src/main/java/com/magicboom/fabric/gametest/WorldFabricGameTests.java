@@ -228,6 +228,11 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void advancementsFollowThePlayersState(GameTestHelper helper) {
+        WorldGameTests.advancementsFollowThePlayersState(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void arrivalPlatformHoldsTheCompassChest(GameTestHelper helper) {
         WorldGameTests.arrivalPlatformHoldsTheCompassChest(helper);
     }

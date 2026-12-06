@@ -826,6 +826,25 @@ public final class WorldGameTests {
         });
     }
 
+    /** The advancements follow the player's state: spells learned, schools discovered and mastered. */
+    public static void advancementsFollowThePlayersState(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        expect(helper, !com.magicboom.progression.ModAdvancements.earned(player).contains("scholar"), "a new player has not discovered a school");
+        PlayerDataStore.discover(player.serverLevel(), player.getUUID(), com.magicboom.spell.SpellSchool.ARCANUM);
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), com.magicboom.spell.SpellSchool.TERRA,
+                new com.magicboom.quest.QuestProgress(com.magicboom.quest.QuestStage.MASTERED, 0, 0));
+        PlayerDataStore.setForbiddenPoints(player.serverLevel(), player.getUUID(), 8);
+        List<String> earned = com.magicboom.progression.ModAdvancements.earned(player);
+        expect(helper, earned.contains("scholar") && earned.contains("master_terra") && earned.contains("marked") && earned.contains("forbidden_fruit"),
+                "state earned " + earned);
+        expect(helper, !earned.contains("grandmaster") && !earned.contains("cartographer") && !earned.contains("master_aer"), "not too many: " + earned);
+        for (String name : List.of("root", "beyond_the_veil", "grandmaster", "master_umbra", "marked")) {
+            expect(helper, helper.getLevel().getServer().getAdvancements().get(com.magicboom.MagicBoom.id(name)) != null, "the advancement " + name + " is not loaded");
+        }
+        leave(player);
+        helper.succeed();
+    }
+
     /** A portal's arrival platform: a floor, a return portal, the Guardian, and a chest with a compass pointing at the Arcanum school. */
     public static void arrivalPlatformHoldsTheCompassChest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
