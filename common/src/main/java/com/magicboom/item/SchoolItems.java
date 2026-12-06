@@ -34,32 +34,32 @@ public final class SchoolItems {
     private static final int LEATHER_DURABILITY = 5;
 
     public static final RegistrySupplier<ArmorMaterial> ARCANUM_UNIFORM = MATERIALS.register("uniform_arcanum",
-            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+            () -> new ArmorMaterial(defense(0), 15, SoundEvents.ARMOR_EQUIP_LEATHER,
                     () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_arcanum"))),
-                    0.0F, 0.0F));
+                    0.0F, 0.00F));
 
     public static final RegistrySupplier<ArmorMaterial> IGNIS_UNIFORM = MATERIALS.register("uniform_ignis",
-            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+            () -> new ArmorMaterial(defense(4), 23, SoundEvents.ARMOR_EQUIP_LEATHER,
                     () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_ignis"))),
-                    0.0F, 0.0F));
+                    1.0F, 0.00F));
 
     public static final RegistrySupplier<ArmorMaterial> TERRA_UNIFORM = MATERIALS.register("uniform_terra",
-            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+            () -> new ArmorMaterial(defense(1), 17, SoundEvents.ARMOR_EQUIP_LEATHER,
                     () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_terra"))),
-                    0.0F, 0.0F));
+                    0.0F, 0.00F));
 
     public static final RegistrySupplier<ArmorMaterial> AER_UNIFORM = MATERIALS.register("uniform_aer",
-            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+            () -> new ArmorMaterial(defense(2), 19, SoundEvents.ARMOR_EQUIP_LEATHER,
                     () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_aer"))),
-                    0.0F, 0.0F));
+                    0.0F, 0.00F));
     public static final RegistrySupplier<ArmorMaterial> LUMEN_UNIFORM = MATERIALS.register("uniform_lumen",
-            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+            () -> new ArmorMaterial(defense(3), 21, SoundEvents.ARMOR_EQUIP_LEATHER,
                     () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_lumen"))),
-                    0.0F, 0.0F));
+                    0.5F, 0.00F));
     public static final RegistrySupplier<ArmorMaterial> UMBRA_UNIFORM = MATERIALS.register("uniform_umbra",
-            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+            () -> new ArmorMaterial(defense(5), 25, SoundEvents.ARMOR_EQUIP_LEATHER,
                     () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_umbra"))),
-                    0.0F, 0.0F));
+                    2.0F, 0.10F));
     /** The Umbra school material, dropped by its creatures. */
     public static final RegistrySupplier<Item> UMBRAL_ASH = ITEMS.register("umbral_ash", () -> new Item(new Item.Properties()));
     /** The Umbra artifact, Tenebris's first-kill reward: forbidden spells cost 1 less mana (see {@link SchoolArtifacts}). */
@@ -238,9 +238,34 @@ public final class SchoolItems {
         return defense;
     }
 
+    // The schools' uniforms grow stronger in the order the masters hand them out (owner decision,
+    // 2026-12-06): Arcanum is leather, Umbra is better than diamond. Index = place in the chain.
+    private static final int[][] DEFENSE = {{1, 2, 3, 1, 3}, {1, 3, 4, 2, 4}, {2, 4, 5, 2, 5}, {2, 5, 6, 2, 6}, {3, 6, 7, 3, 7}, {3, 7, 9, 3, 9}};
+    private static final int[] DURABILITY = {5, 9, 15, 22, 30, 38};
+
+    private static Map<ArmorItem.Type, Integer> defense(int tier) {
+        int[] d = DEFENSE[tier];
+        Map<ArmorItem.Type, Integer> defense = new java.util.EnumMap<>(ArmorItem.Type.class);
+        defense.put(ArmorItem.Type.BOOTS, d[0]);
+        defense.put(ArmorItem.Type.LEGGINGS, d[1]);
+        defense.put(ArmorItem.Type.CHESTPLATE, d[2]);
+        defense.put(ArmorItem.Type.HELMET, d[3]);
+        defense.put(ArmorItem.Type.BODY, d[4]);
+        return defense;
+    }
+
+    private static int tier(String name) {
+        for (String school : new String[] {"arcanum", "terra", "aer", "lumen", "ignis", "umbra"}) {
+            if (name.contains("_" + school)) {
+                return java.util.List.of("arcanum", "terra", "aer", "lumen", "ignis", "umbra").indexOf(school);
+            }
+        }
+        return 0;
+    }
+
     private static RegistrySupplier<Item> uniform(String name, ArmorItem.Type type, RegistrySupplier<ArmorMaterial> material) {
         return ITEMS.register(name, () -> new ArmorItem(material, type,
-                new Item.Properties().durability(type.getDurability(LEATHER_DURABILITY))));
+                new Item.Properties().durability(type.getDurability(DURABILITY[tier(name)]))));
     }
 
     public static void init() {

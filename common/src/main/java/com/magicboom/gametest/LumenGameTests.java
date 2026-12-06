@@ -265,7 +265,7 @@ public final class LumenGameTests {
         player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(SchoolItems.ARTIFACT_LUMEN.get()));
         player.setHealth(2.0F);
         SpellCaster.applySpell(player, mend, now(helper), 1.0, 1.0);
-        expect(helper, Math.abs(player.getHealth() - 6.8F) < 0.001F, "the carrier heals 4.8, health " + player.getHealth());
+        expect(helper, Math.abs(player.getHealth() - 7.4F) < 0.001F, "the carrier heals 5.4, health " + player.getHealth());
         player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         player.setHealth(2.0F);
         SpellCaster.applySpell(player, mend, now(helper), 1.0, 1.0);

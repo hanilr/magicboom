@@ -346,7 +346,7 @@ public final class TerraGameTests {
         player.serverLevel().setBlockAndUpdate(below, Blocks.DIRT.defaultBlockState());
         expect(helper, SchoolArtifacts.terraArmorActive(player), "dirt is natural ground");
         SchoolArtifacts.setTerraArmor(player, player.getAttribute(Attributes.ARMOR), true);
-        expect(helper, player.getAttributeValue(Attributes.ARMOR) == base + 2.0, "the artifact adds 2 armor");
+        expect(helper, player.getAttributeValue(Attributes.ARMOR) == base + 3.0, "the artifact adds 3 armor");
         player.serverLevel().setBlockAndUpdate(below, Blocks.GLASS.defaultBlockState());
         expect(helper, !SchoolArtifacts.terraArmorActive(player), "glass is not natural ground");
         SchoolArtifacts.setTerraArmor(player, player.getAttribute(Attributes.ARMOR), false);

@@ -25,12 +25,12 @@ public final class SchoolArtifacts {
     public static final double ARCANUM_COOLDOWN = 0.9;
 
     /** The extra burn the Ignis artifact gives a spell's fire, in ticks (2 s). */
-    public static final int IGNIS_IGNITE_BONUS = 40;
+    public static final int IGNIS_IGNITE_BONUS = 100;
 
     /** The armor the Terra artifact gives on natural ground. */
-    public static final double TERRA_ARMOR = 2.0;
-    public static final double LUMEN_HEALING = 0.2;
-    public static final double UMBRA_FORBIDDEN_DISCOUNT = 1.0;
+    public static final double TERRA_ARMOR = 3.0;
+    public static final double LUMEN_HEALING = 0.35;
+    public static final double UMBRA_FORBIDDEN_DISCOUNT = 2.0;
     /** The blocks that count as natural ground for the Terra artifact. */
     public static final TagKey<Block> NATURAL_GROUND = TagKey.create(Registries.BLOCK, MagicBoom.id("natural_ground"));
 

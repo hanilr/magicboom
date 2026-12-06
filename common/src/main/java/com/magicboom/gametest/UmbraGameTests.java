@@ -297,7 +297,7 @@ public final class UmbraGameTests {
         Spell plain = SpellRegistry.INSTANCE.get(MagicBoom.id("blind")).orElseThrow();
         expect(helper, SchoolUniform.manaCost(player, forbidden) == 5.0, "a forbidden spell costs 5 without the artifact");
         player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(SchoolItems.ARTIFACT_UMBRA.get()));
-        expect(helper, SchoolUniform.manaCost(player, forbidden) == 4.0, "and 4 with it");
+        expect(helper, SchoolUniform.manaCost(player, forbidden) == 3.0, "and 3 with it");
         expect(helper, SchoolUniform.manaCost(player, plain) == 5.0, "an ordinary spell is unchanged");
         leave(player);
         helper.succeed();

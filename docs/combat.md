@@ -78,12 +78,12 @@ Worn in the offhand or carried in the hotbar; one active at a time.
 
 | School | Artifact ID | Effect |
 |---|---|---|
-| Ignis | `artifact_ignis` | Fire spells ignite for +2s |
-| Terra | `artifact_terra` | +2 armor while standing on natural blocks |
+| Ignis | `artifact_ignis` | Fire spells ignite for +5s |
+| Terra | `artifact_terra` | +3 armor while standing on natural blocks |
 | Aer | `artifact_aer` | No fall damage |
-| Lumen | `artifact_lumen` | Healing spells heal +20% |
+| Lumen | `artifact_lumen` | Healing spells heal +35% |
 | Arcanum | `artifact_arcanum` | Spell cooldowns −10% |
-| Umbra | `artifact_umbra` | Forbidden spells cost −1 mana |
+| Umbra | `artifact_umbra` | Forbidden spells cost −2 mana |
 
 ### Boss ability timing
 

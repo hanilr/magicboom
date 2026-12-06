@@ -145,8 +145,8 @@ public final class IgnisGameTests {
 
         SpellCaster.applySpell(player, fireBurst, now(helper), 1.0, 1.0);
 
-        expect(helper, withArtifact.getRemainingFireTicks() == 100,
-                "the artifact adds 2 s to 3 s of fire, ticks " + withArtifact.getRemainingFireTicks());
+        expect(helper, withArtifact.getRemainingFireTicks() == 160,
+                "the artifact adds 5 s to 3 s of fire, ticks " + withArtifact.getRemainingFireTicks());
 
         Cow plain = helper.spawnWithNoFreeWill(EntityType.COW, 4.5F, 2.0F, 6.5F);
         player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
