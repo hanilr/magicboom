@@ -196,7 +196,6 @@ HUB_CENTER = (16, 6, 16)  # the floor block under the arrival point
 HUB_RADIUS = 12
 GATE_BOTTOM_LEFT = (14, 6, 8)  # the return gate spans x 14-18 at z 8
 GUARDIAN = (19, 7, 16)  # the Island Guardian, three blocks east of the arrival point
-PAD_STEP = 15  # launch pads sit at the end of each path, this far from the center
 PATHS = ['red', 'green', 'yellow', 'white', 'purple', 'black']  # ignis, terra, aer, lumen, arcanum, umbra
 
 
@@ -227,12 +226,7 @@ def regnum_hub():
                 z = round(cz + dz * step - dx * side)
                 if 0 <= x < HUB_SIZE[0] and 0 <= z < HUB_SIZE[2]:
                     t.set((x, fy, z), color + '_concrete')
-    # A launch pad at the end of each path.
-    for i in range(len(PATHS)):
-        angle = math.radians(30 + 60 * i)
-        x = round(cx + math.sin(angle) * PAD_STEP)
-        z = round(cz - math.cos(angle) * PAD_STEP)
-        t.set((x, fy, z), 'magicboom:launch_pad')
+    # No launch pads (owner decision, 2026-12-06): the paths run on into the bridges.
     t.marker(GUARDIAN, 'magicboom:island_guardian')
     # Lantern posts between the paths.
     for i in range(6):

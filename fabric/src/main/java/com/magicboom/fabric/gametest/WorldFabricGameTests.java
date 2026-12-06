@@ -268,8 +268,8 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
-        WorldGameTests.hubTemplateHasPadsAndGuardian(helper);
+    public void hubTemplateHasNoPadsAndHasGuardian(GameTestHelper helper) {
+        WorldGameTests.hubTemplateHasNoPadsAndHasGuardian(helper);
     }
 
     @GameTest(template = TEMPLATE)

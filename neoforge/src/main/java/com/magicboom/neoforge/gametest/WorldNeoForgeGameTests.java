@@ -273,8 +273,8 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
-        WorldGameTests.hubTemplateHasPadsAndGuardian(helper);
+    public static void hubTemplateHasNoPadsAndHasGuardian(GameTestHelper helper) {
+        WorldGameTests.hubTemplateHasNoPadsAndHasGuardian(helper);
     }
 
     @GameTest(template = TEMPLATE)

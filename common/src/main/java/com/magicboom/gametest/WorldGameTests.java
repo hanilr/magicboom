@@ -935,15 +935,16 @@ public final class WorldGameTests {
         expect(helper, player.getHealth() == 6.0F, "a low health was raised to " + player.getHealth());
         expect(helper, !RegnumTravel.voidReturnApplies(-5.0, true), "creative players are caught by the void");
         expect(helper, !RegnumTravel.voidReturnApplies(5.0, false), "a player above the void is caught");
-        expect(helper, RegnumTravel.voidReturnApplies(-0.5, false), "a falling player is not caught");
+        expect(helper, !RegnumTravel.voidReturnApplies(-0.5, false), "a player on the ground is caught");
+        expect(helper, RegnumTravel.voidReturnApplies(RegnumTravel.VOID_Y - 0.5, false), "a falling player is not caught");
         leave(player);
         helper.succeed();
     }
 
-    public static void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
+    public static void hubTemplateHasNoPadsAndHasGuardian(GameTestHelper helper) {
         StructureTemplate template = helper.getLevel().getStructureManager().get(RegnumHub.TEMPLATE).orElseThrow();
         StructurePlaceSettings settings = new StructurePlaceSettings();
-        expect(helper, positions(template, settings, ModBlocks.LAUNCH_PAD.get()).size() == 6, "the hub does not have six launch pads");
+        expect(helper, positions(template, settings, ModBlocks.LAUNCH_PAD.get()).isEmpty(), "the hub still has launch pads");
         List<StructureTemplate.StructureBlockInfo> markers = template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
         expect(helper, markers.size() == 1 && RegnumHub.GUARDIAN_MARKER.equals(markers.get(0).nbt().getString("metadata")),
                 "the hub has no Guardian marker");
@@ -959,7 +960,7 @@ public final class WorldGameTests {
         current.putInt("hub_version", RegnumHub.CURRENT_VERSION);
         current.putBoolean("hub_placed", true);
         expect(helper, RegnumHub.versionOf(current) == RegnumHub.CURRENT_VERSION, "the current version did not round trip");
-        expect(helper, RegnumHub.CURRENT_VERSION == 10, "the forbidden district is hub version 10");
+        expect(helper, RegnumHub.CURRENT_VERSION == 11, "joining the paths to the bridges is hub version 11");
         expect(helper, RegnumHub.needsIgnisCorner(4), "an M7c hub at version 4 still needs the Ignis corner");
         expect(helper, RegnumHub.needsIgnisCorner(0), "a fresh Regnum needs the whole Ignis corner");
         expect(helper, !RegnumHub.needsIgnisCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Ignis placement");

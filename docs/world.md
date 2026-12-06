@@ -82,7 +82,8 @@ the Regnum.
 - **Sky:** dark violet, no sun; light comes from floating crystal clusters.
 - **Terrain:** floating islands connected by bridges, with a central hub island.
 - **Hub:** a circular plaza with six paths leading to the six schools.
-- **Hazards:** void between islands. A player who falls below y 0 is not killed: the void throws
+- **Hazards:** the space between islands is open air, and **the ground lies far below** (section
+  4.3). A player who falls below y -48, through the ground, is not killed: the void throws
   them back in front of the shrine portal they last came through (or to the world spawn) with at
   most half their health and no fall damage. Creative and spectator players are left alone.
 - **Mobs:** school-aligned creatures, plus hostile rogue mages that use wands.
@@ -144,6 +145,23 @@ the Regnum.
 | Radiant Meadows | radiant | grass / diorite | sea lantern speckles | end rods |
 | Arcane Reaches | arcane | podzol / tuff | amethyst speckles | witch sparks |
 | Umbral Fens | umbral | mycelium / deepslate | brown mushrooms | souls |
+
+### 4.3 The Ground and the Paths (owner decisions, 2026-12-06)
+
+- **No launch pads.** The hub template has none; the Regnum is crossed on foot. Each of the six
+  hub paths now runs straight on into its school's bridge: the gap between a path's end and its
+  bridge is filled (hub version 11 also swaps pads in older hubs for path blocks). The pad block
+  and the Island Guardian's glide spell stay in the game.
+- **The ground.** Below the islands the Regnum has real ground: a rolling floor of soul soil on
+  deepslate, mostly y 0 to 40, bedrock at the bottom. The islands, bridges and hub float well
+  above it (their undersides stay above y 60). The biome source tells the two apart by height:
+  below about y 40 it is the **Dread Depths**, above y 70 one of the six realms.
+- **The Dread Depths** (`magicboom:dread_depths`): a dark, ashen biome where monsters spawn in any
+  light (zombies, skeletons, spiders, creepers, and rarely witches, endermen and wither skeletons).
+  Nothing hostile spawns on the islands, because only this biome has spawners.
+- A fall to the ground hurts and leaves the player among them; the void return now only catches
+  a player who falls below y -48. There is no way up from the ground yet (a player can build,
+  or die and respawn).
 
 ## 5. The Schools of Magic
 

@@ -54,7 +54,7 @@ public final class RegnumHub {
      * its bridge, and the vault in the tower's basement (M7c). Version 5: the Ignis island, tower,
      * bridge, and arena (M8).
      */
-    public static final int CURRENT_VERSION = 10;
+    public static final int CURRENT_VERSION = 11;
     /** The first version with the schools; a hub older than this gets them whole. */
     private static final int SCHOOLS_VERSION = 3;
     /** The first version with the arenas and the vaults; a hub older than this gets them. */
@@ -72,6 +72,8 @@ public final class RegnumHub {
     /** The first version with the forbidden district island. */
     private static final int DISTRICT_VERSION = 10;
 
+    /** The first version with no launch pads and the paths filled in up to the bridges. */
+    private static final int PATHS_VERSION = 11;
     /** The first version with the launch pads; a hub older than this is placed again. */
     private static final int PADS_VERSION = 2;
     public static final String GUARDIAN_MARKER = "magicboom:island_guardian";
@@ -125,6 +127,9 @@ public final class RegnumHub {
             if (needsDistrict(data.version)) {
                 ForbiddenDistrict.placeIsland(regnum);
             }
+            if (data.version < PATHS_VERSION) {
+                joinPathsToBridges(regnum);
+            }
             data.version = CURRENT_VERSION;
             data.setDirty();
         }
@@ -139,6 +144,32 @@ public final class RegnumHub {
         HubData data = regnum.getDataStorage().computeIfAbsent(HubData.FACTORY, FILE_ID);
         if (data.version > 0 && data.version < CURRENT_VERSION) {
             ensurePlaced(regnum);
+        }
+    }
+
+    /** The school colors of the hub's paths, in path order (see {@code PATH_COLORS} in tools/structures.py). */
+    private static final String[] PATH_COLORS = {"red", "green", "yellow", "white", "purple", "black"};
+
+    /**
+     * Replaces the launch pads with path and fills the gap between each path's end and its bridge
+     * (owner decision, 2026-12-06). Only air and pads are replaced, so a bridge is left alone.
+     */
+    static void joinPathsToBridges(ServerLevel regnum) {
+        for (int i = 0; i < PATH_COLORS.length; i++) {
+            double angle = Math.toRadians(30 + 60 * i);
+            double dx = Math.sin(angle);
+            double dz = -Math.cos(angle);
+            var path = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .get(ResourceLocation.withDefaultNamespace(PATH_COLORS[i] + "_concrete")).defaultBlockState();
+            for (int step = 11; step <= 20; step++) {
+                for (int side = -1; side <= 1; side++) {
+                    BlockPos pos = CENTER.offset((int) Math.round(dx * step + dz * side), 0, (int) Math.round(dz * step - dx * side));
+                    var state = regnum.getBlockState(pos);
+                    if (state.isAir() || state.is(com.magicboom.block.ModBlocks.LAUNCH_PAD.get())) {
+                        regnum.setBlock(pos, path, Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
         }
     }
 
