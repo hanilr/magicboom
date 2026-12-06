@@ -270,6 +270,74 @@ public final class SchoolRenderers {
         }
     }
 
+    /** The Gale Wisp: a small pale ghast. */
+    public static final class WispRenderer extends MobRenderer<com.magicboom.entity.GaleWisp, GhastModel<com.magicboom.entity.GaleWisp>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/gale_wisp.png");
+        private static final float SCALE = 0.7F;
+        public WispRenderer(EntityRendererProvider.Context context) {
+            super(context, new GhastModel<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.GaleWisp entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.GaleWisp entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Storm Falcon: the chicken model, a little larger, in storm grey and gold. */
+    public static final class FalconRenderer extends MobRenderer<com.magicboom.entity.StormFalcon, net.minecraft.client.model.ChickenModel<com.magicboom.entity.StormFalcon>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/storm_falcon.png");
+        private static final float SCALE = 1.3F;
+        public FalconRenderer(EntityRendererProvider.Context context) {
+            super(context, new net.minecraft.client.model.ChickenModel<>(context.bakeLayer(ModelLayers.CHICKEN)), 0.3F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.StormFalcon entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.StormFalcon entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Tempest Herald: the zombie model, taller, in storm cloth. */
+    public static final class HeraldRenderer extends HumanoidMobRenderer<com.magicboom.entity.TempestHerald, HumanoidModel<com.magicboom.entity.TempestHerald>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/tempest_herald.png");
+        private static final float SCALE = 1.15F;
+        public HeraldRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.TempestHerald entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.TempestHerald entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** Zephyros: the zombie model, about twice a player's size, in cloud and lightning. */
+    public static final class ZephyrosRenderer extends HumanoidMobRenderer<com.magicboom.entity.Zephyros, HumanoidModel<com.magicboom.entity.Zephyros>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/zephyros.png");
+        private static final float SCALE = 1.7F;
+        public ZephyrosRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.9F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.Zephyros entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.Zephyros entity) {
+            return TEXTURE;
+        }
+    }
+
     /** A school master: the villager model in the school's robe. */
     public static final class Master extends MobRenderer<SchoolMasterEntity, VillagerModel<SchoolMasterEntity>> {
         public Master(EntityRendererProvider.Context context) {

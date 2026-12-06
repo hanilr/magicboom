@@ -69,6 +69,19 @@ class SchoolSiteTest {
     }
 
     @Test
+    void aerBridgeRunsFromTheHubsYellowPathToItsNorthWestRim() {
+        SchoolSite aer = SchoolSite.AER;
+        assertEquals(new BlockPos(55, 100, 95), aer.center());
+        assertEquals(new BlockPos(9, 100, 15), aer.bridge().end());
+        assertEquals(new BlockPos(48, 100, 83), aer.bridge().start());
+        assertFalse(aer.bridge().templated());
+        assertEquals(Direction.SOUTH, aer.door());
+        assertEquals(new BlockPos(55, 101, 100), aer.doorPos());
+        assertEquals(aer.center(), aer.origin().offset(aer.templateCenter()));
+        assertTrue(SchoolSite.of(SpellSchool.AER).isPresent());
+    }
+
+    @Test
     void towerIsElevenWideAroundTheCenter() {
         assertTrue(ARCANUM.inTower(-110.5, 101.0, 0.5));
         assertTrue(ARCANUM.inTower(-114.5, 101.0, -4.5));

@@ -19,6 +19,18 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
   before publishing.
 
+## Aer (M8)
+
+- The six Aer spells (`feather`, `frost`, `telekinesis`, `dash`, `water_walk`, `whirlwind`) are
+  verbal only; no book or wand lists them yet.
+- `whirlwind` hits once for 8 (design said two ticks of 5); `water_walk` is applied server-side, so
+  the client may rubber-band slightly while walking on water.
+- Zephyros walks the floor on a scaled zombie model instead of hovering; the Gale Wisp, Storm Falcon
+  and Tempest Herald reuse the ghast, chicken and zombie models. Textures are placeholders from
+  `tools/aer_assets.py`.
+- `arena_gust` has no block item; creative players place it with `/setblock`.
+- The full Aer uniform keeps slow falling on its wearer, so the wearer never takes fall damage.
+
 ## Terra (M8)
 
 - The eight Terra spells (`venom`, `quake`, `barrier`, `thorns`, `lance`, `crush`, `petrify`,

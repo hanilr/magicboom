@@ -18,6 +18,7 @@ SUITES = [
     ('Ignis', "the Ignis spells'", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
     ('School', "the Arcanum school's", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
     ('Terra', "the Terra school's", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
+    ('Aer', "the Aer school's", 'magicboom:empty', 'empty', '{@code magicboom:empty}'),
 ]
 
 

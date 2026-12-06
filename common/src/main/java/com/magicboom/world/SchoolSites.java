@@ -177,6 +177,7 @@ public final class SchoolSites {
         return switch (school) {
             case ARCANUM -> new BridgePalette(Blocks.PURPLE_CONCRETE, Blocks.DEEPSLATE_TILES, Blocks.POLISHED_DEEPSLATE);
             case IGNIS -> new BridgePalette(Blocks.RED_CONCRETE, Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE);
+            case AER -> new BridgePalette(Blocks.YELLOW_CONCRETE, Blocks.SANDSTONE, Blocks.QUARTZ_BRICKS);
             default -> throw new IllegalArgumentException("No bridge palette for " + school);
         };
     }
@@ -341,6 +342,11 @@ public final class SchoolSites {
                     ELITE_SHARE,
                     List.of(new CreatureKind(ModEntities.ROOT_CRAWLER.get(), FIRST_NORMAL_SHARE, 1),
                             new CreatureKind(ModEntities.THORN_BEAST.get(), 1.0 - FIRST_NORMAL_SHARE, 1)));
+            case AER -> new SpawnTable(
+                    new CreatureKind(ModEntities.TEMPEST_HERALD.get(), 0.0, 1),
+                    ELITE_SHARE,
+                    List.of(new CreatureKind(ModEntities.GALE_WISP.get(), FIRST_NORMAL_SHARE, 1 + FLYING_HEIGHT),
+                            new CreatureKind(ModEntities.STORM_FALCON.get(), 1.0 - FIRST_NORMAL_SHARE, 1 + FLYING_HEIGHT)));
             default -> throw new IllegalArgumentException("No creatures for " + school);
         };
     }

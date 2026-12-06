@@ -65,6 +65,7 @@ public class SchoolVaultBlock extends Block {
         return switch (school) {
             case IGNIS -> SchoolItems.SCHOOL_KEY_IGNIS.get();
             case TERRA -> SchoolItems.SCHOOL_KEY_TERRA.get();
+            case AER -> SchoolItems.SCHOOL_KEY_AER.get();
             default -> SchoolItems.SCHOOL_KEY_ARCANUM.get();
         };
     }

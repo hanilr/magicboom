@@ -17,6 +17,18 @@ class ArenaSiteTest {
     private static final ArenaSite TERRA = ArenaSite.TERRA;
 
     @Test
+    void aerArenaLiesEastOfItsSchoolWithItsArchWest() {
+        ArenaSite aer = ArenaSite.AER;
+        assertEquals(new BlockPos(120, 100, 95), aer.center());
+        assertEquals(Direction.WEST, aer.archFacing());
+        assertEquals(32, aer.bridge().length());
+        assertEquals(SchoolSite.AER.center().getX() + SchoolSite.AER.islandRadius() + 1, aer.bridge().start().getX());
+        assertTrue(aer.altar().getX() < aer.center().getX(), "the altar is inside the west arch");
+        assertTrue(aer.bossSpawn().getX() > aer.center().getX(), "the boss appears opposite the arch");
+        assertEquals(4, aer.hazardSpots().size());
+    }
+
+    @Test
     void arenaLiesWestOfTheSchoolJoinedByABridge() {
         assertEquals(new BlockPos(-160, 100, 0), ARCANUM.center());
         SchoolSite school = SchoolSite.ARCANUM;

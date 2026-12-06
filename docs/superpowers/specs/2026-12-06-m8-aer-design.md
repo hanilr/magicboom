@@ -32,7 +32,7 @@ Zephyros and gust zones, plus the artifact, school key, and tower vault.
 | `telekinesis` | Telekinesis | new `pull` | cone 10: pulls creatures and dropped items toward the caster, 5 mana, 8 s |
 | `dash` | Lineola | new `dash` | a 6-block forward burst, 4 mana, 6 s |
 | `water_walk` | Ambula | new `water_walk` | 10 s of walking on water, 5 mana, 30 s |
-| `whirlwind` | Turbo | new `whirlwind` | radius 4: two ticks of 5 damage and a lift, 8 mana, 12 s |
+| `whirlwind` | Turbo | new `whirlwind` | radius 4: 8 damage once and a lift, 8 mana, 12 s (builder call: one hit, not two ticks) |
 
 ## Quests (`docs/books.md` §4)
 
@@ -60,8 +60,8 @@ Spawner: 6 within 32 blocks, 50% wisps / 50% falcons at 2 blocks up, one Herald 
 - Floor: smooth sandstone and quartz, yellow accents, same size; seal: yellow stained glass.
 - **Hazard, gust zones:** with phase 2, four spots on the diagonals; every 8 s a gust pushes the
   players within 3 blocks 3 blocks toward the nearest wall.
-- **Zephyros, the Screaming Gale:** 200 HP, 7 damage, knockback-immune, in `bosses`; hovers like
-  Aetheron on a ghast-free flying model (a zombie scaled ×1.5, yellow). Basic: a wind bolt (7) every
+- **Zephyros, the Screaming Gale:** 200 HP, 7 damage, knockback-immune, in `bosses`; walks the floor (builder call:
+  no hovering) on a zombie model scaled ×1.7, yellow. Basic: a wind bolt (7) every
   2 s, 1.5 s in phase 3.
   - Phase 1 **Tornado pull** every 8 s: pulls every player inside 6 blocks toward him, 3 damage.
   - Phase 2 alternates it with **Lightning dash**: he dashes through the farthest player for 6

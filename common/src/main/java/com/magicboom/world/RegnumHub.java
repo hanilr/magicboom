@@ -54,7 +54,7 @@ public final class RegnumHub {
      * its bridge, and the vault in the tower's basement (M7c). Version 5: the Ignis island, tower,
      * bridge, and arena (M8).
      */
-    public static final int CURRENT_VERSION = 6;
+    public static final int CURRENT_VERSION = 7;
     /** The first version with the schools; a hub older than this gets them whole. */
     private static final int SCHOOLS_VERSION = 3;
     /** The first version with the arenas and the vaults; a hub older than this gets them. */
@@ -63,6 +63,8 @@ public final class RegnumHub {
     private static final int IGNIS_VERSION = 5;
     /** The first version with the Terra corner: its school, bridge, and arena. */
     private static final int TERRA_VERSION = 6;
+    /** The first version with the Aer corner: its school, bridge, and arena. */
+    private static final int AER_VERSION = 7;
 
     /** The first version with the launch pads; a hub older than this is placed again. */
     private static final int PADS_VERSION = 2;
@@ -101,6 +103,10 @@ public final class RegnumHub {
             if (needsTerraCorner(data.version)) {
                 SchoolSites.place(regnum, SchoolSite.TERRA);
                 com.magicboom.arena.ArenaService.place(regnum, com.magicboom.arena.ArenaSite.TERRA);
+            }
+            if (needsAerCorner(data.version)) {
+                SchoolSites.place(regnum, SchoolSite.AER);
+                com.magicboom.arena.ArenaService.place(regnum, com.magicboom.arena.ArenaSite.AER);
             }
             data.version = CURRENT_VERSION;
             data.setDirty();
@@ -176,6 +182,14 @@ public final class RegnumHub {
      */
     public static boolean needsTerraCorner(int version) {
         return version < TERRA_VERSION;
+    }
+
+    /**
+     * Whether a hub stored at this version still needs the Aer corner (its school, bridge, and
+     * arena, version 7). A fresh Regnum reads as version 0 and needs it as well.
+     */
+    public static boolean needsAerCorner(int version) {
+        return version < AER_VERSION;
     }
 
     private static final class HubData extends SavedData {

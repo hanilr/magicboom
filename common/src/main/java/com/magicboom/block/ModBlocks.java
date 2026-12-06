@@ -80,6 +80,12 @@ public final class ModBlocks {
                     .strength(-1.0F, 3600000.0F)
                     .noLootTable()));
 
+    // A gust vent in the Aer arena floor from Zephyros's second phase: throws players near it outward.
+    public static final RegistrySupplier<Block> ARENA_GUST = BLOCKS.register("arena_gust",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.QUARTZ_BLOCK)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()));
+
     // One cell of Obex's wall: solid, no item, no drops, and gone after its scheduled tick.
     public static final RegistrySupplier<Block> FORCE_WALL = BLOCKS.register("force_wall",
             () -> new ForceWallBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)

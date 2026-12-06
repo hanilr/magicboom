@@ -49,7 +49,7 @@ public final class WaterWalkEffect implements SpellEffect {
     }
 
     /** Puts a non-sneaking player standing in or just above a water surface on top of it. */
-    static void hold(ServerPlayer player) {
+    public static void hold(ServerPlayer player) {
         if (player.isShiftKeyDown() || player.getAbilities().flying) {
             return;
         }

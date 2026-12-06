@@ -18,6 +18,9 @@ public final class BossPhases {
     /** Terramach's abilities in phase order: slam first, then the armor joins, then the prison. */
     public enum TerraAbility { GROUND_SLAM, ROCK_ARMOR, ROOT_PRISON }
 
+    /** Zephyros's abilities in phase order: the pull first, then the dash joins, then the wall. */
+    public enum AerAbility { TORNADO_PULL, LIGHTNING_DASH, WIND_WALL }
+
     private BossPhases() {
     }
 
@@ -41,6 +44,10 @@ public final class BossPhases {
     }
 
     /** Picks the {@code count}-th ability for {@code phase} from an ordered ability list. */
+    public static AerAbility aerAbilityFor(int phase, int count) {
+        return abilityFor(AerAbility.values(), phase, count);
+    }
+
     public static TerraAbility terraAbilityFor(int phase, int count) {
         return abilityFor(TerraAbility.values(), phase, count);
     }

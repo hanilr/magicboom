@@ -48,6 +48,31 @@ public final class SchoolItems {
                     () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_terra"))),
                     0.0F, 0.0F));
 
+    public static final RegistrySupplier<ArmorMaterial> AER_UNIFORM = MATERIALS.register("uniform_aer",
+            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_aer"))),
+                    0.0F, 0.0F));
+    /** The Aer school material, dropped by its creatures. */
+    public static final RegistrySupplier<Item> STORM_FEATHER = ITEMS.register("storm_feather", () -> new Item(new Item.Properties()));
+    /** The Aer artifact, Zephyros's first-kill reward: no fall damage while carried (see {@link SchoolArtifacts}). */
+    public static final RegistrySupplier<Item> ARTIFACT_AER = ITEMS.register("artifact_aer",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** The Aer school key, the Trial of Mastery's reward: opens the tower's vault. */
+    public static final RegistrySupplier<Item> SCHOOL_KEY_AER = ITEMS.register("school_key_aer",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final RegistrySupplier<Item> AER_HOOD = uniform("uniform_aer_hood", ArmorItem.Type.HELMET, AER_UNIFORM);
+    public static final RegistrySupplier<Item> AER_ROBE = uniform("uniform_aer_robe", ArmorItem.Type.CHESTPLATE, AER_UNIFORM);
+    public static final RegistrySupplier<Item> AER_LEGGINGS = uniform("uniform_aer_leggings", ArmorItem.Type.LEGGINGS, AER_UNIFORM);
+    public static final RegistrySupplier<Item> AER_BOOTS = uniform("uniform_aer_boots", ArmorItem.Type.BOOTS, AER_UNIFORM);
+    public static final RegistrySupplier<Item> GALE_WISP_SPAWN_EGG = ITEMS.register("gale_wisp_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.GALE_WISP,
+                    0xF2E26B, 0xFFFFFF, new Item.Properties()));
+    public static final RegistrySupplier<Item> STORM_FALCON_SPAWN_EGG = ITEMS.register("storm_falcon_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.STORM_FALCON,
+                    0xC9A227, 0x6B7B8C, new Item.Properties()));
+    public static final RegistrySupplier<Item> TEMPEST_HERALD_SPAWN_EGG = ITEMS.register("tempest_herald_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.TEMPEST_HERALD,
+                    0xE8D56B, 0x4A5F7A, new Item.Properties()));
     /** The Terra school material, dropped by its creatures. */
     public static final RegistrySupplier<Item> LIVING_ROOT = ITEMS.register("living_root", () -> new Item(new Item.Properties()));
 
@@ -141,6 +166,9 @@ public final class SchoolItems {
     /** The four Terra uniform pieces, hood to boots. */
     public static final List<RegistrySupplier<Item>> TERRA_UNIFORM_PIECES = List.of(TERRA_HOOD, TERRA_ROBE, TERRA_LEGGINGS, TERRA_BOOTS);
 
+    /** The four Aer uniform pieces, hood to boots. */
+    public static final List<RegistrySupplier<Item>> AER_UNIFORM_PIECES = List.of(AER_HOOD, AER_ROBE, AER_LEGGINGS, AER_BOOTS);
+
     private SchoolItems() {
     }
 
@@ -165,6 +193,13 @@ public final class SchoolItems {
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, RUNE_FRAGMENT);
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, EMBER);
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, LIVING_ROOT);
+        CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, STORM_FEATHER);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_AER);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_AER);
+        AER_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, GALE_WISP_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, STORM_FALCON_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, TEMPEST_HERALD_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_TERRA);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_TERRA);
         TERRA_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));

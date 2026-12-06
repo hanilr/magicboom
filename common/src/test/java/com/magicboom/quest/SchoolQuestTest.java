@@ -27,7 +27,13 @@ class SchoolQuestTest {
         assertEquals(MagicBoom.id("living_root"), TERRA.material());
         assertEquals(MagicBoom.id("shatter"), TERRA.basicSpell());
         assertEquals(MagicBoom.id("school_mobs/terra"), TERRA.mobs());
-        assertTrue(SchoolQuest.chain(SpellSchool.AER).isEmpty());
+        SchoolQuest.Chain aer = SchoolQuest.chain(SpellSchool.AER).orElseThrow();
+        assertEquals(MagicBoom.id("storm_feather"), aer.material());
+        assertEquals(MagicBoom.id("force_push"), aer.basicSpell());
+        assertEquals(MagicBoom.id("school_mobs/aer"), aer.mobs());
+        assertEquals(MagicBoom.id("zephyros"), aer.trial(QuestStage.MASTERY).orElseThrow().boss().orElseThrow());
+        assertEquals(2, aer.trial(QuestStage.MASTERY).orElseThrow().spells().size());
+        assertTrue(SchoolQuest.chain(SpellSchool.LUMEN).isEmpty());
     }
 
     @Test

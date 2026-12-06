@@ -101,6 +101,22 @@ public final class SchoolQuest {
                             ids("crush", "petrify", "familiar"),
                             ids("uniform_terra_leggings", "uniform_terra_boots", "school_key_terra"))));
 
+    private static final Chain AER = new Chain(
+            SpellSchool.AER,
+            MagicBoom.id("storm_feather"),
+            MagicBoom.id("force_push"),
+            MagicBoom.id("school_mobs/aer"),
+            Map.of(
+                    QuestStage.ENTRY, new Trial(ENTRY_KILLS, 0, ENTRY_MATERIALS, Optional.empty(),
+                            ids("force_push", "levitate", "feather"),
+                            ids("uniform_aer_hood")),
+                    QuestStage.KNOWLEDGE, new Trial(0, KNOWLEDGE_CASTS, KNOWLEDGE_MATERIALS, Optional.empty(),
+                            ids("frost", "telekinesis", "dash"),
+                            ids("uniform_aer_robe")),
+                    QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("zephyros")),
+                            ids("water_walk", "whirlwind"),
+                            ids("uniform_aer_leggings", "uniform_aer_boots", "school_key_aer"))));
+
     private SchoolQuest() {
     }
 
@@ -116,6 +132,7 @@ public final class SchoolQuest {
             case ARCANUM -> Optional.of(ARCANUM);
             case IGNIS -> Optional.of(IGNIS);
             case TERRA -> Optional.of(TERRA);
+            case AER -> Optional.of(AER);
             default -> Optional.empty();
         };
     }

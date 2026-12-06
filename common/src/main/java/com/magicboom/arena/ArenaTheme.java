@@ -34,7 +34,7 @@ public record ArenaTheme(
         Block floorRestore
 ) {
     /** Which phase-2 floor hazard an arena opens on its diagonal spots. */
-    public enum Hazard { RIFTS, VENTS, QUICKSAND }
+    public enum Hazard { RIFTS, VENTS, QUICKSAND, GUSTS }
 
     public static final ArenaTheme ARCANUM = new ArenaTheme(
             SpellSchool.ARCANUM,
@@ -84,11 +84,28 @@ public record ArenaTheme(
             Blocks.MOSS_BLOCK
     );
 
+    public static final ArenaTheme AER = new ArenaTheme(
+            SpellSchool.AER,
+            List.of(
+                    new SchoolSites.CreatureKind(ModEntities.GALE_WISP.get(), 0.5, 2),
+                    new SchoolSites.CreatureKind(ModEntities.STORM_FALCON.get(), 0.5, 2)
+            ),
+            ModEntities.TEMPEST_HERALD,
+            ModEntities.ZEPHYROS,
+            MagicBoom.id("zephyros"),
+            SchoolItems.ARTIFACT_AER,
+            Blocks.YELLOW_STAINED_GLASS,
+            Hazard.GUSTS,
+            ModBlocks.ARENA_GUST,
+            Blocks.QUARTZ_BLOCK
+    );
+
     public static Optional<ArenaTheme> of(SpellSchool school) {
         return switch (school) {
             case ARCANUM -> Optional.of(ARCANUM);
             case IGNIS -> Optional.of(IGNIS);
             case TERRA -> Optional.of(TERRA);
+            case AER -> Optional.of(AER);
             default -> Optional.empty();
         };
     }

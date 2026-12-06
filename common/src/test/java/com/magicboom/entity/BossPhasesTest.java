@@ -51,6 +51,14 @@ class BossPhasesTest {
     }
 
     @Test
+    void aerAbilityRotation() {
+        assertEquals(BossPhases.AerAbility.TORNADO_PULL, BossPhases.aerAbilityFor(1, 5));
+        assertEquals(BossPhases.AerAbility.TORNADO_PULL, BossPhases.aerAbilityFor(2, 0));
+        assertEquals(BossPhases.AerAbility.LIGHTNING_DASH, BossPhases.aerAbilityFor(2, 1));
+        assertEquals(BossPhases.AerAbility.WIND_WALL, BossPhases.aerAbilityFor(3, 2));
+    }
+
+    @Test
     void intervals() {
         assertEquals(160, BossPhases.abilityInterval(1));
         assertEquals(160, BossPhases.abilityInterval(2));

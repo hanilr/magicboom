@@ -67,6 +67,12 @@ public final class ArenaService {
     public static final int FIRST_CLEAR_MAX_MANA = 1;
     /** Ticks between Terra quicksand slowdowns (0.5 s). */
     public static final int QUICKSAND_INTERVAL = 10;
+    /** Ticks between the Aer gust vents' bursts (8 s). */
+    public static final int GUST_INTERVAL = 160;
+    /** Reach of a gust vent, in blocks. */
+    public static final double GUST_RANGE = 3.0;
+    /** How hard a gust throws a player away from the arena's center. */
+    public static final double GUST_THROW = 1.3;
     /** Reach of a quicksand patch, in blocks. */
     public static final double QUICKSAND_RANGE = 2.0;
     /** How long a quicksand slowdown lasts (2 s). */
@@ -276,6 +282,9 @@ public final class ArenaService {
         if (step.next().running() && theme(site).hazard() == ArenaTheme.Hazard.QUICKSAND && now % QUICKSAND_INTERVAL == 0) {
             sinkInQuicksand(level, site);
         }
+        if (step.next().running() && theme(site).hazard() == ArenaTheme.Hazard.GUSTS && now % GUST_INTERVAL == 0) {
+            blowGusts(level, site);
+        }
         switch (step.event()) {
             case FAILED -> {
                 tell(level, site, Component.translatable("message.magicboom.arena.failed"));
@@ -476,6 +485,36 @@ public final class ArenaService {
                 }
             }
         }
+    }
+
+    /**
+     * Every open gust vent throws the players within {@link #GUST_RANGE} blocks of it outward,
+     * away from the arena's center.
+     */
+    public static int blowGusts(ServerLevel level, ArenaSite site) {
+        double rangeSqr = GUST_RANGE * GUST_RANGE;
+        int thrown = 0;
+        for (BlockPos spot : site.hazardSpots()) {
+            if (!level.getBlockState(spot).is(ModBlocks.ARENA_GUST.get())) {
+                continue;
+            }
+            double x = spot.getX() + 0.5;
+            double y = spot.getY() + 1.0;
+            double z = spot.getZ() + 0.5;
+            level.sendParticles(ParticleTypes.CLOUD, x, y, z, 24, 0.8, 0.3, 0.8, 0.15);
+            for (ServerPlayer player : level.players()) {
+                if (!player.isAlive() || player.isSpectator() || player.distanceToSqr(x, y, z) > rangeSqr) {
+                    continue;
+                }
+                net.minecraft.world.phys.Vec3 away = player.position()
+                        .subtract(site.center().getX() + 0.5, player.getY(), site.center().getZ() + 0.5);
+                away = away.lengthSqr() < 1.0E-4 ? new net.minecraft.world.phys.Vec3(1.0, 0.0, 0.0) : away.normalize();
+                player.setDeltaMovement(away.x * GUST_THROW, 0.45, away.z * GUST_THROW);
+                player.hurtMarked = true;
+                thrown++;
+            }
+        }
+        return thrown;
     }
 
     private static boolean ventsOpen(ServerLevel level, ArenaSite site) {

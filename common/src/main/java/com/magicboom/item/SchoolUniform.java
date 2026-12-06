@@ -65,6 +65,7 @@ public final class SchoolUniform {
     public static final Uniform ARCANUM = new Uniform(SchoolItems.ARCANUM_UNIFORM_PIECES);
     public static final Uniform IGNIS = new Uniform(SchoolItems.IGNIS_UNIFORM_PIECES);
     public static final Uniform TERRA = new Uniform(SchoolItems.TERRA_UNIFORM_PIECES);
+    public static final Uniform AER = new Uniform(SchoolItems.AER_UNIFORM_PIECES);
 
     private SchoolUniform() {
     }
@@ -106,6 +107,7 @@ public final class SchoolUniform {
         Uniform uniform = switch (spell.school()) {
             case IGNIS -> IGNIS;
             case TERRA -> TERRA;
+            case AER -> AER;
             default -> null;
         };
         if (uniform == null) {
@@ -129,6 +131,7 @@ public final class SchoolUniform {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ManaService.refreshMaxIfChanged(player);
             refreshFireResistance(player);
+            refreshSlowFalling(player);
         }
     }
 
@@ -139,6 +142,17 @@ public final class SchoolUniform {
             if (player.hasEffect(MobEffects.POISON) && TERRA.full(player)) {
                 player.removeEffect(MobEffects.POISON);
             }
+        }
+    }
+
+    // The full Aer set keeps slow falling on the player, never shortening a longer one.
+    private static void refreshSlowFalling(ServerPlayer player) {
+        if (!AER.full(player)) {
+            return;
+        }
+        MobEffectInstance current = player.getEffect(MobEffects.SLOW_FALLING);
+        if (current == null || current.getDuration() < SET_EFFECT_TICKS) {
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SET_EFFECT_TICKS, 0, true, false, true));
         }
     }
 

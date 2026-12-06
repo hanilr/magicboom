@@ -1,6 +1,8 @@
 package com.magicboom.item;
 
 import com.magicboom.MagicBoom;
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -43,6 +45,11 @@ public final class SchoolArtifacts {
      */
     public static void init() {
         TickEvent.SERVER_POST.register(SchoolArtifacts::refreshTerraArmor);
+        // The Aer artifact: a carrier takes no fall damage.
+        EntityEvent.LIVING_HURT.register((victim, source, amount) ->
+                source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) && victim instanceof ServerPlayer player
+                        && carries(player, SchoolItems.ARTIFACT_AER.get())
+                        ? EventResult.interruptFalse() : EventResult.pass());
     }
 
     private static void refreshTerraArmor(MinecraftServer server) {

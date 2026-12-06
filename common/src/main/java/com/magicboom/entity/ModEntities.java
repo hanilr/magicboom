@@ -191,6 +191,45 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("terramach"));
 
+    // The Aer creatures: a small flier, a fast flier, and the Tempest Herald elite.
+    public static final RegistrySupplier<EntityType<GaleWisp>> GALE_WISP = ENTITIES.register(
+            "gale_wisp",
+            () -> EntityType.Builder.<GaleWisp>of(GaleWisp::new, MobCategory.MONSTER)
+                    .sized(0.8F, 0.8F)
+                    .eyeHeight(0.5F)
+                    .clientTrackingRange(8)
+                    .build("gale_wisp"));
+    public static final RegistrySupplier<EntityType<StormFalcon>> STORM_FALCON = ENTITIES.register(
+            "storm_falcon",
+            () -> EntityType.Builder.<StormFalcon>of(StormFalcon::new, MobCategory.MONSTER)
+                    .sized(0.7F, 0.6F)
+                    .eyeHeight(0.4F)
+                    .clientTrackingRange(8)
+                    .build("storm_falcon"));
+    public static final RegistrySupplier<EntityType<TempestHerald>> TEMPEST_HERALD = ENTITIES.register(
+            "tempest_herald",
+            () -> EntityType.Builder.<TempestHerald>of(TempestHerald::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.2F)
+                    .eyeHeight(1.9F)
+                    .clientTrackingRange(8)
+                    .build("tempest_herald"));
+    // Zephyros, the Aer boss: a screaming gale in a tall frame.
+    public static final RegistrySupplier<EntityType<Zephyros>> ZEPHYROS = ENTITIES.register(
+            "zephyros",
+            () -> EntityType.Builder.<Zephyros>of(Zephyros::new, MobCategory.MONSTER)
+                    .sized(1.2F, 3.2F)
+                    .eyeHeight(2.9F)
+                    .clientTrackingRange(10)
+                    .build("zephyros"));
+    // The Master of Currents in the Aer tower, the Keeper's size.
+    public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_AER = ENTITIES.register(
+            "master_aer",
+            () -> EntityType.Builder.<SchoolMasterEntity>of((type, level) -> new SchoolMasterEntity(type, level, SpellSchool.AER),
+                            MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build("master_aer"));
     // The Master of Roots in the Terra tower, the Keeper's size.
     public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_TERRA = ENTITIES.register(
             "master_terra",
@@ -229,6 +268,7 @@ public final class ModEntities {
             case ARCANUM -> Optional.of(MASTER_ARCANUM.get());
             case IGNIS -> Optional.of(MASTER_IGNIS.get());
             case TERRA -> Optional.of(MASTER_TERRA.get());
+            case AER -> Optional.of(MASTER_AER.get());
             default -> Optional.empty();
         };
     }
@@ -258,5 +298,10 @@ public final class ModEntities {
         EntityAttributeRegistry.register(STONE_SENTINEL, StoneSentinel::createAttributes);
         EntityAttributeRegistry.register(TERRAMACH, Terramach::createAttributes);
         EntityAttributeRegistry.register(MASTER_TERRA, StillNpc::createAttributes);
+        EntityAttributeRegistry.register(GALE_WISP, GaleWisp::createAttributes);
+        EntityAttributeRegistry.register(STORM_FALCON, StormFalcon::createAttributes);
+        EntityAttributeRegistry.register(TEMPEST_HERALD, TempestHerald::createAttributes);
+        EntityAttributeRegistry.register(ZEPHYROS, Zephyros::createAttributes);
+        EntityAttributeRegistry.register(MASTER_AER, StillNpc::createAttributes);
     }
 }
