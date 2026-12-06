@@ -50,6 +50,9 @@ public final class RegnumTravel {
             if (server.getTickCount() % 100 == 0) {
                 RegnumHub.placeNear(regnum);
             }
+            if (server.getTickCount() % 20 == 0) {
+                RegnumHub.ambience(regnum);
+            }
             for (ServerPlayer player : List.copyOf(regnum.players())) {
                 if (player.isAlive() && voidReturnApplies(player.getY(), player.isCreative() || player.isSpectator())) {
                     returnFromVoid(regnum, player);

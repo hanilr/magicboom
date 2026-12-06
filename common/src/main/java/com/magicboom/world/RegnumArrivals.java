@@ -29,6 +29,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
@@ -92,6 +93,19 @@ public final class RegnumArrivals {
     /** The compass of the arrival chest: it points at the Arcanum school's tower. */
     public static ItemStack compass() {
         return compass(SpellSchool.ARCANUM);
+    }
+
+    /** The guide that lies beside the compass: how to find the schools. */
+    public static ItemStack guide() {
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        List<net.minecraft.server.network.Filterable<Component>> pages = new java.util.ArrayList<>();
+        for (int page = 1; page <= 3; page++) {
+            pages.add(net.minecraft.server.network.Filterable.passThrough(Component.translatable("book.magicboom.guide.page" + page)));
+        }
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new net.minecraft.world.item.component.WrittenBookContent(
+                net.minecraft.server.network.Filterable.passThrough("A Traveller's Guide to the Regnum"),
+                "The Keeper", 0, pages, true));
+        return book;
     }
 
     /** A compass that points at a school's tower in the Regnum (the next school of a mastered one). */
@@ -206,6 +220,7 @@ public final class RegnumArrivals {
                 }
             }
             container.setItem(13, compass());
+            container.setItem(11, guide());
             chest.setChanged();
         }
     }

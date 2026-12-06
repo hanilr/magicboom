@@ -74,6 +74,35 @@ public final class RegnumHub {
         }
     }
 
+    /**
+     * A little weather round each placed school, so a player who comes near feels whose land it is:
+     * embers, leaves, clouds, light motes, souls, runes. Called every second.
+     */
+    public static void ambience(ServerLevel regnum) {
+        HubData data = data(regnum);
+        for (SpellSchool school : SpellSchool.values()) {
+            Optional<SchoolSite> site = SchoolSite.of(school);
+            if (site.isEmpty() || !data.placed.contains(school.getSerializedName())) {
+                continue;
+            }
+            net.minecraft.core.BlockPos tower = site.get().center();
+            boolean near = regnum.players().stream().anyMatch(player ->
+                    Math.hypot(player.getX() - tower.getX(), player.getZ() - tower.getZ()) < 90);
+            if (!near) {
+                continue;
+            }
+            net.minecraft.core.particles.SimpleParticleType particle = switch (school) {
+                case IGNIS -> net.minecraft.core.particles.ParticleTypes.FLAME;
+                case TERRA -> net.minecraft.core.particles.ParticleTypes.FALLING_SPORE_BLOSSOM;
+                case AER -> net.minecraft.core.particles.ParticleTypes.CLOUD;
+                case LUMEN -> net.minecraft.core.particles.ParticleTypes.END_ROD;
+                case UMBRA -> net.minecraft.core.particles.ParticleTypes.SOUL;
+                default -> net.minecraft.core.particles.ParticleTypes.ENCHANT;
+            };
+            regnum.sendParticles(particle, tower.getX() + 0.5, tower.getY() + 6.0, tower.getZ() + 0.5, 30, 9.0, 6.0, 9.0, 0.02);
+        }
+    }
+
     /** Places one school with its arena (and the forbidden district for Umbra), regardless of the record. */
     public static void place(ServerLevel regnum, SchoolSite site) {
         SchoolSites.place(regnum, site);

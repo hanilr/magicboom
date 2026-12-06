@@ -859,6 +859,7 @@ public final class WorldGameTests {
         net.minecraft.world.Container chest = (net.minecraft.world.Container) level.getBlockEntity(center.offset(-3, 1, 2));
         net.minecraft.world.item.ItemStack compass = chest.getItem(13);
         expect(helper, compass.is(net.minecraft.world.item.Items.COMPASS), "the chest holds a compass");
+        expect(helper, chest.getItem(11).is(net.minecraft.world.item.Items.WRITTEN_BOOK), "the chest holds the guide book");
         var tracker = compass.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
         expect(helper, tracker != null && tracker.target().isPresent()
                         && tracker.target().get().pos().equals(com.magicboom.world.SchoolSite.ARCANUM.center())

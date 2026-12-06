@@ -566,5 +566,9 @@
   "advancements.magicboom.forbidden_fruit.title": "Forbidden Fruit",
   "advancements.magicboom.forbidden_fruit.description": "Gain forbidden points",
   "advancements.magicboom.marked.title": "Marked",
-  "advancements.magicboom.marked.description": "Reach 8 forbidden points"
+  "advancements.magicboom.marked.description": "Reach 8 forbidden points",
+  "book.magicboom.guide.title": "A Traveller's Guide to the Regnum",
+  "book.magicboom.guide.page1": "You stand on a small island of your own. The return portal behind you leads home.\n\nThe schools of magic lie far from here, in every direction. Nothing joins them. Nobody will carry you.",
+  "book.magicboom.guide.page2": "The compass in the chest points to the first school, Arcanum. Follow it. The school appears when you come near.\n\nWhen a master is satisfied with you, he gives you a compass to the next.",
+  "book.magicboom.guide.page3": "The last school hides until you have learned something from all the others.\n\nIf you are lost, an operator can ask /magicboom locate.\n\n- The Keeper"
 }

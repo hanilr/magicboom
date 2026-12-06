@@ -453,21 +453,26 @@ Paid in emeralds.
 
 ## 9. Advancements
 
+Built (2026-12-06, `progression/ModAdvancements`): each is an "impossible" advancement awarded once a
+second from the player's saved state, so none needs its own trigger.
+
 | Advancement | Requirement |
 |---|---|
-| Root | Obtain a spell book |
-| The Black Shrine | Find a black shrine |
+| Magic Boom (root) | Hold a spell book |
+| Beyond the Veil | Be in the Regnum |
 | A New Apprentice | Accept the Keeper's offer |
-| First Words | Cast your first spell |
-| Beyond the Veil | Enter the Regnum |
+| First Words | Learn your first spell |
+| Learned / Adept / Archivist | Learn 10 / 25 / 50 spells |
 | Scholar | Discover a school |
-| Learned | Learn 10 spells |
-| Adept | Learn 25 spells |
-| Archivist | Learn 50 spells |
-| Forbidden Fruit | Cast a forbidden spell |
-| Marked | Reach 8 forbidden points |
-| Survivor | Win a forbidden fight |
+| Cartographer | Discover all six schools |
+| Master of (school) x6 | Master that school |
+| Grandmaster | Master all six schools |
+| Giant Slayer | Defeat a school boss |
 | Archmage | Reach wizard level 20 |
+| Forbidden Fruit / Marked | Gain forbidden points / reach 8 |
+
+The arrival chest also holds a written guide to the Regnum, and each placed school has its own
+ambient particles (embers, spores, clouds, light motes, souls, runes) within 90 blocks.
 
 ## 10. PvP and Friendly Fire
 
