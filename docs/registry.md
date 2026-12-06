@@ -250,3 +250,7 @@ Spells are data, not registry entries: the 73 roster spells plus the 7 wand-only
 ## Sounds (owner decision, 2026-12-06)
 
 Every spell (`spell.<name>`), creature (`entity.<name>.ambient|hurt|death`), the dread sands and dreadwood (`block.dread_sand.*`, `block.dread_wood.*`), the machines (`interact.*`), the portal (`portal.ambient`, `portal.arrive`) and the quest and school chimes have their own sound. They are synthesised by `python tools/sounds.py`, which writes the `.ogg` files, `sounds.json` and the subtitles; `ModSounds` registers whatever `sounds.json` lists. A game test checks that each spell and creature has a sound and a file.
+
+## Textures (owner decision, 2026-12-06)
+
+Every block, item, armor and creature texture is 2× the size the asset scripts draw (blocks and items 32×32, armor layers 128×64). Run the asset scripts, then `python tools/hires.py`: it doubles each texture with Scale2x, adds a tileable grain to blocks, an outline with a light top-left and shaded bottom-right edge to items, and sparkles in the school's colour to the school's own items. `.hires.json` remembers what is done, so a second run changes nothing; a texture an asset script redraws is raised again.
