@@ -37,6 +37,11 @@ public final class ModStructures {
     public static final RegistrySupplier<StructurePieceType> CAVE_RUIN_PIECE =
             PIECES.register("cave_ruin", () -> (StructurePieceType) CaveRuinPiece::new);
 
+    public static final RegistrySupplier<StructureType<AscentPylonStructure>> ASCENT_PYLON =
+            TYPES.register("ascent_pylon", () -> () -> AscentPylonStructure.CODEC);
+    public static final RegistrySupplier<StructurePieceType> ASCENT_PYLON_PIECE =
+            PIECES.register("ascent_pylon", () -> (StructurePieceType) AscentPylonPiece::new);
+
     private ModStructures() {
     }
 

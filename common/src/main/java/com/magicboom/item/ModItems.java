@@ -49,6 +49,8 @@ public final class ModItems {
     public static final RegistrySupplier<Item> FORBIDDEN_WAND = ITEMS.register("forbidden_wand",
             () -> new com.magicboom.wand.ForbiddenWandItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
     public static final RegistrySupplier<Item> FORBIDDEN_SPELL_BOOK = spellBook("forbidden_spell_book");
+    /** What the creatures of the Regnum's ground sometimes drop; the wizards of its villages trade for it. */
+    public static final RegistrySupplier<Item> DREAD_ESSENCE = ITEMS.register("dread_essence", () -> new Item(new Item.Properties()));
 
     private ModItems() {
     }
@@ -79,6 +81,7 @@ public final class ModItems {
         SPELL_BOOKS.forEach(book -> CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, book));
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, FORBIDDEN_SPELL_BOOK);
         CreativeTabRegistry.append(CreativeModeTabs.COMBAT, FORBIDDEN_WAND);
+        CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, DREAD_ESSENCE);
         // Wands are weapons first, so they sit in the Combat tab.
         WANDS.forEach(wand -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, wand));
         CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, WAND_CRAFTING_TABLE);

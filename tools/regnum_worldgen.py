@@ -247,6 +247,12 @@ def files():
     put('worldgen/structure_set/wizard_villages.json', {
         'structures': [{'structure': 'magicboom:wizard_village', 'weight': 1}],
         'placement': {'type': 'minecraft:random_spread', 'salt': 731905228, 'spacing': 32, 'separation': 12}})
+    put('worldgen/structure/ascent_pylon.json', {
+        'type': 'magicboom:ascent_pylon', 'biomes': '#magicboom:ground', 'step': 'surface_structures',
+        'terrain_adaptation': 'none', 'spawn_overrides': {'monster': {'bounding_box': 'full', 'spawns': []}}})
+    put('worldgen/structure_set/ascent_pylons.json', {
+        'structures': [{'structure': 'magicboom:ascent_pylon', 'weight': 1}],
+        'placement': {'type': 'minecraft:random_spread', 'salt': 918275634, 'spacing': 26, 'separation': 10}})
     put('worldgen/structure/cave_ruin.json', {
         'type': 'magicboom:cave_ruin', 'biomes': '#magicboom:ground', 'step': 'underground_structures',
         'terrain_adaptation': 'none', 'spawn_overrides': {}})

@@ -133,6 +133,7 @@ public final class MagicBoomClient {
             RenderTypeRegistry.register(RenderType.cutout(), ModPlants.ECHINACEA.get());
             for (String wood : com.magicboom.plant.ModDreadwood.WOODS) {
                 RenderTypeRegistry.register(RenderType.cutoutMipped(), com.magicboom.plant.ModDreadwood.leaves(wood));
+                RenderTypeRegistry.register(RenderType.cutout(), com.magicboom.plant.ModDreadwood.sapling(wood));
             }
         }
         // On Fabric the menu types exist by now; NeoForge registers the screens from its own

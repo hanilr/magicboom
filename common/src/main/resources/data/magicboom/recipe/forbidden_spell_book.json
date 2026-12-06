@@ -10,6 +10,15 @@
     },
     {
       "item": "minecraft:wither_rose"
+    },
+    {
+      "item": "magicboom:bloodwood_log"
+    },
+    {
+      "item": "magicboom:dread_essence"
+    },
+    {
+      "item": "magicboom:dread_essence"
     }
   ],
   "result": {

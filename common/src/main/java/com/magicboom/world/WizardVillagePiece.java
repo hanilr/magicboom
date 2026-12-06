@@ -2,11 +2,12 @@ package com.magicboom.world;
 
 import com.magicboom.block.ModBlocks;
 import com.magicboom.entity.ModEntities;
+import com.magicboom.npc.WizardRole;
+import com.magicboom.npc.WizardVillagerEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -106,11 +107,13 @@ public final class WizardVillagePiece extends StructurePiece {
             }
         }
         square(level, chunkBox, palette);
+        int index = 0;
         for (WizardVillageLayout.House house : layout.houses()) {
             BlockPos middle = ground.offset(house.dx(), 0, house.dz());
             house(level, chunkBox, middle, house, palette);
             // A wizard lives in each house, standing by the doorway inside.
-            wizard(level, chunkBox, middle.relative(house.door(), house.size() / 2 - 1).above());
+            wizard(level, chunkBox, middle.relative(house.door(), house.size() / 2 - 1).above(),
+                    new WizardRole[] {WizardRole.ALCHEMIST, WizardRole.WOODWRIGHT, WizardRole.SCRIBE}[index++ % 3]);
         }
     }
 
@@ -162,7 +165,7 @@ public final class WizardVillagePiece extends StructurePiece {
             }
         }
         // A wizard minds the square.
-        wizard(level, box, ground.offset(0, 1, 2));
+        wizard(level, box, ground.offset(0, 1, 2), WizardRole.ELDER);
     }
 
     private void house(WorldGenLevel level, BoundingBox box, BlockPos middle, WizardVillageLayout.House house, Palette palette) {
@@ -213,12 +216,13 @@ public final class WizardVillagePiece extends StructurePiece {
     }
 
     /** Adds a wizard at the spot, from the chunk the spot is in. */
-    private static void wizard(WorldGenLevel level, BoundingBox box, BlockPos pos) {
+    private static void wizard(WorldGenLevel level, BoundingBox box, BlockPos pos, WizardRole role) {
         if (!inChunk(box, pos.getX(), pos.getZ())) {
             return;
         }
-        Mob wizard = ModEntities.WIZARD_VILLAGER.get().create(level.getLevel());
+        WizardVillagerEntity wizard = ModEntities.WIZARD_VILLAGER.get().create(level.getLevel());
         if (wizard != null) {
+            wizard.setRole(role);
             wizard.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
             level.addFreshEntity(wizard);
         }

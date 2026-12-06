@@ -19,7 +19,10 @@
     "magicboom:vitex_planks",
     "magicboom:vitex_log",
     "magicboom:blackwood_log",
+    "magicboom:blackwood_planks",
     "magicboom:bloodwood_log",
-    "magicboom:ghostwood_log"
+    "magicboom:bloodwood_planks",
+    "magicboom:ghostwood_log",
+    "magicboom:ghostwood_planks"
   ]
 }

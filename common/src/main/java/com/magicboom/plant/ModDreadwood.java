@@ -32,12 +32,20 @@ public final class ModDreadwood {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(MagicBoom.MOD_ID, Registries.ITEM);
     private static final Map<String, RegistrySupplier<Block>> LOGS = new LinkedHashMap<>();
     private static final Map<String, RegistrySupplier<Block>> LEAVES = new LinkedHashMap<>();
+    private static final Map<String, RegistrySupplier<Block>> PLANKS = new LinkedHashMap<>();
+    private static final Map<String, RegistrySupplier<Block>> SAPLINGS = new LinkedHashMap<>();
     private static final Map<String, RegistrySupplier<Item>> ITEM_OF = new LinkedHashMap<>();
 
     static {
         for (String wood : WOODS) {
             LOGS.put(wood, block(wood + "_log", () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG))));
             LEAVES.put(wood, block(wood + "_leaves", () -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LEAVES))));
+            PLANKS.put(wood, block(wood + "_planks", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS))));
+            net.minecraft.world.level.block.grower.TreeGrower grower = new net.minecraft.world.level.block.grower.TreeGrower(
+                    MagicBoom.MOD_ID + ":" + wood, java.util.Optional.empty(),
+                    java.util.Optional.of(net.minecraft.resources.ResourceKey.create(Registries.CONFIGURED_FEATURE, MagicBoom.id(wood + "_tree"))),
+                    java.util.Optional.empty());
+            SAPLINGS.put(wood, block(wood + "_sapling", () -> new DreadSaplingBlock(grower, BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_SAPLING))));
         }
     }
 
@@ -52,6 +60,14 @@ public final class ModDreadwood {
         return LEAVES.get(wood).get();
     }
 
+    public static Block planks(String wood) {
+        return PLANKS.get(wood).get();
+    }
+
+    public static Block sapling(String wood) {
+        return SAPLINGS.get(wood).get();
+    }
+
     private static RegistrySupplier<Block> block(String name, java.util.function.Supplier<Block> factory) {
         RegistrySupplier<Block> block = BLOCKS.register(name, factory);
         ITEM_OF.put(name, ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties())));
@@ -62,6 +78,10 @@ public final class ModDreadwood {
         BLOCKS.register();
         ITEMS.register();
         ITEM_OF.values().forEach(item -> CreativeTabRegistry.append(CreativeModeTabs.NATURAL_BLOCKS, item));
-        LifecycleEvent.SETUP.register(() -> LOGS.values().forEach(log -> FuelRegistry.register(300, log.get())));
+        LifecycleEvent.SETUP.register(() -> {
+            LOGS.values().forEach(log -> FuelRegistry.register(300, log.get()));
+            PLANKS.values().forEach(planks -> FuelRegistry.register(300, planks.get()));
+            SAPLINGS.values().forEach(sapling -> FuelRegistry.register(100, sapling.get()));
+        });
     }
 }

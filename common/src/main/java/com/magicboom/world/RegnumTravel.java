@@ -60,7 +60,10 @@ public final class RegnumTravel {
                 RegnumHub.upgrade(regnum);
             }
         });
-        LifecycleEvent.SERVER_STOPPED.register(server -> LaunchPadBlock.clearCooldowns());
+        LifecycleEvent.SERVER_STOPPED.register(server -> {
+            LaunchPadBlock.clearCooldowns();
+            com.magicboom.block.AscentPadBlock.clear();
+        });
     }
 
     /**

@@ -846,6 +846,19 @@ public final class WorldGameTests {
             expect(helper, com.magicboom.plant.ModDreadwood.leaves(wood).defaultBlockState().is(net.minecraft.tags.BlockTags.LEAVES), wood + " leaves are not leaves");
         }
         expect(helper, com.magicboom.entity.ModEntities.WIZARD_VILLAGER.get() != null, "no wizard villager");
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE).get(MagicBoom.id("ascent_pylon")) instanceof com.magicboom.world.AscentPylonStructure,
+                "the ascent_pylon structure did not load");
+        expect(helper, !com.magicboom.block.AscentPadBlock.charged(com.magicboom.block.AscentPadBlock.CHARGE_TICKS - 1)
+                && com.magicboom.block.AscentPadBlock.charged(com.magicboom.block.AscentPadBlock.CHARGE_TICKS), "the pad's charge time is off");
+        for (var role : com.magicboom.npc.WizardRole.values()) {
+            expect(helper, !role.offers().isEmpty(), role + " has nothing to trade");
+        }
+        for (String wood : com.magicboom.plant.ModDreadwood.WOODS) {
+            expect(helper, com.magicboom.plant.ModDreadwood.planks(wood).defaultBlockState().is(net.minecraft.tags.BlockTags.PLANKS), wood + " planks are not planks");
+            expect(helper, com.magicboom.plant.ModDreadwood.sapling(wood).defaultBlockState().is(net.minecraft.tags.BlockTags.SAPLINGS), wood + " saplings are not saplings");
+        }
+        expect(helper, com.magicboom.world.GroundEvents.dropsEssence(true, true, 20.0) && !com.magicboom.world.GroundEvents.dropsEssence(true, true, 90.0)
+                && !com.magicboom.world.GroundEvents.dropsEssence(false, true, 20.0), "essence drops in the wrong places");
         expect(helper, ModBlocks.MANA_POOL.get().defaultBlockState().getCollisionShape(helper.getLevel(), BlockPos.ZERO).isEmpty(),
                 "a mana pool can be stood on");
         double gained = com.magicboom.block.ManaPoolBlock.after(new com.magicboom.mana.ManaPool(10.0, 10.0));

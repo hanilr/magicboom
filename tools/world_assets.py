@@ -57,29 +57,16 @@ def portal_pixels():
     return pixels
 
 
-def keeper_pixels(robe=ROBE, trim=ROBE_TRIM):
-    """The villager texture layout: a robe everywhere, a pale face, glowing eyes, and a trim along
-    the robe's lower edge. The Keeper wears a dark robe with violet trim."""
-    pixels = {}
-    for y in range(64):
-        for x in range(64):
-            pixels[(x, y)] = robe
-    # Head box (uv 0, 0; 8 x 10 x 8): the front face is x 8-15, y 8-17.
-    for y in range(8, 18):
-        for x in range(8, 16):
-            pixels[(x, y)] = SKIN
-    pixels[(9, 12)] = EYES
-    pixels[(14, 12)] = EYES
-    # Nose (uv 24, 0).
-    for y in range(2, 6):
-        for x in range(24, 26):
-            pixels[(x, y)] = SKIN
-    # Robe trim: the bottom rows of the body and the robe layer.
-    for x in range(16, 40):
-        pixels[(x, 37)] = trim
-    for x in range(0, 24):
-        pixels[(x, 55)] = trim
-    return pixels
+def keeper_pixels(robe=ROBE, trim=ROBE_TRIM, **style):
+    """The villager texture layout (tools/npc_art.py): a shaded robe with folds and trim, a face with
+    eyes and brows, and by default a hat in a darker robe color, dark hair and a belt. The Keeper
+    wears a dark robe with violet trim; every master wears their school's colors."""
+    import npc_art
+    style.setdefault('hair', (0x3A, 0x2A, 0x22, 255))
+    style.setdefault('hat', npc_art.shade(robe, 0.7))
+    style.setdefault('belt', npc_art.shade(trim, 0.8))
+    style.setdefault('seed', 'master')
+    return npc_art.villager_skin(robe, trim, skin=SKIN, eyes=EYES, **style)
 
 
 def launch_pad_top():
@@ -141,6 +128,50 @@ def mana_pool_pixels():
     return pixels
 
 
+ASCENT = (0x14, 0x10, 0x20, 255)
+ASCENT_RUNE = (0x9A, 0x5C, 0xE0, 255)
+ASCENT_GLOW = (0xE4, 0xC8, 0xFF, 255)
+
+
+def ascent_pad_pixels():
+    """A dark slab with a glowing rune ring and a bright middle."""
+    pixels = {}
+    for y in range(16):
+        for x in range(16):
+            d = max(abs(x - 7.5), abs(y - 7.5))
+            r = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if r < 1.8:
+                pixels[(x, y)] = ASCENT_GLOW
+            elif 4.6 < r < 5.8 or 6.6 < d < 7.6 and (x + y) % 2 == 0:
+                pixels[(x, y)] = ASCENT_RUNE
+            else:
+                pixels[(x, y)] = ASCENT
+    return pixels
+
+
+WIZARD_ROLES = {
+    # role: (robe, trim, extra style)
+    'elder': ((0x3A, 0x22, 0x5A, 255), (0xE0, 0xB8, 0x4A, 255),
+              dict(beard=(0xE8, 0xE8, 0xEC, 255), hair=(0xE8, 0xE8, 0xEC, 255), hat=(0x2A, 0x16, 0x44, 255), belt=(0xE0, 0xB8, 0x4A, 255))),
+    'alchemist': ((0x2F, 0x5A, 0x3C, 255), (0xC8, 0xE0, 0x8A, 255),
+                  dict(hair=(0x5A, 0x3A, 0x22, 255), hat=None, belt=(0x4A, 0x32, 0x20, 255))),
+    'woodwright': ((0x6A, 0x4A, 0x2E, 255), (0xB8, 0x9A, 0x6A, 255),
+                   dict(beard=(0x5A, 0x3A, 0x22, 255), hair=(0x5A, 0x3A, 0x22, 255), hat=(0x3A, 0x2A, 0x1C, 255), belt=(0x2A, 0x1E, 0x14, 255))),
+    'scribe': ((0x2A, 0x3A, 0x6A, 255), (0xC8, 0xD0, 0xE0, 255),
+               dict(hair=(0x9A, 0x9A, 0xA4, 255), hat=None, belt=(0xC8, 0xD0, 0xE0, 255))),
+    'wanderer': ((0x4A, 0x6A, 0x6A, 255), (0xE0, 0xC0, 0x7A, 255),
+                 dict(beard=(0x8A, 0x6A, 0x42, 255), hair=(0x8A, 0x6A, 0x42, 255), hat=(0x3A, 0x4A, 0x4A, 255), belt=(0x7A, 0x5A, 0x32, 255))),
+}
+
+
+def wizard_files():
+    import npc_art
+    return [(os.path.join(ROOT, 'textures', 'entity', 'wizard_' + role + '.png'),
+             (lambda role_: lambda path: png(path, (64, 64), npc_art.villager_skin(
+                 WIZARD_ROLES[role_][0], WIZARD_ROLES[role_][1], skin=SKIN, eyes=EYES, seed='wizard' + role_, **WIZARD_ROLES[role_][2])))(role))
+            for role in WIZARD_ROLES]
+
+
 def files():
     """Every file this script writes, as (path, writer)."""
     portal_texture = 'magicboom:block/regnum_portal'
@@ -156,8 +187,7 @@ def files():
          lambda path: png(path, (64, 64), keeper_pixels())),
         (os.path.join(ROOT, 'textures', 'entity', 'island_guardian.png'),
          lambda path: png(path, (64, 64), keeper_pixels(GUARDIAN_ROBE, GUARDIAN_TRIM))),
-        (os.path.join(ROOT, 'textures', 'entity', 'wizard_villager.png'),
-         lambda path: png(path, (64, 64), keeper_pixels(WIZARD_ROBE, WIZARD_TRIM))),
+        *wizard_files(),
         (os.path.join(ROOT, 'textures', 'block', 'launch_pad_top.png'),
          lambda path: png(path, (16, 16), launch_pad_top())),
         (os.path.join(ROOT, 'textures', 'block', 'launch_pad_side.png'),
@@ -183,6 +213,14 @@ def files():
                  'east': {'texture': '#all', 'cullface': 'east'}}}]})),
         (os.path.join(ROOT, 'blockstates', 'mana_pool.json'),
          lambda path: write_json(path, {'variants': {'': {'model': 'magicboom:block/mana_pool'}}})),
+        (os.path.join(ROOT, 'textures', 'block', 'ascent_pad.png'),
+         lambda path: png(path, (16, 16), ascent_pad_pixels())),
+        (os.path.join(ROOT, 'models', 'block', 'ascent_pad.json'),
+         lambda path: write_json(path, {'textures': {'all': 'magicboom:block/ascent_pad', 'particle': 'magicboom:block/ascent_pad'},
+             'elements': [{'from': [0, 0, 0], 'to': [16, 2, 16], 'faces': {
+                 d: {'texture': '#all', 'cullface': d} if d == 'down' else {'texture': '#all'} for d in ('down', 'up', 'north', 'south', 'west', 'east')}}]})),
+        (os.path.join(ROOT, 'blockstates', 'ascent_pad.json'),
+         lambda path: write_json(path, {'variants': {'': {'model': 'magicboom:block/ascent_pad'}}})),
         (os.path.join(ROOT, 'textures', 'mob_effect', 'gliding.png'),
          lambda path: png(path, (18, 18), gliding_pixels())),
         (os.path.join(ROOT, 'models', 'block', 'regnum_portal_ns.json'),
