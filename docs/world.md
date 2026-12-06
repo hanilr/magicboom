@@ -311,6 +311,14 @@ stairs, the vault and the roof are shared (`_flavor` in `tools/structures.py`).
 is always the top floor (`masterLevel()`). Terra's extra floor is a canopy loft, Aer's are an
 observatory and a bell loft, Umbra's an ossuary; Ignis has no ember pit (floor 2 is the master's).
 
+**Outlines (2026-12-06):** the 11x11 shell is shared, but each tower's silhouette is its own
+(`_exterior` in `tools/structures.py`): Arcanum a stepped plinth with amethyst pinnacles and
+floating crystals; Ignis a sloped blackstone fort with four lava-red corner turrets and roof
+chimneys; Terra a great tree (roots, bark pillars, a leafy canopy); Aer a needle with balconies on
+every level, a lightning mast and glass rings; Lumen a cathedral with pillars, pinnacles, a halo
+and a gabled nave on its north side; Umbra a thorned keep among obsidian spikes, crags and a soul
+soil crater. The way from the rim to the door stays free in each.
+
 ### 5.2 School Uniforms
 
 Each school has a four-piece uniform: **hood, robe, leggings, boots**. Each piece gives a small

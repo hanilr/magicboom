@@ -144,7 +144,7 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
         double z = pos.getZ() + 0.5;
         int y = pos.getY();
         int islandBottom = floorY() - templateCenter.getY();
-        int top = floorY() + LEVEL_HEIGHT * (levels + 1) + 3;
+        int top = floorY() + LEVEL_HEIGHT * (levels + 1) + 20;
         return onIsland(x, z) && y >= islandBottom && y <= top;
     }
 

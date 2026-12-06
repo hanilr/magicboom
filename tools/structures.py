@@ -35,6 +35,7 @@ bridge has no template: SchoolSites lays it along its segment. Standard library 
 import gzip
 import io
 import math
+import random
 import os
 import struct
 import sys
@@ -336,10 +337,186 @@ def _flavor(t, school, cx, fy, cz, levels):
                 [(dx, dz, 'bone_block', {'axis': 'y'}) for dx in range(-3, 4) for dz in range(-3, 4) if abs(dx) == abs(dz) and dx != 0])
 
 
+# --- Each school's own silhouette (owner decision, 2026-12-06) -----------------------------------
+SCHOOL_EXTRA_HEIGHT = {'arcanum': 8, 'ignis': 8, 'terra': 10, 'aer': 16, 'lumen': 12, 'umbra': 14}
+
+
+def _exterior(t, school, cx, fy, cz, levels):
+    """Builds what makes a tower's outline its school's own, outside the 11x11 shell and above the
+    roof: the shell, stairs, floors and the beacon's column stay as they are."""
+    roof = LEVEL_HEIGHT * levels  # y above fy of the roof floor
+    door_east = school == 'arcanum'
+    rng = random.Random('tower-' + school)
+
+    def clear_path(dx, dz):
+        """The way from the island's rim to the door is kept free."""
+        return (dx >= 5 and abs(dz) <= 2) if door_east else (dz >= 5 and abs(dx) <= 2)
+
+    def put(dx, dy, dz, name, props=None):
+        x, y, z = cx + dx, fy + dy, cz + dz
+        if 0 <= x < t.size[0] and 0 <= y < t.size[1] and 0 <= z < t.size[2] and not (dy <= 4 and clear_path(dx, dz)):
+            t.set((x, y, z), name, props)
+
+    def column(dx, dz, y0, y1, name, props=None):
+        for y in range(y0, y1 + 1):
+            put(dx, y, dz, name, props)
+
+    def disc(r, dy, name, props=None, hole=0, inner=0):
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                d = math.hypot(dx, dz)
+                if inner <= d <= r + 0.3 and not (abs(dx) <= hole and abs(dz) <= hole):
+                    put(dx, dy, dz, name, props)
+
+    def ring(r, dy, name, props=None):
+        disc(r, dy, name, props, inner=r - 0.9)
+
+    leaf = {'persistent': 'true', 'distance': '7', 'waterlogged': 'false'}
+    wall = {'east': 'none', 'north': 'none', 'south': 'none', 'up': 'true', 'waterlogged': 'false', 'west': 'none'}
+    if school == 'arcanum':
+        # A stepped plinth of deepslate tiles round the foot, four pinnacles at the corners, each crowned with amethyst, and crystals floating round the roof.
+        for j, half in ((1, 8), (2, 7), (3, 6)):
+            for dx in range(-half, half + 1):
+                for dz in range(-half, half + 1):
+                    if max(abs(dx), abs(dz)) > 5:
+                        put(dx, j, dz, 'deepslate_tiles' if (dx + dz) % 2 else 'polished_deepslate')
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                column(6 * sx, 6 * sz, 4, roof + 4, 'deepslate_bricks')
+                put(6 * sx, roof + 5, 6 * sz, 'amethyst_block')
+                put(6 * sx, roof + 6, 6 * sz, 'amethyst_cluster', {'facing': 'up', 'waterlogged': 'false'})
+        for k in range(6):
+            a = k * math.pi / 3
+            dx, dz = round(8 * math.cos(a)), round(8 * math.sin(a))
+            put(dx, roof + 6 + (k % 2) * 2, dz, 'amethyst_block')
+            put(dx, roof + 7 + (k % 2) * 2, dz, 'budding_amethyst')
+    elif school == 'ignis':
+        # A volcano's fort: a sloped base of blackstone round the tower, four corner turrets with
+        # embers on top, and a crown of chimneys on the roof.
+        for j, half in ((1, 8), (2, 8), (3, 7), (4, 7), (5, 6)):
+            for dx in range(-half, half + 1):
+                for dz in range(-half, half + 1):
+                    if max(abs(dx), abs(dz)) > 5 and not (half == 8 and abs(dx) == 8 and abs(dz) == 8):
+                        put(dx, j, dz, 'blackstone' if (dx + dz + j) % 3 else 'gilded_blackstone')
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                for ox in (-1, 0, 1):
+                    for oz in (-1, 0, 1):
+                        if abs(ox) == 1 or abs(oz) == 1:
+                            column(9 * sx + ox, 9 * sz + oz, 1, roof - 2, 'red_nether_bricks')
+                column(9 * sx, 9 * sz, 1, roof - 2, 'magma_block')
+                put(9 * sx, roof - 1, 9 * sz, 'shroomlight')
+        for dx, dz in ((-4, -4), (4, -4), (-4, 4), (4, 4)):
+            column(dx, dz, roof + 1, roof + 3, 'red_nether_bricks')
+            put(dx, roof + 4, dz, 'campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'true', 'waterlogged': 'false'})
+    elif school == 'terra':
+        # A great tree: roots spreading over the island, a bark-stripped trunk, and a canopy of leaves.
+        for k, (rx, rz) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1))):
+            if (rx, rz) == (0, 1):
+                continue  # the door's way
+            for step in range(6, 11):
+                drop = max(0, (step - 6) // 2)
+                dx, dz = rx * step, rz * step
+                put(dx, 1 - drop + 1, dz, 'mangrove_roots')
+                put(dx, 1 - drop, dz, 'muddy_mangrove_roots', {'axis': 'y'})
+        for dx in range(-5, 6):
+            for dz in range(-5, 6):
+                if max(abs(dx), abs(dz)) == 6 and abs(dx) + abs(dz) >= 9:
+                    column(dx, dz, 1, roof + 1, 'stripped_oak_log', {'axis': 'y'})
+        for dx in range(-9, 10):
+            for dz in range(-9, 10):
+                for dy in range(2, 8):
+                    d = math.hypot(dx, dz) / 9.0
+                    h = (dy - 2 - 2.5) / 3.5
+                    if d * d + h * h <= 1.0 and not (abs(dx) <= 1 and abs(dz) <= 1):
+                        if rng.random() < 0.93:
+                            put(dx, roof + dy, dz, 'oak_leaves' if (dx + dz + dy) % 5 else 'azalea_leaves', leaf)
+        for dx, dz in ((-5, -5), (5, 5), (-5, 5), (5, -5), (0, -7)):
+            column(dx, dz, roof + 1, roof + 1, 'cherry_leaves', {'persistent': 'true', 'distance': '7', 'waterlogged': 'false'})
+    elif school == 'aer':
+        # A slender needle: a balcony on every level, a lightning mast, and rings of glass round it.
+        for level in range(1, levels):
+            y = LEVEL_HEIGHT * level
+            for dx in range(-2, 3):
+                for dz in (6, 7):
+                    pass
+            for sx, sz in ((1, 0), (-1, 0), (0, -1)):
+                for along in range(-2, 3):
+                    for out in (6, 7):
+                        px = sx * out if sx else along
+                        pz = sz * out if sz else along
+                        put(px, y, pz, 'smooth_sandstone' if out == 6 else 'cut_sandstone_slab', {'type': 'top', 'waterlogged': 'false'} if out == 7 else None)
+                        if out == 7:
+                            put(px, y + 1, pz, 'birch_fence', {'east': 'false', 'north': 'false', 'south': 'false', 'west': 'false', 'waterlogged': 'false'})
+        column(0, 0, roof + 3, roof + 10, 'lightning_rod', {'facing': 'up', 'powered': 'false', 'waterlogged': 'false'})
+        for k, r in enumerate((4, 5, 4)):
+            ring(r, roof + 6 + k * 3, 'white_stained_glass' if k % 2 == 0 else 'light_blue_stained_glass')
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                column(6 * sx, 6 * sz, 1, roof + 2, 'birch_planks')
+                put(6 * sx, roof + 3, 6 * sz, 'lantern', {'hanging': 'false', 'waterlogged': 'false'})
+    elif school == 'lumen':
+        # A cathedral: flying pillars along the sides, pinnacles at the corners, a halo of light above.
+        for side in (-1, 1):
+            for z in (-3, 0, 3):
+                column(6 * side, z, 1, roof + 2, 'quartz_pillar', {'axis': 'y'})
+                put(6 * side, roof + 3, z, 'quartz_slab', {'type': 'bottom', 'waterlogged': 'false'})
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                column(6 * sx, 6 * sz, 1, roof + 6, 'quartz_pillar', {'axis': 'y'})
+                put(6 * sx, roof + 7, 6 * sz, 'lightning_rod', {'facing': 'up', 'powered': 'false', 'waterlogged': 'false'})
+        ring(7, roof + 9, 'sea_lantern')
+        # The nave: a gabled hall against the north wall, with tall windows and a pitched roof.
+        for dx in range(-4, 5):
+            for dz in range(-12, -5):
+                for dy in range(1, 9):
+                    edge = abs(dx) == 4 or dz in (-12, -6)
+                    if edge:
+                        window = dy in (3, 4, 5) and dx % 2 == 0 and abs(dx) < 4
+                        put(dx, dy, dz, 'white_stained_glass' if window else 'quartz_bricks')
+                    elif dy == 8:
+                        put(dx, dy, dz, 'quartz_slab', {'type': 'bottom', 'waterlogged': 'false'})
+        for k in range(5):
+            for dz in range(-12, -5):
+                put(-4 + k, 9 + k, dz, 'smooth_quartz_stairs', {'facing': 'east', 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
+                put(4 - k, 9 + k, dz, 'smooth_quartz_stairs', {'facing': 'west', 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
+        for dz in (-5, 5):
+            for dx in range(-2, 3):
+                put(dx, roof + 1, dz, 'white_stained_glass', None)
+    elif school == 'umbra':
+        # A broken, thorned keep: spikes of obsidian and amethyst round it, rubble in its crown, a dead crater at its foot.
+        for k in range(14):
+            a = rng.random() * math.tau
+            r = rng.randint(7, 12)
+            dx, dz = round(r * math.cos(a)), round(r * math.sin(a))
+            if clear_path(dx, dz):
+                continue
+            h = rng.randint(4, 12)
+            for y in range(1, h + 1):
+                shift = y // 4
+                put(dx + (shift if dx > 0 else -shift), y, dz, 'obsidian' if y < h else 'crying_obsidian')
+            put(dx, h + 1, dz, 'amethyst_cluster', {'facing': 'up', 'waterlogged': 'false'})
+        disc(7, 0, 'soul_soil', inner=6)
+        for k in range(40):
+            a = rng.random() * math.tau
+            r = rng.uniform(6.0, 8.5)
+            dx, dz = round(r * math.cos(a)), round(r * math.sin(a))
+            if clear_path(dx, dz) or max(abs(dx), abs(dz)) <= 5:
+                continue
+            column(dx, dz, 1, rng.randint(2, 7), 'deepslate' if k % 3 else 'blackstone')
+        for k in range(10):
+            dx, dz = rng.randint(-5, 5), rng.randint(-5, 5)
+            if max(abs(dx), abs(dz)) == 5:
+                put(dx, roof + 1, dz, 'air')
+        for dx, dz in ((-5, -5), (5, -5), (-5, 5), (5, 5)):
+            column(dx, dz, roof + 2, roof + 5, 'deepslate_brick_wall', wall)
+            put(dx, roof + 6, dz, 'soul_lantern', {'hanging': 'false', 'waterlogged': 'false'})
+
+
 def school_arcanum():
     levels = SCHOOL_LEVELS['arcanum']
     master_level = levels - 1
-    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3 + SCHOOL_EXTRA_HEIGHT['arcanum'], SCHOOL_SIZE[2])
     t = Template(size)
     cx, fy, cz = SCHOOL_CENTER
     top = size[1] - 1
@@ -441,6 +618,7 @@ def school_arcanum():
             t.set((cx + dx, roof, cz + dz), 'iron_block')
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'purple_stained_glass')
+    _exterior(t, 'arcanum', cx, fy, cz, levels)
     return t
 
 
@@ -455,7 +633,7 @@ IGNIS_TOWER_FLOOR = 'polished_blackstone_bricks'
 def school_ignis():
     levels = SCHOOL_LEVELS['ignis']
     master_level = levels - 1
-    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3 + SCHOOL_EXTRA_HEIGHT['ignis'], SCHOOL_SIZE[2])
     """The Ignis island and tower (docs/world.md section 5.1, M8): the same six-level 11x11 tower
     as Arcanum, in crimson. Its south door ends the short red path from the diagonal bridge's
     landing on the south-west rim; the roof's beacon beam is red."""
@@ -576,6 +754,7 @@ def school_ignis():
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'red_stained_glass')
     _flavor(t, 'ignis', cx, fy, cz, levels)
+    _exterior(t, 'ignis', cx, fy, cz, levels)
     return t
 
 
@@ -752,7 +931,7 @@ TERRA_ARENA_BRIDGE_LENGTH = 17  # from the school island's east rim (x 125) to t
 def school_terra():
     levels = SCHOOL_LEVELS['terra']
     master_level = levels - 1
-    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3 + SCHOOL_EXTRA_HEIGHT['terra'], SCHOOL_SIZE[2])
     """The Terra island and tower (docs/world.md section 5.1, M8): the same six-level 11x11 tower as
     Arcanum, in moss and stone. Its south door ends the green path from the bridge's landing on the
     west rim; the roof's beacon beam is green."""
@@ -875,6 +1054,7 @@ def school_terra():
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'green_stained_glass')
     _flavor(t, 'terra', cx, fy, cz, levels)
+    _exterior(t, 'terra', cx, fy, cz, levels)
     return t
 
 
@@ -952,7 +1132,7 @@ ARENA_AER_BRIDGE_LENGTH = 32  # from the school island's east rim (x 70) to the 
 def school_aer():
     levels = SCHOOL_LEVELS['aer']
     master_level = levels - 1
-    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3 + SCHOOL_EXTRA_HEIGHT['aer'], SCHOOL_SIZE[2])
     """The Aer island and tower (docs/world.md section 5.1, M8): the same six-level 11x11 tower as
     Arcanum, in sandstone and quartz. Its south door ends the yellow path from the diagonal
     bridge's landing on the north-west rim; the roof's beacon beam is yellow."""
@@ -1078,6 +1258,7 @@ def school_aer():
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'yellow_stained_glass')
     _flavor(t, 'aer', cx, fy, cz, levels)
+    _exterior(t, 'aer', cx, fy, cz, levels)
     return t
 
 
@@ -1155,7 +1336,7 @@ ARENA_LUMEN_BRIDGE_LENGTH = 32  # from the school island's west rim (x -70) to t
 def school_lumen():
     levels = SCHOOL_LEVELS['lumen']
     master_level = levels - 1
-    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3 + SCHOOL_EXTRA_HEIGHT['lumen'], SCHOOL_SIZE[2])
     """The Lumen island and tower (docs/world.md section 5.1, M8): the same six-level 11x11 tower as
     Arcanum, in quartz and calcite. Its south door ends the white path from the diagonal bridge's
     landing on the north-east rim; the roof's beacon beam is white."""
@@ -1281,6 +1462,7 @@ def school_lumen():
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'white_stained_glass')
     _flavor(t, 'lumen', cx, fy, cz, levels)
+    _exterior(t, 'lumen', cx, fy, cz, levels)
     return t
 
 
@@ -1358,7 +1540,7 @@ ARENA_UMBRA_BRIDGE_LENGTH = 32  # from the school island's west rim (x -70) to t
 def school_umbra():
     levels = SCHOOL_LEVELS['umbra']
     master_level = levels - 1
-    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3, SCHOOL_SIZE[2])
+    size = (SCHOOL_SIZE[0], SCHOOL_CENTER[1] + LEVEL_HEIGHT * levels + 3 + SCHOOL_EXTRA_HEIGHT['umbra'], SCHOOL_SIZE[2])
     """The Umbra island and tower (docs/world.md section 5.1, M8): the same six-level 11x11 tower as
     Arcanum, in deepslate and blackstone. Its south door ends the black path from the diagonal
     bridge's landing on the south-east rim; the roof's beacon beam is violet."""
@@ -1479,6 +1661,7 @@ def school_umbra():
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'purple_stained_glass')
     _flavor(t, 'umbra', cx, fy, cz, levels)
+    _exterior(t, 'umbra', cx, fy, cz, levels)
     return t
 
 
