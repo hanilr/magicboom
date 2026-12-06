@@ -6,7 +6,8 @@ package com.magicboom.spell.effect;
 public final class HealEffect implements SpellEffect {
     @Override
     public boolean apply(SpellContext context) {
-        context.caster().heal((float) context.scaled(context.spell().heal()));
+        context.caster().heal((float) (context.scaled(context.spell().heal())
+                * com.magicboom.item.SchoolArtifacts.healingMultiplier(context.caster())));
         return true;
     }
 }

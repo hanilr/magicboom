@@ -47,6 +47,10 @@ playtest, 2026-12-01).
   status effects and is put back at his spawn point if he leaves the arena. The rift pads (four, on
   the diagonals 4 blocks from the center) appear with phase 2 and go when the fight ends; a player
   is thrown at most once every 2 s.
+- **Solara (M8):** a light bolt (7 damage) every 2 s, 1.5 s in phase 3. Light spears: every player
+  within 16 blocks takes 5 damage. Healing pulse: she mends 10 health. Blinding flash: every player
+  within 10 blocks takes 2 damage and 3 s of blindness. Phase 2 opens the arena's flash lamps (3 s
+  of blindness within 3 blocks every 8 s).
 - **Zephyros (M8):** a wind bolt (7 damage) every 2 s, 1.5 s in phase 3. Tornado pull: every player
   within 6 blocks is dragged in and takes 3 damage. Lightning dash: he rushes through the farthest
   player in reach (6 damage) and lands behind them. Wind wall: every player within 9 blocks takes 4

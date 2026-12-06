@@ -48,6 +48,11 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
             new BlockPos(55, 100, 95), 14, MagicBoom.id("school_aer"), new BlockPos(15, 8, 15),
             new Bridge(new BlockPos(48, 100, 83), new BlockPos(9, 100, 15), null, null),
             Direction.SOUTH);
+    // Lumen sits south-west on the hub's white path, the mirror of Aer; its door faces south.
+    public static final SchoolSite LUMEN = new SchoolSite(SpellSchool.LUMEN,
+            new BlockPos(-55, 100, 95), 14, MagicBoom.id("school_lumen"), new BlockPos(15, 8, 15),
+            new Bridge(new BlockPos(-48, 100, 83), new BlockPos(-9, 100, 15), null, null),
+            Direction.SOUTH);
     /** The master's marker in the school template. */
     // Terra sits due east on the hub's green path, the mirror of Arcanum; its door faces south.
     public static final SchoolSite TERRA = new SchoolSite(SpellSchool.TERRA,
@@ -66,6 +71,7 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
             case IGNIS -> Optional.of(IGNIS);
             case TERRA -> Optional.of(TERRA);
             case AER -> Optional.of(AER);
+            case LUMEN -> Optional.of(LUMEN);
             default -> Optional.empty();
         };
     }

@@ -21,6 +21,9 @@ public final class BossPhases {
     /** Zephyros's abilities in phase order: the pull first, then the dash joins, then the wall. */
     public enum AerAbility { TORNADO_PULL, LIGHTNING_DASH, WIND_WALL }
 
+    /** Solara's abilities in phase order: spears first, then the healing pulse joins, then the flash. */
+    public enum LumenAbility { LIGHT_SPEARS, HEALING_PULSE, BLINDING_FLASH }
+
     private BossPhases() {
     }
 
@@ -44,6 +47,10 @@ public final class BossPhases {
     }
 
     /** Picks the {@code count}-th ability for {@code phase} from an ordered ability list. */
+    public static LumenAbility lumenAbilityFor(int phase, int count) {
+        return abilityFor(LumenAbility.values(), phase, count);
+    }
+
     public static AerAbility aerAbilityFor(int phase, int count) {
         return abilityFor(AerAbility.values(), phase, count);
     }

@@ -117,6 +117,22 @@ public final class SchoolQuest {
                             ids("water_walk", "whirlwind"),
                             ids("uniform_aer_leggings", "uniform_aer_boots", "school_key_aer"))));
 
+    private static final Chain LUMEN = new Chain(
+            SpellSchool.LUMEN,
+            MagicBoom.id("light_shard"),
+            MagicBoom.id("ward"),
+            MagicBoom.id("school_mobs/lumen"),
+            Map.of(
+                    QuestStage.ENTRY, new Trial(ENTRY_KILLS, 0, ENTRY_MATERIALS, Optional.empty(),
+                            ids("ward", "mend", "cleanse"),
+                            ids("uniform_lumen_hood")),
+                    QuestStage.KNOWLEDGE, new Trial(0, KNOWLEDGE_CASTS, KNOWLEDGE_MATERIALS, Optional.empty(),
+                            ids("reveal", "reflect", "night_eye", "dispel"),
+                            ids("uniform_lumen_robe")),
+                    QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("solara")),
+                            ids("aegis", "sanctuary", "last_stand"),
+                            ids("uniform_lumen_leggings", "uniform_lumen_boots", "school_key_lumen"))));
+
     private SchoolQuest() {
     }
 
@@ -133,6 +149,7 @@ public final class SchoolQuest {
             case IGNIS -> Optional.of(IGNIS);
             case TERRA -> Optional.of(TERRA);
             case AER -> Optional.of(AER);
+            case LUMEN -> Optional.of(LUMEN);
             default -> Optional.empty();
         };
     }

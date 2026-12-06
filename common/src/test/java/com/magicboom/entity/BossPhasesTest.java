@@ -59,6 +59,13 @@ class BossPhasesTest {
     }
 
     @Test
+    void lumenAbilityRotation() {
+        assertEquals(BossPhases.LumenAbility.LIGHT_SPEARS, BossPhases.lumenAbilityFor(1, 4));
+        assertEquals(BossPhases.LumenAbility.HEALING_PULSE, BossPhases.lumenAbilityFor(2, 1));
+        assertEquals(BossPhases.LumenAbility.BLINDING_FLASH, BossPhases.lumenAbilityFor(3, 2));
+    }
+
+    @Test
     void intervals() {
         assertEquals(160, BossPhases.abilityInterval(1));
         assertEquals(160, BossPhases.abilityInterval(2));

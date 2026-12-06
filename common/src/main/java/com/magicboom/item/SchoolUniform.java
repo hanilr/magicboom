@@ -35,6 +35,8 @@ public final class SchoolUniform {
     // How long the full Ignis set's fire resistance is refreshed for; it wears off two seconds after
     // the last piece comes off.
     private static final int SET_EFFECT_TICKS = 40;
+    // How long after the last blow a Lumen wearer counts as out of combat (10 s).
+    private static final int OUT_OF_COMBAT_TICKS = 200;
 
     /**
      * One school's uniform: its four pieces, hood to boots.
@@ -66,6 +68,7 @@ public final class SchoolUniform {
     public static final Uniform IGNIS = new Uniform(SchoolItems.IGNIS_UNIFORM_PIECES);
     public static final Uniform TERRA = new Uniform(SchoolItems.TERRA_UNIFORM_PIECES);
     public static final Uniform AER = new Uniform(SchoolItems.AER_UNIFORM_PIECES);
+    public static final Uniform LUMEN = new Uniform(SchoolItems.LUMEN_UNIFORM_PIECES);
 
     private SchoolUniform() {
     }
@@ -108,6 +111,7 @@ public final class SchoolUniform {
             case IGNIS -> IGNIS;
             case TERRA -> TERRA;
             case AER -> AER;
+            case LUMEN -> LUMEN;
             default -> null;
         };
         if (uniform == null) {
@@ -132,6 +136,7 @@ public final class SchoolUniform {
             ManaService.refreshMaxIfChanged(player);
             refreshFireResistance(player);
             refreshSlowFalling(player);
+            refreshRegeneration(player);
         }
     }
 
@@ -142,6 +147,18 @@ public final class SchoolUniform {
             if (player.hasEffect(MobEffects.POISON) && TERRA.full(player)) {
                 player.removeEffect(MobEffects.POISON);
             }
+        }
+    }
+
+    // The full Lumen set regenerates its wearer while out of combat (not hurt for ten seconds).
+    private static void refreshRegeneration(ServerPlayer player) {
+        if (!LUMEN.full(player) || player.getHealth() >= player.getMaxHealth()
+                || player.tickCount - player.getLastHurtByMobTimestamp() < OUT_OF_COMBAT_TICKS) {
+            return;
+        }
+        MobEffectInstance current = player.getEffect(MobEffects.REGENERATION);
+        if (current == null || current.getDuration() < SET_EFFECT_TICKS) {
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, SET_EFFECT_TICKS, 0, true, false, true));
         }
     }
 

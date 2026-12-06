@@ -109,6 +109,12 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.TEMPEST_HERALD, SchoolRenderers.HeraldRenderer::new);
         EntityRendererRegistry.register(ModEntities.ZEPHYROS, SchoolRenderers.ZephyrosRenderer::new);
         EntityRendererRegistry.register(ModEntities.MASTER_AER, SchoolRenderers.Master::new);
+        // The Lumen school: its two normal creatures, its elite, its boss, and its master.
+        EntityRendererRegistry.register(ModEntities.RADIANT_MOTH, SchoolRenderers.MothRenderer::new);
+        EntityRendererRegistry.register(ModEntities.DAWN_SENTINEL, SchoolRenderers.DawnRenderer::new);
+        EntityRendererRegistry.register(ModEntities.LIGHT_WARDEN, SchoolRenderers.LightWardenRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SOLARA, SchoolRenderers.SolaraRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MASTER_LUMEN, SchoolRenderers.Master::new);
         // The portal surface is see-through. NeoForge reads this from the block model's
         // render_type; Fabric needs it registered here.
         if (Platform.isFabric()) {

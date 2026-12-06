@@ -33,7 +33,13 @@ class SchoolQuestTest {
         assertEquals(MagicBoom.id("school_mobs/aer"), aer.mobs());
         assertEquals(MagicBoom.id("zephyros"), aer.trial(QuestStage.MASTERY).orElseThrow().boss().orElseThrow());
         assertEquals(2, aer.trial(QuestStage.MASTERY).orElseThrow().spells().size());
-        assertTrue(SchoolQuest.chain(SpellSchool.LUMEN).isEmpty());
+        SchoolQuest.Chain lumen = SchoolQuest.chain(SpellSchool.LUMEN).orElseThrow();
+        assertEquals(MagicBoom.id("light_shard"), lumen.material());
+        assertEquals(MagicBoom.id("ward"), lumen.basicSpell());
+        assertEquals(MagicBoom.id("school_mobs/lumen"), lumen.mobs());
+        assertEquals(MagicBoom.id("solara"), lumen.trial(QuestStage.MASTERY).orElseThrow().boss().orElseThrow());
+        assertEquals(4, lumen.trial(QuestStage.KNOWLEDGE).orElseThrow().spells().size());
+        assertTrue(SchoolQuest.chain(SpellSchool.UMBRA).isEmpty());
     }
 
     @Test

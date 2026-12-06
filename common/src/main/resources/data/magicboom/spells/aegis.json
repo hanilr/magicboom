@@ -9,7 +9,7 @@
   "forbidden": false,
   "forbidden_points": 0,
   "target": "self",
-  "mana_cost": 10,
+  "mana_cost": 8,
   "cooldown_ticks": 1200,
   "damage": 0.0,
   "heal": 0.0,

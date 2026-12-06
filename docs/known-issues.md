@@ -19,6 +19,22 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - **Both loaders build a jar with the same name** (`magicboom-0.1.0.jar`); add a loader suffix
   before publishing.
 
+## Lumen (M8)
+
+- The six Lumen spells (`reflect`, `night_eye`, `dispel`, `aegis`, `sanctuary`, `last_stand`) are
+  verbal only; no book or wand lists them yet. `reflect` reuses the Arcanum mirror ward (4 s).
+- `aegis` costs 8 mana and `last_stand` 10 (designed 10 and 12) so a caster at base max mana can
+  cast them; `last_stand` stays armed for 60 s and ends with the first lethal blow.
+- `sanctuary` pushes non-boss hostile mobs out every 0.25 s instead of blocking their path, so a
+  fast mob can clip in for a moment.
+- The Lumen uniform's out-of-combat regeneration counts from the last mob hit; a player who has just
+  joined has none for their first ten seconds.
+- Lumen healing bonuses (uniform 2% per piece, artifact 20%) apply to the `mend` heal only; Lumen
+  spells that do not heal are unaffected by the artifact.
+- `arena_flash` has no block item; creative players place it with `/setblock`. Textures are
+  placeholders from `tools/lumen_assets.py`; the Dawn Sentinel, Light Warden and Solara use the
+  zombie model, the Radiant Moth the ghast model.
+
 ## Aer (M8)
 
 - The six Aer spells (`feather`, `frost`, `telekinesis`, `dash`, `water_walk`, `whirlwind`) are

@@ -86,6 +86,12 @@ public final class ModBlocks {
                     .strength(-1.0F, 3600000.0F)
                     .noLootTable()));
 
+    // A flash lamp in the Lumen arena floor from Solara's second phase: blinds players near it.
+    public static final RegistrySupplier<Block> ARENA_FLASH = BLOCKS.register("arena_flash",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.SEA_LANTERN)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()));
+
     // One cell of Obex's wall: solid, no item, no drops, and gone after its scheduled tick.
     public static final RegistrySupplier<Block> FORCE_WALL = BLOCKS.register("force_wall",
             () -> new ForceWallBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)

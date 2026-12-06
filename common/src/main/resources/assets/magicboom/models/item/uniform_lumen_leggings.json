@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "magicboom:item/uniform_lumen_leggings"
+  }
+}

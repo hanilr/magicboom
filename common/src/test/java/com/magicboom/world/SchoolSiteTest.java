@@ -82,6 +82,18 @@ class SchoolSiteTest {
     }
 
     @Test
+    void lumenBridgeRunsFromTheHubsWhitePathToItsNorthEastRim() {
+        SchoolSite lumen = SchoolSite.LUMEN;
+        assertEquals(new BlockPos(-55, 100, 95), lumen.center());
+        assertEquals(new BlockPos(-9, 100, 15), lumen.bridge().end());
+        assertEquals(new BlockPos(-48, 100, 83), lumen.bridge().start());
+        assertFalse(lumen.bridge().templated());
+        assertEquals(Direction.SOUTH, lumen.door());
+        assertEquals(lumen.center(), lumen.origin().offset(lumen.templateCenter()));
+        assertTrue(SchoolSite.of(SpellSchool.LUMEN).isPresent());
+    }
+
+    @Test
     void towerIsElevenWideAroundTheCenter() {
         assertTrue(ARCANUM.inTower(-110.5, 101.0, 0.5));
         assertTrue(ARCANUM.inTower(-114.5, 101.0, -4.5));

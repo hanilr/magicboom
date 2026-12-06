@@ -52,6 +52,31 @@ public final class SchoolItems {
             () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
                     () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_aer"))),
                     0.0F, 0.0F));
+    public static final RegistrySupplier<ArmorMaterial> LUMEN_UNIFORM = MATERIALS.register("uniform_lumen",
+            () -> new ArmorMaterial(LEATHER_DEFENSE, LEATHER_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER,
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_lumen"))),
+                    0.0F, 0.0F));
+    /** The Lumen school material, dropped by its creatures. */
+    public static final RegistrySupplier<Item> LIGHT_SHARD = ITEMS.register("light_shard", () -> new Item(new Item.Properties()));
+    /** The Lumen artifact, Solara's first-kill reward: healing spells heal 20% more (see {@link SchoolArtifacts}). */
+    public static final RegistrySupplier<Item> ARTIFACT_LUMEN = ITEMS.register("artifact_lumen",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** The Lumen school key, the Trial of Mastery's reward: opens the tower's vault. */
+    public static final RegistrySupplier<Item> SCHOOL_KEY_LUMEN = ITEMS.register("school_key_lumen",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final RegistrySupplier<Item> LUMEN_HOOD = uniform("uniform_lumen_hood", ArmorItem.Type.HELMET, LUMEN_UNIFORM);
+    public static final RegistrySupplier<Item> LUMEN_ROBE = uniform("uniform_lumen_robe", ArmorItem.Type.CHESTPLATE, LUMEN_UNIFORM);
+    public static final RegistrySupplier<Item> LUMEN_LEGGINGS = uniform("uniform_lumen_leggings", ArmorItem.Type.LEGGINGS, LUMEN_UNIFORM);
+    public static final RegistrySupplier<Item> LUMEN_BOOTS = uniform("uniform_lumen_boots", ArmorItem.Type.BOOTS, LUMEN_UNIFORM);
+    public static final RegistrySupplier<Item> RADIANT_MOTH_SPAWN_EGG = ITEMS.register("radiant_moth_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.RADIANT_MOTH,
+                    0xFFF8E1, 0xFFD54F, new Item.Properties()));
+    public static final RegistrySupplier<Item> DAWN_SENTINEL_SPAWN_EGG = ITEMS.register("dawn_sentinel_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.DAWN_SENTINEL,
+                    0xF5F5F5, 0xE0B84A, new Item.Properties()));
+    public static final RegistrySupplier<Item> LIGHT_WARDEN_SPAWN_EGG = ITEMS.register("light_warden_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.LIGHT_WARDEN,
+                    0xFFFFFF, 0xFFC107, new Item.Properties()));
     /** The Aer school material, dropped by its creatures. */
     public static final RegistrySupplier<Item> STORM_FEATHER = ITEMS.register("storm_feather", () -> new Item(new Item.Properties()));
     /** The Aer artifact, Zephyros's first-kill reward: no fall damage while carried (see {@link SchoolArtifacts}). */
@@ -169,6 +194,9 @@ public final class SchoolItems {
     /** The four Aer uniform pieces, hood to boots. */
     public static final List<RegistrySupplier<Item>> AER_UNIFORM_PIECES = List.of(AER_HOOD, AER_ROBE, AER_LEGGINGS, AER_BOOTS);
 
+    /** The four Lumen uniform pieces, hood to boots. */
+    public static final List<RegistrySupplier<Item>> LUMEN_UNIFORM_PIECES = List.of(LUMEN_HOOD, LUMEN_ROBE, LUMEN_LEGGINGS, LUMEN_BOOTS);
+
     private SchoolItems() {
     }
 
@@ -194,6 +222,13 @@ public final class SchoolItems {
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, EMBER);
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, LIVING_ROOT);
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, STORM_FEATHER);
+        CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, LIGHT_SHARD);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_LUMEN);
+        CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_LUMEN);
+        LUMEN_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, RADIANT_MOTH_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, DAWN_SENTINEL_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, LIGHT_WARDEN_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_AER);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_AER);
         AER_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));

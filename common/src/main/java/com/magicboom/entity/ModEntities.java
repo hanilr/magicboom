@@ -230,6 +230,45 @@ public final class ModEntities {
                     .eyeHeight(1.62F)
                     .clientTrackingRange(10)
                     .build("master_aer"));
+    // The Lumen creatures: a small flier, a dawn guard, and the Light Warden elite.
+    public static final RegistrySupplier<EntityType<RadiantMoth>> RADIANT_MOTH = ENTITIES.register(
+            "radiant_moth",
+            () -> EntityType.Builder.<RadiantMoth>of(RadiantMoth::new, MobCategory.MONSTER)
+                    .sized(0.8F, 0.8F)
+                    .eyeHeight(0.5F)
+                    .clientTrackingRange(8)
+                    .build("radiant_moth"));
+    public static final RegistrySupplier<EntityType<DawnSentinel>> DAWN_SENTINEL = ENTITIES.register(
+            "dawn_sentinel",
+            () -> EntityType.Builder.<DawnSentinel>of(DawnSentinel::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.7F)
+                    .clientTrackingRange(8)
+                    .build("dawn_sentinel"));
+    public static final RegistrySupplier<EntityType<LightWarden>> LIGHT_WARDEN = ENTITIES.register(
+            "light_warden",
+            () -> EntityType.Builder.<LightWarden>of(LightWarden::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.2F)
+                    .eyeHeight(1.9F)
+                    .clientTrackingRange(8)
+                    .build("light_warden"));
+    // Solara, the Lumen boss: the First Light in a tall frame.
+    public static final RegistrySupplier<EntityType<Solara>> SOLARA = ENTITIES.register(
+            "solara",
+            () -> EntityType.Builder.<Solara>of(Solara::new, MobCategory.MONSTER)
+                    .sized(1.2F, 3.2F)
+                    .eyeHeight(2.9F)
+                    .clientTrackingRange(10)
+                    .build("solara"));
+    // The Master of Dawn in the Lumen tower, the Keeper's size.
+    public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_LUMEN = ENTITIES.register(
+            "master_lumen",
+            () -> EntityType.Builder.<SchoolMasterEntity>of((type, level) -> new SchoolMasterEntity(type, level, SpellSchool.LUMEN),
+                            MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build("master_lumen"));
     // The Master of Roots in the Terra tower, the Keeper's size.
     public static final RegistrySupplier<EntityType<SchoolMasterEntity>> MASTER_TERRA = ENTITIES.register(
             "master_terra",
@@ -269,6 +308,7 @@ public final class ModEntities {
             case IGNIS -> Optional.of(MASTER_IGNIS.get());
             case TERRA -> Optional.of(MASTER_TERRA.get());
             case AER -> Optional.of(MASTER_AER.get());
+            case LUMEN -> Optional.of(MASTER_LUMEN.get());
             default -> Optional.empty();
         };
     }
@@ -303,5 +343,10 @@ public final class ModEntities {
         EntityAttributeRegistry.register(TEMPEST_HERALD, TempestHerald::createAttributes);
         EntityAttributeRegistry.register(ZEPHYROS, Zephyros::createAttributes);
         EntityAttributeRegistry.register(MASTER_AER, StillNpc::createAttributes);
+        EntityAttributeRegistry.register(RADIANT_MOTH, RadiantMoth::createAttributes);
+        EntityAttributeRegistry.register(DAWN_SENTINEL, DawnSentinel::createAttributes);
+        EntityAttributeRegistry.register(LIGHT_WARDEN, LightWarden::createAttributes);
+        EntityAttributeRegistry.register(SOLARA, Solara::createAttributes);
+        EntityAttributeRegistry.register(MASTER_LUMEN, StillNpc::createAttributes);
     }
 }

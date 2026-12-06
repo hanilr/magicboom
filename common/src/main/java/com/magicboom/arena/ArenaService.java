@@ -69,6 +69,12 @@ public final class ArenaService {
     public static final int QUICKSAND_INTERVAL = 10;
     /** Ticks between the Aer gust vents' bursts (8 s). */
     public static final int GUST_INTERVAL = 160;
+    /** Ticks between the Lumen flash lamps' flashes (8 s). */
+    public static final int FLASH_INTERVAL = 160;
+    /** Reach of a flash lamp, in blocks. */
+    public static final double FLASH_RANGE = 3.0;
+    /** How long a flash blinds (3 s). */
+    public static final int FLASH_BLIND_TICKS = 60;
     /** Reach of a gust vent, in blocks. */
     public static final double GUST_RANGE = 3.0;
     /** How hard a gust throws a player away from the arena's center. */
@@ -284,6 +290,9 @@ public final class ArenaService {
         }
         if (step.next().running() && theme(site).hazard() == ArenaTheme.Hazard.GUSTS && now % GUST_INTERVAL == 0) {
             blowGusts(level, site);
+        }
+        if (step.next().running() && theme(site).hazard() == ArenaTheme.Hazard.FLASHES && now % FLASH_INTERVAL == 0) {
+            flash(level, site);
         }
         switch (step.event()) {
             case FAILED -> {
@@ -515,6 +524,29 @@ public final class ArenaService {
             }
         }
         return thrown;
+    }
+
+    /** Every open flash lamp blinds the players within {@link #FLASH_RANGE} blocks of it. */
+    public static int flash(ServerLevel level, ArenaSite site) {
+        double rangeSqr = FLASH_RANGE * FLASH_RANGE;
+        int blinded = 0;
+        for (BlockPos spot : site.hazardSpots()) {
+            if (!level.getBlockState(spot).is(ModBlocks.ARENA_FLASH.get())) {
+                continue;
+            }
+            double x = spot.getX() + 0.5;
+            double y = spot.getY() + 1.0;
+            double z = spot.getZ() + 0.5;
+            level.sendParticles(ParticleTypes.END_ROD, x, y, z, 30, 0.8, 0.5, 0.8, 0.1);
+            for (ServerPlayer player : level.players()) {
+                if (player.isAlive() && !player.isSpectator() && player.distanceToSqr(x, y, z) <= rangeSqr) {
+                    player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.BLINDNESS, FLASH_BLIND_TICKS, 0, true, false, true));
+                    blinded++;
+                }
+            }
+        }
+        return blinded;
     }
 
     private static boolean ventsOpen(ServerLevel level, ArenaSite site) {

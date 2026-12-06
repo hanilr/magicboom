@@ -152,6 +152,8 @@ shared line below.
 - Trial of Mastery: "Solara was the first light. She does not fade easily."
 - Mastered: "You carry dawn with you."
 
+(Turned in, draft, M8, Lumen: "Good. The dawn is on your side. Take what you have earned.")
+
 ### `master_arcanum`
 
 - Greeting: "Every spell is a sentence. Learn the grammar."

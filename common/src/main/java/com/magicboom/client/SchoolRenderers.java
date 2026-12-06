@@ -338,6 +338,74 @@ public final class SchoolRenderers {
         }
     }
 
+    /** The Radiant Moth: a small glowing ghast. */
+    public static final class MothRenderer extends MobRenderer<com.magicboom.entity.RadiantMoth, GhastModel<com.magicboom.entity.RadiantMoth>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/radiant_moth.png");
+        private static final float SCALE = 0.7F;
+        public MothRenderer(EntityRendererProvider.Context context) {
+            super(context, new GhastModel<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.RadiantMoth entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.RadiantMoth entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Dawn Sentinel: the zombie model in white and gold. */
+    public static final class DawnRenderer extends HumanoidMobRenderer<com.magicboom.entity.DawnSentinel, HumanoidModel<com.magicboom.entity.DawnSentinel>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/dawn_sentinel.png");
+        private static final float SCALE = 1.0F;
+        public DawnRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.DawnSentinel entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.DawnSentinel entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Light Warden: the zombie model, taller, in white and gold. */
+    public static final class LightWardenRenderer extends HumanoidMobRenderer<com.magicboom.entity.LightWarden, HumanoidModel<com.magicboom.entity.LightWarden>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/light_warden.png");
+        private static final float SCALE = 1.15F;
+        public LightWardenRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.LightWarden entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.LightWarden entity) {
+            return TEXTURE;
+        }
+    }
+
+    /** Solara: the zombie model, about twice a player's size, in cloud and lightning. */
+    public static final class SolaraRenderer extends HumanoidMobRenderer<com.magicboom.entity.Solara, HumanoidModel<com.magicboom.entity.Solara>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/solara.png");
+        private static final float SCALE = 1.7F;
+        public SolaraRenderer(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.9F);
+        }
+        @Override
+        protected void scale(com.magicboom.entity.Solara entity, PoseStack pose, float partialTick) {
+            pose.scale(SCALE, SCALE, SCALE);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.Solara entity) {
+            return TEXTURE;
+        }
+    }
+
     /** A school master: the villager model in the school's robe. */
     public static final class Master extends MobRenderer<SchoolMasterEntity, VillagerModel<SchoolMasterEntity>> {
         public Master(EntityRendererProvider.Context context) {

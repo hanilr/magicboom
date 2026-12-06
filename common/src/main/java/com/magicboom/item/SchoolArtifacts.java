@@ -29,6 +29,7 @@ public final class SchoolArtifacts {
 
     /** The armor the Terra artifact gives on natural ground. */
     public static final double TERRA_ARMOR = 2.0;
+    public static final double LUMEN_HEALING = 0.2;
     /** The blocks that count as natural ground for the Terra artifact. */
     public static final TagKey<Block> NATURAL_GROUND = TagKey.create(Registries.BLOCK, MagicBoom.id("natural_ground"));
 
@@ -95,6 +96,10 @@ public final class SchoolArtifacts {
      * The extra burn the player's artifact gives a spell that sets a target on fire:
      * {@link #IGNIS_IGNITE_BONUS} with the Ignis artifact in the offhand or the hotbar, otherwise 0.
      */
+    public static double healingMultiplier(ServerPlayer player) {
+        return carries(player, SchoolItems.ARTIFACT_LUMEN.get()) ? 1.0 + LUMEN_HEALING : 1.0;
+    }
+
     public static int igniteBonus(ServerPlayer player) {
         return carries(player, SchoolItems.ARTIFACT_IGNIS.get()) ? IGNIS_IGNITE_BONUS : 0;
     }

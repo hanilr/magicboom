@@ -17,6 +17,19 @@ class ArenaSiteTest {
     private static final ArenaSite TERRA = ArenaSite.TERRA;
 
     @Test
+    void lumenArenaLiesWestOfItsSchoolWithItsArchEast() {
+        ArenaSite lumen = ArenaSite.LUMEN;
+        assertEquals(new BlockPos(-120, 100, 95), lumen.center());
+        assertEquals(Direction.EAST, lumen.archFacing());
+        assertEquals(32, lumen.bridge().length());
+        assertEquals(lumen.center().getX() + lumen.islandRadius() + 1, lumen.bridge().start().getX());
+        assertEquals(SchoolSite.LUMEN.center().getX() - SchoolSite.LUMEN.islandRadius() - 1, lumen.bridge().end().getX());
+        assertTrue(lumen.altar().getX() > lumen.center().getX(), "the altar is inside the east arch");
+        assertTrue(lumen.bossSpawn().getX() < lumen.center().getX(), "the boss appears opposite the arch");
+        assertEquals(4, lumen.hazardSpots().size());
+    }
+
+    @Test
     void aerArenaLiesEastOfItsSchoolWithItsArchWest() {
         ArenaSite aer = ArenaSite.AER;
         assertEquals(new BlockPos(120, 100, 95), aer.center());
