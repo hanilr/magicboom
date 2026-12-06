@@ -1,0 +1,27 @@
+{
+  "id": "magicboom:spectral_wolf",
+  "display_name": "Lupus",
+  "effect": "magicboom:familiar",
+  "school": "umbra",
+  "tags": [
+    "summon"
+  ],
+  "forbidden": false,
+  "forbidden_points": 0,
+  "target": "self",
+  "mana_cost": 8,
+  "cooldown_ticks": 600,
+  "damage": 0.0,
+  "heal": 0.0,
+  "absorb": 0.0,
+  "range": 0.0,
+  "duration_ticks": 600,
+  "radius": 0.0,
+  "knockback": 0.0,
+  "status_effects": [],
+  "sound": "summon_cast",
+  "particle": "minecraft:soul",
+  "allowed_sources": [
+    "verbal"
+  ]
+}

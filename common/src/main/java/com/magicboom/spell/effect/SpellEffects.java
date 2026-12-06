@@ -64,6 +64,10 @@ public final class SpellEffects {
         effects.put(MagicBoom.id("aegis"), new AegisEffect());
         effects.put(MagicBoom.id("last_stand"), new LastStandEffect());
         effects.put(MagicBoom.id("sanctuary"), new SanctuaryEffect());
+        effects.put(MagicBoom.id("silence"), new HoldEffect(false));
+        effects.put(MagicBoom.id("sleep"), new HoldEffect(true));
+        effects.put(MagicBoom.id("fear"), new FearEffect());
+        effects.put(MagicBoom.id("siphon"), new SiphonEffect());
         return Map.copyOf(effects);
     }
 
