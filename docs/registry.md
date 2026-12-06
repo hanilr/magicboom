@@ -253,4 +253,6 @@ Every spell (`spell.<name>`), creature (`entity.<name>.ambient|hurt|death`), the
 
 ## Textures (owner decisions, 2026-12-06)
 
-Items and blocks are 256×256, armor layers 256×128 (4×), creatures 2×. The asset scripts still draw the 16×16 originals; run them, then `python tools/hires.py` (needs numpy). Items are scaled smoothly, lit like a small relief from the top left (shading, glint, ink seams where the original's colours meet, brushed lines on metal, a soft outline) and the school's own items get glints in its colour. Blocks are made easy on the eyes: smooth scaling that still tiles, softer contrast and colour, a faint mottling. `.hires.json` remembers what is done, so a second run changes nothing; a texture an asset script redraws is raised again.
+All 77 block and 78 item textures are drawn from zero at 64×64 by `tools/art64.py` (with `art64_blocks.py` and `art64_items.py`; needs numpy and scipy): shapes, colour ramps with a cool shadow and a warm light, a light from the top left and, for items, a dark outline. Blocks are tileable and low in contrast (easy on the eyes). Run `python tools/art64.py` for everything, or with names for a few; `python tools/art64.py --sheet out.png --scale 3 name ...` makes a contact sheet to look at. The wand tip (`wand_tip_*`) is grey on purpose: the client tints it with the wand's colour.
+
+Armor layers (256×128) and creature skins (2×) are the old art scaled by `tools/hires.py` (it no longer touches blocks and items).

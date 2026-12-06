@@ -313,7 +313,7 @@ def process(path, kind, name):
 def main():
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     done = skipped = 0
-    for folder, kind in (('block', 'block'), ('item', 'item'), (os.path.join('models', 'armor'), 'armor'), ('entity', 'entity')):
+    for folder, kind in ((os.path.join('models', 'armor'), 'armor'), ('entity', 'entity')):   # blocks and items: art64.py
         base = os.path.join(ROOT, folder)
         if not os.path.isdir(base):
             continue
