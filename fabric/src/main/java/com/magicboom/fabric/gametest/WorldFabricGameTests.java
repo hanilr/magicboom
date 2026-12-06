@@ -228,6 +228,11 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void forestStalkersCurseTheirVictims(GameTestHelper helper) {
+        WorldGameTests.forestStalkersCurseTheirVictims(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void regnumGroundLoads(GameTestHelper helper) {
         WorldGameTests.regnumGroundLoads(helper);
     }

@@ -814,6 +814,35 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    /** Each forest stalker's hit leaves its curse on a player; the reaver heals; the warden is the toughest. */
+    public static void forestStalkersCurseTheirVictims(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        player.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2.0, 1.5)));
+        var lurker = helper.spawnWithNoFreeWill(com.magicboom.entity.ModEntities.LURKER.get(), 3.5F, 2.0F, 3.5F);
+        var reaver = helper.spawnWithNoFreeWill(com.magicboom.entity.ModEntities.REAVER.get(), 3.5F, 2.0F, 3.5F);
+        var phantom = helper.spawnWithNoFreeWill(com.magicboom.entity.ModEntities.PHANTOM.get(), 3.5F, 2.0F, 3.5F);
+        var warden = helper.spawnWithNoFreeWill(com.magicboom.entity.ModEntities.RUIN_WARDEN.get(), 3.5F, 2.0F, 3.5F);
+        // Players are untouchable for a short while after they join.
+        helper.runAfterDelay(com.magicboom.gametest.MagicBoomGameTests.SPAWN_PROTECTION_TICKS, () -> {
+            lurker.doHurtTarget(player);
+            expect(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS), "the lurker's hit darkens");
+            player.invulnerableTime = 0;
+            phantom.doHurtTarget(player);
+            expect(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "the phantom's hit slows");
+            player.invulnerableTime = 0;
+            warden.doHurtTarget(player);
+            expect(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "the warden's hit weakens");
+            player.invulnerableTime = 0;
+            reaver.setHealth(5.0F);
+            reaver.doHurtTarget(player);
+            expect(helper, reaver.getHealth() > 5.0F, "the reaver heals by what it deals, health " + reaver.getHealth());
+            expect(helper, warden.getMaxHealth() > reaver.getMaxHealth() && warden.getMaxHealth() > lurker.getMaxHealth()
+                    && warden.getMaxHealth() > phantom.getMaxHealth(), "the warden is the toughest");
+            helper.succeed();
+        });
+    }
+
     /** The Regnum's ground: its biome spawns only the mod's creatures, its village and pool load, and the pool's mana rule holds. */
     public static void regnumGroundLoads(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();

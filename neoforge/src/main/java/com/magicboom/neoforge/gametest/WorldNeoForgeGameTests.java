@@ -233,6 +233,11 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void forestStalkersCurseTheirVictims(GameTestHelper helper) {
+        WorldGameTests.forestStalkersCurseTheirVictims(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void regnumGroundLoads(GameTestHelper helper) {
         WorldGameTests.regnumGroundLoads(helper);
     }
