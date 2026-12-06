@@ -329,7 +329,7 @@ public final class SchoolGameTests {
     public static void ignisMasteryNeedsPyraxis(GameTestHelper helper) {
         SchoolMasterEntity master = ignisMaster(helper);
         ServerPlayer player = caster(helper);
-        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.IGNIS, new QuestProgress(QuestStage.MASTERY, 0, 0));
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.IGNIS, new QuestProgress(QuestStage.MASTERY, 0, 0, 6));
         expect(helper, !MasterService.ready(player, SpellSchool.IGNIS), "the Ignis Trial of Mastery needs Pyraxis' defeat");
 
         PlayerDataStore.addBossKill(player.serverLevel(), player.getUUID(), MagicBoom.id("pyraxis"));

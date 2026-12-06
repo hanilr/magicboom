@@ -37,7 +37,40 @@ public final class SchoolQuest {
      * @param items     the items it gives (uniform pieces, the key)
      */
     public record Trial(int kills, int casts, int materials, Optional<ResourceLocation> boss,
-                        List<ResourceLocation> spells, List<ResourceLocation> items) {
+                        List<ResourceLocation> spells, List<ResourceLocation> items, int deeds) {
+        public Trial(int kills, int casts, int materials, Optional<ResourceLocation> boss,
+                     List<ResourceLocation> spells, List<ResourceLocation> items) {
+            this(kills, casts, materials, boss, spells, items, 0);
+        }
+    }
+
+    /**
+     * What a school asks besides the boss in its Trial of Mastery (owner decision, 2026-12-06):
+     * a deed in the school's own spirit. Arcanum asks none.
+     */
+    public enum Deed {
+        NONE, GATHER_LOGS, BURN_CREATURES, AIRBORNE_KILLS, BANISH_UNDEAD, SHADOW_KILLS
+    }
+
+    /** The school's deed. */
+    public static Deed deed(SpellSchool school) {
+        return switch (school) {
+            case TERRA -> Deed.GATHER_LOGS;
+            case IGNIS -> Deed.BURN_CREATURES;
+            case AER -> Deed.AIRBORNE_KILLS;
+            case LUMEN -> Deed.BANISH_UNDEAD;
+            case UMBRA -> Deed.SHADOW_KILLS;
+            default -> Deed.NONE;
+        };
+    }
+
+    /** A deed done: counts during the Trial of Mastery, up to what it asks. */
+    public static QuestProgress deed(Chain chain, QuestProgress progress) {
+        if (progress.stage() != QuestStage.MASTERY) {
+            return progress;
+        }
+        int needed = chain.trial(QuestStage.MASTERY).map(Trial::deeds).orElse(0);
+        return new QuestProgress(progress.stage(), progress.kills(), progress.casts(), Math.min(needed, progress.deeds() + 1));
     }
 
     /**
@@ -84,7 +117,7 @@ public final class SchoolQuest {
                             ids("uniform_ignis_robe")),
                     QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("pyraxis")),
                             ids("chain", "meteor"),
-                            ids("uniform_ignis_leggings", "uniform_ignis_boots", "school_key_ignis"))));
+                            ids("uniform_ignis_leggings", "uniform_ignis_boots", "school_key_ignis"), 6)));
 
     private static final Chain TERRA = new Chain(
             SpellSchool.TERRA,
@@ -100,7 +133,7 @@ public final class SchoolQuest {
                             ids("uniform_terra_robe")),
                     QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("terramach")),
                             ids("crush", "petrify", "familiar"),
-                            ids("uniform_terra_leggings", "uniform_terra_boots", "school_key_terra"))));
+                            ids("uniform_terra_leggings", "uniform_terra_boots", "school_key_terra"), 12)));
 
     private static final Chain AER = new Chain(
             SpellSchool.AER,
@@ -116,7 +149,7 @@ public final class SchoolQuest {
                             ids("uniform_aer_robe")),
                     QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("zephyros")),
                             ids("water_walk", "whirlwind"),
-                            ids("uniform_aer_leggings", "uniform_aer_boots", "school_key_aer"))));
+                            ids("uniform_aer_leggings", "uniform_aer_boots", "school_key_aer"), 5)));
 
     private static final Chain LUMEN = new Chain(
             SpellSchool.LUMEN,
@@ -132,7 +165,7 @@ public final class SchoolQuest {
                             ids("uniform_lumen_robe")),
                     QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("solara")),
                             ids("aegis", "sanctuary", "last_stand"),
-                            ids("uniform_lumen_leggings", "uniform_lumen_boots", "school_key_lumen"))));
+                            ids("uniform_lumen_leggings", "uniform_lumen_boots", "school_key_lumen"), 8)));
 
     private static final Chain UMBRA = new Chain(
             SpellSchool.UMBRA,
@@ -148,7 +181,7 @@ public final class SchoolQuest {
                             ids("uniform_umbra_robe")),
                     QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("tenebris")),
                             ids("blind", "siphon", "spectral_wolf"),
-                            ids("uniform_umbra_leggings", "uniform_umbra_boots", "school_key_umbra"))));
+                            ids("uniform_umbra_leggings", "uniform_umbra_boots", "school_key_umbra"), 6)));
 
     /**
      * Whether the hidden Umbra tower has revealed itself to a player: they have learned at least one
@@ -198,7 +231,7 @@ public final class SchoolQuest {
             return progress;
         }
         int needed = chain.trial(QuestStage.ENTRY).map(Trial::kills).orElse(0);
-        return new QuestProgress(progress.stage(), Math.min(needed, progress.kills() + 1), progress.casts());
+        return new QuestProgress(progress.stage(), Math.min(needed, progress.kills() + 1), progress.casts(), progress.deeds());
     }
 
     /**
@@ -209,7 +242,7 @@ public final class SchoolQuest {
             return progress;
         }
         int needed = chain.trial(QuestStage.KNOWLEDGE).map(Trial::casts).orElse(0);
-        return new QuestProgress(progress.stage(), progress.kills(), Math.min(needed, progress.casts() + 1));
+        return new QuestProgress(progress.stage(), progress.kills(), Math.min(needed, progress.casts() + 1), progress.deeds());
     }
 
     /**
@@ -222,7 +255,7 @@ public final class SchoolQuest {
             return false;
         }
         Trial t = trial.get();
-        return progress.kills() >= t.kills() && progress.casts() >= t.casts() && materialsHeld >= t.materials()
+        return progress.kills() >= t.kills() && progress.casts() >= t.casts() && progress.deeds() >= t.deeds() && materialsHeld >= t.materials()
                 && (t.boss().isEmpty() || bossDefeated);
     }
 

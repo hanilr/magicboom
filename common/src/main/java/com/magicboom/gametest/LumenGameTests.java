@@ -210,7 +210,7 @@ public final class LumenGameTests {
     public static void lumenMasteryNeedsSolara(GameTestHelper helper) {
         SchoolMasterEntity master = lumenMaster(helper);
         ServerPlayer player = caster(helper);
-        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.LUMEN, new QuestProgress(QuestStage.MASTERY, 0, 0));
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.LUMEN, new QuestProgress(QuestStage.MASTERY, 0, 0, 8));
         expect(helper, !MasterService.ready(player, SpellSchool.LUMEN), "the Lumen Trial of Mastery needs Solara's defeat");
         PlayerDataStore.addBossKill(player.serverLevel(), player.getUUID(), MagicBoom.id("solara"));
         expect(helper, MasterService.ready(player, SpellSchool.LUMEN), "Solara's defeat makes the trial ready");

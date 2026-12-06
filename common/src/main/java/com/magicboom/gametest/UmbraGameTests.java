@@ -250,7 +250,7 @@ public final class UmbraGameTests {
     public static void umbraMasteryNeedsTenebris(GameTestHelper helper) {
         SchoolMasterEntity master = umbraMaster(helper);
         ServerPlayer player = caster(helper, "bolt", "fire_burst", "shatter", "force_push", "ward");
-        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.UMBRA, new QuestProgress(QuestStage.MASTERY, 0, 0));
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.UMBRA, new QuestProgress(QuestStage.MASTERY, 0, 0, 6));
         expect(helper, !MasterService.ready(player, SpellSchool.UMBRA), "the Umbra Trial of Mastery needs Tenebris's defeat");
         PlayerDataStore.addBossKill(player.serverLevel(), player.getUUID(), MagicBoom.id("tenebris"));
         expect(helper, MasterService.ready(player, SpellSchool.UMBRA), "Tenebris's defeat makes the trial ready");

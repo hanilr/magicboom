@@ -284,7 +284,7 @@ public final class TerraGameTests {
     public static void terraMasteryNeedsTerramach(GameTestHelper helper) {
         SchoolMasterEntity master = terraMaster(helper);
         ServerPlayer player = caster(helper);
-        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.TERRA, new QuestProgress(QuestStage.MASTERY, 0, 0));
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.TERRA, new QuestProgress(QuestStage.MASTERY, 0, 0, 12));
         expect(helper, !MasterService.ready(player, SpellSchool.TERRA), "the Terra Trial of Mastery needs Terramach's defeat");
         PlayerDataStore.addBossKill(player.serverLevel(), player.getUUID(), MagicBoom.id("terramach"));
         expect(helper, MasterService.ready(player, SpellSchool.TERRA), "Terramach's defeat makes the trial ready");

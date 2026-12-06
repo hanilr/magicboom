@@ -353,6 +353,11 @@ schools count only casts made in their own way: Ignis beside fire, lava or magma
 Terra standing on bare earth (dirt-type block underfoot), Aer while airborne, Lumen while
 wounded, Umbra while sneaking. The master says so in his dialogue.
 
+**Deeds in the Trial of Mastery (2026-12-06):** besides the boss, every school but Arcanum asks a
+deed in its spirit, counted only during that trial: Terra fell 12 logs, Ignis burn 6 creatures to
+death, Aer kill 5 creatures while airborne, Lumen banish 8 undead, Umbra kill 6 creatures in the
+dark (light 7 or less). Any creature counts, not only the school's own.
+
 - The groups are listed in `docs/books.md`, section 4.
 - The basic spell is the one named in the master's dialogue (`docs/dialogue.md`). Casts from any
   source count.

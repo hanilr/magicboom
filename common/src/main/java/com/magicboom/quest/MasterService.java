@@ -66,6 +66,12 @@ public final class MasterService {
         SchoolMasterEntity.interactHandler = MasterService::interact;
         PlayerEvent.PLAYER_QUIT.register(player -> OPEN.remove(player.getUUID()));
         EntityEvent.LIVING_DEATH.register(MasterService::onDeath);
+        dev.architectury.event.events.common.BlockEvent.BREAK.register((level, pos, state, player, xp) -> {
+            if (player instanceof ServerPlayer serverPlayer && state.is(net.minecraft.tags.BlockTags.LOGS)) {
+                logBroken(serverPlayer);
+            }
+            return EventResult.pass();
+        });
     }
 
     /** The dialogue's NPC key: the master's entity id path, such as {@code master_arcanum}. */
@@ -246,9 +252,29 @@ public final class MasterService {
                 if (entity.getType().is(TagKey.create(Registries.ENTITY_TYPE, chain.mobs()))) {
                     setProgress(killer, school, SchoolQuest.kill(chain, progress(killer, school)));
                 }
+                if (killDeed(killer, entity, SchoolQuest.deed(school))) {
+                    setProgress(killer, school, SchoolQuest.deed(chain, progress(killer, school)));
+                }
             });
         }
         return EventResult.pass();
+    }
+
+    /** Whether this kill is a deed of the given kind (any creature, not only the school's own). */
+    static boolean killDeed(ServerPlayer killer, LivingEntity entity, SchoolQuest.Deed deed) {
+        return switch (deed) {
+            case BURN_CREATURES -> entity.isOnFire();
+            case AIRBORNE_KILLS -> !killer.onGround() && !killer.isInWater();
+            case BANISH_UNDEAD -> entity.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD);
+            case SHADOW_KILLS -> killer.level().getMaxLocalRawBrightness(killer.blockPosition()) <= 7;
+            default -> false;
+        };
+    }
+
+    /** A log the player broke counts for Terra's Trial of Mastery. */
+    static void logBroken(ServerPlayer player) {
+        SchoolQuest.chain(SpellSchool.TERRA).ifPresent(chain ->
+                setProgress(player, SpellSchool.TERRA, SchoolQuest.deed(chain, progress(player, SpellSchool.TERRA))));
     }
 
     /**
@@ -311,7 +337,8 @@ public final class MasterService {
                 yield Component.translatable(key + "knowledge", progress.casts(), trial.casts(),
                         Math.min(fragments, trial.materials()), trial.materials());
             }
-            case MASTERY -> Component.translatable(key + "mastery");
+            case MASTERY -> Component.translatable(key + "mastery", progress.deeds(),
+                    chain.get().trial(QuestStage.MASTERY).map(SchoolQuest.Trial::deeds).orElse(0));
             case MASTERED -> Component.translatable(key + "mastered");
         };
     }

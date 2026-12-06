@@ -379,6 +379,7 @@ public final class PlayerData {
             entry.putString("stage", progress.stage().serializedName());
             entry.putInt("kills", progress.kills());
             entry.putInt("casts", progress.casts());
+            entry.putInt("deeds", progress.deeds());
             questsTag.put(school.getSerializedName(), entry);
         });
         tag.put(QUESTS, questsTag);
@@ -451,7 +452,7 @@ public final class PlayerData {
             if (questsTag.contains(school.getSerializedName(), Tag.TAG_COMPOUND)) {
                 CompoundTag entry = questsTag.getCompound(school.getSerializedName());
                 data.quests.put(school, new QuestProgress(
-                        QuestStage.byName(entry.getString("stage")), entry.getInt("kills"), entry.getInt("casts")));
+                        QuestStage.byName(entry.getString("stage")), entry.getInt("kills"), entry.getInt("casts"), entry.getInt("deeds")));
             }
         }
         ListTag discovered = tag.getList(DISCOVERED_SCHOOLS, Tag.TAG_STRING);

@@ -220,7 +220,7 @@ public final class AerGameTests {
     public static void aerMasteryNeedsZephyros(GameTestHelper helper) {
         SchoolMasterEntity master = aerMaster(helper);
         ServerPlayer player = caster(helper);
-        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.AER, new QuestProgress(QuestStage.MASTERY, 0, 0));
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.AER, new QuestProgress(QuestStage.MASTERY, 0, 0, 5));
         expect(helper, !MasterService.ready(player, SpellSchool.AER), "the Aer Trial of Mastery needs Zephyros's defeat");
         PlayerDataStore.addBossKill(player.serverLevel(), player.getUUID(), MagicBoom.id("zephyros"));
         expect(helper, MasterService.ready(player, SpellSchool.AER), "Zephyros's defeat makes the trial ready");

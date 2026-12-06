@@ -152,4 +152,18 @@ class SchoolQuestTest {
         assertEquals(QuestStage.NONE, QuestStage.byName("dancing"));
         assertEquals(QuestStage.KNOWLEDGE, QuestStage.byName("knowledge"));
     }
+
+    @Test
+    void masteryAsksForTheSchoolsDeedBesidesTheBoss() {
+        SchoolQuest.Chain terra = SchoolQuest.chain(com.magicboom.spell.SpellSchool.TERRA).orElseThrow();
+        QuestProgress progress = new QuestProgress(QuestStage.MASTERY, 0, 0, 0);
+        assertEquals(SchoolQuest.Deed.GATHER_LOGS, SchoolQuest.deed(com.magicboom.spell.SpellSchool.TERRA));
+        assertFalse(SchoolQuest.ready(terra, progress, 0, true), "the boss alone is not enough");
+        for (int i = 0; i < 20; i++) {
+            progress = SchoolQuest.deed(terra, progress);
+        }
+        assertEquals(12, progress.deeds(), "deeds stop at what the trial asks");
+        assertTrue(SchoolQuest.ready(terra, progress, 0, true));
+        assertEquals(0, SchoolQuest.deed(terra, new QuestProgress(QuestStage.ENTRY, 0, 0, 0)).deeds(), "deeds count only in the Trial of Mastery");
+    }
 }
