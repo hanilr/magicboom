@@ -607,3 +607,13 @@ The Rogue Mage lives only in the Regnum (section 7).
 
 Resolved: disabled spells (`docs/tech.md`), drops and loot (section 11), arena layouts and phase
 timing (`docs/combat.md`), quest numbers and materials (section 5.3), uniform recipes (section 5.2).
+
+## Additions of 2026-12-06 (owner decisions)
+
+- **School islands** have radius 22 (template 47×47). Each holds a dormitory (wool bunks; real beds explode in the Regnum), a storage house with chests and barrels, a fenced garden and a paved plaza, all in the school's style (`tools/school_grounds.py`). The door's path and the arena bridge's row stay free. Arena bridges are 9 blocks (Arcanum, Terra) or 24 (the others); the district bridge is 27.
+- **Realms:** when a school is placed, a disc of 110 blocks round it (from y 64 up) is painted with its realm biome: Arcanum arcane_reaches, Ignis ember_barrens, Terra verdant_hollows, Aer gale_heights, Lumen radiant_meadows, Umbra umbral_fens (`RealmBiomes`). Schools placed earlier are painted when a player comes near.
+- **Arena:** a fight's creatures are hurt only by spells of the arena's school (`ArenaService.onHurt`); a flyer above the ceiling is pushed down, not teleported.
+- **Enchantments:** wands and spell books take Potency (+10% power a level) and Swiftness (−8% cooldown a level), levels I–III.
+- **Strength along the chain:** uniforms (defense, durability, toughness) and artifacts grow from Arcanum to Umbra.
+- **Creative menu:** a "Magic Boom" page lists every item.
+- **Not done yet:** higher-resolution block textures and school-styled item and armor pixel art.
