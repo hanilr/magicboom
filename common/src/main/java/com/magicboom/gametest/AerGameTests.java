@@ -359,7 +359,17 @@ public final class AerGameTests {
             player.setHealth(player.getMaxHealth());
             player.invulnerableTime = 0;
             player.teleportTo(boss.getX() + 12.0, boss.getY(), boss.getZ());
+            // The dash goes to the farthest player in the arena, and a neighbouring test's mock player may stand
+            // inside it: lift those out of the arena for this one call (mock players always count as survival).
+            java.util.Map<ServerPlayer, net.minecraft.world.phys.Vec3> aside = new java.util.HashMap<>();
+            for (ServerPlayer other : helper.getLevel().players()) {
+                if (other != player && arena.inside(other.position())) {
+                    aside.put(other, other.position());
+                    other.teleportTo(other.getX(), other.getY() + 100.0, other.getZ());
+                }
+            }
             boss.useAbility(BossPhases.AerAbility.LIGHTNING_DASH);
+            aside.forEach((other, at) -> other.teleportTo(at.x, at.y, at.z));
             expect(helper, player.getHealth() == player.getMaxHealth() - 6.0F, "Lightning dash hurts for 6, health " + player.getHealth());
             expect(helper, boss.distanceTo(player) < 4.0, "and lands beside the target, distance " + boss.distanceTo(player));
             player.setHealth(player.getMaxHealth());
