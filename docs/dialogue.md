@@ -142,6 +142,8 @@ shared line below.
 - Trial of Mastery: "Zephyros screams at the edge of the sky. Answer him."
 - Mastered: "You move like weather now."
 
+- Turned in (draft, M8): "Good. The wind carries you. Take what you have earned."
+
 ### `master_lumen`
 
 - Greeting: "Light is not gentle. It simply does not stop."
