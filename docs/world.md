@@ -151,6 +151,11 @@ the Regnum.
 | Arcane Reaches | arcane | podzol / tuff | amethyst speckles | witch sparks |
 | Umbral Fens | umbral | mycelium / deepslate | brown mushrooms | souls |
 
+- **Life on the islands (owner decision, 2026-12-07).** Every realm tints grass and leaves its own colour (`TINTS` in `tools/regnum_worldgen.py`) and
+  grows a mix of plants on about three top columns in ten (`IslandTerrain.decor`, weighted): meadow and gale grass with tall grass,
+  cornflowers, orchids and tulips; radiant daisies, alliums, peonies and sunflowers; verdant moss carpet, ferns, azalea, lilac and lily of the valley;
+  ember dead bushes, crimson roots and poppies; arcane ferns, mushrooms, alliums and orchids; umbral mushrooms, fungi and warped roots.
+  Verdant, arcane and umbral islands also hang roots from their undersides.
 ### 4.3 The Ground and the Paths (owner decisions, 2026-12-06)
 
 - **No launch pads.** The Regnum is crossed on foot (and by gliding).
@@ -171,6 +176,11 @@ the Regnum.
   Forest: Cinder Hounds, Ember Imps, Thorn Beasts. Ghost Forest: Mirror Wisps, Grave Wisps, Rune
   Constructs, Gale Wisps. Nothing hostile spawns on the islands, because only the ground has
   spawners.
+- **Life on the ground (owner decision, 2026-12-07).** The four sands count as dirt (`data/minecraft/tags/block/dirt.json`), so
+  vanilla plants root in them. Each ground biome has its own grass and leaf tint and its own patches (`PATCHES` in the generator):
+  grass, ferns and dead bushes, flowers (Dread Depths: alliums, orchids, cornflowers; Black Forest: ferns, lilies of the valley; Blood
+  Forest: poppies, tulips, roses, peonies; Ghost Forest: daisies, tulips, bluets, lilacs), mushrooms, boulders (blackstone, deepslate,
+  netherrack, calcite) and now and then a pile of bone blocks.
 - **Ground woods** (`ModDreadwood`): blackwood, bloodwood and ghostwood each have a log and
   leaves and grow only on soul sand (a forest biome packs them; the Dread Depths has a few). They
   are raw material for the forbidden items to come; they have no planks or saplings yet.

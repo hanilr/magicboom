@@ -88,9 +88,18 @@ public final class PlantIslandPiece extends StructurePiece {
                     }
                     level.setBlock(new BlockPos(x, center.getY() - down, z), block.defaultBlockState(), 2);
                 }
-                if (depth > 0 && terrain.decor() != null && column.nextDouble() < IslandTerrain.DECOR_CHANCE
-                        && level.getBlockState(new BlockPos(x, center.getY(), z)).is(terrain.top())) {
-                    level.setBlock(new BlockPos(x, center.getY() + 1, z), terrain.decor().defaultBlockState(), 2);
+                BlockPos top = new BlockPos(x, center.getY(), z);
+                if (depth > 0 && column.nextDouble() < IslandTerrain.DECOR_CHANCE && level.getBlockState(top).is(terrain.top())) {
+                    var plant = terrain.decor().get(column.nextInt(terrain.decor().size())).defaultBlockState();
+                    if (plant.getBlock() instanceof net.minecraft.world.level.block.DoublePlantBlock) {
+                        net.minecraft.world.level.block.DoublePlantBlock.placeAt(level, plant, top.above(), 2);
+                    } else {
+                        level.setBlock(top.above(), plant, 2);
+                    }
+                }
+                // Roots hang from the underside, mostly toward the rim.
+                if (depth > 0 && terrain.hanging() != null && column.nextDouble() < 0.08 + 0.1 * (distance / radius)) {
+                    level.setBlock(new BlockPos(x, center.getY() - depth, z), terrain.hanging().defaultBlockState(), 2);
                 }
             }
         }

@@ -797,6 +797,32 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    /** Every plant of an island's decor survives on that island's top, and the ground's sands carry grass, flowers and ferns. */
+    public static void regnumLifeTakesRoot(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos spot = helper.absolutePos(new BlockPos(2, 2, 2));
+        for (var terrain : com.magicboom.world.IslandTerrain.values()) {
+            level.setBlock(spot.below(), terrain.top().defaultBlockState(), 3);
+            for (var plant : terrain.decor()) {
+                expect(helper, plant.defaultBlockState().canSurvive(level, spot), plant + " cannot root on the top of " + terrain);
+            }
+        }
+        for (String sand : com.magicboom.plant.ModDreadwood.SANDS) {
+            level.setBlock(spot.below(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(MagicBoom.id(sand)).defaultBlockState(), 3);
+            for (var plant : new net.minecraft.world.level.block.Block[] {Blocks.SHORT_GRASS, Blocks.FERN, Blocks.ALLIUM, Blocks.POPPY,
+                    Blocks.TALL_GRASS, Blocks.LILAC, Blocks.DEAD_BUSH}) {
+                expect(helper, plant.defaultBlockState().canSurvive(level, spot), plant + " cannot root on " + sand);
+            }
+        }
+        var biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
+        for (String ground : new String[] {"dread_depths", "black_forest", "blood_forest", "ghost_forest"}) {
+            var biome = biomes.get(MagicBoom.id(ground));
+            expect(helper, biome != null && biome.getSpecialEffects().getGrassColorOverride().isPresent(), ground + " has no grass tint");
+            expect(helper, biome.getGenerationSettings().features().size() > 9 && biome.getGenerationSettings().features().get(9).size() >= 5,
+                    ground + " has no plants");
+        }
+        helper.succeed();
+    }
     /** Each forest stalker's hit leaves its curse on a player; the reaver heals; the warden is the toughest. */
     public static void forestStalkersCurseTheirVictims(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();

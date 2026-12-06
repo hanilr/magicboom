@@ -218,6 +218,10 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void regnumLifeTakesRoot(GameTestHelper helper) {
+        WorldGameTests.regnumLifeTakesRoot(helper);
+    }
+    @GameTest(template = TEMPLATE)
     public void regnumRealmsAndTerrainsLoad(GameTestHelper helper) {
         WorldGameTests.regnumRealmsAndTerrainsLoad(helper);
     }

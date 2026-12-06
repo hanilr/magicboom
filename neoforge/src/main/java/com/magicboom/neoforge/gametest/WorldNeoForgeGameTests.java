@@ -223,6 +223,10 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void regnumLifeTakesRoot(GameTestHelper helper) {
+        WorldGameTests.regnumLifeTakesRoot(helper);
+    }
+    @GameTest(template = TEMPLATE)
     public static void regnumRealmsAndTerrainsLoad(GameTestHelper helper) {
         WorldGameTests.regnumRealmsAndTerrainsLoad(helper);
     }

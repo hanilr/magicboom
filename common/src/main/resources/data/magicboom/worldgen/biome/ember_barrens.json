@@ -28,7 +28,9 @@
       "min_delay": 6000,
       "max_delay": 24000,
       "replace_current_music": true
-    }
+    },
+    "grass_color": 11049546,
+    "foliage_color": 10127930
   },
   "spawners": {},
   "spawn_costs": {},

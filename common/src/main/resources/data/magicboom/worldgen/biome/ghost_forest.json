@@ -28,7 +28,9 @@
       "min_delay": 6000,
       "max_delay": 24000,
       "replace_current_music": true
-    }
+    },
+    "grass_color": 11060440,
+    "foliage_color": 10007756
   },
   "spawners": {
     "monster": [
@@ -87,7 +89,9 @@
     [
       "magicboom:mana_lake"
     ],
-    [],
+    [
+      "magicboom:rock_ghost_forest"
+    ],
     [
       "minecraft:fossil_lower"
     ],
@@ -105,7 +109,11 @@
     ],
     [],
     [
-      "magicboom:ghostwood_forest"
+      "magicboom:ghostwood_forest",
+      "magicboom:ghost_forest_grass",
+      "magicboom:ghost_forest_blooms",
+      "magicboom:ghost_forest_shrooms",
+      "magicboom:ghost_forest_bones"
     ],
     []
   ]

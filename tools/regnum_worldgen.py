@@ -55,6 +55,32 @@ TREES = {
                   {'type': 'minecraft:blob_foliage_placer', 'radius': 2, 'offset': 0, 'height': 3}),
 }
 
+# The ground's plants (vanilla blocks, tinted by the biome; the sands count as dirt for them, see tags/block/dirt.json):
+# biome: {patch: (blocks with weights, tries, spread, one chunk in this many (0: every chunk), patches per chunk)}. Tall plants are written 'name*'.
+PATCHES = {
+    'dread_depths': {
+        'grass': ([('short_grass', 10), ('tall_grass*', 3), ('fern', 4), ('dead_bush', 2)], 40, 7, 0, 2),
+        'blooms': ([('allium', 3), ('blue_orchid', 2), ('cornflower', 2), ('lily_of_the_valley', 2)], 14, 5, 3, 0),
+        'shrooms': ([('brown_mushroom', 3), ('red_mushroom', 1)], 12, 4, 4, 0),
+        'bones': ([('bone_block', 1)], 3, 2, 14, 0)},
+    'black_forest': {
+        'grass': ([('fern', 10), ('large_fern*', 4), ('short_grass', 5)], 48, 7, 0, 3),
+        'blooms': ([('lily_of_the_valley', 4), ('allium', 2)], 14, 5, 3, 0),
+        'shrooms': ([('brown_mushroom', 4), ('red_mushroom', 2)], 24, 5, 2, 0),
+        'bones': ([('bone_block', 1)], 3, 2, 18, 0)},
+    'blood_forest': {
+        'grass': ([('short_grass', 8), ('tall_grass*', 3), ('dead_bush', 2), ('fern', 3)], 40, 7, 0, 2),
+        'blooms': ([('poppy', 4), ('red_tulip', 3), ('rose_bush*', 2), ('peony*', 2)], 16, 5, 2, 0),
+        'shrooms': ([('red_mushroom', 4), ('brown_mushroom', 1)], 14, 4, 4, 0),
+        'bones': ([('bone_block', 1)], 3, 2, 12, 0)},
+    'ghost_forest': {
+        'grass': ([('short_grass', 8), ('fern', 4), ('tall_grass*', 2)], 36, 7, 0, 2),
+        'blooms': ([('lily_of_the_valley', 4), ('oxeye_daisy', 3), ('white_tulip', 2), ('azure_bluet', 3), ('lilac*', 2)], 18, 5, 2, 0),
+        'shrooms': ([('brown_mushroom', 2)], 10, 4, 5, 0),
+        'bones': ([('bone_block', 1)], 3, 2, 16, 0)},
+}
+ROCKS = {'dread_depths': 'blackstone', 'black_forest': 'deepslate', 'blood_forest': 'netherrack', 'ghost_forest': 'calcite'}
+SANDS = ['dread_sand', 'umbral_sand', 'blood_sand', 'ghost_sand']
 MOBS = [n for _, (_, _, _, _, _, _, _, mobs) in GROUND.items() for n, _, _, _ in mobs]
 
 ORES = {  # name: (ore, deepslate ore, size, count, lowest, highest)
@@ -78,7 +104,19 @@ def block(name, properties=None):
     return state
 
 
-def biome(sky, fog, water, particle, prob, sound='minecraft:block.amethyst_block.chime'):
+# Grass and leaf tint of each biome (owner decision, 2026-12-07: lived-in biomes): name: (grass, foliage)
+TINTS = {
+    'ember_barrens': (0xA89A4A, 0x9A8A3A), 'verdant_hollows': (0x4FB05A, 0x3F9A4A), 'gale_heights': (0x8ED0B8, 0x78C0A8),
+    'radiant_meadows': (0xC8D45A, 0xB4C84A), 'arcane_reaches': (0x6AA8A0, 0x5A9890), 'umbral_fens': (0x5A6A3A, 0x4A5A30),
+    'dread_depths': (0x5E5A78, 0x4E4A68), 'black_forest': (0x3A5A56, 0x2E4A48),
+    'blood_forest': (0x8A3A3A, 0x7A2A30), 'ghost_forest': (0xA8C4D8, 0x98B4CC),
+}
+def biome(sky, fog, water, particle, prob, sound='minecraft:block.amethyst_block.chime', tint=None):
+    b = biome_base(sky, fog, water, particle, prob, sound)
+    if tint:
+        b['effects']['grass_color'], b['effects']['foliage_color'] = tint
+    return b
+def biome_base(sky, fog, water, particle, prob, sound):
     return {
         'has_precipitation': False, 'temperature': 0.5, 'downfall': 0.0,
         'effects': {
@@ -92,8 +130,8 @@ def biome(sky, fog, water, particle, prob, sound='minecraft:block.amethyst_block
     }
 
 
-def ground_biome(sky, fog, water, particle, prob, trees, mobs):
-    b = biome(sky, fog, water, particle, prob, 'minecraft:ambient.soul_sand_valley.additions')
+def ground_biome(name, sky, fog, water, particle, prob, trees, mobs):
+    b = biome(sky, fog, water, particle, prob, 'minecraft:ambient.soul_sand_valley.additions', TINTS[name])
     b['effects']['mood_sound']['sound'] = 'minecraft:ambient.soul_sand_valley.mood'
     b['effects']['music']['sound'] = 'minecraft:music.nether.soul_sand_valley'
     b['spawners'] = {'monster': [{'type': 'magicboom:' + n, 'weight': w, 'minCount': lo, 'maxCount': hi} for n, w, lo, hi in mobs]}
@@ -105,7 +143,8 @@ def ground_biome(sky, fog, water, particle, prob, trees, mobs):
     steps[3] = ['minecraft:fossil_lower']
     steps[6] = ['magicboom:ore_' + n for n in ORES] + ['magicboom:ore_obsidian']
     steps[7] = ['magicboom:deep_amethyst_geode']
-    steps[9] = ['magicboom:%s_%s' % (tree, kind) for tree, kind in trees]
+    steps[2] = ['magicboom:rock_' + name]
+    steps[9] = ['magicboom:%s_%s' % (tree, kind) for tree, kind in trees] + ['magicboom:%s_%s' % (name, patch) for patch in PATCHES[name]]
     return b
 
 
@@ -153,9 +192,9 @@ def tree_feature(name):
 
 def files():
     for name, (sky, fog, water, particle, prob, sound, t, h) in REALMS.items():
-        put('worldgen/biome/%s.json' % name, biome(sky, fog, water, particle, prob, sound))
+        put('worldgen/biome/%s.json' % name, biome(sky, fog, water, particle, prob, sound, TINTS[name]))
     for name, (sky, fog, water, particle, prob, _, trees, mobs) in GROUND.items():
-        put('worldgen/biome/%s.json' % name, ground_biome(sky, fog, water, particle, prob, trees, mobs))
+        put('worldgen/biome/%s.json' % name, ground_biome(name, sky, fog, water, particle, prob, trees, mobs))
 
     put('worldgen/noise_settings/regnum.json', {
         'sea_level': 0, 'disable_mob_generation': False, 'aquifers_enabled': False, 'ore_veins_enabled': False,
@@ -244,6 +283,34 @@ def files():
                 'magicboom:%s_tree' % name, *mods, {'type': 'minecraft:in_square'},
                 {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR_WG'}, on_soul_sand, {'type': 'minecraft:biome'}))
 
+    # Life on the ground: grass, flowers, mushrooms, boulders and bones in each ground biome.
+    def plant(name):
+        tall = name.endswith('*')
+        return block('minecraft:' + name.rstrip('*'), {'half': 'lower'} if tall else None)
+    for biome_name, patches in PATCHES.items():
+        for patch, (plants, tries, spread, chance, count) in patches.items():
+            plants = [(n, w) for n, w in plants if w]
+            if patch == 'bones':
+                provider = {'type': 'minecraft:simple_state_provider', 'state': block('minecraft:bone_block', {'axis': 'y'})}
+            else:
+                provider = {'type': 'minecraft:weighted_state_provider', 'entries': [{'weight': w, 'data': plant(n)} for n, w in plants]}
+            put('worldgen/configured_feature/%s_%s.json' % (biome_name, patch), {'type': 'minecraft:random_patch', 'config': {
+                'tries': tries, 'xz_spread': spread, 'y_spread': 3, 'feature': {
+                    'feature': {'type': 'minecraft:simple_block', 'config': {'to_place': provider}},
+                    'placement': [{'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:all_of', 'predicates': [
+                        {'type': 'minecraft:matching_blocks', 'blocks': 'minecraft:air'},
+                        {'type': 'minecraft:matching_block_tag', 'tag': 'minecraft:dirt', 'offset': [0, -1, 0]}]}}]}}})
+            mods = ([{'type': 'minecraft:rarity_filter', 'chance': chance}] if chance else [{'type': 'minecraft:count', 'count': count}])
+            put('worldgen/placed_feature/%s_%s.json' % (biome_name, patch), placed(
+                'magicboom:%s_%s' % (biome_name, patch), *mods, {'type': 'minecraft:in_square'},
+                {'type': 'minecraft:heightmap', 'heightmap': 'WORLD_SURFACE_WG'}, {'type': 'minecraft:biome'}))
+        put('worldgen/configured_feature/rock_%s.json' % biome_name, {'type': 'minecraft:forest_rock', 'config': {
+            'state': block('minecraft:' + ROCKS[biome_name])}})
+        put('worldgen/placed_feature/rock_%s.json' % biome_name, placed(
+            'magicboom:rock_' + biome_name, {'type': 'minecraft:count', 'count': 1}, {'type': 'minecraft:in_square'},
+            {'type': 'minecraft:heightmap', 'heightmap': 'WORLD_SURFACE_WG'}, {'type': 'minecraft:rarity_filter', 'chance': 3}, {'type': 'minecraft:biome'}))
+    # The ground sands count as dirt, so grass, flowers, ferns and mushrooms root in them.
+    put('../minecraft/tags/block/dirt.json', {'replace': False, 'values': ['magicboom:' + n for n in SANDS]})
     # Structures.
     put('worldgen/structure/plant_island.json', {
         'type': 'magicboom:plant_island', 'biomes': '#magicboom:regnum', 'step': 'surface_structures',
