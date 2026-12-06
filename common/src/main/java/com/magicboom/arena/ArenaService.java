@@ -148,11 +148,11 @@ public final class ArenaService {
         if (!(victim instanceof Mob mob) || victim.level().isClientSide() || !(source.getEntity() instanceof net.minecraft.world.entity.player.Player)) {
             return dev.architectury.event.EventResult.pass();
         }
-        for (com.magicboom.spell.SpellSchool school : com.magicboom.spell.SpellSchool.values()) {
-            ArenaSite site = ArenaSite.of(school).orElse(null);
-            if (site == null || !belongsTo(mob, site)) {
+        for (ArenaSite site : FIGHTS.keySet()) {
+            if (!belongsTo(mob, site)) {
                 continue;
             }
+            com.magicboom.spell.SpellSchool school = site.school();
             if (com.magicboom.spell.effect.SpellDamage.isSpell(source) && com.magicboom.spell.effect.SpellDamage.currentSchool() == school) {
                 return dev.architectury.event.EventResult.pass();
             }

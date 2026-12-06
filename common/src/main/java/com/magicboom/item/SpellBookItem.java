@@ -136,4 +136,15 @@ public class SpellBookItem extends Item {
             player.getCooldowns().removeCooldown(item);
         }
     }
+
+    // Enchantable like a tool (owner decision, 2026-12-06): the table offers Potency and Swiftness.
+    @Override
+    public int getEnchantmentValue() {
+        return 15;
+    }
+
+    @Override
+    public boolean isEnchantable(net.minecraft.world.item.ItemStack stack) {
+        return stack.getCount() == 1;
+    }
 }

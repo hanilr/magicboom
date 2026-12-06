@@ -238,6 +238,16 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void arenaCreaturesTakeOnlyTheirSchoolsSpells(GameTestHelper helper) {
+        WorldGameTests.arenaCreaturesTakeOnlyTheirSchoolsSpells(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void wandsAndBooksTakeEnchantments(GameTestHelper helper) {
+        WorldGameTests.wandsAndBooksTakeEnchantments(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void everythingHasItsOwnSound(GameTestHelper helper) {
         WorldGameTests.everythingHasItsOwnSound(helper);
     }

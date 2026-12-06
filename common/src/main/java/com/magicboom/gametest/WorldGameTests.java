@@ -876,6 +876,45 @@ public final class WorldGameTests {
         }
     }
 
+    /** A fight's creature is hurt only by spells of the arena's school; and wands and books take Potency and Swiftness. */
+    public static void arenaCreaturesTakeOnlyTheirSchoolsSpells(GameTestHelper helper) {
+        com.magicboom.arena.ArenaSite arena = standInArena(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = MagicBoomGameTests.casterAt(helper, 20.5, 12.5, 0.0F);
+        com.magicboom.arena.ArenaService.start(player, arena);
+        com.magicboom.arena.ArenaService.tick(level, arena, level.getGameTime());
+        net.minecraft.world.entity.Mob target = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, arena.area(),
+                mob -> com.magicboom.arena.ArenaService.belongsTo(mob, arena)).get(0);
+        target.invulnerableTime = 0;
+        expect(helper, !target.hurt(level.damageSources().playerAttack(player), 1.0F), "a blow hurt an arena creature");
+        com.magicboom.spell.SpellSchool other = arena.school() == com.magicboom.spell.SpellSchool.TERRA
+                ? com.magicboom.spell.SpellSchool.AER : com.magicboom.spell.SpellSchool.TERRA;
+        expect(helper, !com.magicboom.spell.effect.SpellDamage.during(other,
+                () -> target.hurt(com.magicboom.spell.effect.SpellDamage.spell(level, player, player), 1.0F)), "another school's spell hurt it");
+        expect(helper, com.magicboom.spell.effect.SpellDamage.during(arena.school(),
+                () -> target.hurt(com.magicboom.spell.effect.SpellDamage.spell(level, player, player), 1.0F)), "its own school's spell did not hurt it");
+        target.discard();
+        helper.succeed();
+    }
+
+    public static void wandsAndBooksTakeEnchantments(GameTestHelper helper) {
+        ServerPlayer player = MagicBoomGameTests.casterAt(helper, 2.5, 2.5, 0.0F);
+        var wand = new net.minecraft.world.item.ItemStack(com.magicboom.item.ModItems.WANDS.get(0).get());
+        var book = new net.minecraft.world.item.ItemStack(com.magicboom.item.ModItems.COAL_SPELL_BOOK.get());
+        var enchantments = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        for (var stack : java.util.List.of(wand, book)) {
+            expect(helper, stack.isEnchantable() && stack.getItem().getEnchantmentValue() > 0, "not enchantable: " + stack);
+            for (var key : java.util.List.of(com.magicboom.spell.CastEnchants.POTENCY, com.magicboom.spell.CastEnchants.SWIFTNESS)) {
+                expect(helper, enchantments.getOrThrow(key).value().isSupportedItem(stack), key + " does not fit " + stack);
+            }
+            stack.enchant(enchantments.getOrThrow(com.magicboom.spell.CastEnchants.POTENCY), 2);
+            stack.enchant(enchantments.getOrThrow(com.magicboom.spell.CastEnchants.SWIFTNESS), 3);
+            expect(helper, Math.abs(com.magicboom.spell.CastEnchants.power(player, stack) - 1.2) < 1.0E-9, "Potency II is not +20% power");
+            expect(helper, Math.abs(com.magicboom.spell.CastEnchants.cooldown(player, stack) - 0.76) < 1.0E-9, "Swiftness III is not -24% cooldown");
+        }
+        helper.succeed();
+    }
+
     /** A portal's arrival platform: a floor, a return portal, the Guardian, and a chest with a compass pointing at the Arcanum school. */
     public static void arrivalPlatformHoldsTheCompassChest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -1156,7 +1195,8 @@ public final class WorldGameTests {
     private static void killArenaCreatures(GameTestHelper helper, com.magicboom.arena.ArenaSite arena, ServerPlayer killer) {
         for (net.minecraft.world.entity.Mob mob : helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, arena.area(),
                 mob -> mob.isAlive() && com.magicboom.arena.ArenaService.belongsTo(mob, arena))) {
-            mob.hurt(helper.getLevel().damageSources().playerAttack(killer), 10000.0F);
+            com.magicboom.spell.effect.SpellDamage.during(arena.school(),
+                    () -> mob.hurt(com.magicboom.spell.effect.SpellDamage.spell(helper.getLevel(), killer, killer), 10000.0F));
         }
     }
 
@@ -1296,11 +1336,11 @@ public final class WorldGameTests {
         com.magicboom.arena.ArenaService.tick(level, arena, now);
         net.minecraft.world.entity.Mob stray = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, arena.area(),
                 mob -> com.magicboom.arena.ArenaService.belongsTo(mob, arena)).get(0);
-        stray.teleportTo(arena.center().getX() + 0.5, arena.floorY() + 80.0, arena.center().getZ() + 0.5);
+        stray.teleportTo(arena.center().getX() + com.magicboom.arena.ArenaSite.FLOOR_RADIUS + 3.5, arena.floorY() + 2.0, arena.center().getZ() + 0.5);
 
         com.magicboom.arena.ArenaService.tick(level, arena, now + 1);
 
-        expect(helper, arena.inside(stray.position()) || stray.getY() < arena.floorY() + 6.0, "a creature above the walls is sent back, at " + stray.position());
+        expect(helper, arena.inside(stray.position()) || stray.getY() < arena.floorY() + 6.0, "a creature above the walls is sent back, at " + stray.position() + " floor " + arena.floorY() + " fly " + stray.isNoGravity());
         com.magicboom.arena.ArenaService.reset(level, arena);
         leave(player);
         helper.succeed();

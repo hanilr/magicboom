@@ -233,6 +233,16 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void arenaCreaturesTakeOnlyTheirSchoolsSpells(GameTestHelper helper) {
+        WorldGameTests.arenaCreaturesTakeOnlyTheirSchoolsSpells(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void wandsAndBooksTakeEnchantments(GameTestHelper helper) {
+        WorldGameTests.wandsAndBooksTakeEnchantments(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void everythingHasItsOwnSound(GameTestHelper helper) {
         WorldGameTests.everythingHasItsOwnSound(helper);
     }

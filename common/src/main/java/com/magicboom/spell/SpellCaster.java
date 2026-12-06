@@ -124,7 +124,8 @@ public final class SpellCaster {
 
         if (result == CastResult.SUCCESS) {
             Spell cast = spell.orElseThrow();
-            result = applySpell(player, cast, now, book.orElseThrow().power(entry.orElseThrow().castLevel()), 1.0);
+            result = applySpell(player, cast, now, book.orElseThrow().power(entry.orElseThrow().castLevel()) * CastEnchants.power(player, stack),
+                    CastEnchants.cooldown(player, stack));
             if (result == CastResult.SUCCESS) {
                 SpellBookItem.showSelectedCooldown(player, stack);
             }
@@ -176,8 +177,8 @@ public final class SpellCaster {
         CastResult result = outcome.result();
         if (result == CastResult.SUCCESS) {
             Optional<WandPart> size = parts.get(0);
-            double power = size.map(WandPart::power).orElse(1.0) * offhandBookBonus(player, hand, config);
-            double cooldownMultiplier = size.map(WandPart::cooldownMultiplier).orElse(1.0);
+            double power = size.map(WandPart::power).orElse(1.0) * offhandBookBonus(player, hand, config) * CastEnchants.power(player, stack);
+            double cooldownMultiplier = size.map(WandPart::cooldownMultiplier).orElse(1.0) * CastEnchants.cooldown(player, stack);
             result = applySpell(player, spell.orElseThrow(), now, power, cooldownMultiplier);
         }
         // A cooldown the wand did not start itself (the same spell cast by voice, a book, or another

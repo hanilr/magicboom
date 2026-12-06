@@ -239,4 +239,15 @@ public class WandItem extends Item {
         }
         return Component.translatable("spell." + part.spell().getNamespace() + "." + part.spell().getPath());
     }
+
+    // Enchantable like a tool (owner decision, 2026-12-06): the table offers Potency and Swiftness.
+    @Override
+    public int getEnchantmentValue() {
+        return 15;
+    }
+
+    @Override
+    public boolean isEnchantable(net.minecraft.world.item.ItemStack stack) {
+        return stack.getCount() == 1;
+    }
 }
