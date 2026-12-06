@@ -152,16 +152,32 @@ the Regnum.
   hub paths now runs straight on into its school's bridge: the gap between a path's end and its
   bridge is filled (hub version 11 also swaps pads in older hubs for path blocks). The pad block
   and the Island Guardian's glide spell stay in the game.
-- **The ground.** Below the islands the Regnum has real ground: a rolling floor of soul soil on
-  deepslate, mostly y 0 to 40, bedrock at the bottom. The islands, bridges and hub float well
+- **The ground.** Below the islands the Regnum has real ground: soul sand on soul soil on
+  deepslate, rolling between about y 5 and 40, with **mountains** (a slow noise lifts the ground
+  by up to about 30 blocks) and bedrock at the bottom. The islands, bridges and hub float well
   above it (their undersides stay above y 60). The biome source tells the two apart by height:
-  below about y 40 it is the **Dread Depths**, above y 70 one of the six realms.
-- **The Dread Depths** (`magicboom:dread_depths`): a dark, ashen biome where monsters spawn in any
-  light (zombies, skeletons, spiders, creepers, and rarely witches, endermen and wither skeletons).
-  Nothing hostile spawns on the islands, because only this biome has spawners.
-- A fall to the ground hurts and leaves the player among them; the void return now only catches
-  a player who falls below y -48. There is no way up from the ground yet (a player can build,
-  or die and respawn).
+  below about y 66 it is the **Dread Depths**, above it one of the six realms. The realms are
+  several hundred blocks across.
+- **The Dread Depths** (`magicboom:dread_depths`): a dark, ashen biome. **Only the Regnum's own
+  creatures spawn there** (no vanilla mobs), in any light: Shades, Cinder Hounds, Root Crawlers,
+  Thorn Beasts and Rune Constructs on the ground; Grave Wisps, Ember Imps, Gale Wisps and Mirror
+  Wisps in the air. Nothing hostile spawns on the islands, because only this biome has spawners.
+- **Wand materials under the soul sand** (the seven wand colors, section 4.1's design in
+  `docs/design.md`): redstone, lapis, gold and emerald ores, obsidian pockets
+  (`magicboom:ore_obsidian`), amethyst geodes, and fossils whose bone blocks make bone meal
+  (skeletons no longer drop bones here).
+- **Mana pools:** purple lakes on the ground (`magicboom:mana_lake`, filled with the
+  `magicboom:mana_pool` block, which has no collision). A player standing in one gains 0.5 mana a
+  tick, up to 5 above the maximum as overcharge, which drains away again by itself.
+- **Wizard villages** (`magicboom:wizard_village`, about one per 14 chunks): levelled soul sand
+  round a square with a quest board and soul lanterns, and 3–5 wizards' houses (dark oak, purple
+  stepped roofs, bookshelves, a brewing stand). Nothing hostile spawns inside one. They have no
+  residents yet.
+- A fall to the ground hurts and leaves the player among the creatures; the void return now only
+  catches a player who falls below y -48. There is no way up from the ground yet (a player can
+  build, or die and respawn).
+- **Hub version 12** lays each path on, as wide as its bridge, from the plaza to the bridge's hub
+  end (version 11 left a block open on the white and black paths).
 
 ## 5. The Schools of Magic
 
