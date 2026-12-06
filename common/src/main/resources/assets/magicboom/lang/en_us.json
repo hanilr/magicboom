@@ -586,5 +586,6 @@
   "block.magicboom.ghost_sand": "Ghost Sand",
   "message.magicboom.arena.school_only": "Only %s magic harms this creature.",
   "enchantment.magicboom.potency": "Potency",
-  "enchantment.magicboom.swiftness": "Swiftness"
+  "enchantment.magicboom.swiftness": "Swiftness",
+  "itemGroup.magicboom.main": "Magic Boom"
 }

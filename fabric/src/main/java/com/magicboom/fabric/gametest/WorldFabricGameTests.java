@@ -243,6 +243,11 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void realmBiomeIsPaintedRoundASchool(GameTestHelper helper) {
+        WorldGameTests.realmBiomeIsPaintedRoundASchool(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void everythingHasItsOwnSound(GameTestHelper helper) {
         WorldGameTests.everythingHasItsOwnSound(helper);
     }

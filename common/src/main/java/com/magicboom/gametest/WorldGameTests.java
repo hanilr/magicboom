@@ -915,6 +915,20 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    /** A school's realm is painted round it, and the Magic Boom creative page exists. */
+    public static void realmBiomeIsPaintedRoundASchool(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos center = helper.absolutePos(new BlockPos(2, 2, 2));
+        var ember = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, MagicBoom.id(
+                com.magicboom.world.RealmBiomes.realm(com.magicboom.spell.SpellSchool.IGNIS)));
+        expect(helper, com.magicboom.world.RealmBiomes.paint(level, center, 24, -64, ember) > 0, "nothing was painted");
+        expect(helper, level.getBiome(center).is(ember), "the center is not the school's realm");
+        expect(helper, level.getBiome(center.offset(16, 0, 0)).is(ember), "16 blocks off is not the realm");
+        expect(helper, !level.getBiome(center.offset(60, 0, 0)).is(ember), "the realm spilled far past its radius");
+        expect(helper, net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(MagicBoom.id("main")), "no Magic Boom creative page");
+        helper.succeed();
+    }
+
     /** A portal's arrival platform: a floor, a return portal, the Guardian, and a chest with a compass pointing at the Arcanum school. */
     public static void arrivalPlatformHoldsTheCompassChest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

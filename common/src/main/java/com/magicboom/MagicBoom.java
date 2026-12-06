@@ -74,6 +74,8 @@ public final class MagicBoom {
         ModItems.init();
         // School materials, uniforms, the quest board's item, and the school creatures' spawn eggs.
         SchoolItems.init();
+        // The Magic Boom page of the creative menu.
+        com.magicboom.item.ModCreativeTab.init();
         // The wand tables' menus.
         ModMenus.init();
         // Spell data is reloaded from data/magicboom/spells/ on every datapack reload.

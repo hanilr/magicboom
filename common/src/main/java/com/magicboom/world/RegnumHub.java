@@ -72,6 +72,17 @@ public final class RegnumHub {
                 data.setDirty();
             }
         }
+        // A school placed before the realms were painted gets its realm when a player comes near.
+        for (SpellSchool school : SpellSchool.values()) {
+            Optional<SchoolSite> site = SchoolSite.of(school);
+            if (site.isPresent() && data.placed.contains(school.getSerializedName()) && !data.painted.contains(school.getSerializedName())
+                    && regnum.players().stream().anyMatch(player -> placesAt(Math.hypot(player.getX() - site.get().center().getX(),
+                            player.getZ() - site.get().center().getZ())))) {
+                RealmBiomes.paint(regnum, site.get());
+                data.painted.add(school.getSerializedName());
+                data.setDirty();
+            }
+        }
     }
 
     /**
@@ -105,6 +116,8 @@ public final class RegnumHub {
 
     /** Places one school with its arena (and the forbidden district for Umbra), regardless of the record. */
     public static void place(ServerLevel regnum, SchoolSite site) {
+        RealmBiomes.paint(regnum, site);
+        data(regnum).painted.add(site.school().getSerializedName());
         SchoolSites.place(regnum, site);
         ArenaSite.of(site.school()).ifPresent(arena -> ArenaService.place(regnum, arena));
         if (site.school() == SpellSchool.UMBRA) {
@@ -133,6 +146,8 @@ public final class RegnumHub {
         static final SavedData.Factory<HubData> FACTORY = new SavedData.Factory<>(HubData::new, HubData::load, (DataFixTypes) null);
 
         final Set<String> placed = new HashSet<>();
+        // Schools whose surroundings have been given their realm's biome.
+        final Set<String> painted = new HashSet<>();
 
         @Override
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
@@ -140,6 +155,9 @@ public final class RegnumHub {
             ListTag list = new ListTag();
             placed.forEach(name -> list.add(StringTag.valueOf(name)));
             tag.put("placed", list);
+            ListTag paintedList = new ListTag();
+            painted.forEach(name -> paintedList.add(StringTag.valueOf(name)));
+            tag.put("painted", paintedList);
             return tag;
         }
 
@@ -147,6 +165,7 @@ public final class RegnumHub {
             HubData data = new HubData();
             // Older saves (a hub, schools around it) have no list: their schools come again, apart.
             tag.getList("placed", 8).forEach(entry -> data.placed.add(entry.getAsString()));
+            tag.getList("painted", 8).forEach(entry -> data.painted.add(entry.getAsString()));
             return data;
         }
     }
