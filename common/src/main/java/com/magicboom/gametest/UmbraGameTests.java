@@ -209,13 +209,13 @@ public final class UmbraGameTests {
         ServerPlayer player = caster(helper, "bolt", "fire_burst", "shatter", "force_push", "ward");
         MasterService.interact(player, master);
         MasterService.choose(player, master.getId(), MasterDialogue.CONTINUE);
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 12; i++) {
             Shade shade = helper.spawnWithNoFreeWill(ModEntities.SHADE.get(), 8.5F, 2.0F, 8.5F);
             shade.hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
         }
-        expect(helper, umbra(player).kills() == 10, "ten kills should count, counted " + umbra(player).kills());
-        player.getInventory().add(new ItemStack(SchoolItems.UMBRAL_ASH.get(), 5));
-        expect(helper, MasterService.ready(player, SpellSchool.UMBRA), "ten kills and four ashes are enough");
+        expect(helper, umbra(player).kills() == 12, "enough kills should count, counted " + umbra(player).kills());
+        player.getInventory().add(new ItemStack(SchoolItems.UMBRAL_ASH.get(), 11));
+        expect(helper, MasterService.ready(player, SpellSchool.UMBRA), "enough kills and four ashes are enough");
         MasterService.interact(player, master);
         MasterService.choose(player, master.getId(), MasterDialogue.TURN_IN);
         expect(helper, umbra(player).equals(new QuestProgress(QuestStage.KNOWLEDGE, 0, 0)), "the Umbra Trial of Knowledge begins");

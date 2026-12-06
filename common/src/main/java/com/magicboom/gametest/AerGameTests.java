@@ -180,13 +180,13 @@ public final class AerGameTests {
         MasterService.interact(player, master);
         expect(helper, aer(player).stage() == QuestStage.ENTRY, "meeting the master starts the Aer Trial of Entry");
         MasterService.choose(player, master.getId(), MasterDialogue.CONTINUE);
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 14; i++) {
             GaleWisp wisp = helper.spawnWithNoFreeWill(ModEntities.GALE_WISP.get(), 8.5F, 2.0F, 8.5F);
             wisp.hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
         }
-        expect(helper, aer(player).kills() == 10, "ten kills should count, counted " + aer(player).kills());
-        player.getInventory().add(new ItemStack(SchoolItems.STORM_FEATHER.get(), 5));
-        expect(helper, MasterService.ready(player, SpellSchool.AER), "ten kills and four feathers are enough");
+        expect(helper, aer(player).kills() == 14, "enough kills should count, counted " + aer(player).kills());
+        player.getInventory().add(new ItemStack(SchoolItems.STORM_FEATHER.get(), 4));
+        expect(helper, MasterService.ready(player, SpellSchool.AER), "enough kills and four feathers are enough");
         MasterService.interact(player, master);
         MasterService.choose(player, master.getId(), MasterDialogue.TURN_IN);
         expect(helper, aer(player).equals(new QuestProgress(QuestStage.KNOWLEDGE, 0, 0)), "the Aer Trial of Knowledge begins");

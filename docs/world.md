@@ -326,9 +326,21 @@ Each school has three quests, given by its master.
 
 | Quest | Requirement | Reward |
 |---|---|---|
-| Trial of Entry | Kill 10 normal mobs of the school, bring 4 school materials | First group of the school's spells, hood |
+| Trial of Entry | Kill normal mobs of the school and bring school materials (numbers differ per school, see below) | First group of the school's spells, hood |
 | Trial of Knowledge | Cast the school's basic spell 25 times, bring 8 school materials | Second group of the school's spells, robe |
 | Trial of Mastery | Defeat the school boss | Remaining spells, leggings, boots, school key |
+
+**Numbers per school (2026-12-06; a mastered school's master also gives a compass to the next one:
+Arcanum, Terra, Aer, Lumen, Ignis, then Umbra once unlocked):**
+
+| School | Entry: kills / materials | Knowledge: casts / materials |
+|---|---|---|
+| Arcanum | 10 / 4 | 25 / 8 |
+| Terra | 8 / 6 | 20 / 10 |
+| Aer | 14 / 3 | 40 / 6 |
+| Lumen | 6 / 8 | 30 / 12 |
+| Ignis | 20 / 4 | 15 / 8 |
+| Umbra | 12 / 10 | 35 / 14 |
 
 - The groups are listed in `docs/books.md`, section 4.
 - The basic spell is the one named in the master's dialogue (`docs/dialogue.md`). Casts from any

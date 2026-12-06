@@ -16,6 +16,7 @@ import java.util.Optional;
  * <p>The Arcanum and Ignis chains exist so far (M7b, M8); the other schools come with their towers.
  */
 public final class SchoolQuest {
+    /** Arcanum's numbers; every other school sets its own (kills, casts, materials) in its chain. */
     /** School creatures to kill in the Trial of Entry. */
     public static final int ENTRY_KILLS = 10;
     /** Materials to bring for the Trial of Entry. */
@@ -75,10 +76,10 @@ public final class SchoolQuest {
             MagicBoom.id("fire_burst"),
             MagicBoom.id("school_mobs/ignis"),
             Map.of(
-                    QuestStage.ENTRY, new Trial(ENTRY_KILLS, 0, ENTRY_MATERIALS, Optional.empty(),
+                    QuestStage.ENTRY, new Trial(20, 0, 4, Optional.empty(),
                             ids("fire_burst", "thunder"),
                             ids("uniform_ignis_hood")),
-                    QuestStage.KNOWLEDGE, new Trial(0, KNOWLEDGE_CASTS, KNOWLEDGE_MATERIALS, Optional.empty(),
+                    QuestStage.KNOWLEDGE, new Trial(0, 15, 8, Optional.empty(),
                             ids("nova"),
                             ids("uniform_ignis_robe")),
                     QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("pyraxis")),
@@ -91,10 +92,10 @@ public final class SchoolQuest {
             MagicBoom.id("shatter"),
             MagicBoom.id("school_mobs/terra"),
             Map.of(
-                    QuestStage.ENTRY, new Trial(ENTRY_KILLS, 0, ENTRY_MATERIALS, Optional.empty(),
+                    QuestStage.ENTRY, new Trial(8, 0, 6, Optional.empty(),
                             ids("shatter", "venom", "quake"),
                             ids("uniform_terra_hood")),
-                    QuestStage.KNOWLEDGE, new Trial(0, KNOWLEDGE_CASTS, KNOWLEDGE_MATERIALS, Optional.empty(),
+                    QuestStage.KNOWLEDGE, new Trial(0, 20, 10, Optional.empty(),
                             ids("barrier", "thorns", "lance"),
                             ids("uniform_terra_robe")),
                     QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("terramach")),
@@ -107,10 +108,10 @@ public final class SchoolQuest {
             MagicBoom.id("force_push"),
             MagicBoom.id("school_mobs/aer"),
             Map.of(
-                    QuestStage.ENTRY, new Trial(ENTRY_KILLS, 0, ENTRY_MATERIALS, Optional.empty(),
+                    QuestStage.ENTRY, new Trial(14, 0, 3, Optional.empty(),
                             ids("force_push", "levitate", "feather"),
                             ids("uniform_aer_hood")),
-                    QuestStage.KNOWLEDGE, new Trial(0, KNOWLEDGE_CASTS, KNOWLEDGE_MATERIALS, Optional.empty(),
+                    QuestStage.KNOWLEDGE, new Trial(0, 40, 6, Optional.empty(),
                             ids("frost", "telekinesis", "dash"),
                             ids("uniform_aer_robe")),
                     QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("zephyros")),
@@ -123,10 +124,10 @@ public final class SchoolQuest {
             MagicBoom.id("ward"),
             MagicBoom.id("school_mobs/lumen"),
             Map.of(
-                    QuestStage.ENTRY, new Trial(ENTRY_KILLS, 0, ENTRY_MATERIALS, Optional.empty(),
+                    QuestStage.ENTRY, new Trial(6, 0, 8, Optional.empty(),
                             ids("ward", "mend", "cleanse"),
                             ids("uniform_lumen_hood")),
-                    QuestStage.KNOWLEDGE, new Trial(0, KNOWLEDGE_CASTS, KNOWLEDGE_MATERIALS, Optional.empty(),
+                    QuestStage.KNOWLEDGE, new Trial(0, 30, 12, Optional.empty(),
                             ids("reveal", "reflect", "night_eye", "dispel"),
                             ids("uniform_lumen_robe")),
                     QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("solara")),
@@ -139,10 +140,10 @@ public final class SchoolQuest {
             MagicBoom.id("bind"),
             MagicBoom.id("school_mobs/umbra"),
             Map.of(
-                    QuestStage.ENTRY, new Trial(ENTRY_KILLS, 0, ENTRY_MATERIALS, Optional.empty(),
+                    QuestStage.ENTRY, new Trial(12, 0, 10, Optional.empty(),
                             ids("bind", "veil"),
                             ids("uniform_umbra_hood")),
-                    QuestStage.KNOWLEDGE, new Trial(0, KNOWLEDGE_CASTS, KNOWLEDGE_MATERIALS, Optional.empty(),
+                    QuestStage.KNOWLEDGE, new Trial(0, 35, 14, Optional.empty(),
                             ids("silence", "fear", "sleep"),
                             ids("uniform_umbra_robe")),
                     QuestStage.MASTERY, new Trial(0, 0, 0, Optional.of(MagicBoom.id("tenebris")),

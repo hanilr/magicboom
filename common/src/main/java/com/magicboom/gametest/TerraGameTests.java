@@ -245,13 +245,13 @@ public final class TerraGameTests {
         expect(helper, terra(player).stage() == QuestStage.ENTRY, "meeting the master starts the Terra Trial of Entry");
         MasterService.choose(player, master.getId(), MasterDialogue.CONTINUE);
         expect(helper, !MasterService.ready(player, SpellSchool.TERRA), "nothing is done yet");
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 8; i++) {
             RootCrawler crawler = helper.spawnWithNoFreeWill(ModEntities.ROOT_CRAWLER.get(), 8.5F, 2.0F, 8.5F);
             crawler.hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
         }
-        expect(helper, terra(player).kills() == 10, "ten kills should count, counted " + terra(player).kills());
-        player.getInventory().add(new ItemStack(SchoolItems.LIVING_ROOT.get(), 5));
-        expect(helper, MasterService.ready(player, SpellSchool.TERRA), "ten kills and four roots are enough");
+        expect(helper, terra(player).kills() == 8, "enough kills should count, counted " + terra(player).kills());
+        player.getInventory().add(new ItemStack(SchoolItems.LIVING_ROOT.get(), 7));
+        expect(helper, MasterService.ready(player, SpellSchool.TERRA), "enough kills and four roots are enough");
         MasterService.interact(player, master);
         MasterService.choose(player, master.getId(), MasterDialogue.TURN_IN);
         expect(helper, terra(player).equals(new QuestProgress(QuestStage.KNOWLEDGE, 0, 0)), "the Terra Trial of Knowledge begins");

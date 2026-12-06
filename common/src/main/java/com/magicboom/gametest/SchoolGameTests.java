@@ -282,13 +282,13 @@ public final class SchoolGameTests {
         expect(helper, MasterService.openStage(player).orElseThrow() == MasterDialogue.Stage.ENTRY, "the greeting leads to the trial");
         expect(helper, !MasterService.ready(player, SpellSchool.IGNIS), "nothing is done yet");
 
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 20; i++) {
             CinderHound hound = helper.spawnWithNoFreeWill(ModEntities.CINDER_HOUND.get(), 8.5F, 2.0F, 8.5F);
             hound.hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
         }
-        expect(helper, ignis(player).kills() == 10, "ten kills should count, counted " + ignis(player).kills());
+        expect(helper, ignis(player).kills() == 20, "enough kills should count, counted " + ignis(player).kills());
         player.getInventory().add(new ItemStack(SchoolItems.EMBER.get(), 5));
-        expect(helper, MasterService.ready(player, SpellSchool.IGNIS), "ten kills and four embers are enough");
+        expect(helper, MasterService.ready(player, SpellSchool.IGNIS), "enough kills and four embers are enough");
 
         MasterService.interact(player, master);
         MasterService.choose(player, master.getId(), MasterDialogue.TURN_IN);

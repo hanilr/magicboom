@@ -278,10 +278,16 @@ public final class MasterService {
         int fragments = held(player, item(chain.get().material()));
         return switch (progress.stage()) {
             case NONE -> Component.translatable(key + "none");
-            case ENTRY -> Component.translatable(key + "entry", progress.kills(), SchoolQuest.ENTRY_KILLS,
-                    Math.min(fragments, SchoolQuest.ENTRY_MATERIALS), SchoolQuest.ENTRY_MATERIALS);
-            case KNOWLEDGE -> Component.translatable(key + "knowledge", progress.casts(), SchoolQuest.KNOWLEDGE_CASTS,
-                    Math.min(fragments, SchoolQuest.KNOWLEDGE_MATERIALS), SchoolQuest.KNOWLEDGE_MATERIALS);
+            case ENTRY -> {
+                SchoolQuest.Trial trial = chain.get().trial(QuestStage.ENTRY).orElseThrow();
+                yield Component.translatable(key + "entry", progress.kills(), trial.kills(),
+                        Math.min(fragments, trial.materials()), trial.materials());
+            }
+            case KNOWLEDGE -> {
+                SchoolQuest.Trial trial = chain.get().trial(QuestStage.KNOWLEDGE).orElseThrow();
+                yield Component.translatable(key + "knowledge", progress.casts(), trial.casts(),
+                        Math.min(fragments, trial.materials()), trial.materials());
+            }
             case MASTERY -> Component.translatable(key + "mastery");
             case MASTERED -> Component.translatable(key + "mastered");
         };

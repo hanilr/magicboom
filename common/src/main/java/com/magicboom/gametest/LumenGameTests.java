@@ -171,13 +171,13 @@ public final class LumenGameTests {
         MasterService.interact(player, master);
         expect(helper, lumen(player).stage() == QuestStage.ENTRY, "meeting the master starts the Lumen Trial of Entry");
         MasterService.choose(player, master.getId(), MasterDialogue.CONTINUE);
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 6; i++) {
             RadiantMoth moth = helper.spawnWithNoFreeWill(ModEntities.RADIANT_MOTH.get(), 8.5F, 2.0F, 8.5F);
             moth.hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
         }
-        expect(helper, lumen(player).kills() == 10, "ten kills should count, counted " + lumen(player).kills());
-        player.getInventory().add(new ItemStack(SchoolItems.LIGHT_SHARD.get(), 5));
-        expect(helper, MasterService.ready(player, SpellSchool.LUMEN), "ten kills and four shards are enough");
+        expect(helper, lumen(player).kills() == 6, "enough kills should count, counted " + lumen(player).kills());
+        player.getInventory().add(new ItemStack(SchoolItems.LIGHT_SHARD.get(), 9));
+        expect(helper, MasterService.ready(player, SpellSchool.LUMEN), "enough kills and four shards are enough");
         MasterService.interact(player, master);
         MasterService.choose(player, master.getId(), MasterDialogue.TURN_IN);
         expect(helper, lumen(player).equals(new QuestProgress(QuestStage.KNOWLEDGE, 0, 0)), "the Lumen Trial of Knowledge begins");

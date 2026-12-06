@@ -119,8 +119,8 @@ shared line below.
 ### `master_ignis`
 
 - Greeting: "Fire does not ask permission. Neither should you."
-- Trial of Entry: "Burn ten of my creatures and bring me four embers of this place."
-- Trial of Knowledge: "Cast `Erumpere` twenty-five times. Let the flame answer you."
+- Trial of Entry: "Burn twenty of my creatures and bring me four embers of this place."
+- Trial of Knowledge: "Cast `Erumpere` fifteen times. Let the flame answer you."
 - Trial of Mastery: "Pyraxis guards the last lesson. Take it from him."
 - Mastered: "You burn cleanly now. The Ashen King has no more to teach."
 - Turned in (draft, M8): "Good. The flame holds. Take what you have earned."
@@ -128,8 +128,8 @@ shared line below.
 ### `master_terra`
 
 - Greeting: "Everything grows. Even the things you bury."
-- Trial of Entry: "Clear ten of my creatures and bring me four roots."
-- Trial of Knowledge: "Cast `Comminuere` twenty-five times. Break what refuses to bend."
+- Trial of Entry: "Clear eight of my creatures and bring me six roots."
+- Trial of Knowledge: "Cast `Comminuere` twenty times. Break what refuses to bend."
 - Trial of Mastery: "Terramach sleeps beneath the arena. Wake him."
 - Mastered: "The ground knows your name now."
 
@@ -137,8 +137,8 @@ shared line below.
 ### `master_aer`
 
 - Greeting: "Stand still and you will be blown away."
-- Trial of Entry: "Outrun ten of my creatures and bring me four feathers."
-- Trial of Knowledge: "Cast `Impelle` twenty-five times. Push the world aside."
+- Trial of Entry: "Outrun fourteen of my creatures and bring me three feathers."
+- Trial of Knowledge: "Cast `Impelle` forty times. Push the world aside."
 - Trial of Mastery: "Zephyros screams at the edge of the sky. Answer him."
 - Mastered: "You move like weather now."
 
@@ -147,8 +147,8 @@ shared line below.
 ### `master_lumen`
 
 - Greeting: "Light is not gentle. It simply does not stop."
-- Trial of Entry: "End ten of my creatures and bring me four shards of light."
-- Trial of Knowledge: "Cast `Custodia` twenty-five times. Learn to hold the line."
+- Trial of Entry: "End six of my creatures and bring me eight shards of light."
+- Trial of Knowledge: "Cast `Custodia` thirty times. Learn to hold the line."
 - Trial of Mastery: "Solara was the first light. She does not fade easily."
 - Mastered: "You carry dawn with you."
 
