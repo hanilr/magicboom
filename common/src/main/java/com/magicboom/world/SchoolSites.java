@@ -231,6 +231,8 @@ public final class SchoolSites {
         PlayerDataStore.setMaxManaBonus(level, player.getUUID(), data.maxManaBonus() + config.schoolDiscoveryMaxMana());
         ManaService.refreshMax(player);
         WizardXp.grant(player, config.xpDiscoverSchool());
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
+                com.magicboom.entity.ModSounds.SCHOOL_DISCOVER.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F);
         player.sendSystemMessage(Component.translatable("message.magicboom.school.discovered",
                 Component.translatable("school.magicboom." + school.getSerializedName())));
         return true;

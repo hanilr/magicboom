@@ -570,5 +570,18 @@
   "book.magicboom.guide.title": "A Traveller's Guide to the Regnum",
   "book.magicboom.guide.page1": "You stand on a small island of your own. The return portal behind you leads home.\n\nThe schools of magic lie far from here, in every direction. Nothing joins them. Nobody will carry you.",
   "book.magicboom.guide.page2": "The compass in the chest points to the first school, Arcanum. Follow it. The school appears when you come near.\n\nWhen a master is satisfied with you, he gives you a compass to the next.",
-  "book.magicboom.guide.page3": "The last school hides until you have learned something from all the others.\n\nIf you are lost, an operator can ask /magicboom locate.\n\n- The Keeper"
+  "book.magicboom.guide.page3": "The last school hides until you have learned something from all the others.\n\nIf you are lost, an operator can ask /magicboom locate.\n\n- The Keeper",
+  "subtitles.magicboom.cast.arcanum": "Arcane chime",
+  "subtitles.magicboom.cast.ignis": "Flames crackle",
+  "subtitles.magicboom.cast.terra": "Earth thuds",
+  "subtitles.magicboom.cast.aer": "Wind rushes",
+  "subtitles.magicboom.cast.lumen": "Light rings",
+  "subtitles.magicboom.cast.umbra": "Shadow hums",
+  "subtitles.magicboom.portal.arrive": "Portal shimmers",
+  "subtitles.magicboom.school.discover": "A school is found",
+  "subtitles.magicboom.quest.complete": "A trial is done",
+  "block.magicboom.dread_sand": "Dread Sand",
+  "block.magicboom.umbral_sand": "Umbral Sand",
+  "block.magicboom.blood_sand": "Blood Sand",
+  "block.magicboom.ghost_sand": "Ghost Sand"
 }

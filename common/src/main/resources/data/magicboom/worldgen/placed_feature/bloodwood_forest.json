@@ -16,7 +16,13 @@
       "type": "minecraft:block_predicate_filter",
       "predicate": {
         "type": "minecraft:matching_blocks",
-        "blocks": "minecraft:soul_sand",
+        "blocks": [
+          "minecraft:soul_sand",
+          "magicboom:dread_sand",
+          "magicboom:umbral_sand",
+          "magicboom:blood_sand",
+          "magicboom:ghost_sand"
+        ],
         "offset": [
           0,
           -1,

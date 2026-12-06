@@ -118,5 +118,77 @@
       }
     ],
     "subtitle": "subtitles.magicboom.ruin_warden.death"
+  },
+  "cast.arcanum": {
+    "sounds": [
+      {
+        "name": "magicboom:cast_arcanum"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.cast.arcanum"
+  },
+  "cast.ignis": {
+    "sounds": [
+      {
+        "name": "magicboom:cast_ignis"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.cast.ignis"
+  },
+  "cast.terra": {
+    "sounds": [
+      {
+        "name": "magicboom:cast_terra"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.cast.terra"
+  },
+  "cast.aer": {
+    "sounds": [
+      {
+        "name": "magicboom:cast_aer"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.cast.aer"
+  },
+  "cast.lumen": {
+    "sounds": [
+      {
+        "name": "magicboom:cast_lumen"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.cast.lumen"
+  },
+  "cast.umbra": {
+    "sounds": [
+      {
+        "name": "magicboom:cast_umbra"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.cast.umbra"
+  },
+  "portal.arrive": {
+    "sounds": [
+      {
+        "name": "magicboom:portal_arrive"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.portal.arrive"
+  },
+  "school.discover": {
+    "sounds": [
+      {
+        "name": "magicboom:school_discover"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.school.discover"
+  },
+  "quest.complete": {
+    "sounds": [
+      {
+        "name": "magicboom:quest_complete"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.quest.complete"
   }
 }

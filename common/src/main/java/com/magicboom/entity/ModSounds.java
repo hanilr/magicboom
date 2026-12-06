@@ -23,11 +23,35 @@ public final class ModSounds {
     public static final RegistrySupplier<SoundEvent> WARDEN_HURT = sound("entity.ruin_warden.hurt");
     public static final RegistrySupplier<SoundEvent> WARDEN_DEATH = sound("entity.ruin_warden.death");
 
+    // The mod's own synthesised sounds (tools/sounds.py): a signature for each school's casts, and the
+    // portal, discovery and quest chimes.
+    public static final RegistrySupplier<SoundEvent> CAST_ARCANUM = sound("cast.arcanum");
+    public static final RegistrySupplier<SoundEvent> CAST_IGNIS = sound("cast.ignis");
+    public static final RegistrySupplier<SoundEvent> CAST_TERRA = sound("cast.terra");
+    public static final RegistrySupplier<SoundEvent> CAST_AER = sound("cast.aer");
+    public static final RegistrySupplier<SoundEvent> CAST_LUMEN = sound("cast.lumen");
+    public static final RegistrySupplier<SoundEvent> CAST_UMBRA = sound("cast.umbra");
+    public static final RegistrySupplier<SoundEvent> PORTAL_ARRIVE = sound("portal.arrive");
+    public static final RegistrySupplier<SoundEvent> SCHOOL_DISCOVER = sound("school.discover");
+    public static final RegistrySupplier<SoundEvent> QUEST_COMPLETE = sound("quest.complete");
+
     private ModSounds() {
     }
 
     private static RegistrySupplier<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(MagicBoom.id(name)));
+    }
+
+    /** A school's casting signature. */
+    public static SoundEvent cast(com.magicboom.spell.SpellSchool school) {
+        return switch (school) {
+            case IGNIS -> CAST_IGNIS.get();
+            case TERRA -> CAST_TERRA.get();
+            case AER -> CAST_AER.get();
+            case LUMEN -> CAST_LUMEN.get();
+            case UMBRA -> CAST_UMBRA.get();
+            default -> CAST_ARCANUM.get();
+        };
     }
 
     public static void init() {

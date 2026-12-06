@@ -249,6 +249,8 @@ public final class SpellCaster {
      */
     public static void playCastEffects(ServerPlayer player, Spell spell) {
         ServerLevel level = player.serverLevel();
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), com.magicboom.entity.ModSounds.cast(spell.school()),
+                SoundSource.PLAYERS, 0.5F, 1.0F);
         SpellSounds.resolve(spell.sound())
                 .map(BuiltInRegistries.SOUND_EVENT::get)
                 .ifPresent(sound -> playSound(level, player, sound));

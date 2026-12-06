@@ -34,7 +34,7 @@ public final class DreadSaplingBlock extends SaplingBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.is(Blocks.SOUL_SAND) || state.is(Blocks.SOUL_SOIL);
+        return state.is(Blocks.SOUL_SAND) || state.getBlock() instanceof net.minecraft.world.level.block.SoulSandBlock || state.is(Blocks.SOUL_SOIL);
     }
 
     private static boolean growsIn(Level level) {

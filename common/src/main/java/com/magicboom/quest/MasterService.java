@@ -199,6 +199,8 @@ public final class MasterService {
             }
             give(player, new ItemStack(reward));
         }
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
+                com.magicboom.entity.ModSounds.QUEST_COMPLETE.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F);
         WizardXp.grant(player, ServerConfigLoader.get().xpQuest());
         return true;
     }

@@ -71,15 +71,14 @@ the Regnum.
 - **Travel:** a player who joined the Keeper and stands in the portal for one second (at once in
   creative) travels; a player who has not joined is told so and pushed back out. Other entities do
   not pass.
-- **Arrival:** every shrine portal leads to the same place: the Regnum hub.
-- **Return:** the hub's return gate sends each player back to the shrine portal they last entered
+- **Arrival:** every shrine portal leads to a small arrival platform of its own in the Regnum (section 4); the same portal always leads to the same platform.
+- **Return:** the platform's return portal sends each player back to the shrine portal they last entered
   through (stored per player), onto the shrine's side of it; a player with no stored portal goes to
   the world spawn.
 
 ## 4. The Regnum Arcanum
 
-> **Current layout (owner decision, 2026-12-06; supersedes every hub, path, bridge and launch-pad
-> remark below, which is kept as history).** There is **no hub**. A shrine portal leads, Nether
+> **Layout (owner decision, 2026-12-06).** There is **no hub**. A shrine portal leads, Nether
 > style, to a small floating **arrival platform** of its own (`RegnumArrivals`): a blackstone disc
 > at y 100, at a random spot within 450 blocks of the origin and at least 150 blocks from every
 > school; the same portal always leads to the same platform. On it stand a return portal, soul
@@ -96,31 +95,21 @@ the Regnum.
 
 - **Dimension ID:** `magicboom:regnum`.
 - **Sky:** dark violet, no sun; light comes from floating crystal clusters.
-- **Terrain:** floating islands connected by bridges, with a central hub island.
-- **Hub:** a circular plaza with six paths leading to the six schools.
+- **Terrain:** floating islands; each school and each arrival platform is an island of its own, and nothing joins them.
 - **Hazards:** the space between islands is open air, and **the ground lies far below** (section
   4.3). A player who falls below y -48, through the ground, is not killed: the void throws
   them back in front of the shrine portal they last came through (or to the world spawn) with at
   most half their health and no fall damage. Creative and spectator players are left alone.
 - **Mobs:** school-aligned creatures, plus hostile rogue mages that use wands.
-- **Layout:** the hub and the six school islands are fixed structures at fixed coordinates; the
-  space between them is void with smaller generated floating islands.
-- **So far (M6a):** the Regnum is void with the hub island only. The hub is centered on
-  0, 100, 0: a plaza of radius 12 on an upside-down blackstone cone, six 3-wide path stubs in the
-  school colors, soul lanterns, and the return gate north of the arrival point (0, 101, 0). It is
-  placed the first time anyone travels there. The time stays at dusk (13000), there is no weather,
-  nothing spawns, and beds and respawn anchors do not work (as in the Nether).
-- **So far (M6b):** small floating islands fill the space around the hub (section 4.1). The Island
-  Guardian stands on the plaza three blocks east of the arrival point and teaches `Pervenire`, the
-  glide spell (since the launch pads went, it is for leaping between islands and landing safely after a fall). A launch pad at the end of each path throws a player who knows `Pervenire` about 85
-  blocks up and outward (4.8 blocks/tick up, 3.6 out; a glide from it reaches roughly 350 blocks), already gliding (the pad starts the glide
-  without mana; owner decision, 2026-12-01), so the player glides to an island. There are no bridges. Hubs placed before M6b get the pads and the Guardian
-  when the server next starts.
-
+- **Layout:** the six school islands and the arrival platforms are fixed structures; the space
+  between them is void with smaller generated floating islands. The time stays at dusk (13000),
+  there is no weather, and beds and respawn anchors do not work (as in the Nether).
+- **The Island Guardian** stands on every arrival platform and teaches `Pervenire`, the glide spell,
+  for leaping between islands and landing safely after a fall.
 ### 4.1 Floating Islands and the Wand Plants
 
 - Islands are a generated structure (`magicboom:plant_island`), about one per 7×7 chunks, never
-  within 48 blocks of the hub's center. Each is an upside-down cone of stone and dirt with a grass
+  close to a school or an arena. Each is an upside-down cone of stone and dirt with a grass
   top, radius 6–11, its top at y 80–110.
 - Each island grows **one species** of the eight wand plants: trees get 1–3, bushes 3–6, and
   Echinacea 8–14 flowers.
@@ -149,7 +138,7 @@ the Regnum.
 - The Regnum is no longer one flat biome: it is a void world (noise generator, all air) whose
   **six realms** are biomes picked by two slow noises (temperature, humidity), regions a few
   hundred blocks wide. Each has its own sky, fog, water, ambient particles and sounds.
-  The hub and school islands are fixed structures and sit in whatever realm they land in.
+  The school islands and arrival platforms are fixed structures and sit in whatever realm they land in.
 - A plant island's terrain follows the realm at its center (`IslandTerrain`); plants root on every
   top. Worlds made before the realms keep the old `magicboom:regnum` biome, which counts as a meadow.
 
@@ -164,13 +153,11 @@ the Regnum.
 
 ### 4.3 The Ground and the Paths (owner decisions, 2026-12-06)
 
-- **No launch pads.** The hub template has none; the Regnum is crossed on foot. Each of the six
-  hub paths now runs straight on into its school's bridge: the gap between a path's end and its
-  bridge is filled (hub version 11 also swaps pads in older hubs for path blocks). The pad block
-  and the Island Guardian's glide spell stay in the game.
-- **The ground.** Below the islands the Regnum has real ground: soul sand on soul soil on
+- **No launch pads.** The Regnum is crossed on foot (and by gliding).
+- **The ground.** Below the islands the Regnum has real ground: soul sand (a colour for each biome:
+  dread sand, umbral sand, blood sand, ghost sand; the Dread Depths use dread sand) on soul soil on
   deepslate, rolling between about y 5 and 40, with **mountains** (a slow noise lifts the ground
-  by up to about 30 blocks) and bedrock at the bottom. The islands, bridges and hub float well
+  by up to about 30 blocks) and bedrock at the bottom. The islands float well
   above it (their undersides stay above y 60). The biome source tells the two apart by height:
   below about y 66 it is the **Dread Depths**, above it one of the six realms. The realms are
   several hundred blocks across.
@@ -210,10 +197,8 @@ the Regnum.
 - A fall to the ground hurts and leaves the player among the creatures; the void return now only
   catches a player who falls below y -48. There is no way up from the ground yet (a player can
   build, or die and respawn).
-- **Hub version 12** lays each path on, as wide as its bridge, from the plaza to the bridge's hub
-  end (version 11 left a block open on the white and black paths).
 - **Ascent pylons.** A rare ground structure (spacing 26 chunks) with an Ascent Pad: standing on it
-  for 3 seconds carries a player to the hub's arrival point. Building up with blocks also works.
+  for 3 seconds carries a player to a small sky platform at the same x and z (y 100). Building up with blocks also works.
 - **Village life.** Wizards trade (`WizardRole`): the elder (village square) trades Dread Essence for
   diamonds, echo shards, wither roses, experience and netherite; houses take the alchemist
   (ores and shards), woodwright (dreadwood saplings and planks) and scribe in turn. A wandering
@@ -268,39 +253,16 @@ decorated in the school's color and theme.
 | Roof | Ritual circle | School-colored beacon beam, observation deck |
 
 - Towers are 11×11 blocks with a spiral staircase along the walls.
-- Each tower sits on its own floating island, connected to the hub by a bridge (owner decision,
-  2026-12-01: the hub's launch pads stay as well).
-- **So far (M7b):** the Arcanum island is centered on (−110, 100, 0), radius 14, with its tower in
-  the middle; a 3-wide bridge with low walls and soul lanterns runs from the end of the hub's purple
-  (west) path at x −17 to the island's rim at x −95, and a purple path leads on to the tower door
-  (east side). The stairs spiral up the walls, one run per level, from the basement to the roof. The
-  basement holds the `school_vault` (M7c), and the training room has target blocks but no
-  `training_dummy` (later). Plant islands keep 24 blocks clear of the island and the bridge. A Regnum whose hub
-  is older gets the school when the server next starts.
-- **Umbra (M8):** the Umbra island is centered on (−55, 100, −95), radius 14, with a diagonal bridge
-  from (−9, 100, −15) at the hub's black path to the south-east rim (−48, 100, −83) and a south
-  tower door. Its arena sits west at (−120, 100, −95), joined by a 32-block bridge along x
-  (−101..−70), with an east arch and black glass seal. Placed once by hub version 9. The master only
-  speaks to a player who has learned a spell of every other school.
-- **Lumen (M8):** the Lumen island is centered on (−55, 100, 95), radius 14, with a diagonal bridge
-  from (−9, 100, 15) at the hub's white path to the north-east rim (−48, 100, 83) and a south tower
-  door reached by a white path round the island's east side. Its arena sits west at (−120, 100, 95),
-  joined by a 32-block bridge along x (−101..−70), with an east arch and white glass seal. Placed
-  once by hub version 8.
-- **Aer (M8):** the Aer island is centered on (55, 100, 95), radius 14, with a diagonal bridge from
-  (9, 100, 15) at the hub's yellow path to the north-west rim (48, 100, 83) and a south tower door
-  reached by a yellow path round the island's west side. Its arena sits east at (120, 100, 95),
-  joined by a 32-block bridge along x (70..101), with a west arch and yellow glass seal. Placed once
-  by hub version 7.
-- **Terra (M8):** the Terra island is centered on (110, 100, 0), radius 14, due east of the hub, with
-  a bridge from (17, 100, 0) at the hub's green path to the west rim (95, 100, 0) and a south tower
-  door. Its arena sits further east at (160, 100, 0), joined by a 17-block bridge along x (125..141),
-  with a west arch and green glass seal. Placed once by hub version 6.
-- **Ignis (M8):** the Ignis island is centered on (55, 100, −95), radius 14, with a diagonal
-  bridge from (9, 100, −15) at the hub's red path to the south-west rim (48, 100, −83) and a south
-  tower door. Its arena sits east at (120, 100, −95), joined by a 32-block bridge along x (70..101),
-  with a west arch and red glass seal. Placed once by hub version 5.
-
+- Each tower sits on its own floating island (radius 14), far from every other and from the arrival
+  platforms; nothing joins the islands. A school's arena sits beside it, joined by a short bridge.
+  A path leads from the island's rim to the tower door, the stairs spiral up the walls, one run per
+  level, from the basement (the `school_vault`) to the roof. The school is placed when a player
+  comes within 400 blocks of it. Plant islands keep 24 blocks clear of it.
+- **Where they stand (island centers, y 100):** Arcanum (−900, 300), Ignis (400, −1000),
+  Terra (1100, 200), Aer (700, 900), Lumen (−500, 1000), Umbra (−1100, −600). Doors face east for
+  Arcanum and south for the rest. The arenas lie beside them (an arch faces the school) with a
+  coloured glass seal: purple, red, green, yellow, white, black. The Umbra master only speaks to a
+  player who has learned a spell of every other school.
 **Own rooms (2026-12-06):** Arcanum keeps the study hall (floor 1) and training room (floor 2).
 The others replace them: Ignis a forge and an ember pit, Terra a greenhouse and animal stalls, Aer a
 wind gallery and a roost, Lumen a chapel and an infirmary, Umbra a crypt and cells. The shell, the
@@ -400,8 +362,7 @@ dark (light 7 or less). Any creature counts, not only the school's own.
 - Each forbidden spell requires a **dark pact** at the district's only altar, the `dark_altar`.
 - **Altar layout:** a 3×3 platform of polished blackstone with the `dark_altar` block in the center.
 
-Built in M8: the district is an island at (5, 100, -95) east of the Umbra school, placed with hub
-version 10; the bridge from the school is laid when the first player masters Umbra. The altar picks
+Built in M8: the district is an island at (−1040, 100, −600) east of the Umbra school, placed with it; the bridge from the school is laid when the first player masters Umbra. The altar picks
 the spell through clickable chat lines (`/pact <spell>`).
 
 ### Dark Pact Ritual
@@ -423,7 +384,7 @@ the spell through clickable chat lines (`/pact <spell>`).
 | NPC | Location | Role |
 |---|---|---|
 | The Keeper | Black shrine | Starts the story, builds the portal |
-| The Island Guardian | Regnum hub | Teaches `Pervenire` (glide) to cross between islands and survive falls |
+| The Island Guardian | Every arrival platform | Teaches `Pervenire` (glide) to cross between islands and survive falls |
 | Six school masters | Regnum towers | Teach spells, give quests |
 | Wandering Mage | Overworld, rare | Trades spell knowledge and potions |
 | Rogue Mage | Regnum, hostile | Uses wands, drops a random wand |
@@ -577,7 +538,7 @@ The Rogue Mage lives only in the Regnum (section 7).
 
 - Normal mobs spawn on their school's island and the paths leading to it, at any light level
   (the Regnum has no day cycle). So far (M7b) a spawner keeps up to 6 of them within 32 blocks of
-  each player on the Arcanum island or bridge, placing each 16–28 blocks away (60% Rune Constructs,
+  each player on the Arcanum island, placing each 16–28 blocks away (60% Rune Constructs,
   40% Mirror Wisps), never in the tower and never in peaceful.
 - Arcanum normal creatures are tuned to the books (owner, 2026-12-01: a netherite book's bolt kills
   a flier in one shot and a walker in two): the Rune Construct has 18 HP and no armor, the Mirror
@@ -591,32 +552,32 @@ The Rogue Mage lives only in the Regnum (section 7).
   for 2 s and pulls them 3 blocks closer (Thread bind), within 12 blocks. Spells cannot swap,
   polymorph, or confuse it (tag `magicboom:elites`).
 - Bosses appear only in arenas.
-- **Umbra spawning (M8):** the same spawner runs on the Umbra island and bridge with Shades (18 HP,
+- **Umbra spawning (M8):** the same spawner runs on the Umbra island with Shades (18 HP,
   4 melee damage and 2 mana drained a hit, 60%), Grave Wisps (10 HP, 3-damage shadow bolt from 14
   blocks, flying, 40%), and Hollow Knights (30 HP, 6 damage, Hollow cry every 8 s for 4 damage and 3
   mana within 5 blocks, 5% while none is alive). All three drop 0–1 `umbral_ash` (50% for normals,
   1–2 always for the Knight).
-- **Lumen spawning (M8):** the same spawner runs on the Lumen island and bridge with Radiant Moths
+- **Lumen spawning (M8):** the same spawner runs on the Lumen island with Radiant Moths
   (10 HP, 3-damage light beam from 14 blocks, flying, 60%), Dawn Sentinels (18 HP, 4 melee damage +
   2 s blindness, 40%), and Light Wardens (30 HP, 6 damage, Radiant pulse every 8 s for 4 damage and
   3 s blindness within 5 blocks, 5% while none is alive). All three drop 0–1 `light_shard` (50% for
   normals, 1–2 always for the Warden).
-- **Aer spawning (M8):** the same spawner runs on the Aer island and bridge with Gale Wisps (10 HP,
+- **Aer spawning (M8):** the same spawner runs on the Aer island with Gale Wisps (10 HP,
   3-damage gust from 14 blocks, 60%), Storm Falcons (10 HP, 4 melee damage, fast, 40%), both flying
   at spawn height 3, and Tempest Heralds (30 HP, 6 damage, Gust ring every 8 s for 4 damage and a
   throw within 5 blocks, 5% while none is alive). All three drop 0–1 `storm_feather` (50% for
   normals, 1–2 always for the Herald).
-- **Terra spawning (M8):** the same spawner runs on the Terra island and bridge with Root Crawlers
+- **Terra spawning (M8):** the same spawner runs on the Terra island with Root Crawlers
   (18 HP, 4 melee damage + 2 s slowness, 60%), Thorn Beasts (18 HP, 3-damage thorn with 2 s poison
   from 14 blocks, 40%), and Stone Sentinels (30 HP, 6 damage, Stone slam every 8 s for 4 damage +
   3 s slowness within 4 blocks, 5% while none is alive). All three drop 0–1 `living_root` (50% for
   normals, 1–2 always for the Sentinel).
-- **Ignis spawning (M8):** the same spawner runs on the Ignis island and bridge with Cinder Hounds
+- **Ignis spawning (M8):** the same spawner runs on the Ignis island with Cinder Hounds
   (18 HP, 4 melee damage, 60%), Ember Imps (10 HP, 4-damage fire bolt with 2 s fire, 40%), and
   Flame Wardens (30 HP, 6 damage, Flame wave every 8 s for 4 damage + 3 s fire within 4 blocks, 5%
   while none is alive). All three drop 0–1 `ember` (50% for normals, 1–2 always for the Warden).
-- Rogue mages spawn anywhere in the Regnum outside towers and the hub.
-- Nothing hostile spawns on the hub island.
+- Rogue mages spawn anywhere in the Regnum outside towers and the arrival platforms.
+- Nothing hostile spawns on an arrival platform.
 
 ## 12. Regnum Ambience
 

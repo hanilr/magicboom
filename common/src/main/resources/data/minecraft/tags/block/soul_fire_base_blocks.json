@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "magicboom:dread_sand",
+    "magicboom:umbral_sand",
+    "magicboom:blood_sand",
+    "magicboom:ghost_sand"
+  ]
+}

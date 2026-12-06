@@ -49,6 +49,15 @@ public final class ModDreadwood {
         }
     }
 
+    /** The ground's soul sands, one for each biome ({@code tools/sand_assets.py}). */
+    public static final java.util.List<String> SANDS = java.util.List.of("dread_sand", "umbral_sand", "blood_sand", "ghost_sand");
+
+    static {
+        for (String sand : SANDS) {
+            block(sand, () -> new net.minecraft.world.level.block.SoulSandBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SOUL_SAND)));
+        }
+    }
+
     private ModDreadwood() {
     }
 

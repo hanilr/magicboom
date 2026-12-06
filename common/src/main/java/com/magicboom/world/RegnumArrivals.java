@@ -103,7 +103,7 @@ public final class RegnumArrivals {
             pages.add(net.minecraft.server.network.Filterable.passThrough(Component.translatable("book.magicboom.guide.page" + page)));
         }
         book.set(DataComponents.WRITTEN_BOOK_CONTENT, new net.minecraft.world.item.component.WrittenBookContent(
-                net.minecraft.server.network.Filterable.passThrough("A Traveller's Guide to the Regnum"),
+                net.minecraft.server.network.Filterable.passThrough("Guide to the Regnum"),
                 "The Keeper", 0, pages, true));
         return book;
     }
@@ -153,6 +153,8 @@ public final class RegnumArrivals {
             giveCompassChest(regnum, center);
             data.setDirty();
         }
+        regnum.playSound(null, center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 0.5,
+                com.magicboom.entity.ModSounds.PORTAL_ARRIVE.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F);
         return center.above();
     }
 

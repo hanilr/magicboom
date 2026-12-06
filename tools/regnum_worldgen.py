@@ -180,7 +180,13 @@ def files():
              'then_run': {'type': 'minecraft:block', 'result_state': block('minecraft:bedrock')}},
             {'type': 'minecraft:condition', 'if_true': {'type': 'minecraft:stone_depth', 'offset': 0, 'surface_type': 'floor',
                                                          'add_surface_depth': False, 'secondary_depth_range': 0},
-             'then_run': {'type': 'minecraft:block', 'result_state': block('minecraft:soul_sand')}},
+             'then_run': {'type': 'minecraft:sequence', 'sequence': [
+                 # Each ground biome has its own colour of soul sand (tools/sand_assets.py).
+                 {'type': 'minecraft:condition', 'if_true': {'type': 'minecraft:biome', 'biome_is': ['magicboom:' + biome]},
+                  'then_run': {'type': 'minecraft:block', 'result_state': block('magicboom:' + sand)}}
+                 for sand, biome in (('dread_sand', 'dread_depths'), ('umbral_sand', 'black_forest'),
+                                     ('blood_sand', 'blood_forest'), ('ghost_sand', 'ghost_forest'))
+             ] + [{'type': 'minecraft:block', 'result_state': block('minecraft:soul_sand')}]}},
             {'type': 'minecraft:condition', 'if_true': {'type': 'minecraft:stone_depth', 'offset': 0, 'surface_type': 'floor',
                                                          'add_surface_depth': True, 'secondary_depth_range': 0},
              'then_run': {'type': 'minecraft:block', 'result_state': block('minecraft:soul_soil')}},
@@ -228,7 +234,8 @@ def files():
         'magicboom:mana_lake', {'type': 'minecraft:rarity_filter', 'chance': 5}, {'type': 'minecraft:in_square'},
         {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR_WG'}, {'type': 'minecraft:biome'}))
     on_soul_sand = {'type': 'minecraft:block_predicate_filter', 'predicate': {
-        'type': 'minecraft:matching_blocks', 'blocks': 'minecraft:soul_sand', 'offset': [0, -1, 0]}}
+        'type': 'minecraft:matching_blocks', 'blocks': ['minecraft:soul_sand', 'magicboom:dread_sand', 'magicboom:umbral_sand',
+                                                      'magicboom:blood_sand', 'magicboom:ghost_sand'], 'offset': [0, -1, 0]}}
     for name in TREES:
         put('worldgen/configured_feature/%s_tree.json' % name, tree_feature(name))
         for kind, mods in (('forest', [{'type': 'minecraft:count', 'count': 9}]),
