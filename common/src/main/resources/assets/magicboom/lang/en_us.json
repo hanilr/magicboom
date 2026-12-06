@@ -521,5 +521,10 @@
   "subtitles.magicboom.ruin_warden.ambient": "Ruin Warden growls",
   "subtitles.magicboom.ruin_warden.hurt": "Ruin Warden hurts",
   "subtitles.magicboom.ruin_warden.death": "Ruin Warden dies",
-  "item.magicboom.arcanum_compass": "Compass of the First School"
+  "item.magicboom.compass.arcanum": "Compass of the First School",
+  "item.magicboom.compass.terra": "Compass to the Terra School",
+  "item.magicboom.compass.aer": "Compass to the Aer School",
+  "item.magicboom.compass.lumen": "Compass to the Lumen School",
+  "item.magicboom.compass.ignis": "Compass to the Ignis School",
+  "item.magicboom.compass.umbra": "Compass to the Umbra School"
 }

@@ -89,13 +89,30 @@ public final class RegnumArrivals {
         return Math.hypot(x - at.getX(), z - at.getZ());
     }
 
-    /** The compass of the chest: it points at the Arcanum school's tower. */
+    /** The compass of the arrival chest: it points at the Arcanum school's tower. */
     public static ItemStack compass() {
+        return compass(SpellSchool.ARCANUM);
+    }
+
+    /** A compass that points at a school's tower in the Regnum (the next school of a mastered one). */
+    public static ItemStack compass(SpellSchool school) {
         ItemStack compass = new ItemStack(Items.COMPASS);
-        BlockPos tower = SchoolSite.ARCANUM.center();
+        BlockPos tower = SchoolSite.of(school).orElse(SchoolSite.ARCANUM).center();
         compass.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(GlobalPos.of(RegnumHub.REGNUM, tower)), false));
-        compass.set(DataComponents.CUSTOM_NAME, Component.translatable("item.magicboom.arcanum_compass"));
+        compass.set(DataComponents.CUSTOM_NAME, Component.translatable("item.magicboom.compass." + school.getSerializedName()));
         return compass;
+    }
+
+    /** The school a master sends a player to after theirs: Arcanum, Terra, Aer, Lumen, Ignis, then hidden Umbra. */
+    public static Optional<SpellSchool> next(SpellSchool school) {
+        return switch (school) {
+            case ARCANUM -> Optional.of(SpellSchool.TERRA);
+            case TERRA -> Optional.of(SpellSchool.AER);
+            case AER -> Optional.of(SpellSchool.LUMEN);
+            case LUMEN -> Optional.of(SpellSchool.IGNIS);
+            case IGNIS -> Optional.of(SpellSchool.UMBRA);
+            default -> Optional.empty();
+        };
     }
 
     /**

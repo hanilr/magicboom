@@ -136,6 +136,13 @@ public final class SchoolGameTests {
         expect(helper, player.getInventory().countItem(SchoolItems.ARCANUM_LEGGINGS.get()) == 1, "the leggings are a reward");
         expect(helper, player.getInventory().countItem(SchoolItems.ARCANUM_BOOTS.get()) == 1, "the boots are a reward");
         expect(helper, player.getInventory().countItem(SchoolItems.SCHOOL_KEY_ARCANUM.get()) == 1, "the school key is a reward");
+        boolean compassToTerra = false;
+        for (net.minecraft.world.item.ItemStack stack : player.getInventory().items) {
+            var tracker = stack.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
+            compassToTerra |= stack.is(net.minecraft.world.item.Items.COMPASS) && tracker != null && tracker.target().isPresent()
+                    && tracker.target().get().pos().equals(com.magicboom.world.SchoolSite.TERRA.center());
+        }
+        expect(helper, compassToTerra, "the master gives a compass to the next school, Terra");
         for (String spell : List.of("swap", "mirror_ward", "recall", "portal", "pocket", "enchant", "sentry")) {
             expect(helper, knows(player, spell), "the Trial of Mastery teaches " + spell);
         }

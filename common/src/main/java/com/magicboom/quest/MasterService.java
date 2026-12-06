@@ -13,6 +13,7 @@ import com.magicboom.progression.WizardXp;
 import com.magicboom.spell.Spell;
 import com.magicboom.spell.SpellRegistry;
 import com.magicboom.spell.SpellSchool;
+import com.magicboom.world.RegnumArrivals;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.PlayerEvent;
@@ -169,8 +170,14 @@ public final class MasterService {
         QuestProgress progress = progress(player, school);
         SchoolQuest.Trial trial = chain.get().trial(progress.stage()).orElseThrow();
         take(player, item(chain.get().material()), trial.materials());
-        setProgress(player, school, SchoolQuest.turnIn(progress));
+        QuestProgress after = SchoolQuest.turnIn(progress);
+        setProgress(player, school, after);
         revealDistrict(player, school);
+        if (after.stage() == QuestStage.MASTERED) {
+            // The next school is found by compass; Umbra's is given once it is unlocked.
+            RegnumArrivals.next(school).filter(next -> next != SpellSchool.UMBRA || umbraUnlocked(player))
+                    .ifPresent(next -> give(player, RegnumArrivals.compass(next)));
+        }
 
         List<Spell> spells = new ArrayList<>();
         for (ResourceLocation id : trial.spells()) {
