@@ -24,8 +24,8 @@ class SchoolSiteTest {
 
     @Test
     void islandIsRoundWithItsRadius() {
-        assertTrue(ARCANUM.onIsland(-900.0, 321.0));
-        assertFalse(ARCANUM.onIsland(-900.0, 324.0));
+        assertTrue(ARCANUM.onIsland(-900.0, 343.0));
+        assertFalse(ARCANUM.onIsland(-900.0, 346.0));
     }
 
     @Test

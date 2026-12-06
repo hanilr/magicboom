@@ -1,39 +1,44 @@
-"""What stands on each school island besides its tower (owner decision, 2026-12-06): a dormitory, a
-storage house, a garden and an open plaza, each in its school's style. Placed by search: every
-facility takes the first free spot in one of the four quadrants (the cross of the door's path and the
-arena bridge's row stays open). Standard library only; used by structures.py.
+"""The campus on each school island (owner decision, 2026-12-06): paved paths with lamp posts, a plaza,
+a refectory, a dormitory, a storage house, a library, an infirmary, a training yard and a garden,
+each in its school's style. Placed by search: every facility takes the free spot nearest the tower;
+the cross of the door's path and the arena bridge's row stays open. Standard library only; used by
+structures.py.
 
-The dormitory has bunks of wool, not beds: a bed explodes in the Regnum, where beds do not work.
+The dormitory and infirmary have bunks of wool, not beds: a bed explodes in the Regnum.
 """
 import math
 import random
 
 OPEN = 2          # |dx| or |dz| up to this stays free: the door's path and the bridge's row
-REACH = 21.0      # how far from the tower's center a facility's corner may be
+REACH = 41.5      # how far from the tower's center a facility's corner may be (the island is 44)
 
 STYLE = {
-    # wall, corner, roof slab, floor, accent concrete, wool, fence, lantern, ground
     'arcanum': dict(wall='deepslate_bricks', corner='purpur_pillar', roof='deepslate_brick_slab', floor='polished_blackstone_bricks',
                     wool='purple_wool', fence='deepslate_brick_wall', ground='moss_block', glass='purple_stained_glass_pane',
-                    lamp='lantern', carpet='purple_carpet', pave='purple_concrete'),
+                    lamp='lantern', carpet='purple_carpet', pave='purple_concrete', table='dark_oak', pale='amethyst_block'),
     'ignis': dict(wall='red_terracotta', corner='polished_blackstone', roof='nether_brick_slab', floor='polished_blackstone_bricks',
                   wool='red_wool', fence='nether_brick_fence', ground='netherrack', glass='red_stained_glass_pane',
-                  lamp='lantern', carpet='red_carpet', pave='red_concrete'),
+                  lamp='lantern', carpet='red_carpet', pave='red_concrete', table='crimson', pale='magma_block'),
     'terra': dict(wall='mossy_stone_bricks', corner='stripped_oak_log', roof='stone_brick_slab', floor='stone_bricks',
                   wool='green_wool', fence='oak_fence', ground='grass_block', glass='green_stained_glass_pane',
-                  lamp='lantern', carpet='green_carpet', pave='green_concrete'),
+                  lamp='lantern', carpet='green_carpet', pave='green_concrete', table='oak', pale='moss_block'),
     'aer': dict(wall='smooth_sandstone', corner='chiseled_quartz_block', roof='smooth_sandstone_slab', floor='quartz_bricks',
                 wool='yellow_wool', fence='birch_fence', ground='grass_block', glass='yellow_stained_glass_pane',
-                lamp='lantern', carpet='yellow_carpet', pave='yellow_concrete'),
+                lamp='lantern', carpet='yellow_carpet', pave='yellow_concrete', table='birch', pale='white_concrete'),
     'lumen': dict(wall='smooth_quartz', corner='chiseled_quartz_block', roof='quartz_slab', floor='quartz_bricks',
                   wool='white_wool', fence='birch_fence', ground='grass_block', glass='white_stained_glass_pane',
-                  lamp='lantern', carpet='white_carpet', pave='white_concrete'),
+                  lamp='lantern', carpet='white_carpet', pave='white_concrete', table='birch', pale='sea_lantern'),
     'umbra': dict(wall='deepslate_bricks', corner='polished_blackstone', roof='deepslate_brick_slab', floor='polished_deepslate',
                   wool='black_wool', fence='deepslate_brick_wall', ground='soul_soil', glass='black_stained_glass_pane',
-                  lamp='soul_lantern', carpet='black_carpet', pave='black_concrete'),
+                  lamp='soul_lantern', carpet='black_carpet', pave='black_concrete', table='dark_oak', pale='soul_soil'),
 }
 
 OPPOSITE = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
+NO_FENCE = {'north': 'false', 'south': 'false', 'east': 'false', 'west': 'false', 'waterlogged': 'false'}
+
+
+def pillar(name):
+    return {'axis': 'y'} if 'pillar' in name or 'log' in name else None
 
 
 class Grounds:
@@ -42,267 +47,409 @@ class Grounds:
         self.s = STYLE[school]
         self.rng = random.Random('grounds-' + school)
         self.taken = set()
+        self.busy = {(x, z) for (x, y, z), b in t.blocks.items()
+                     if fy < y <= fy + 6 and b[0] != 'minecraft:air'}
 
     # --- Searching ---------------------------------------------------------------------------
     def free(self, x0, x1, z0, z1):
-        for x in range(x0 - 1, x1 + 2):
-            for z in range(z0 - 1, z1 + 2):
-                if (x, z) in self.taken:
-                    return False
-                for y in range(self.fy + 1, self.fy + 6):
-                    block = self.t.blocks.get((x, y, z))
-                    if block is not None and block[0] != 'minecraft:air':
-                        return False
         for x in (x0, x1):
             for z in (z0, z1):
                 if math.hypot(x - self.cx, z - self.cz) > REACH:
                     return False
-        return all(abs(x - self.cx) > OPEN for x in (x0, x1)) and all(abs(z - self.cz) > OPEN for z in (z0, z1)) \
-            and (x0 - self.cx) * (x1 - self.cx) > 0 and (z0 - self.cz) * (z1 - self.cz) > 0
+        if not ((x0 - self.cx) * (x1 - self.cx) > 0 and (z0 - self.cz) * (z1 - self.cz) > 0):
+            return False
+        if min(abs(x0 - self.cx), abs(x1 - self.cx)) <= OPEN or min(abs(z0 - self.cz), abs(z1 - self.cz)) <= OPEN:
+            return False
+        for x in range(x0 - 1, x1 + 2):
+            for z in range(z0 - 1, z1 + 2):
+                if (x, z) in self.taken or (x, z) in self.busy:
+                    return False
+        return True
 
     def find(self, w, d, swap=True):
-        """The first free footprint of w (x) by d (z), as (x0, x1, z0, z1, sx, sz)."""
         shapes = [(w, d)] + ([(d, w)] if swap and w != d else [])
-        for sx, sz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-            for ww, dd in shapes:
-                for near_x in range(OPEN + 1, OPEN + 16):
-                    for near_z in range(OPEN + 1, OPEN + 16):
-                        x0 = self.cx + near_x * sx if sx > 0 else self.cx - near_x - ww + 1
-                        z0 = self.cz + near_z * sz if sz > 0 else self.cz - near_z - dd + 1
-                        x1, z1 = x0 + ww - 1, z0 + dd - 1
-                        if self.free(x0, x1, z0, z1):
-                            return x0, x1, z0, z1, sx, sz
-        return None
+        best = None
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                for ww, dd in shapes:
+                    for near_x in range(OPEN + 1, OPEN + 40):
+                        for near_z in range(OPEN + 1, OPEN + 40):
+                            if best is not None and near_x + near_z >= best[0]:
+                                break
+                            x0 = self.cx + near_x if sx > 0 else self.cx - near_x - ww + 1
+                            z0 = self.cz + near_z if sz > 0 else self.cz - near_z - dd + 1
+                            x1, z1 = x0 + ww - 1, z0 + dd - 1
+                            if self.free(x0, x1, z0, z1):
+                                best = (near_x + near_z, (x0, x1, z0, z1, sx, sz))
+                                break
+        return None if best is None else best[1]
 
     def claim(self, x0, x1, z0, z1):
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
                 self.taken.add((x, z))
 
-    # --- Pieces ------------------------------------------------------------------------------
-    def hut(self, spot, name):
+    # --- A building --------------------------------------------------------------------------
+    def hut(self, spot, height=4):
+        """Walls, floor, roof and a door facing the free row; returns a mapper from (u, v) (along the
+        door wall, inward from it) to world coordinates, with the way people walk in."""
         x0, x1, z0, z1, sx, sz = spot
         t, s, fy = self.t, self.s, self.fy
-        # The door faces the free row (z = center) through the wall nearest it.
         door_z = z0 if sz > 0 else z1
+        inward = 1 if sz > 0 else -1
         door_x = (x0 + x1) // 2
-        going = 'south' if sz > 0 else 'north'      # the way a person walks in
-        back = z1 if sz > 0 else z0
+        going = 'south' if sz > 0 else 'north'
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
                 edge = x in (x0, x1) or z in (z0, z1)
                 corner = x in (x0, x1) and z in (z0, z1)
                 t.set((x, fy, z), s['floor'])
-                for y in range(fy + 1, fy + 4):
+                for y in range(fy + 1, fy + 1 + height):
                     if corner:
-                        t.set((x, y, z), s['corner'], {'axis': 'y'} if 'pillar' in s['corner'] or 'log' in s['corner'] else None)
+                        t.set((x, y, z), s['corner'], pillar(s['corner']))
                     elif edge:
-                        window = y == fy + 2 and ((x in (x0, x1) and (z - z0) in (2,)) or (z == back and abs(x - door_x) == 1))
-                        t.set((x, y, z), s['glass'] if window else s['wall'],
-                              {'east': 'false', 'north': 'false', 'south': 'false', 'west': 'false', 'waterlogged': 'false'} if window else None)
+                        along = (x - x0) if z in (z0, z1) else (z - z0)
+                        window = y in (fy + 2, fy + 3) and along % 4 == 2 and not (z == door_z and abs(x - door_x) <= 1)
+                        t.set((x, y, z), s['glass'] if window else s['wall'], dict(NO_FENCE) if window else None)
                     else:
                         t.set((x, y, z), 'air')
-                t.set((x, fy + 4, z), s['roof'], {'type': 'bottom', 'waterlogged': 'false'})
+                t.set((x, fy + 1 + height, z), s['roof'], {'type': 'bottom', 'waterlogged': 'false'})
         for y, half in ((fy + 1, 'lower'), (fy + 2, 'upper')):
             t.set((door_x, y, door_z), 'dark_oak_door', {'facing': going, 'half': half, 'hinge': 'left', 'open': 'false', 'powered': 'false'})
-        t.set((door_x, fy + 3, (z0 + z1) // 2), s['lamp'], {'hanging': 'true', 'waterlogged': 'false'})
-        # A lamp over the door on the outside, so the way in is lit at night.
-        outside_z = door_z - 1 if sz > 0 else door_z + 1
-        t.set((door_x + 1, fy + 3, outside_z), 'lantern', {'hanging': 'false', 'waterlogged': 'false'}) if False else None
         self.claim(x0, x1, z0, z1)
-        return dict(x0=x0, x1=x1, z0=z0, z1=z1, back=back, going=going, door_x=door_x, sz=sz)
 
-    def dormitory(self):
-        spot = self.find(8, 6)
+        def at(u, v):
+            return (x0 + u, door_z + inward * v)
+        return dict(at=at, w=x1 - x0 + 1, d=abs(z1 - z0) + 1, going=going, facing=OPPOSITE[going], height=height)
+
+    def lamp(self, h, u, v):
+        x, z = h['at'](u, v)
+        self.t.set((x, self.fy + h['height'], z), self.s['lamp'], {'hanging': 'true', 'waterlogged': 'false'})
+
+    def chest(self, h, u, v):
+        x, z = h['at'](u, v)
+        self.t.set((x, self.fy + 1, z), 'chest', {'facing': h['facing'], 'type': 'single', 'waterlogged': 'false'})
+
+    def barrel(self, h, u, v, up=0):
+        x, z = h['at'](u, v)
+        self.t.set((x, self.fy + 1 + up, z), 'barrel', {'facing': 'up', 'open': 'false'})
+
+    def bunk(self, h, u, v):
+        """A bunk of two blocks along v: wool, then a white pillow, with a carpet on the wool."""
+        s, t, fy = self.s, self.t, self.fy
+        for dv, block in ((0, s['wool']), (1, 'white_wool')):
+            x, z = h['at'](u, v + dv)
+            t.set((x, fy + 1, z), block)
+        x, z = h['at'](u, v)
+        t.set((x, fy + 2, z), s['carpet'])
+
+    def table(self, h, u0, u1, v):
+        """A long table of slabs with a bench of stairs on each side, and candles."""
+        t, fy, wood = self.t, self.fy, self.s['table']
+        for u in range(u0, u1 + 1):
+            x, z = h['at'](u, v)
+            t.set((x, fy + 1, z), wood + '_slab', {'type': 'bottom', 'waterlogged': 'false'})
+            for dv, toward in ((-1, h['going']), (1, h['facing'])):
+                bx, bz = h['at'](u, v + dv)
+                t.set((bx, fy + 1, bz), wood + '_stairs', {'facing': toward, 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
+        for u in range(u0 + 1, u1, 3):
+            x, z = h['at'](u, v)
+            t.set((x, fy + 2, z), 'candle', {'candles': '1', 'lit': 'true', 'waterlogged': 'false'})
+
+    # --- The facilities ----------------------------------------------------------------------
+    def refectory(self):
+        spot = self.find(17, 11)
         if spot is None:
             return False
-        h = self.hut(spot, 'dormitory')
-        t, s, fy = self.t, self.s, self.fy
-        inward = 1 if h['sz'] > 0 else -1           # from the door toward the back wall
-        facing = OPPOSITE[h['going']]               # toward the door
-        for x in range(h['x0'] + 1, h['x1'] ):
-            if (x - h['x0']) % 2 == 1:
-                # A bunk along the back: wool at the foot, white wool for the pillow, carpet on top.
-                for step, block in ((1, s['wool']), (2, 'white_wool')):
-                    t.set((x, fy + 1, h['back'] - inward * step), block)
-                t.set((x, fy + 2, h['back'] - inward * 1), s['carpet'])
+        h = self.hut(spot, height=5)
+        t, fy, w, d = self.t, self.fy, h['w'], h['d']
+        for v in (3, 6):
+            self.table(h, 2, w - 3, v)
+            for u in range(3, w - 3, 4):
+                self.lamp(h, u, v)
+        # The kitchen along the back wall: ovens, a crafting table, a cauldron and food stores.
+        back = d - 2
+        for i, block in enumerate(['smoker', 'furnace', 'smoker', 'furnace']):
+            x, z = h['at'](2 + i, back)
+            t.set((x, fy + 1, z), block, {'facing': h['facing'], 'lit': 'false'})
+        x, z = h['at'](7, back)
+        t.set((x, fy + 1, z), 'crafting_table')
+        x, z = h['at'](8, back)
+        t.set((x, fy + 1, z), 'cauldron')
+        for i in range(9, w - 2):
+            self.chest(h, i, back)
+        for i in range(2, w - 2, 2):
+            x, z = h['at'](i, back - 1)
+            if i % 4 == 0:
+                t.set((x, fy + 1, z), 'hay_block', {'axis': 'y'})
             else:
-                t.set((x, fy + 1, h['back'] - inward), 'chest', {'facing': facing, 'type': 'single', 'waterlogged': 'false'})
-        # A desk and shelves by the door.
-        t.set((h['x1'] - 1, fy + 1, h['back'] - inward * 3), 'bookshelf')
-        t.set((h['x0'] + 1, fy + 1, h['back'] - inward * 3), 'bookshelf')
+                self.barrel(h, i, back - 1)
+        # A serving counter between the tables and the kitchen.
+        for u in range(2, w - 2):
+            x, z = h['at'](u, back - 2)
+            t.set((x, fy + 1, z), self.s['table'] + '_slab', {'type': 'bottom', 'waterlogged': 'false'})
+        return True
+
+    def dormitory(self):
+        spot = self.find(15, 9)
+        if spot is None:
+            return False
+        h = self.hut(spot)
+        w, d = h['w'], h['d']
+        for u in range(2, w - 2, 2):
+            self.bunk(h, u, d - 4)
+            if u + 1 < w - 2:
+                self.chest(h, u + 1, d - 2)
+        for u in range(2, w - 3, 4):
+            self.bunk(h, u, 2)
+        for u in range(3, w - 3, 4):
+            self.lamp(h, u, d // 2)
         return True
 
     def storage(self):
-        spot = self.find(6, 5)
+        spot = self.find(12, 9)
         if spot is None:
             return False
-        h = self.hut(spot, 'storage')
-        t, fy = self.t, self.fy
-        inward = 1 if h['sz'] > 0 else -1
-        facing = OPPOSITE[h['going']]
-        for x in range(h['x0'] + 1, h['x1']):
-            t.set((x, fy + 1, h['back'] - inward), 'chest', {'facing': facing, 'type': 'single', 'waterlogged': 'false'})
-            t.set((x, fy + 2, h['back'] - inward), 'barrel', {'facing': 'up', 'open': 'false'})
-        for z in range(min(h['z0'], h['z1']) + 1, max(h['z0'], h['z1'])):
-            if abs(z - h['back']) >= 2:
-                t.set((h['x0'] + 1, fy + 1, z), 'barrel', {'facing': 'up', 'open': 'false'})
+        h = self.hut(spot)
+        w, d = h['w'], h['d']
+        for v in (2, 5):
+            for u in range(2, w - 2):
+                if u % 4 == 0:
+                    continue
+                self.chest(h, u, v)
+                self.barrel(h, u, v, up=1)
+        for u in range(1, w - 1):
+            self.barrel(h, u, d - 2)
+            self.barrel(h, u, d - 2, up=1)
+        self.lamp(h, w // 2, d // 2)
         return True
 
-    def fenced(self, spot, ground, gate_toward):
+    def library(self):
+        spot = self.find(13, 10)
+        if spot is None:
+            return False
+        h = self.hut(spot, height=5)
+        t, fy, w, d = self.t, self.fy, h['w'], h['d']
+        for u in range(1, w - 1):
+            for up in range(1, 4):
+                x, z = h['at'](u, d - 2)
+                t.set((x, fy + up, z), 'bookshelf')
+        for v in (2, 4, 6):
+            for u in (2, 3, w - 4, w - 3):
+                x, z = h['at'](u, v)
+                t.set((x, fy + 1, z), 'bookshelf')
+                t.set((x, fy + 2, z), 'bookshelf')
+        x, z = h['at'](w // 2, 3)
+        t.set((x, fy + 1, z), 'enchanting_table')
+        for dx in (-2, 2):
+            x, z = h['at'](w // 2 + dx, 3)
+            t.set((x, fy + 1, z), 'lectern', {'facing': h['facing'], 'has_book': 'false', 'powered': 'false'})
+        self.lamp(h, w // 2, 5)
+        return True
+
+    def infirmary(self):
+        spot = self.find(11, 8)
+        if spot is None:
+            return False
+        h = self.hut(spot)
+        t, fy, w, d = self.t, self.fy, h['w'], h['d']
+        for u in range(2, w - 2, 3):
+            self.bunk(h, u, d - 4)
+        for i, block in enumerate(['brewing_stand', 'cauldron', 'brewing_stand']):
+            x, z = h['at'](2 + i * 2, 2)
+            t.set((x, fy + 1, z), block, {'has_bottle_0': 'false', 'has_bottle_1': 'false', 'has_bottle_2': 'false'} if block == 'brewing_stand' else None)
+        self.chest(h, w - 3, 2)
+        self.lamp(h, w // 2, d // 2)
+        return True
+
+    def paved(self, spot):
         x0, x1, z0, z1, sx, sz = spot
         t, s, fy = self.t, self.s, self.fy
-        fence = set()
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
-                t.set((x, fy, z), ground)
-                if x in (x0, x1) or z in (z0, z1):
-                    fence.add((x, z))
-        gate_z = z0 if sz > 0 else z1
-        gate = ((x0 + x1) // 2, gate_z)
-        wall = 'wall' in s['fence']
-        for (x, z) in fence:
-            if (x, z) == gate:
-                if not wall:
-                    t.set((x, fy + 1, z), s['fence'].replace('fence', 'fence_gate'),
-                          {'facing': 'south', 'in_wall': 'false', 'open': 'false', 'powered': 'false'})
-                continue
-            around = {'north': (x, z - 1), 'south': (x, z + 1), 'east': (x + 1, z), 'west': (x - 1, z)}
-            if wall:
-                props = {d: ('low' if p in fence or p == gate else 'none') for d, p in around.items()}
-                props.update({'up': 'true', 'waterlogged': 'false'})
-            else:
-                props = {d: ('true' if p in fence or p == gate else 'false') for d, p in around.items()}
-                props['waterlogged'] = 'false'
-            t.set((x, fy + 1, z), s['fence'], props)
+                edge = x in (x0, x1) or z in (z0, z1)
+                t.set((x, fy, z), s['pave'] if edge or (x + z) % 3 == 0 else s['floor'])
         self.claim(x0, x1, z0, z1)
-        return [(x, z) for x in range(x0 + 1, x1) for z in range(z0 + 1, z1) if (x, z) != gate]
+        return (x0 + x1) // 2, (z0 + z1) // 2
 
-    def garden(self):
-        spot = self.find(7, 7)
+    def yard(self):
+        spot = self.find(19, 15)
         if spot is None:
             return False
-        school, t, fy, rng = self.school, self.t, self.fy, self.rng
-        ground = {'arcanum': 'moss_block', 'ignis': 'netherrack', 'terra': 'grass_block', 'aer': 'grass_block',
-                  'lumen': 'grass_block', 'umbra': 'soul_soil'}[school]
-        cells = self.fenced(spot, ground, None)
-        flora = {
-            'arcanum': ['allium', 'azalea', 'flowering_azalea', 'purple_tulip', 'amethyst_cluster'],
-            'ignis': ['crimson_roots', 'crimson_fungus', 'warped_fungus', 'red_mushroom'],
-            'terra': ['poppy', 'dandelion', 'fern', 'cornflower', 'red_tulip', 'sweet_berry_bush'],
-            'aer': ['azure_bluet', 'oxeye_daisy', 'white_tulip', 'lily_of_the_valley', 'short_grass'],
-            'lumen': ['oxeye_daisy', 'dandelion', 'white_tulip', 'azure_bluet'],
-            'umbra': ['wither_rose', 'warped_roots', 'dead_bush', 'blue_orchid'],
-        }[school]
-        if school == 'terra':
-            # A little farm: crops in rows with a water channel between them.
-            for (x, z) in cells:
-                row = (z - spot[2]) % 3
-                if row == 2:
-                    t.set((x, fy, z), 'water', {'level': '0'})
-                else:
-                    t.set((x, fy, z), 'farmland', {'moisture': '7'})
-                    t.set((x, fy + 1, z), rng.choice(['wheat', 'carrots', 'potatoes']), {'age': '7'})
-        else:
-            for (x, z) in cells:
-                roll = rng.random()
-                if roll < 0.55:
-                    kind = rng.choice(flora)
-                    props = {'age': '3'} if kind == 'sweet_berry_bush' else None
-                    t.set((x, fy + 1, z), kind, props)
-        # A small pond or brazier in the middle, by school.
-        mx, mz = (spot[0] + spot[1]) // 2, (spot[2] + spot[3]) // 2
-        if school in ('arcanum', 'aer', 'lumen'):
-            t.set((mx, fy, mz), 'water', {'level': '0'})
-            t.set((mx, fy + 1, mz), 'lily_pad')
-            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                t.set((mx + dx, fy + 1, mz + dz), 'air')
-        elif school == 'ignis':
-            t.set((mx, fy, mz), 'soul_sand')
-            t.set((mx, fy + 1, mz), 'nether_wart', {'age': '3'})
-            t.set((mx + 1, fy + 1, mz), 'campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
-        elif school == 'umbra':
-            t.set((mx, fy + 1, mz), 'soul_campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
-        elif school == 'terra':
-            t.set((mx, fy + 1, mz), 'scarecrow' if False else 'hay_block')
-            t.set((mx, fy + 2, mz), 'carved_pumpkin', {'facing': 'south'})
-        # A small tree in a corner for the schools that grow one.
-        if school in ('terra', 'lumen', 'aer', 'umbra'):
-            tx, tz = spot[0] + 1, spot[2] + 1
-            log, leaves = {'terra': ('oak_log', 'oak_leaves'), 'lumen': ('birch_log', 'birch_leaves'),
-                           'aer': ('birch_log', 'cherry_leaves'), 'umbra': ('dark_oak_log', 'azalea_leaves')}[school]
-            for y in range(fy + 1, fy + 4):
-                t.set((tx, y, tz), log, {'axis': 'y'})
-            for dx in range(-1, 2):
-                for dz in range(-1, 2):
-                    for y in (fy + 3, fy + 4):
-                        if (dx, dz) != (0, 0) or y == fy + 4:
-                            if abs(dx) + abs(dz) < 3 and (tx + dx, y, tz + dz) not in t.blocks:
-                                t.set((tx + dx, y, tz + dz), leaves, {'distance': '1', 'persistent': 'true', 'waterlogged': 'false'})
-        return True
-
-    def plaza(self):
-        spot = self.find(7, 7, swap=False)
-        if spot is None:
-            return False
-        t, s, fy = self.t, self.s, self.fy
         x0, x1, z0, z1, sx, sz = spot
-        mx, mz = (x0 + x1) // 2, (z0 + z1) // 2
-        for x in range(x0, x1 + 1):
-            for z in range(z0, z1 + 1):
-                ring = max(abs(x - mx), abs(z - mz))
-                t.set((x, fy, z), s['pave'] if ring == 3 or (x + z) % 2 else s['floor'])
-        # Posts with lamps at the four corners.
+        t, s, fy = self.t, self.s, self.fy
+        mx, mz = self.paved(spot)
+        far = z0 if sz < 0 else z1          # the wall away from the free row
+        step = 1 if sz > 0 else -1
+        for x in range(x0 + 3, x1 - 2, 3):
+            t.set((x, fy + 1, far - step * 2), 'hay_block', {'axis': 'y'})
+            t.set((x, fy + 2, far - step * 2), 'carved_pumpkin', {'facing': 'north' if sz > 0 else 'south'})
+            t.set((x, fy + 1, far - step * 4), 'target', {'power': '0'})
         for x in (x0, x1):
             for z in (z0, z1):
                 for y in (1, 2, 3):
-                    t.set((x, fy + y, z), s['corner'], {'axis': 'y'} if 'pillar' in s['corner'] or 'log' in s['corner'] else None)
+                    t.set((x, fy + y, z), s['corner'], pillar(s['corner']))
                 t.set((x, fy + 4, z), s['lamp'], {'hanging': 'false', 'waterlogged': 'false'})
-        school = self.school
-        if school == 'arcanum':
-            t.set((mx, fy + 1, mz), 'enchanting_table')
-            for dx, dz in ((2, 0), (-2, 0), (0, 2), (0, -2)):
-                t.set((mx + dx, fy + 1, mz + dz), 'amethyst_block')
-                t.set((mx + dx, fy + 2, mz + dz), 'purple_candle', {'candles': '3', 'lit': 'true', 'waterlogged': 'false'})
-        elif school == 'ignis':
-            t.set((mx, fy, mz), 'netherrack')
-            t.set((mx, fy + 1, mz), 'campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
-            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                t.set((mx + dx, fy + 1, mz + dz), 'polished_blackstone_brick_stairs',
-                      {'facing': {(1, 0): 'west', (-1, 0): 'east', (0, 1): 'north', (0, -1): 'south'}[(dx, dz)], 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
-        elif school == 'terra':
-            for dx in (-1, 0, 1):
-                for dz in (-1, 0, 1):
-                    t.set((mx + dx, fy + 1, mz + dz), 'cobblestone' if (dx, dz) != (0, 0) else 'water', {'level': '0'} if (dx, dz) == (0, 0) else None)
-            t.set((mx, fy, mz), 'water', {'level': '0'})
-            for dx, dz in ((1, 1), (-1, -1)):
-                for y in (2, 3):
-                    t.set((mx + dx, fy + y, mz + dz), s['fence'], {'north': 'false', 'south': 'false', 'east': 'false', 'west': 'false', 'waterlogged': 'false'})
-            t.set((mx, fy + 4, mz), s['roof'], {'type': 'bottom', 'waterlogged': 'false'})
-        elif school == 'aer':
-            for y in range(1, 5):
-                t.set((mx, fy + y, mz), 'quartz_pillar', {'axis': 'y'})
-            t.set((mx, fy + 5, mz), 'lightning_rod', {'facing': 'up', 'powered': 'false', 'waterlogged': 'false'})
-            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                t.set((mx + dx, fy + 4, mz + dz), 'white_banner' if False else 'white_wool')
-                t.set((mx + dx, fy + 3, mz + dz), 'bell', {'attachment': 'ceiling', 'facing': 'north', 'powered': 'false'})
-        elif school == 'lumen':
-            for dx in (-2, -1, 0, 1, 2):
-                for dz in (-2, -1, 0, 1, 2):
-                    if max(abs(dx), abs(dz)) == 2:
-                        t.set((mx + dx, fy, mz + dz), 'sea_lantern')
-            t.set((mx, fy + 1, mz), 'smooth_quartz')
-            t.set((mx, fy + 2, mz), 'lightning_rod', {'facing': 'up', 'powered': 'false', 'waterlogged': 'false'})
-        else:
-            t.set((mx, fy + 1, mz), 'soul_campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
-            for dx, dz in ((2, 0), (-2, 0), (0, 2), (0, -2)):
-                t.set((mx + dx, fy + 1, mz + dz), 'polished_blackstone')
-                t.set((mx + dx, fy + 2, mz + dz), 'soul_lantern', {'hanging': 'false', 'waterlogged': 'false'})
+        for y in range(1, 6):
+            t.set((mx, fy + y, mz), s['corner'], pillar(s['corner']))
+        t.set((mx, fy + 6, mz), s['pale'])
+        return True
+
+    def garden(self):
+        spot = self.find(17, 15)
+        if spot is None:
+            return False
+        school, t, fy, rng, s = self.school, self.t, self.fy, self.rng, self.s
+        x0, x1, z0, z1, sx, sz = spot
+        fence = set()
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                t.set((x, fy, z), s['ground'])
+                if x in (x0, x1) or z in (z0, z1):
+                    fence.add((x, z))
+        gate = ((x0 + x1) // 2, z0 if sz > 0 else z1)
+        wall = 'wall' in s['fence']
+        for (x, z) in fence:
+            if (x, z) == gate:
+                continue
+            around = {'north': (x, z - 1), 'south': (x, z + 1), 'east': (x + 1, z), 'west': (x - 1, z)}
+            if wall:
+                props = {d: ('low' if p in fence else 'none') for d, p in around.items()}
+                props.update({'up': 'true', 'waterlogged': 'false'})
+            else:
+                props = {d: ('true' if p in fence else 'false') for d, p in around.items()}
+                props['waterlogged'] = 'false'
+            t.set((x, fy + 1, z), s['fence'], props)
+        flora = {
+            'arcanum': ['allium', 'azalea', 'flowering_azalea', 'purple_tulip', 'lilac'],
+            'ignis': ['crimson_roots', 'crimson_fungus', 'warped_fungus', 'red_mushroom'],
+            'terra': ['poppy', 'dandelion', 'fern', 'cornflower', 'red_tulip', 'sweet_berry_bush'],
+            'aer': ['azure_bluet', 'oxeye_daisy', 'white_tulip', 'lily_of_the_valley', 'short_grass'],
+            'lumen': ['oxeye_daisy', 'dandelion', 'white_tulip', 'azure_bluet', 'peony'],
+            'umbra': ['wither_rose', 'warped_roots', 'dead_bush', 'blue_orchid'],
+        }[school]
+        mx, mz = (x0 + x1) // 2, (z0 + z1) // 2
+        for x in range(x0 + 1, x1):
+            for z in range(z0 + 1, z1):
+                if abs(x - mx) <= 1 or abs(z - mz) <= 1:
+                    t.set((x, fy, z), s['pave'])           # two crossing paths
+                    continue
+                if school == 'terra':
+                    if (z - z0) % 3 == 0:
+                        t.set((x, fy, z), 'water', {'level': '0'})
+                    else:
+                        t.set((x, fy, z), 'farmland', {'moisture': '7'})
+                        t.set((x, fy + 1, z), rng.choice(['wheat', 'carrots', 'potatoes']), {'age': '7'})
+                    continue
+                if rng.random() < 0.5:
+                    kind = rng.choice(flora)
+                    if kind in ('lilac', 'peony'):
+                        t.set((x, fy + 1, z), kind, {'half': 'lower'})
+                        t.set((x, fy + 2, z), kind, {'half': 'upper'})
+                    else:
+                        t.set((x, fy + 1, z), kind, {'age': '3'} if kind == 'sweet_berry_bush' else None)
+        # The middle: a pool (or a fire pit for Ignis and Umbra) in a ring of stone.
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                ring = max(abs(dx), abs(dz))
+                x, z = mx + dx, mz + dz
+                t.set((x, fy + 1, z), 'air')
+                if school in ('ignis', 'umbra'):
+                    t.set((x, fy, z), 'blackstone' if ring == 2 else ('soul_sand' if school == 'umbra' else 'netherrack'))
+                    if ring == 0:
+                        t.set((x, fy + 1, z), 'soul_campfire' if school == 'umbra' else 'campfire',
+                              {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
+                elif ring == 2:
+                    t.set((x, fy, z), s['floor'])
+                else:
+                    t.set((x, fy, z), 'water', {'level': '0'})
+                    if ring == 1 and (dx + dz) % 2 == 0:
+                        t.set((x, fy + 1, z), 'lily_pad')
+        if school != 'ignis':
+            log, leaves = {'arcanum': ('dark_oak_log', 'azalea_leaves'), 'terra': ('oak_log', 'oak_leaves'), 'aer': ('birch_log', 'cherry_leaves'),
+                           'lumen': ('birch_log', 'birch_leaves'), 'umbra': ('dark_oak_log', 'dark_oak_leaves')}[school]
+            tz = z0 + 2 if sz < 0 else z1 - 2
+            for tx in (x0 + 3, x1 - 3):
+                for y in range(fy + 1, fy + 5):
+                    t.set((tx, y, tz), log, {'axis': 'y'})
+                for dx in range(-2, 3):
+                    for dz in range(-2, 3):
+                        for y in (fy + 4, fy + 5):
+                            if abs(dx) + abs(dz) < 4 and (tx + dx, y, tz + dz) not in t.blocks:
+                                t.set((tx + dx, y, tz + dz), leaves, {'distance': '1', 'persistent': 'true', 'waterlogged': 'false'})
         self.claim(x0, x1, z0, z1)
         return True
 
+    def plaza(self):
+        spot = self.find(15, 15, swap=False)
+        if spot is None:
+            return False
+        t, s, fy = self.t, self.s, self.fy
+        mx, mz = self.paved(spot)
+        school = self.school
+        x0, x1, z0, z1, sx, sz = spot
+        for x in (x0, x1):
+            for z in (z0, z1):
+                for y in (1, 2, 3, 4):
+                    t.set((x, fy + y, z), s['corner'], pillar(s['corner']))
+                t.set((x, fy + 5, z), s['lamp'], {'hanging': 'false', 'waterlogged': 'false'})
+        for dx in range(-3, 4):
+            for dz in range(-3, 4):
+                d = math.hypot(dx, dz)
+                if d <= 3.3:
+                    if d > 2.4:
+                        t.set((mx + dx, fy, mz + dz), s['floor'])
+                        t.set((mx + dx, fy + 1, mz + dz), s['wall'])
+                    else:
+                        t.set((mx + dx, fy, mz + dz), 'water', {'level': '0'})
+        if school == 'arcanum':
+            t.set((mx, fy + 1, mz), 'enchanting_table')
+            t.set((mx, fy + 2, mz), 'purple_candle', {'candles': '4', 'lit': 'true', 'waterlogged': 'false'})
+        elif school == 'ignis':
+            t.set((mx, fy, mz), 'magma_block')
+            t.set((mx, fy + 1, mz), 'campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
+        elif school == 'terra':
+            for y in range(1, 4):
+                t.set((mx, fy + y, mz), 'oak_log', {'axis': 'y'})
+            t.set((mx, fy + 4, mz), 'oak_leaves', {'distance': '1', 'persistent': 'true', 'waterlogged': 'false'})
+        elif school == 'aer':
+            for y in range(1, 6):
+                t.set((mx, fy + y, mz), 'quartz_pillar', {'axis': 'y'})
+            t.set((mx, fy + 6, mz), 'lightning_rod', {'facing': 'up', 'powered': 'false', 'waterlogged': 'false'})
+        elif school == 'lumen':
+            for y in range(1, 4):
+                t.set((mx, fy + y, mz), 'smooth_quartz')
+            t.set((mx, fy + 4, mz), 'sea_lantern')
+        else:
+            t.set((mx, fy + 1, mz), 'soul_campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
+            for y in (2, 3):
+                t.set((mx, fy + y, mz), 'polished_blackstone')
+            t.set((mx, fy + 4, mz), 'soul_lantern', {'hanging': 'false', 'waterlogged': 'false'})
+        return True
+
+    def paths(self):
+        """Paved rows and columns through the island (3 wide), with lamp posts every ten blocks."""
+        t, s, fy = self.t, self.s, self.fy
+        r = int(REACH + 2)
+        for x in range(self.cx - r, self.cx + r + 1):
+            for z in range(self.cz - r, self.cz + r + 1):
+                if math.hypot(x - self.cx, z - self.cz) > r:
+                    continue
+                if (abs(z - self.cz) <= 1 or abs(x - self.cx) <= 1) and (x, z) not in self.busy and (x, z) not in self.taken:
+                    t.set((x, fy, z), s['pave'] if (x + z) % 5 else s['floor'])
+        for off in range(10, r - 2, 10):
+            for sign in (-1, 1):
+                for x, z in ((self.cx + sign * off, self.cz + 2), (self.cx + 2, self.cz + sign * off)):
+                    if (x, z) in self.busy or (x, z) in self.taken or math.hypot(x - self.cx, z - self.cz) > r - 1:
+                        continue
+                    t.set((x, fy + 1, z), s['corner'], pillar(s['corner']))
+                    t.set((x, fy + 2, z), s['corner'], pillar(s['corner']))
+                    t.set((x, fy + 3, z), s['lamp'], {'hanging': 'false', 'waterlogged': 'false'})
+
 
 def build(t, school, cx, fy, cz):
-    """Adds the dormitory, storage house, garden and plaza; returns which of them found a place."""
+    """Adds the campus; returns which facilities found a place."""
     g = Grounds(t, school, cx, fy, cz)
-    return {name: getattr(g, name)() for name in ('dormitory', 'storage', 'garden', 'plaza')}
+    result = {name: getattr(g, name)() for name in ('plaza', 'refectory', 'dormitory', 'library', 'storage', 'infirmary', 'yard', 'garden')}
+    g.paths()
+    return result

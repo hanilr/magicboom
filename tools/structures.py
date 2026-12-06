@@ -201,9 +201,9 @@ PATHS = ['red', 'green', 'yellow', 'white', 'purple', 'black']  # ignis, terra, 
 
 # --- Arcanum school (SchoolSite.java) -----------------------------------------------------------
 
-SCHOOL_SIZE = (47, 31, 47)
-SCHOOL_CENTER = (23, 8, 23)  # the island's middle floor block, under the tower's center
-SCHOOL_RADIUS = 22
+SCHOOL_SIZE = (91, 31, 91)
+SCHOOL_CENTER = (45, 8, 45)  # the island's middle floor block, under the tower's center
+SCHOOL_RADIUS = 44
 TOWER_HALF = 5
 LEVEL_HEIGHT = 5
 LEVELS = 4  # Arcanum: ground and three floors; the roof is on top of them
@@ -523,7 +523,7 @@ def school_arcanum():
     top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
+    radii = [SCHOOL_RADIUS, 42, 39, 35, 30, 24, 17, 10, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -644,7 +644,7 @@ def school_ignis():
     top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
+    radii = [SCHOOL_RADIUS, 42, 39, 35, 30, 24, 17, 10, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -789,7 +789,7 @@ ARENA_ISLAND_RADIUS = 18
 ARENA_FLOOR_RADIUS = 12
 ARENA_WALL_OUTER = 15
 ARENA_WALL_HEIGHT = 3
-ARENA_BRIDGE_LENGTH = 9  # from the arena island's rim (x -141) to the school island's (x -125)
+ARENA_BRIDGE_LENGTH = 8  # from the arena island's rim (x -141) to the school island's (x -125)
 
 
 def arena_arcanum():
@@ -856,7 +856,7 @@ def bridge_arena_arcanum():
 
 # --- Ignis arena (ArenaSite.java) --------------------------------------------------------------
 
-ARENA_IGNIS_BRIDGE_LENGTH = 24  # from the school island's east rim (x 70) to the arena's west rim (x 101)
+ARENA_IGNIS_BRIDGE_LENGTH = 23  # from the school island's east rim (x 70) to the arena's west rim (x 101)
 
 
 def arena_ignis():
@@ -928,7 +928,7 @@ TERRA_TOWER_BAND = 'green_concrete'
 TERRA_TOWER_CORNER = 'stripped_oak_log'
 TERRA_TOWER_FLOOR = 'stone_bricks'
 TERRA_BRIDGE_LENGTH = 79  # from the hub's green path end (x 17) to the island's west rim (x 95)
-TERRA_ARENA_BRIDGE_LENGTH = 9  # from the school island's east rim (x 125) to the arena's west rim (x 141)
+TERRA_ARENA_BRIDGE_LENGTH = 8  # from the school island's east rim (x 125) to the arena's west rim (x 141)
 
 
 def school_terra():
@@ -943,7 +943,7 @@ def school_terra():
     top = size[1] - 1
     # The island: an upside-down cone of stone with a mossy rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
+    radii = [SCHOOL_RADIUS, 42, 39, 35, 30, 24, 17, 10, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -1130,7 +1130,7 @@ AER_TOWER_WALL = 'smooth_sandstone'
 AER_TOWER_BAND = 'yellow_concrete'
 AER_TOWER_CORNER = 'chiseled_quartz_block'
 AER_TOWER_FLOOR = 'quartz_bricks'
-ARENA_AER_BRIDGE_LENGTH = 24  # from the school island's east rim (x 70) to the arena's west rim (x 101)
+ARENA_AER_BRIDGE_LENGTH = 23  # from the school island's east rim (x 70) to the arena's west rim (x 101)
 
 
 def school_aer():
@@ -1145,7 +1145,7 @@ def school_aer():
     top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
+    radii = [SCHOOL_RADIUS, 42, 39, 35, 30, 24, 17, 10, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -1335,7 +1335,7 @@ LUMEN_TOWER_WALL = 'smooth_quartz'
 LUMEN_TOWER_BAND = 'white_concrete'
 LUMEN_TOWER_CORNER = 'chiseled_quartz_block'
 LUMEN_TOWER_FLOOR = 'quartz_bricks'
-ARENA_LUMEN_BRIDGE_LENGTH = 24  # from the school island's west rim (x -70) to the arena's east rim (x -101)
+ARENA_LUMEN_BRIDGE_LENGTH = 23  # from the school island's west rim (x -70) to the arena's east rim (x -101)
 
 
 def school_lumen():
@@ -1350,7 +1350,7 @@ def school_lumen():
     top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
+    radii = [SCHOOL_RADIUS, 42, 39, 35, 30, 24, 17, 10, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -1540,7 +1540,7 @@ UMBRA_TOWER_WALL = 'deepslate_bricks'
 UMBRA_TOWER_BAND = 'black_concrete'
 UMBRA_TOWER_CORNER = 'polished_blackstone'
 UMBRA_TOWER_FLOOR = 'polished_deepslate'
-ARENA_UMBRA_BRIDGE_LENGTH = 24  # from the school island's west rim (x -70) to the arena's east rim (x -101)
+ARENA_UMBRA_BRIDGE_LENGTH = 23  # from the school island's west rim (x -70) to the arena's east rim (x -101)
 
 
 def school_umbra():
@@ -1555,7 +1555,7 @@ def school_umbra():
     top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
+    radii = [SCHOOL_RADIUS, 42, 39, 35, 30, 24, 17, 10, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -1739,7 +1739,7 @@ def bridge_arena_umbra():
 DISTRICT_SIZE = (21, 10, 21)
 DISTRICT_CENTER = (10, 6, 10)  # the platform's middle block, on the island's top
 DISTRICT_RADIUS = 10
-DISTRICT_BRIDGE_LENGTH = 27  # from the Umbra school's east rim (x -40) to the district's west rim (x -6)
+DISTRICT_BRIDGE_LENGTH = 20  # from the Umbra school's east rim (x -40) to the district's west rim (x -6)
 
 
 def forbidden_district():

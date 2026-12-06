@@ -23,7 +23,7 @@ import java.util.List;
  */
 public final class RealmBiomes {
     /** How far from the school's center the realm reaches (the arena and the district lie within). */
-    public static final int RADIUS = 110;
+    public static final int RADIUS = 130;
     /** The realms only exist above this height; below it is the ground. */
     public static final int MIN_Y = 64;
 

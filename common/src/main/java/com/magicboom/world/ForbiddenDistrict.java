@@ -15,15 +15,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * laid when a player has mastered Umbra and the Master of Ash has revealed it.
  */
 public final class ForbiddenDistrict {
-    public static final BlockPos CENTER = new BlockPos(-1040, 100, -600);
+    public static final BlockPos CENTER = new BlockPos(-1025, 100, -600);
     public static final int RADIUS = 10;
     public static final ResourceLocation ISLAND = MagicBoom.id("forbidden_district");
     public static final ResourceLocation BRIDGE = MagicBoom.id("bridge_district");
     /** The island template's floor block (its middle). */
     public static final BlockPos TEMPLATE_CENTER = new BlockPos(10, 6, 10);
     /** The bridge's first block and length: from the Umbra school's east rim to the district's west rim. */
-    public static final BlockPos BRIDGE_ORIGIN = new BlockPos(-1077, 100, -602);
-    public static final int BRIDGE_LENGTH = 27;
+    public static final BlockPos BRIDGE_ORIGIN = new BlockPos(-1055, 100, -602);
+    public static final int BRIDGE_LENGTH = 20;
 
     private ForbiddenDistrict() {
     }
