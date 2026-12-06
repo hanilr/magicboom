@@ -38,8 +38,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The schools standing in the Regnum: placing their island, tower, and bridge (once, with the hub,
- * see {@link RegnumHub}), the master standing in the tower, discovering a school by entering its
+ * The schools standing in the Regnum: placing their island and tower (once, when a player comes
+ * near, see {@link RegnumHub}), the master standing in the tower, discovering a school by entering its
  * tower, and the creatures that live on its island and bridge ({@code docs/world.md} section 11,
  * spawning).
  *
@@ -103,8 +103,6 @@ public final class SchoolSites {
 
     // A player this close to a tower (squared) has its master put back when he is missing.
     private static final double MASTER_WATCH_DISTANCE_SQR = 64.0 * 64.0;
-    // Nothing spawns on this many blocks of the bridge next to the hub.
-    private static final int HUB_GAP = 16;
     // A flying creature appears this far above the ground (plus one).
     private static final int FLYING_HEIGHT = 2;
 
@@ -142,8 +140,7 @@ public final class SchoolSites {
     }
 
     /**
-     * Places a school's island, tower, and bridge. Called once per world by the hub's versioned
-     * placement; the master comes with {@link #ensureMaster}.
+     * Places a school's island and tower. Called once per school by {@link RegnumHub}; the master comes with {@link #ensureMaster}.
      */
     public static void place(ServerLevel regnum, SchoolSite site) {
         StructurePlaceSettings settings = new StructurePlaceSettings();
@@ -154,76 +151,6 @@ public final class SchoolSites {
         for (StructureTemplate.StructureBlockInfo marker : school.filterBlocks(site.origin(), settings, Blocks.STRUCTURE_BLOCK)) {
             regnum.setBlock(marker.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        // The Ignis bridge lands on the island's south-west rim, so it is laid after the island and
-        // takes the rim block it meets; the Arcanum bridge stays outside its island either way.
-        placeBridge(regnum, site, settings);
-    }
-
-    /**
-     * Places a school's bridge: an axis-aligned bridge from its template, a diagonal one block by
-     * block along its segment (M8).
-     */
-    private static void placeBridge(ServerLevel regnum, SchoolSite site, StructurePlaceSettings settings) {
-        Bridge bridge = site.bridge();
-        if (bridge.templated()) {
-            placeTemplate(regnum, bridge.template(), bridge.templateOrigin(), settings);
-            return;
-        }
-        layBridge(regnum, bridge, bridgePalette(site.school()));
-    }
-
-    /** The blocks a diagonal bridge is laid from, by school. */
-    private static BridgePalette bridgePalette(SpellSchool school) {
-        return switch (school) {
-            case ARCANUM -> new BridgePalette(Blocks.PURPLE_CONCRETE, Blocks.DEEPSLATE_TILES, Blocks.POLISHED_DEEPSLATE);
-            case IGNIS -> new BridgePalette(Blocks.RED_CONCRETE, Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE);
-            case AER -> new BridgePalette(Blocks.YELLOW_CONCRETE, Blocks.SANDSTONE, Blocks.QUARTZ_BRICKS);
-            case LUMEN -> new BridgePalette(Blocks.WHITE_CONCRETE, Blocks.QUARTZ_BLOCK, Blocks.SMOOTH_QUARTZ);
-            case UMBRA -> new BridgePalette(Blocks.BLACK_CONCRETE, Blocks.DEEPSLATE_BRICKS, Blocks.POLISHED_DEEPSLATE);
-            default -> throw new IllegalArgumentException("No bridge palette for " + school);
-        };
-    }
-
-    private record BridgePalette(Block deckCenter, Block deckSide, Block wall) {
-    }
-
-    /**
-     * Lays a diagonal bridge along its segment: a 3-wide deck, low walls on both sides, and a soul
-     * lantern on each wall every eight blocks, in the school's palette.
-     */
-    private static void layBridge(ServerLevel level, Bridge bridge, BridgePalette palette) {
-        BlockPos start = bridge.start();
-        BlockPos end = bridge.end();
-        int dx = end.getX() - start.getX();
-        int dz = end.getZ() - start.getZ();
-        int steps = Math.max(Math.abs(dx), Math.abs(dz));
-        if (steps == 0) {
-            return;
-        }
-        boolean alongZ = Math.abs(dz) >= Math.abs(dx);
-        int y = start.getY();
-        for (int step = 0; step <= steps; step++) {
-            int x = start.getX() + (int) Math.round((double) dx * step / steps);
-            int z = start.getZ() + (int) Math.round((double) dz * step / steps);
-            for (int offset = -1; offset <= 1; offset++) {
-                int deckX = alongZ ? x + offset : x;
-                int deckZ = alongZ ? z : z + offset;
-                level.setBlock(new BlockPos(deckX, y, deckZ),
-                        (offset == 0 ? palette.deckCenter() : palette.deckSide()).defaultBlockState(), Block.UPDATE_CLIENTS);
-                for (int up = 1; up <= 2; up++) {
-                    level.setBlock(new BlockPos(deckX, y + up, deckZ), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
-            }
-            for (int side = -2; side <= 2; side += 4) {
-                int wallX = alongZ ? x + side : x;
-                int wallZ = alongZ ? z : z + side;
-                level.setBlock(new BlockPos(wallX, y, wallZ), palette.wall().defaultBlockState(), Block.UPDATE_CLIENTS);
-                level.setBlock(new BlockPos(wallX, y + 1, wallZ), palette.wall().defaultBlockState(), Block.UPDATE_CLIENTS);
-                if (step % 8 == 4) {
-                    level.setBlock(new BlockPos(wallX, y + 2, wallZ), Blocks.SOUL_LANTERN.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
-            }
-        }
     }
 
     /**
@@ -231,12 +158,6 @@ public final class SchoolSites {
      */
     public static void placeVault(ServerLevel regnum, SchoolSite site) {
         regnum.setBlock(site.vaultPos(), com.magicboom.block.ModBlocks.SCHOOL_VAULT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
-    }
-
-    private static void placeTemplate(ServerLevel regnum, net.minecraft.resources.ResourceLocation id, BlockPos origin,
-                                      StructurePlaceSettings settings) {
-        StructureTemplate template = regnum.getStructureManager().getOrCreate(id);
-        template.placeInWorld(regnum, origin, origin, settings, regnum.getRandom(), Block.UPDATE_CLIENTS);
     }
 
     /**
@@ -383,8 +304,7 @@ public final class SchoolSites {
             double distance = MIN_SPAWN_DISTANCE + random.nextDouble() * (MAX_SPAWN_DISTANCE - MIN_SPAWN_DISTANCE);
             int x = (int) Math.floor(player.getX() + Math.cos(angle) * distance);
             int z = (int) Math.floor(player.getZ() + Math.sin(angle) * distance);
-            if (!onSite(site, x + 0.5, z + 0.5) || site.inTower(x + 0.5, site.floorY() + 1.0, z + 0.5)
-                    || nearHub(site, x + 0.5, z + 0.5)) {
+            if (!onSite(site, x + 0.5, z + 0.5) || site.inTower(x + 0.5, site.floorY() + 1.0, z + 0.5)) {
                 continue;
             }
             BlockPos ground = new BlockPos(x, site.floorY(), z);
@@ -410,16 +330,8 @@ public final class SchoolSites {
         return spawned;
     }
 
-    /**
-     * Whether a spot on the bridge is within {@link #HUB_GAP} blocks of its hub end, where nothing
-     * spawns, so creatures do not appear at the edge of the hub.
-     */
-    private static boolean nearHub(SchoolSite site, double x, double z) {
-        return site.bridge().nearEnd(RegnumHub.CENTER, x, z, HUB_GAP);
-    }
-
     private static boolean onSite(SchoolSite site, double x, double z) {
-        return site.onIsland(x, z) || site.onBridge(x, z);
+        return site.onIsland(x, z);
     }
 
     /** The school creatures' entity types, for tests. */

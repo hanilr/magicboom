@@ -38,40 +38,40 @@ public record ArenaSite(SpellSchool school, BlockPos center, int islandRadius, R
     /** Bridge deck width on each side of its middle; walls one block further out. */
     public static final int BRIDGE_HALF = Bridge.HALF;
 
-    public static final ArenaSite ARCANUM = new ArenaSite(SpellSchool.ARCANUM, new BlockPos(-160, 100, 0), 18,
+    public static final ArenaSite ARCANUM = new ArenaSite(SpellSchool.ARCANUM, new BlockPos(-950, 100, 300), 18,
             MagicBoom.id("arena_arcanum"), new BlockPos(18, CONE_DEPTH, 18),
-            new Bridge(new BlockPos(-141, 100, 0), new BlockPos(-125, 100, 0),
-                    MagicBoom.id("bridge_arena_arcanum"), new BlockPos(-141, 100, -2)),
+            new Bridge(new BlockPos(-931, 100, 300), new BlockPos(-915, 100, 300),
+                    MagicBoom.id("bridge_arena_arcanum"), new BlockPos(-931, 100, 298)),
             Direction.EAST);
 
-    public static final ArenaSite IGNIS = new ArenaSite(SpellSchool.IGNIS, new BlockPos(120, 100, -95), 18,
+    public static final ArenaSite IGNIS = new ArenaSite(SpellSchool.IGNIS, new BlockPos(465, 100, -1000), 18,
             MagicBoom.id("arena_ignis"), new BlockPos(18, CONE_DEPTH, 18),
-            new Bridge(new BlockPos(70, 100, -95), new BlockPos(101, 100, -95),
-                    MagicBoom.id("bridge_arena_ignis"), new BlockPos(70, 100, -97)),
+            new Bridge(new BlockPos(415, 100, -1000), new BlockPos(446, 100, -1000),
+                    MagicBoom.id("bridge_arena_ignis"), new BlockPos(415, 100, -1002)),
             Direction.WEST);
 
-    public static final ArenaSite TERRA = new ArenaSite(SpellSchool.TERRA, new BlockPos(160, 100, 0), 18,
+    public static final ArenaSite TERRA = new ArenaSite(SpellSchool.TERRA, new BlockPos(1150, 100, 200), 18,
             MagicBoom.id("arena_terra"), new BlockPos(18, CONE_DEPTH, 18),
-            new Bridge(new BlockPos(141, 100, 0), new BlockPos(125, 100, 0),
-                    MagicBoom.id("bridge_arena_terra"), new BlockPos(125, 100, -2)),
+            new Bridge(new BlockPos(1131, 100, 200), new BlockPos(1115, 100, 200),
+                    MagicBoom.id("bridge_arena_terra"), new BlockPos(1115, 100, 198)),
             Direction.WEST);
 
-    public static final ArenaSite AER = new ArenaSite(SpellSchool.AER, new BlockPos(120, 100, 95), 18,
+    public static final ArenaSite AER = new ArenaSite(SpellSchool.AER, new BlockPos(765, 100, 900), 18,
             MagicBoom.id("arena_aer"), new BlockPos(18, CONE_DEPTH, 18),
-            new Bridge(new BlockPos(70, 100, 95), new BlockPos(101, 100, 95),
-                    MagicBoom.id("bridge_arena_aer"), new BlockPos(70, 100, 93)),
+            new Bridge(new BlockPos(715, 100, 900), new BlockPos(746, 100, 900),
+                    MagicBoom.id("bridge_arena_aer"), new BlockPos(715, 100, 898)),
             Direction.WEST);
 
-    public static final ArenaSite LUMEN = new ArenaSite(SpellSchool.LUMEN, new BlockPos(-120, 100, 95), 18,
+    public static final ArenaSite LUMEN = new ArenaSite(SpellSchool.LUMEN, new BlockPos(-565, 100, 1000), 18,
             MagicBoom.id("arena_lumen"), new BlockPos(18, CONE_DEPTH, 18),
-            new Bridge(new BlockPos(-101, 100, 95), new BlockPos(-70, 100, 95),
-                    MagicBoom.id("bridge_arena_lumen"), new BlockPos(-101, 100, 93)),
+            new Bridge(new BlockPos(-546, 100, 1000), new BlockPos(-515, 100, 1000),
+                    MagicBoom.id("bridge_arena_lumen"), new BlockPos(-546, 100, 998)),
             Direction.EAST);
 
-    public static final ArenaSite UMBRA = new ArenaSite(SpellSchool.UMBRA, new BlockPos(-120, 100, -95), 18,
+    public static final ArenaSite UMBRA = new ArenaSite(SpellSchool.UMBRA, new BlockPos(-1165, 100, -600), 18,
             MagicBoom.id("arena_umbra"), new BlockPos(18, CONE_DEPTH, 18),
-            new Bridge(new BlockPos(-101, 100, -95), new BlockPos(-70, 100, -95),
-                    MagicBoom.id("bridge_arena_umbra"), new BlockPos(-101, 100, -97)),
+            new Bridge(new BlockPos(-1146, 100, -600), new BlockPos(-1115, 100, -600),
+                    MagicBoom.id("bridge_arena_umbra"), new BlockPos(-1146, 100, -602)),
             Direction.EAST);
 
     public static Optional<ArenaSite> of(SpellSchool school) {

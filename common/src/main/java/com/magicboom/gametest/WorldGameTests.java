@@ -42,7 +42,6 @@ import com.magicboom.plant.RegnumSaplingBlock;
 import com.magicboom.plant.WandPlant;
 import net.minecraft.world.item.Item;
 import com.magicboom.spell.effect.GlideEffect;
-import com.magicboom.block.LaunchPadBlock;
 import com.magicboom.npc.GuardianDialogue;
 import com.magicboom.npc.GuardianService;
 import com.magicboom.npc.IslandGuardianEntity;
@@ -584,22 +583,6 @@ public final class WorldGameTests {
     // added to it), so the trip into the Regnum itself is checked by hand; these tests cover the
     // hub's template and the travel rules that need no Regnum.
 
-    public static void hubTemplateMatchesLayout(GameTestHelper helper) {
-        StructureTemplate template = helper.getLevel().getStructureManager().get(RegnumHub.TEMPLATE).orElseThrow();
-        StructurePlaceSettings settings = new StructurePlaceSettings();
-        BlockPos local = RegnumHub.ARRIVAL.subtract(RegnumHub.ORIGIN);
-        expect(helper, positions(template, settings, Blocks.AMETHYST_BLOCK).equals(List.of(local.below())), "no plaza middle under the arrival point");
-        List<BlockPos> surface = positions(template, settings, ModBlocks.REGNUM_PORTAL.get());
-        List<BlockPos> gate = RegnumHub.GATE.interior().stream().map(pos -> pos.subtract(RegnumHub.ORIGIN)).toList();
-        expect(helper, surface.size() == 12 && surface.containsAll(gate), "the return gate is not where RegnumHub says");
-        for (PortalFrame.FrameBlock block : RegnumHub.GATE.frameBlocks()) {
-            BlockPos at = block.pos().subtract(RegnumHub.ORIGIN);
-            net.minecraft.world.level.block.Block expected = block.cell() == PortalFrame.Cell.CORNER ? Blocks.CRYING_OBSIDIAN : Blocks.POLISHED_BLACKSTONE;
-            expect(helper, positions(template, settings, expected).contains(at), "the gate frame misses " + at);
-        }
-        helper.succeed();
-    }
-
     public static void strangerCannotTravel(GameTestHelper helper) {
         ServerPlayer player = caster(helper);
 
@@ -843,6 +826,30 @@ public final class WorldGameTests {
         });
     }
 
+    /** A portal's arrival platform: a floor, a return portal, the Guardian, and a chest with a compass pointing at the Arcanum school. */
+    public static void arrivalPlatformHoldsTheCompassChest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos center = helper.absolutePos(new BlockPos(12, 2, 12));
+        com.magicboom.world.RegnumArrivals.build(level, center);
+        com.magicboom.world.RegnumArrivals.giveCompassChest(level, center);
+        expect(helper, level.getBlockState(center).is(Blocks.POLISHED_BLACKSTONE_BRICKS), "the platform floor");
+        PortalFrame.Frame gate = com.magicboom.world.RegnumArrivals.gate(center);
+        expect(helper, gate.interior().stream().allMatch(pos -> level.getBlockState(pos).is(ModBlocks.REGNUM_PORTAL.get())), "the return portal is open");
+        expect(helper, !level.getEntitiesOfClass(com.magicboom.npc.IslandGuardianEntity.class, new net.minecraft.world.phys.AABB(center).inflate(8)).isEmpty(),
+                "the Island Guardian stands on the platform");
+        net.minecraft.world.Container chest = (net.minecraft.world.Container) level.getBlockEntity(center.offset(-3, 1, 2));
+        net.minecraft.world.item.ItemStack compass = chest.getItem(13);
+        expect(helper, compass.is(net.minecraft.world.item.Items.COMPASS), "the chest holds a compass");
+        var tracker = compass.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
+        expect(helper, tracker != null && tracker.target().isPresent()
+                        && tracker.target().get().pos().equals(com.magicboom.world.SchoolSite.ARCANUM.center())
+                        && tracker.target().get().dimension().equals(com.magicboom.world.RegnumHub.REGNUM),
+                "the compass does not point at the Arcanum school in the Regnum");
+        level.getEntitiesOfClass(com.magicboom.npc.IslandGuardianEntity.class, new net.minecraft.world.phys.AABB(center).inflate(8))
+                .forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
     /** The Regnum's ground: its biome spawns only the mod's creatures, its village and pool load, and the pool's mana rule holds. */
     public static void regnumGroundLoads(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
@@ -982,34 +989,6 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
-    public static void launchPadThrowsAPlayerWhoKnowsPervenire(GameTestHelper helper) {
-        ServerPlayer player = caster(helper, "glide");
-        BlockPos pad = helper.absolutePos(new BlockPos(2, 1, 6));
-
-        boolean thrown = LaunchPadBlock.launch(player, pad);
-
-        expect(helper, thrown, "the pad did not throw");
-        expect(helper, player.getDeltaMovement().y == LaunchPadBlock.UP, "no upward throw: " + player.getDeltaMovement());
-        Vec3 out = LaunchPadBlock.outward(pad);
-        expect(helper, player.getDeltaMovement().horizontalDistance() > 1.0 && player.getDeltaMovement().dot(out) > 0,
-                "the throw does not lead away from the hub");
-        expect(helper, GlideEffect.isGliding(player), "the throw did not start the glide");
-        expect(helper, !LaunchPadBlock.launch(player, pad), "the pad threw twice within its cooldown");
-        leave(player);
-        helper.succeed();
-    }
-
-    public static void launchPadIgnoresAStranger(GameTestHelper helper) {
-        ServerPlayer player = caster(helper);
-        player.setDeltaMovement(Vec3.ZERO);
-
-        boolean thrown = LaunchPadBlock.launch(player, helper.absolutePos(new BlockPos(2, 1, 6)));
-
-        expect(helper, !thrown && player.getDeltaMovement().equals(Vec3.ZERO), "a player without Pervenire was thrown");
-        leave(player);
-        helper.succeed();
-    }
-
     public static void voidFallReturnsWithHalfHealth(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PortalFrame.Frame frame = new PortalFrame.Frame(helper.absolutePos(new BlockPos(8, 2, 12)), Direction.Axis.X);
@@ -1039,58 +1018,14 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
-    public static void hubTemplateHasNoPadsAndHasGuardian(GameTestHelper helper) {
-        StructureTemplate template = helper.getLevel().getStructureManager().get(RegnumHub.TEMPLATE).orElseThrow();
-        StructurePlaceSettings settings = new StructurePlaceSettings();
-        expect(helper, positions(template, settings, ModBlocks.LAUNCH_PAD.get()).isEmpty(), "the hub still has launch pads");
-        List<StructureTemplate.StructureBlockInfo> markers = template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
-        expect(helper, markers.size() == 1 && RegnumHub.GUARDIAN_MARKER.equals(markers.get(0).nbt().getString("metadata")),
-                "the hub has no Guardian marker");
-        helper.succeed();
-    }
-
-    public static void hubVersionMigratesFromM6a(GameTestHelper helper) {
-        net.minecraft.nbt.CompoundTag m6a = new net.minecraft.nbt.CompoundTag();
-        m6a.putBoolean("hub_placed", true);
-        expect(helper, RegnumHub.versionOf(m6a) == 1, "an M6a hub should read as version 1");
-        expect(helper, RegnumHub.versionOf(new net.minecraft.nbt.CompoundTag()) == 0, "a fresh Regnum should read as version 0");
-        net.minecraft.nbt.CompoundTag current = new net.minecraft.nbt.CompoundTag();
-        current.putInt("hub_version", RegnumHub.CURRENT_VERSION);
-        current.putBoolean("hub_placed", true);
-        expect(helper, RegnumHub.versionOf(current) == RegnumHub.CURRENT_VERSION, "the current version did not round trip");
-        expect(helper, RegnumHub.CURRENT_VERSION == 12, "joining the paths to the bridges is hub version 12");
-        expect(helper, RegnumHub.needsIgnisCorner(4), "an M7c hub at version 4 still needs the Ignis corner");
-        expect(helper, RegnumHub.needsIgnisCorner(0), "a fresh Regnum needs the whole Ignis corner");
-        expect(helper, !RegnumHub.needsIgnisCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Ignis placement");
-        expect(helper, RegnumHub.needsTerraCorner(5), "an M8 Ignis hub at version 5 still needs the Terra corner");
-        expect(helper, RegnumHub.needsTerraCorner(0), "a fresh Regnum needs the whole Terra corner");
-        expect(helper, !RegnumHub.needsTerraCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Terra placement");
-        expect(helper, RegnumHub.needsAerCorner(6), "an M8 Terra hub at version 6 still needs the Aer corner");
-        expect(helper, RegnumHub.needsAerCorner(0), "a fresh Regnum needs the whole Aer corner");
-        expect(helper, !RegnumHub.needsAerCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Aer placement");
-        expect(helper, RegnumHub.needsLumenCorner(7), "an M8 Aer hub at version 7 still needs the Lumen corner");
-        expect(helper, RegnumHub.needsLumenCorner(0), "a fresh Regnum needs the whole Lumen corner");
-        expect(helper, !RegnumHub.needsLumenCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Lumen placement");
-        expect(helper, RegnumHub.needsUmbraCorner(8), "an M8 Lumen hub at version 8 still needs the Umbra corner");
-        expect(helper, RegnumHub.needsUmbraCorner(0), "a fresh Regnum needs the whole Umbra corner");
-        expect(helper, !RegnumHub.needsUmbraCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Umbra placement");
-        expect(helper, RegnumHub.needsDistrict(9) && RegnumHub.needsDistrict(0) && !RegnumHub.needsDistrict(RegnumHub.CURRENT_VERSION),
-                "only a hub older than version 10 needs the forbidden district");
-        helper.succeed();
-    }
-
     /**
      * A stand-in Arcanum site laid over this test's floor: the island is the floor around the
-     * middle (radius 17), the tower the middle 11x11, and the bridge far away. The bridge is
-     * zero-length: a real segment's hub-gap check would follow the segment's direction and could
-     * reach back across the test area, but a zero-length one only checks its own far spot.
+     * middle (radius 17), and the tower the middle 11x11.
      */
     static com.magicboom.world.SchoolSite standInSite(GameTestHelper helper) {
         BlockPos center = helper.absolutePos(new BlockPos(12, 1, 12));
         com.magicboom.world.SchoolSite real = com.magicboom.world.SchoolSite.ARCANUM;
         return new com.magicboom.world.SchoolSite(real.school(), center, 17, real.template(), real.templateCenter(),
-                new com.magicboom.world.Bridge(center.offset(1000, 0, 1000), center.offset(1000, 0, 1000),
-                        null, null),
                 real.door());
     }
 

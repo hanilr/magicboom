@@ -1,6 +1,5 @@
 package com.magicboom.world;
 
-import com.magicboom.block.LaunchPadBlock;
 import com.magicboom.data.PlayerData;
 import com.magicboom.data.PlayerDataStore;
 import dev.architectury.event.events.common.LifecycleEvent;
@@ -48,20 +47,16 @@ public final class RegnumTravel {
             if (regnum == null) {
                 return;
             }
+            if (server.getTickCount() % 100 == 0) {
+                RegnumHub.placeNear(regnum);
+            }
             for (ServerPlayer player : List.copyOf(regnum.players())) {
                 if (player.isAlive() && voidReturnApplies(player.getY(), player.isCreative() || player.isSpectator())) {
                     returnFromVoid(regnum, player);
                 }
             }
         });
-        LifecycleEvent.SERVER_STARTED.register(server -> {
-            ServerLevel regnum = server.getLevel(RegnumHub.REGNUM);
-            if (regnum != null) {
-                RegnumHub.upgrade(regnum);
-            }
-        });
         LifecycleEvent.SERVER_STOPPED.register(server -> {
-            LaunchPadBlock.clearCooldowns();
             com.magicboom.block.AscentPadBlock.clear();
         });
     }
@@ -121,9 +116,12 @@ public final class RegnumTravel {
             return null;
         }
         PlayerDataStore.setLastPortal(level, player.getUUID(), GlobalPos.of(level.dimension(), portalPos.immutable()));
-        BlockPos arrival = RegnumHub.ensurePlaced(regnum);
-        // Facing south, away from the return gate, toward the paths.
-        return new DimensionTransition(regnum, Vec3.atBottomCenterOf(arrival), Vec3.ZERO, 0.0F, 0.0F,
+        // One platform per portal, found by the frame's corner so every cell of the frame leads to it.
+        BlockPos frameKey = PortalFrame.find(portalPos, pos -> RegnumPortals.cell(level, pos))
+                .map(PortalFrame.Frame::bottomLeft).orElse(portalPos).immutable();
+        BlockPos arrival = RegnumArrivals.arrive(regnum, GlobalPos.of(level.dimension(), frameKey), player);
+        // Facing north, toward the return portal.
+        return new DimensionTransition(regnum, Vec3.atBottomCenterOf(arrival), Vec3.ZERO, 180.0F, 0.0F,
                 DimensionTransition.PLAY_PORTAL_SOUND.then(DimensionTransition.PLACE_PORTAL_TICKET));
     }
 

@@ -10,60 +10,48 @@ import net.minecraft.world.phys.AABB;
 import java.util.Optional;
 
 /**
- * Where a school stands in the Regnum ({@code docs/world.md} section 5.1): its island, its tower,
- * and the bridge to the hub (owner decision, 2026-12-01). Every number here matches
- * {@code tools/structures.py}; GameTests check that they do.
+ * Where a school stands in the Regnum ({@code docs/world.md} section 5.1): its island and its
+ * tower. The schools stand far apart from one another and from where players arrive, with no
+ * bridges (owner decision, 2026-12-06). Every number here matches {@code tools/structures.py};
+ * GameTests check that they do.
  *
- * <p>The Arcanum island lies west of the hub, at the end of the hub's purple path; its tower's door
- * faces the bridge (east), and its bridge runs along x. The Ignis island lies north-east of the hub,
- * at the end of the red path; its tower's door faces south, and its diagonal bridge is laid along
- * its {@link Bridge} segment (M8).
+ * <p>The Arcanum school is the first one: a compass in the arrival chest points to it.
  */
 public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, ResourceLocation template,
-                         BlockPos templateCenter, Bridge bridge, Direction door) {
+                         BlockPos templateCenter, Direction door) {
     /** Half the tower's width: towers are 11×11 ({@code docs/world.md} section 5.1). */
     public static final int TOWER_HALF = 5;
     /** Height of one tower level, floor included. */
     public static final int LEVEL_HEIGHT = 5;
     /** The tower's levels above ground (ground, three floors); the roof is on top of them. */
     public static final int LEVELS = 4;
-    /** Bridge deck width; its walls stand one block further out on each side. */
-    public static final int BRIDGE_HALF = Bridge.HALF;
     /** Floor number of the master's chamber (ground is 0). */
     public static final int MASTER_LEVEL = 3;
 
     public static final SchoolSite ARCANUM = new SchoolSite(SpellSchool.ARCANUM,
-            new BlockPos(-110, 100, 0), 14, MagicBoom.id("school_arcanum"), new BlockPos(15, 8, 15),
-            new Bridge(new BlockPos(-95, 100, 0), new BlockPos(-17, 100, 0), MagicBoom.id("bridge_arcanum"),
-                    new BlockPos(-95, 100, -2)),
+            new BlockPos(-900, 100, 300), 14, MagicBoom.id("school_arcanum"), new BlockPos(15, 8, 15),
             Direction.EAST);
 
     public static final SchoolSite IGNIS = new SchoolSite(SpellSchool.IGNIS,
-            new BlockPos(55, 100, -95), 14, MagicBoom.id("school_ignis"), new BlockPos(15, 8, 15),
-            new Bridge(new BlockPos(48, 100, -83), new BlockPos(9, 100, -15), null, null),
+            new BlockPos(400, 100, -1000), 14, MagicBoom.id("school_ignis"), new BlockPos(15, 8, 15),
             Direction.SOUTH);
 
     // Aer sits south-east on the hub's yellow path, the mirror of Ignis; its door faces south.
     public static final SchoolSite AER = new SchoolSite(SpellSchool.AER,
-            new BlockPos(55, 100, 95), 14, MagicBoom.id("school_aer"), new BlockPos(15, 8, 15),
-            new Bridge(new BlockPos(48, 100, 83), new BlockPos(9, 100, 15), null, null),
+            new BlockPos(700, 100, 900), 14, MagicBoom.id("school_aer"), new BlockPos(15, 8, 15),
             Direction.SOUTH);
     // Lumen sits south-west on the hub's white path, the mirror of Aer; its door faces south.
     public static final SchoolSite LUMEN = new SchoolSite(SpellSchool.LUMEN,
-            new BlockPos(-55, 100, 95), 14, MagicBoom.id("school_lumen"), new BlockPos(15, 8, 15),
-            new Bridge(new BlockPos(-48, 100, 83), new BlockPos(-9, 100, 15), null, null),
+            new BlockPos(-500, 100, 1000), 14, MagicBoom.id("school_lumen"), new BlockPos(15, 8, 15),
             Direction.SOUTH);
     // Umbra sits north-west on the hub's black path, the mirror of Ignis; its door faces south.
     public static final SchoolSite UMBRA = new SchoolSite(SpellSchool.UMBRA,
-            new BlockPos(-55, 100, -95), 14, MagicBoom.id("school_umbra"), new BlockPos(15, 8, 15),
-            new Bridge(new BlockPos(-48, 100, -83), new BlockPos(-9, 100, -15), null, null),
+            new BlockPos(-1100, 100, -600), 14, MagicBoom.id("school_umbra"), new BlockPos(15, 8, 15),
             Direction.SOUTH);
     /** The master's marker in the school template. */
     // Terra sits due east on the hub's green path, the mirror of Arcanum; its door faces south.
     public static final SchoolSite TERRA = new SchoolSite(SpellSchool.TERRA,
-            new BlockPos(110, 100, 0), 14, MagicBoom.id("school_terra"), new BlockPos(15, 8, 15),
-            new Bridge(new BlockPos(95, 100, 0), new BlockPos(17, 100, 0), MagicBoom.id("bridge_terra"),
-                    new BlockPos(17, 100, -2)),
+            new BlockPos(1100, 100, 200), 14, MagicBoom.id("school_terra"), new BlockPos(15, 8, 15),
             Direction.SOUTH);
 
     public static String masterMarker(SpellSchool school) {
@@ -132,28 +120,18 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
     }
 
     /**
-     * Whether the column at x, z is on the bridge deck.
-     */
-    public boolean onBridge(double x, double z) {
-        return bridge.onDeck(x, z);
-    }
-
-    /**
-     * The whole site, island and bridge, with some air above: where its creatures live and where
+     * The whole site, the island with some air above: where its creatures live and where
      * its players are looked for.
      */
     public AABB area() {
         AABB island = new AABB(center.getX() - islandRadius, floorY() - 2, center.getZ() - islandRadius,
                 center.getX() + islandRadius + 1, floorY() + LEVEL_HEIGHT * (LEVELS + 1) + 8, center.getZ() + islandRadius + 1);
-        AABB deck = bridge.bounds();
-        return new AABB(Math.min(island.minX, deck.minX), Math.min(island.minY, deck.minY),
-                Math.min(island.minZ, deck.minZ), Math.max(island.maxX, deck.maxX),
-                Math.max(island.maxY, deck.maxY), Math.max(island.maxZ, deck.maxZ));
+        return island;
     }
 
     /**
      * Whether the block belongs to the school: the island (top and cone) and everything above it up
-     * to the tower's roof, or the bridge with its walls and lanterns.
+     * to the tower's roof.
      */
     public boolean protects(BlockPos pos) {
         double x = pos.getX() + 0.5;
@@ -161,22 +139,16 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
         int y = pos.getY();
         int islandBottom = floorY() - templateCenter.getY();
         int top = floorY() + LEVEL_HEIGHT * (LEVELS + 1) + 3;
-        if (onIsland(x, z) && y >= islandBottom && y <= top) {
-            return true;
-        }
-        return bridge.atBridgeHeight(y) && bridge.onStructure(x, z);
+        return onIsland(x, z) && y >= islandBottom && y <= top;
     }
 
     /**
      * Whether something centered at x, z with the given radius keeps clear of the island (by the
-     * given margin) and of the bridge (by the same margin on either side).
+     * given margin).
      */
     public boolean clearOf(int x, int z, int radius, int margin) {
         double dx = x - center.getX();
         double dz = z - center.getZ();
-        if (Math.sqrt(dx * dx + dz * dz) - radius < islandRadius + margin) {
-            return false;
-        }
-        return bridge.clearOf(x, z, radius, margin);
+        return Math.sqrt(dx * dx + dz * dz) - radius >= islandRadius + margin;
     }
 }

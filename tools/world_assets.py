@@ -92,29 +92,6 @@ def keeper_pixels(robe=ROBE, trim=ROBE_TRIM, **style):
     return npc_art.villager_skin(robe, trim, skin=SKIN, eyes=EYES, **style)
 
 
-def launch_pad_top():
-    """Polished blackstone with a violet border and an upward arrow."""
-    pixels = {}
-    for y in range(16):
-        for x in range(16):
-            border = x in (0, 15) or y in (0, 15)
-            pixels[(x, y)] = (0x7B, 0x3F, 0xA0, 255) if border else (0x2E, 0x28, 0x34, 255)
-    for y in range(4, 13):
-        pixels[(7, y)] = pixels[(8, y)] = (0xC9, 0x9C, 0xE8, 255)
-    for i in range(4):
-        pixels[(7 - i, 4 + i)] = pixels[(8 + i, 4 + i)] = (0xC9, 0x9C, 0xE8, 255)
-    return pixels
-
-
-def launch_pad_side():
-    """Polished blackstone with a violet top edge."""
-    pixels = {}
-    for y in range(16):
-        for x in range(16):
-            pixels[(x, y)] = (0x7B, 0x3F, 0xA0, 255) if y < 2 else (0x2E, 0x28, 0x34, 255)
-    return pixels
-
-
 def gliding_pixels():
     """The Gliding effect icon (18x18): a pale feather on a diagonal."""
     pixels = {}
@@ -211,16 +188,6 @@ def files():
         (os.path.join(ROOT, 'textures', 'entity', 'island_guardian.png'),
          lambda path: png(path, (64, 64), keeper_pixels(GUARDIAN_ROBE, GUARDIAN_TRIM))),
         *wizard_files(),
-        (os.path.join(ROOT, 'textures', 'block', 'launch_pad_top.png'),
-         lambda path: png(path, (16, 16), launch_pad_top())),
-        (os.path.join(ROOT, 'textures', 'block', 'launch_pad_side.png'),
-         lambda path: png(path, (16, 16), launch_pad_side())),
-        (os.path.join(ROOT, 'models', 'block', 'launch_pad.json'),
-         lambda path: write_json(path, {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
-             'top': 'magicboom:block/launch_pad_top', 'side': 'magicboom:block/launch_pad_side',
-             'bottom': 'minecraft:block/polished_blackstone'}})),
-        (os.path.join(ROOT, 'blockstates', 'launch_pad.json'),
-         lambda path: write_json(path, {'variants': {'': {'model': 'magicboom:block/launch_pad'}}})),
         (os.path.join(ROOT, 'textures', 'block', 'mana_pool.png'),
          lambda path: png(path, (16, 16), mana_pool_pixels())),
         (os.path.join(ROOT, 'models', 'block', 'mana_pool.json'),

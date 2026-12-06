@@ -42,13 +42,6 @@ public final class ModBlocks {
                     .lightLevel(state -> 11)
                     .pushReaction(PushReaction.BLOCK)));
 
-    // A launch pad on the hub's rim: no item and unbreakable, like the rest of the hub's machinery.
-    public static final RegistrySupplier<Block> LAUNCH_PAD = BLOCKS.register("launch_pad",
-            () -> new LaunchPadBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_BLACKSTONE)
-                    .strength(-1.0F, 3600000.0F)
-                    .noLootTable()
-                    .lightLevel(state -> 7)));
-
     // The quest board in a master's chamber: a dark oak board that reports quest progress.
     public static final RegistrySupplier<Block> QUEST_BOARD = BLOCKS.register("quest_board",
             () -> new QuestBoardBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS)));

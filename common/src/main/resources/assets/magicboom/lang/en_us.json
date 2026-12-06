@@ -172,9 +172,7 @@
   "dialogue.magicboom.island_guardian.taught": "\"Pervenire. It holds you until your feet touch ground.\"\n\n\"And if you fall past the islands, there is ground far below. Do not go looking for it. Things walk there that do not like visitors.\"",
   "dialogue.magicboom.island_guardian.return": "\"The wind remembers you. Mind the edge.\"",
   "dialogue.magicboom.option.learn": "Learn",
-  "message.magicboom.launch_pad.not_learned": "The stone does not stir. The Island Guardian can teach you Pervenire.",
   "message.magicboom.void.returned": "The void throws you back through the gate.",
-  "block.magicboom.launch_pad": "Launch Pad",
   "block.magicboom.mana_pool": "Mana Pool",
   "block.magicboom.ascent_pad": "Ascent Pad",
   "message.magicboom.ascent": "The pylon lifts you out of the dark.",
@@ -522,5 +520,6 @@
   "subtitles.magicboom.phantom.death": "Phantom dies",
   "subtitles.magicboom.ruin_warden.ambient": "Ruin Warden growls",
   "subtitles.magicboom.ruin_warden.hurt": "Ruin Warden hurts",
-  "subtitles.magicboom.ruin_warden.death": "Ruin Warden dies"
+  "subtitles.magicboom.ruin_warden.death": "Ruin Warden dies",
+  "item.magicboom.arcanum_compass": "Compass of the First School"
 }

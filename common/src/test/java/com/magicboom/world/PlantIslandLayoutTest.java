@@ -13,15 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlantIslandLayoutTest {
     @Test
-    void islandsKeepClearOfTheHub() {
-        assertFalse(PlantIslandLayout.clearOfHub(0, 0, 6));
-        assertFalse(PlantIslandLayout.clearOfHub(50, 0, 6));
-        assertTrue(PlantIslandLayout.clearOfHub(54, 0, 6));
-        assertFalse(PlantIslandLayout.clearOfHub(54, 0, 11));
-        assertTrue(PlantIslandLayout.clearOfHub(-40, 40, 8));
-    }
-
-    @Test
     void sameSeedSameIsland() {
         assertEquals(PlantIslandLayout.roll(100, 200, 42L), PlantIslandLayout.roll(100, 200, 42L));
     }

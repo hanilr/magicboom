@@ -465,10 +465,6 @@ public final class SchoolGameTests {
             List<StructureTemplate.StructureBlockInfo> vaults = school.filterBlocks(BlockPos.ZERO, settings, ModBlocks.SCHOOL_VAULT.get());
             expect(helper, vaults.size() == 1 && site.origin().offset(vaults.get(0).pos()).equals(site.vaultPos()),
                     "the vault is not in the basement where the site says for " + site.school());
-            if (site.bridge().templated()) {
-                StructureTemplate bridge = helper.getLevel().getStructureManager().get(site.bridge().template()).orElseThrow();
-                expect(helper, bridge.getSize().getX() == site.bridge().length(), "the bridge is " + bridge.getSize().getX() + " long");
-            }
         }
         helper.succeed();
     }
@@ -482,18 +478,7 @@ public final class SchoolGameTests {
             expect(helper, level.getBlockState(board).is(ModBlocks.QUEST_BOARD.get()), "the quest board stands in the master's chamber");
             expect(helper, level.getBlockState(site.masterSpot()).isAir(), "the master's marker is cleared");
             expect(helper, level.getBlockState(site.masterSpot().below()).isSolid(), "the chamber has a floor");
-            if (site.bridge().templated()) {
-                BlockPos deck = site.bridge().templateOrigin().offset(site.bridge().length() / 2, 0, 2);
-                expect(helper, level.getBlockState(deck).is(Blocks.PURPLE_CONCRETE), "the bridge's purple middle is at " + deck);
-            } else {
-                // A diagonal bridge is laid along its segment: the deck's first block is its start,
-                // with the walls one block further out on each side.
-                BlockPos start = site.bridge().start();
-                expect(helper, level.getBlockState(start).is(Blocks.RED_CONCRETE), "the diagonal bridge deck starts at " + start);
-                expect(helper, level.getBlockState(start.offset(-2, 0, 0)).is(Blocks.POLISHED_BLACKSTONE),
-                        "the diagonal bridge wall stands beside " + start);
-            }
-            expect(helper, level.getBlockState(site.doorPos()).is(Blocks.DARK_OAK_DOOR), "the tower door faces the bridge");
+            expect(helper, level.getBlockState(site.doorPos()).is(Blocks.DARK_OAK_DOOR), "the tower has its door");
         }
         helper.succeed();
     }

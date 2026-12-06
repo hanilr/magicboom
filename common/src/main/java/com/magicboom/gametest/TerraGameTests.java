@@ -526,8 +526,6 @@ public final class TerraGameTests {
         List<StructureTemplate.StructureBlockInfo> vaults = school.filterBlocks(BlockPos.ZERO, settings, ModBlocks.SCHOOL_VAULT.get());
         expect(helper, vaults.size() == 1 && site.origin().offset(vaults.get(0).pos()).equals(site.vaultPos()),
                 "the vault is not in the basement where the site says");
-        StructureTemplate bridge = helper.getLevel().getStructureManager().get(site.bridge().template()).orElseThrow();
-        expect(helper, bridge.getSize().getX() == site.bridge().length(), "the bridge is " + bridge.getSize().getX() + " long");
         ArenaSite arenaSite = ArenaSite.TERRA;
         StructureTemplate arena = helper.getLevel().getStructureManager().get(arenaSite.template()).orElseThrow();
         List<StructureTemplate.StructureBlockInfo> altars = arena.filterBlocks(BlockPos.ZERO, settings, ModBlocks.ARENA_ALTAR.get());
@@ -545,8 +543,6 @@ public final class TerraGameTests {
         BlockPos board = site.masterSpot().offset(1, 0, -SchoolSite.TOWER_HALF + 1);
         expect(helper, level.getBlockState(board).is(ModBlocks.QUEST_BOARD.get()), "the quest board stands in the master's chamber");
         expect(helper, level.getBlockState(site.masterSpot()).isAir(), "the master's marker is cleared");
-        BlockPos deck = site.bridge().templateOrigin().offset(site.bridge().length() / 2, 0, 2);
-        expect(helper, level.getBlockState(deck).is(Blocks.GREEN_CONCRETE), "the bridge's green middle is at " + deck);
         expect(helper, level.getBlockState(site.doorPos()).is(Blocks.OAK_DOOR), "the tower door faces south");
         ArenaSite arena = ArenaSite.TERRA;
         ArenaService.place(level, arena);

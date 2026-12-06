@@ -138,11 +138,6 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void hubTemplateMatchesLayout(GameTestHelper helper) {
-        WorldGameTests.hubTemplateMatchesLayout(helper);
-    }
-
-    @GameTest(template = TEMPLATE)
     public void strangerCannotTravel(GameTestHelper helper) {
         WorldGameTests.strangerCannotTravel(helper);
     }
@@ -233,6 +228,11 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void arrivalPlatformHoldsTheCompassChest(GameTestHelper helper) {
+        WorldGameTests.arrivalPlatformHoldsTheCompassChest(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void regnumGroundLoads(GameTestHelper helper) {
         WorldGameTests.regnumGroundLoads(helper);
     }
@@ -263,28 +263,8 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void launchPadThrowsAPlayerWhoKnowsPervenire(GameTestHelper helper) {
-        WorldGameTests.launchPadThrowsAPlayerWhoKnowsPervenire(helper);
-    }
-
-    @GameTest(template = TEMPLATE)
-    public void launchPadIgnoresAStranger(GameTestHelper helper) {
-        WorldGameTests.launchPadIgnoresAStranger(helper);
-    }
-
-    @GameTest(template = TEMPLATE)
     public void voidFallReturnsWithHalfHealth(GameTestHelper helper) {
         WorldGameTests.voidFallReturnsWithHalfHealth(helper);
-    }
-
-    @GameTest(template = TEMPLATE)
-    public void hubTemplateHasNoPadsAndHasGuardian(GameTestHelper helper) {
-        WorldGameTests.hubTemplateHasNoPadsAndHasGuardian(helper);
-    }
-
-    @GameTest(template = TEMPLATE)
-    public void hubVersionMigratesFromM6a(GameTestHelper helper) {
-        WorldGameTests.hubVersionMigratesFromM6a(helper);
     }
 
     @GameTest(template = TEMPLATE)

@@ -1,6 +1,7 @@
 package com.magicboom.block;
 
 import com.magicboom.particle.ModParticles;
+import com.magicboom.world.RegnumArrivals;
 import com.magicboom.world.RegnumHub;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -76,7 +77,7 @@ public final class AscentPadBlock extends Block {
             CHARGING.remove(player.getUUID());
             ServerLevel regnum = serverLevel.getServer().getLevel(RegnumHub.REGNUM);
             if (regnum != null) {
-                BlockPos arrival = RegnumHub.ensurePlaced(regnum);
+                BlockPos arrival = RegnumArrivals.lift(regnum, player.getBlockX(), player.getBlockZ());
                 level.playSound(null, pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 0.8F);
                 player.teleportTo(regnum, arrival.getX() + 0.5, arrival.getY(), arrival.getZ() + 0.5, player.getYRot(), 0.0F);
                 player.resetFallDistance();

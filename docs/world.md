@@ -78,6 +78,22 @@ the Regnum.
 
 ## 4. The Regnum Arcanum
 
+> **Current layout (owner decision, 2026-12-06; supersedes every hub, path, bridge and launch-pad
+> remark below, which is kept as history).** There is **no hub**. A shrine portal leads, Nether
+> style, to a small floating **arrival platform** of its own (`RegnumArrivals`): a blackstone disc
+> at y 100, at a random spot within 450 blocks of the origin and at least 150 blocks from every
+> school; the same portal always leads to the same platform. On it stand a return portal, soul
+> lanterns and the Island Guardian. The **first time a player arrives** a chest on the platform
+> holds a compass (the "Compass of the First School") that points to the Arcanum school; the other
+> five schools must be found. The six schools (each with its arena, Umbra with the forbidden
+> district) stand 800+ blocks apart, 600-1200 blocks from the origin, in different directions:
+> Arcanum (-900, 300), Ignis (400, -1000), Terra (1100, 200), Aer (700, 900), Lumen (-500, 1000),
+> Umbra (-1100, -600). **No bridges** join the schools to anything; a school and its arena keep
+> their own short bridge. A school is placed when a player comes within 400 blocks of it
+> (`RegnumHub.placeNear`). The ascent pylon lifts a player to a small sky dais at the same x/z. The
+> launch pad block is gone. Worlds saved before this change keep their old hub as scenery; their
+> schools are placed again at the new spots.
+
 - **Dimension ID:** `magicboom:regnum`.
 - **Sky:** dark violet, no sun; light comes from floating crystal clusters.
 - **Terrain:** floating islands connected by bridges, with a central hub island.

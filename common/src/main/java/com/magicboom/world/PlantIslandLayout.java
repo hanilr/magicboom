@@ -17,24 +17,12 @@ public record PlantIslandLayout(BlockPos center, int radius, WandPlant species, 
     public static final int MAX_RADIUS = 11;
     public static final int MIN_TOP = 80;
     public static final int MAX_TOP = 110;
-    /** No island comes closer to the hub center than this, counted from the island's rim. */
-    public static final int HUB_CLEARANCE = 48;
     /** No island comes closer to a school's island rim or bridge than this, counted from its rim. */
     public static final int SCHOOL_CLEARANCE = 24;
 
     public PlantIslandLayout {
         center = center.immutable();
         plants = List.copyOf(plants);
-    }
-
-    /**
-     * Whether an island of this radius centered at x, z keeps clear of the hub.
-     */
-    public static boolean clearOfHub(int x, int z, int radius) {
-        double dx = x - RegnumHub.CENTER.getX();
-        double dz = z - RegnumHub.CENTER.getZ();
-        double distance = Math.sqrt(dx * dx + dz * dz);
-        return distance - radius >= HUB_CLEARANCE;
     }
 
     /**
