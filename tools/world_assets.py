@@ -28,9 +28,31 @@ WIZARD_ROBE = (0x4A, 0x2A, 0x6E, 255)
 WIZARD_TRIM = (0xC9, 0x9C, 0xE8, 255)
 
 
+def polish(pixels):
+    """Gives flat creature paint some life: fixed per-pixel grain, a lit top and a dark underside on
+    every run of opaque pixels, and a dark rim where paint meets nothing. Glowing pixels stay bright."""
+    out = {}
+    for (x, y), c in pixels.items():
+        if len(c) < 4 or c[3] == 0 or sum(c[:3]) > 600:
+            out[(x, y)] = c
+            continue
+        h = ((x * 73856093) ^ (y * 19349663)) & 0xFF
+        f = 0.94 + 0.12 * (h / 255.0)
+        above = pixels.get((x, y - 1))
+        below = pixels.get((x, y + 1))
+        if above is None or above[3] == 0:
+            f *= 1.12
+        if below is None or below[3] == 0:
+            f *= 0.8
+        out[(x, y)] = tuple(max(0, min(255, int(v * f))) for v in c[:3]) + (c[3],)
+    return out
+
+
 def png(path, size, pixels, fill=(0, 0, 0, 0)):
     """Writes a square RGBA PNG from a dict {(x, y): rgba}."""
     width, height = size
+    if os.sep + 'entity' + os.sep in path and 'wizard_' not in path:
+        pixels = polish(pixels)
     rows = b''
     for y in range(height):
         rows += b'\x00' + b''.join(bytes(pixels.get((x, y), fill)) for x in range(width))
