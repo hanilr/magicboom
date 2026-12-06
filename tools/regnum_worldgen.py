@@ -334,6 +334,25 @@ def files():
         'structures': [{'structure': 'magicboom:cave_ruin', 'weight': 1}],
         'placement': {'type': 'minecraft:random_spread', 'salt': 220981347, 'spacing': 9, 'separation': 4}})
 
+    # The marauders' camps (docs/world.md section 4.4): the cult's headquarters; its guards respawn inside the camp.
+    put('worldgen/structure/marauder_camp.json', {
+        'type': 'magicboom:marauder_camp', 'biomes': '#magicboom:ground', 'step': 'surface_structures',
+        'terrain_adaptation': 'none', 'spawn_overrides': {'monster': {'bounding_box': 'full', 'spawns': [
+            {'type': 'magicboom:marauder', 'weight': 10, 'minCount': 1, 'maxCount': 3},
+            {'type': 'magicboom:hexer', 'weight': 4, 'minCount': 1, 'maxCount': 1}]}}})
+    put('worldgen/structure_set/marauder_camps.json', {
+        'structures': [{'structure': 'magicboom:marauder_camp', 'weight': 1}],
+        'placement': {'type': 'minecraft:random_spread', 'salt': 482915307, 'spacing': 30, 'separation': 12,
+                      'exclusion_zone': {'other_set': 'magicboom:wizard_villages', 'chunk_count': 4}}})
+    def spoils(name, weight, lo=1, hi=1):
+        return {'type': 'minecraft:item', 'name': name, 'weight': weight,
+                'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}]}
+    put('loot_table/chests/marauder_camp.json', {'type': 'minecraft:chest', 'pools': [
+        {'rolls': {'type': 'minecraft:uniform', 'min': 4, 'max': 7}, 'bonus_rolls': 0, 'entries': [
+            spoils('magicboom:dread_essence', 12, 2, 5), spoils('minecraft:gold_ingot', 10, 2, 6), spoils('minecraft:emerald', 8, 1, 4),
+            spoils('minecraft:iron_ingot', 8, 2, 6), spoils('minecraft:redstone', 6, 3, 9), spoils('minecraft:lapis_lazuli', 6, 3, 8),
+            spoils('minecraft:amethyst_shard', 6, 2, 6), spoils('minecraft:obsidian', 4, 1, 3), spoils('minecraft:soul_lantern', 4),
+            spoils('minecraft:book', 4, 1, 2), spoils('minecraft:golden_apple', 2), spoils('minecraft:diamond', 1)]}]})
     # What the cave ruins' chests hold: the wands' materials, mostly.
     def item(name, weight, lo=1, hi=1):
         return {'type': 'minecraft:item', 'name': name, 'weight': weight,

@@ -167,7 +167,7 @@ public final class GroundEvents {
     }
 
     /** A spot with a solid block under it and two free blocks over it, within 8 blocks up or down of the given one. */
-    private static BlockPos findFloor(ServerLevel level, BlockPos near) {
+    static BlockPos findFloor(ServerLevel level, BlockPos near) {
         for (int dy = 8; dy >= -8; dy--) {
             BlockPos pos = near.offset(0, dy, 0);
             if (level.isLoaded(pos) && level.getBlockState(pos.below()).isSolid() && level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir()) {

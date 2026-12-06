@@ -383,6 +383,13 @@ HUMANOIDS = {
                    extra=['cracks'], skin='7a1c22', stalker=True, mouth='teeth', horn='e8d8c0'),
     'phantom': dict(mat='ghost', ramp='c4d2d6', trim='94a6ac', glow=(160, 255, 240), eyes='hollow', head=None, hat=None, body='rags', arms='bare', legs='bare',
                     extra=[], skin='b8c8cc', rag='8e9ea6', stalker=True, mouth='grim', horn='dce6e8', step=0.05),
+    # The marauders of the villages' war (docs/world.md section 4.4).
+    'marauder': dict(mat='hide', ramp='54382c', trim='a03228', glow=(255, 150, 60), eyes='slit', head='mask', hat=None, body='plate', arms='pauldron', legs='greaves',
+                     extra=['cape'], cape='3a1a1a', skin='b08c72', boot='2a1e18'),
+    'hexer': dict(mat='cloth', ramp='3c2a52', trim='c060e0', glow=(210, 120, 255), eyes='glow', head='hood', hat=None, body='robe', arms='sleeve', legs='robe',
+                  extra=['runes'], skin='8a7a9a', void=(10, 4, 18)),
+    'warlord': dict(mat='metal', ramp='4a3836', trim='d0502a', glow=(255, 120, 40), eyes='visor', head='helm', hat='spikes', body='plate', arms='pauldron', legs='greaves',
+                    extra=['cape', 'cracks'], cape='5a1214', boot='1e1414'),
     'ruin_warden': dict(mat='stone', ramp='8a8472', trim='b8903a', glow=(255, 192, 64), eyes='glow', head=None, hat=None, body='plate', arms='pauldron', legs='greaves',
                         extra=['moss', 'runes'], skin='7c7664', stalker=True, horn='b8a888', boot='4a4638', moss='56783a'),
 }

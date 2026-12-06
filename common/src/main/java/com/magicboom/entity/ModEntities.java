@@ -285,6 +285,10 @@ public final class ModEntities {
                     .eyeHeight(1.7F)
                     .clientTrackingRange(8)
                     .build("shade"));
+    // The marauders: the cult that haunts the wizard villages (docs/world.md section 4.4).
+    public static final RegistrySupplier<EntityType<DreadRaider.Marauder>> MARAUDER = stalker("marauder", DreadRaider.Marauder::new, 0.6F, 1.95F);
+    public static final RegistrySupplier<EntityType<DreadRaider.Hexer>> HEXER = stalker("hexer", DreadRaider.Hexer::new, 0.6F, 1.95F);
+    public static final RegistrySupplier<EntityType<DreadRaider.Warlord>> WARLORD = stalker("warlord", DreadRaider.Warlord::new, 0.7F, 2.1F);
     // One stalker for each ground forest, and the guardian of the cave ruins.
     public static final RegistrySupplier<EntityType<ForestStalker.Lurker>> LURKER = stalker("lurker", ForestStalker.Lurker::new, 0.6F, 1.95F);
     public static final RegistrySupplier<EntityType<ForestStalker.Reaver>> REAVER = stalker("reaver", ForestStalker.Reaver::new, 0.7F, 2.1F);
@@ -458,6 +462,9 @@ public final class ModEntities {
         EntityAttributeRegistry.register(SOLARA, Solara::createAttributes);
         EntityAttributeRegistry.register(MASTER_LUMEN, StillNpc::createAttributes);
         EntityAttributeRegistry.register(SHADE, Shade::createAttributes);
+        EntityAttributeRegistry.register(MARAUDER, DreadRaider.Marauder::createAttributes);
+        EntityAttributeRegistry.register(HEXER, DreadRaider.Hexer::createAttributes);
+        EntityAttributeRegistry.register(WARLORD, DreadRaider.Warlord::createAttributes);
         EntityAttributeRegistry.register(LURKER, ForestStalker.Lurker::createAttributes);
         EntityAttributeRegistry.register(REAVER, ForestStalker.Reaver::createAttributes);
         EntityAttributeRegistry.register(PHANTOM, ForestStalker.Phantom::createAttributes);

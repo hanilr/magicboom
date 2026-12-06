@@ -119,6 +119,9 @@ public final class MagicBoomClient {
         // The Umbra school: its two normal creatures, its elite, its boss, and its master.
         EntityRendererRegistry.register(ModEntities.DREAD_ENEMY, SchoolRenderers.DreadRenderer::new);
         EntityRendererRegistry.register(ModEntities.SHADE, SchoolRenderers.ShadeRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MARAUDER, context -> new SchoolRenderers.RaiderRenderer<>(context, "marauder", 1.0F));
+        EntityRendererRegistry.register(ModEntities.HEXER, context -> new SchoolRenderers.RaiderRenderer<>(context, "hexer", 1.0F));
+        EntityRendererRegistry.register(ModEntities.WARLORD, context -> new SchoolRenderers.RaiderRenderer<>(context, "warlord", 1.2F));
         dev.architectury.registry.client.level.entity.EntityModelLayerRegistry.register(com.magicboom.client.StalkerModel.LAYER, com.magicboom.client.StalkerModel::createLayer);
         EntityRendererRegistry.register(ModEntities.LURKER, context -> new SchoolRenderers.StalkerRenderer<>(context, "lurker", 1.0F));
         EntityRendererRegistry.register(ModEntities.REAVER, context -> new SchoolRenderers.StalkerRenderer<>(context, "reaver", 1.1F));

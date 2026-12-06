@@ -823,6 +823,150 @@ public final class WorldGameTests {
         }
         helper.succeed();
     }
+    // --- Marauders, camps, raids (docs/world.md section 4.4) ---
+
+    /** Builds a piece the way world generation does: once per chunk its box touches, each limited to that chunk. */
+    private static void placePiece(ServerLevel level, net.minecraft.world.level.levelgen.structure.StructurePiece piece, BlockPos pivot) {
+        BoundingBox box = piece.getBoundingBox();
+        for (int chunkX = box.minX() >> 4; chunkX <= box.maxX() >> 4; chunkX++) {
+            for (int chunkZ = box.minZ() >> 4; chunkZ <= box.maxZ() >> 4; chunkZ++) {
+                ChunkPos chunk = new ChunkPos(chunkX, chunkZ);
+                BoundingBox chunkBox = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(),
+                        chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
+                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), chunkBox, chunk, pivot);
+            }
+        }
+    }
+
+    /** Keeps (or stops keeping) every chunk within the radius of the spot loaded, so entities placed there are not unloaded mid-test. */
+    private static void forceChunks(ServerLevel level, BlockPos at, int radius, boolean forced) {
+        for (int x = (at.getX() - radius) >> 4; x <= (at.getX() + radius) >> 4; x++) {
+            for (int z = (at.getZ() - radius) >> 4; z <= (at.getZ() + radius) >> 4; z++) {
+                level.setChunkForced(x, z, forced);
+            }
+        }
+    }
+
+    /** The marauders are tough in their own ways, and a hexer's hex hurts, weakens and slows. */
+    public static void raidersHaveStatsAndHex(GameTestHelper helper) {
+        var marauder = helper.spawnWithNoFreeWill(com.magicboom.entity.ModEntities.MARAUDER.get(), 2.5F, 2.0F, 2.5F);
+        var hexer = helper.spawnWithNoFreeWill(com.magicboom.entity.ModEntities.HEXER.get(), 4.5F, 2.0F, 2.5F);
+        var warlord = helper.spawnWithNoFreeWill(com.magicboom.entity.ModEntities.WARLORD.get(), 6.5F, 2.0F, 2.5F);
+        expect(helper, marauder.getMaxHealth() == 24.0F && hexer.getMaxHealth() == 18.0F && warlord.getMaxHealth() == 70.0F, "raider health");
+        expect(helper, warlord.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 8.0, "a warlord hits for 8");
+        var cow = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.COW, 4.5F, 2.0F, 5.5F);
+        float before = cow.getHealth();
+        hexer.hex(cow);
+        expect(helper, cow.getHealth() < before, "the hex hurts");
+        expect(helper, cow.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS) && cow.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN),
+                "the hex weakens and slows");
+        var ally = helper.spawnWithNoFreeWill(com.magicboom.entity.ModEntities.MARAUDER.get(), 7.5F, 2.0F, 2.5F);
+        warlord.warCry();
+        expect(helper, ally.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST), "the war cry strengthens raiders near the warlord");
+        helper.succeed();
+    }
+
+    /** The camp and the village build without error: the camp has its fire, chest and guards; the village its roads, wall, lamps and stalls. */
+    public static void campAndVillageBuild(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(4000, 100, 4000));
+        BlockPos campGround = new BlockPos(base.getX(), 100, base.getZ());
+        forceChunks(level, base, 120, true);
+        placePiece(level, new com.magicboom.world.MarauderCampPiece(campGround, 12345L), campGround);
+        expect(helper, level.getBlockState(campGround.above()).is(Blocks.SOUL_CAMPFIRE), "the camp has its fire");
+        boolean chest = false;
+        for (int dx = -3; dx <= 3 && !chest; dx++) {
+            for (int dz = -12; dz <= -4 && !chest; dz++) {
+                chest = level.getBlockState(campGround.offset(dx, 1, dz)).is(Blocks.CHEST);
+            }
+        }
+        expect(helper, chest, "the warlord's tent holds a chest");
+        var box = new net.minecraft.world.phys.AABB(campGround).inflate(15, 12, 15);
+        expect(helper, !level.getEntitiesOfClass(com.magicboom.entity.DreadRaider.Warlord.class, box).isEmpty(), "a warlord guards the camp");
+        expect(helper, level.getEntitiesOfClass(com.magicboom.entity.DreadRaider.Marauder.class, box).size() >= 4, "four marauders sit at the fire");
+        expect(helper, !level.getEntitiesOfClass(com.magicboom.entity.DreadRaider.Hexer.class, box).isEmpty(), "a hexer watches from the tower");
+        BlockPos villageGround = new BlockPos(base.getX() + 80, 100, base.getZ());
+        for (long seed = 1; seed <= 3; seed++) {
+            placePiece(level, new com.magicboom.world.WizardVillagePiece(villageGround, seed), villageGround);
+        }
+        expect(helper, level.getBlockState(villageGround.offset(-1, 1, 0)).is(com.magicboom.block.ModBlocks.QUEST_BOARD.get()), "the village keeps its quest board");
+        int lamps = 0;
+        int walls = 0;
+        for (int dx = -17; dx <= 17; dx++) {
+            for (int dz = -17; dz <= 17; dz++) {
+                var state = level.getBlockState(villageGround.offset(dx, 3, dz));
+                lamps += state.is(Blocks.SOUL_LANTERN) ? 1 : 0;
+                walls += level.getBlockState(villageGround.offset(dx, 1, dz)).is(Blocks.COBBLESTONE_WALL) ? 1 : 0;
+            }
+        }
+        expect(helper, lamps >= 4, "the village has lamp posts");
+        expect(helper, walls >= 10, "the village has its low wall");
+        // The guards and wizards stay in the world after the test; clear them so they never meet another test.
+        level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(base).inflate(120, 40, 60)).forEach(net.minecraft.world.entity.Entity::discard);
+        forceChunks(level, base, 120, false);
+        helper.succeed();
+    }
+
+    /** A raid runs three waves, each rallying to the village, and ends when the last falls. */
+    public static void raidRunsThreeWaves(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(4000, 100, 4200));
+        BlockPos center = new BlockPos(base.getX(), 100, base.getZ());
+        forceChunks(level, center, 60, true);
+        for (int dx = -45; dx <= 45; dx++) {
+            for (int dz = -45; dz <= 45; dz++) {
+                level.setBlock(center.offset(dx, -1, dz), Blocks.STONE.defaultBlockState(), 2);
+                for (int up = 0; up < 6; up++) {
+                    level.setBlock(center.offset(dx, up, dz), Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        com.magicboom.world.VillageRaids.clear();
+        var box = new net.minecraft.world.phys.AABB(center).inflate(50, 10, 50);
+        int[][] expected = {{3, 0, 0}, {3, 2, 0}, {4, 2, 1}};
+        com.magicboom.world.VillageRaids.start(level, center, level.getGameTime());
+        for (int wave = 1; wave <= 3; wave++) {
+            expect(helper, com.magicboom.world.VillageRaids.waveAt(center) == wave, "wave " + wave + " is on");
+            var raiders = level.getEntitiesOfClass(com.magicboom.entity.DreadRaider.class, box, net.minecraft.world.entity.LivingEntity::isAlive);
+            int want = expected[wave - 1][0] + expected[wave - 1][1] + expected[wave - 1][2];
+            expect(helper, raiders.size() == want, "wave " + wave + " has " + want + " raiders, not " + raiders.size());
+            expect(helper, raiders.stream().allMatch(r -> center.equals(r.rally())), "every raider rallies to the village");
+            expect(helper, com.magicboom.world.VillageRaids.underSiege(center), "the village is under siege");
+            raiders.forEach(r -> r.kill());
+            boolean over = com.magicboom.world.VillageRaids.tickRaidAt(level, center);
+            over = com.magicboom.world.VillageRaids.tickRaidAt(level, center);
+            expect(helper, over == (wave == 3), "the raid is over only after wave 3");
+        }
+        expect(helper, !com.magicboom.world.VillageRaids.underSiege(center), "the siege is lifted");
+        com.magicboom.world.VillageRaids.clear();
+        level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box).forEach(net.minecraft.world.entity.Entity::discard);
+        forceChunks(level, center, 60, false);
+        helper.succeed();
+    }
+
+    /** Killing a camp's warlord leaves the omen on the killer; a raid's warlord does not. */
+    public static void warlordDeathLeavesOmen(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var warlord = helper.spawnWithNoFreeWill(com.magicboom.entity.ModEntities.WARLORD.get(), 3.5F, 2.0F, 3.5F);
+        expect(helper, !com.magicboom.world.VillageRaids.hasOmen(player), "no omen yet");
+        warlord.hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
+        expect(helper, com.magicboom.world.VillageRaids.hasOmen(player), "the camp's warlord leaves the omen");
+        com.magicboom.world.VillageRaids.clear();
+        var sent = helper.spawnWithNoFreeWill(com.magicboom.entity.ModEntities.WARLORD.get(), 5.5F, 2.0F, 3.5F);
+        sent.setRally(helper.absolutePos(new BlockPos(1, 1, 1)));
+        sent.hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
+        expect(helper, !com.magicboom.world.VillageRaids.hasOmen(player), "a raid's warlord leaves no omen");
+        helper.succeed();
+    }
+
+    public static void marauderCampStructureLoads(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE).get(MagicBoom.id("marauder_camp")) instanceof com.magicboom.world.MarauderCampStructure,
+                "the marauder_camp structure did not load");
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE_SET).get(MagicBoom.id("marauder_camps")) != null, "the marauder_camps set did not load");
+        helper.succeed();
+    }
+
     /** Each forest stalker's hit leaves its curse on a player; the reaver heals; the warden is the toughest. */
     public static void forestStalkersCurseTheirVictims(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();

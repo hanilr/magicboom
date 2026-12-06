@@ -441,6 +441,24 @@ public final class SchoolRenderers {
             return texture;
         }
     }
+    /** A marauder of the cult: the zombie model, with its own skin and size. */
+    public static final class RaiderRenderer<T extends net.minecraft.world.entity.Mob> extends HumanoidMobRenderer<T, HumanoidModel<T>> {
+        private final ResourceLocation texture;
+        private final float scale;
+        public RaiderRenderer(EntityRendererProvider.Context context, String name, float scale) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F * scale);
+            this.texture = MagicBoom.id("textures/entity/" + name + ".png");
+            this.scale = scale;
+        }
+        @Override
+        protected void scale(T entity, PoseStack pose, float partialTick) {
+            pose.scale(scale, scale, scale);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(T entity) {
+            return texture;
+        }
+    }
     /** The Shade: the zombie model in living shadow. */
     public static final class ShadeRenderer extends HumanoidMobRenderer<com.magicboom.entity.Shade, HumanoidModel<com.magicboom.entity.Shade>> {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/shade.png");

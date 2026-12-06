@@ -42,6 +42,11 @@ public final class ModStructures {
     public static final RegistrySupplier<StructurePieceType> ASCENT_PYLON_PIECE =
             PIECES.register("ascent_pylon", () -> (StructurePieceType) AscentPylonPiece::new);
 
+    public static final RegistrySupplier<StructureType<MarauderCampStructure>> MARAUDER_CAMP =
+            TYPES.register("marauder_camp", () -> () -> MarauderCampStructure.CODEC);
+    public static final RegistrySupplier<StructurePieceType> MARAUDER_CAMP_PIECE =
+            PIECES.register("marauder_camp", () -> (StructurePieceType) MarauderCampPiece::new);
+
     private ModStructures() {
     }
 

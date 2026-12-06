@@ -228,6 +228,26 @@ the Regnum.
   entity texture gets grain and lit tops from `world_assets.polish`.
 
 
+### 4.4 Marauders: camps, patrols and raids (owner decision, 2026-12-07)
+The wizard villages have an enemy: the **marauders**, a cult that lives in camps on the ground and haunts the villages.
+- **Creatures** (`DreadRaider`, all hostile to players, voices from `tools/sounds.py`): the **Marauder** (24 health, 5 damage; the foot soldier), the **Hexer**
+  (18 health; stays back and hexes a target in sight every 2.5 s for 4 magic damage, weakness 5 s and slowness 3 s; 14 blocks) and the **Warlord** (70 health, 6 armor,
+  8 damage, knockback-resistant; every 10 s in a fight a war cry gives raiders within 12 blocks strength and speed for 10 s; drops 2-4 essence). Spawn eggs for all three.
+- **Marauder camps** (`magicboom:marauder_camp`, about one per 30 chunks, never within 4 chunks of a village): a flattened round of coarse dirt, a palisade of spruce
+  with two gates and skulls on spikes, a soul campfire pit, three wool tents (the warlord's holds a chest with `chests/marauder_camp`: essence, gold, emeralds, iron, ore,
+  a golden apple, rarely a diamond), a watchtower with a ladder, and a war banner. **Guards that never despawn**: four marauders at the fire, a hexer on the tower and the
+  warlord in his tent; more marauders and hexers respawn inside the camp (`spawn_overrides`).
+- **Patrols** (`VillageRaids`, in memory like the ground events): while a player on the ground stands in a village, every 8-14 minutes a patrol of 2-3 marauders (sometimes a
+  hexer) walks in from 26-34 blocks out to the square and attacks.
+- **The dread omen.** Killing a camp's warlord (not one sent to a raid) leaves its killer with the omen for 30 minutes.
+- **The raid.** A player with the omen who steps into a village starts a raid there (the omen is spent): a red boss bar, a horn, and three waves, each rallying to the square:
+  1 = 3 marauders; 2 = 3 marauders + 2 hexers; 3 = 4 marauders + 2 hexers + a warlord (one more marauder for each extra player nearby, up to four). A new wave comes 5 s after the
+  last falls. **While a raid lasts the village's wizards will not trade** (they ask for help instead). Clearing wave 3 gives every player within 64 blocks 4-6 dread essence and
+  3-5 emeralds and keeps patrols away from that village for half an hour; if 12 minutes pass or no player is within 80 blocks for 30 s, the survivors loot the village and vanish.
+- **Testing.** `/magicboom world raid` (op) starts a raid for the next player standing in a village on the ground; `/magicboom world patrol` sends a patrol.
+- **Village life.** Villages now also have **roads** (three-wide gravel, dirt and paving roads along the axes with a path from every door), **lamp posts**, a **low wall** with the
+  roads as gates and lanterns on posts, **market stalls** between the houses, a **garden** of the village's own flowers, ferns and mushrooms, porches with potted plants and a barrel,
+  chimneys that smoke, and flowers under the back wall. (The doorway no longer has a pit in its floor.)
 ## 5. The Schools of Magic
 
 Six schools. Each school has a tower, a master NPC, its own spells, and a chest of rewards.

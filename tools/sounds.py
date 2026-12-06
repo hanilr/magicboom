@@ -160,9 +160,10 @@ CREATURES = {
     'keeper': 'arcanum', 'island_guardian': 'arcanum', 'wizard_villager': 'terra', 'sentry': 'arcanum', 'polymorph_chicken': 'aer',
     'master_arcanum': 'arcanum', 'master_ignis': 'ignis', 'master_terra': 'terra', 'master_aer': 'aer',
     'master_lumen': 'lumen', 'master_umbra': 'umbra',
+    'marauder': 'ignis', 'hexer': 'umbra', 'warlord': 'ignis',
     'lurker': 'umbra', 'reaver': 'ignis', 'phantom': 'aer', 'ruin_warden': 'terra',
 }
-BOSSES = {'aetheron', 'pyraxis', 'terramach', 'zephyros', 'solara', 'tenebris'}
+BOSSES = {'warlord', 'aetheron', 'pyraxis', 'terramach', 'zephyros', 'solara', 'tenebris'}
 FAMILIES = {'dread_sand': 'umbra', 'dread_wood': 'umbra'}
 MACHINES = {'altar': 'ignis', 'vault': 'arcanum', 'board': 'terra', 'pool': 'lumen', 'table': 'terra', 'pad': 'aer'}
 

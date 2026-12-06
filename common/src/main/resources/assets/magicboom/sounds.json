@@ -1559,6 +1559,78 @@
     ],
     "subtitle": "subtitles.magicboom.entity.master_umbra.death"
   },
+  "entity.marauder.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/marauder/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.marauder.ambient"
+  },
+  "entity.marauder.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/marauder/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.marauder.hurt"
+  },
+  "entity.marauder.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/marauder/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.marauder.death"
+  },
+  "entity.hexer.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/hexer/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.hexer.ambient"
+  },
+  "entity.hexer.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/hexer/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.hexer.hurt"
+  },
+  "entity.hexer.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/hexer/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.hexer.death"
+  },
+  "entity.warlord.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/warlord/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.warlord.ambient"
+  },
+  "entity.warlord.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/warlord/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.warlord.hurt"
+  },
+  "entity.warlord.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/warlord/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.warlord.death"
+  },
   "entity.lurker.ambient": {
     "sounds": [
       {

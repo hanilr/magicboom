@@ -587,5 +587,19 @@
   "message.magicboom.arena.school_only": "Only %s magic harms this creature.",
   "enchantment.magicboom.potency": "Potency",
   "enchantment.magicboom.swiftness": "Swiftness",
-  "itemGroup.magicboom.main": "Magic Boom"
+  "itemGroup.magicboom.main": "Magic Boom",
+  "entity.magicboom.marauder": "Marauder",
+  "entity.magicboom.hexer": "Hexer",
+  "entity.magicboom.warlord": "Warlord",
+  "item.magicboom.marauder_spawn_egg": "Marauder Spawn Egg",
+  "item.magicboom.hexer_spawn_egg": "Hexer Spawn Egg",
+  "item.magicboom.warlord_spawn_egg": "Warlord Spawn Egg",
+  "event.magicboom.dread_raid": "Dread Raid",
+  "event.magicboom.dread_raid.wave": "Dread Raid: wave %s of %s",
+  "event.magicboom.dread_raid.begins": "Horns sound beyond the lanterns. Marauders are marching on the village. Hold the square.",
+  "event.magicboom.dread_raid.won": "The marauders are broken. The village is safe, and the wizards press their thanks into your hands.",
+  "event.magicboom.dread_raid.lost": "The marauders looted the village and melted back into the dark.",
+  "event.magicboom.dread_omen": "The warlord's mark settles on you. Marauders will follow you to the next village.",
+  "event.magicboom.dread_patrol": "Marauders are coming down the road.",
+  "dialogue.magicboom.wizard_siege": "\"Not now! The marauders are at the lanterns. Fight, or get out of the way!\""
 }

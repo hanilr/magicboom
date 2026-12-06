@@ -27,7 +27,7 @@ public final class IgnisNeoForgeGameTests {
         IgnisGameTests.novaWithNobodyInRangeCostsNothing(helper);
     }
 
-    @GameTest(template = TEMPLATE)
+    @GameTest(template = TEMPLATE, batch = "chain")
     public static void chainHitsThreeTargetsAtMost(GameTestHelper helper) {
         IgnisGameTests.chainHitsThreeTargetsAtMost(helper);
     }

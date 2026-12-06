@@ -271,7 +271,10 @@ public final class AerGameTests {
 
     public static void aerArtifactStopsFallDamageOnlyWhileCarried(GameTestHelper helper) {
         ServerPlayer player = caster(helper);
-        helper.runAfterDelay(SPAWN_PROTECTION_TICKS, () -> {
+        // A few ticks of margin: the player's own spawn protection can end a tick late.
+        helper.runAfterDelay(SPAWN_PROTECTION_TICKS + 5, () -> {
+            // Another test's mock player may have left an artifact in the hotbar.
+            player.getInventory().clearContent();
             player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(SchoolItems.ARTIFACT_AER.get()));
             float health = player.getHealth();
             player.hurt(helper.getLevel().damageSources().fall(), 4.0F);

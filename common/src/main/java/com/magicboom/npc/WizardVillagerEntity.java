@@ -81,6 +81,10 @@ public final class WizardVillagerEntity extends StillNpc implements Merchant, Np
 
     @Override
     protected void talk(ServerPlayer player) {
+        if (com.magicboom.world.VillageRaids.underSiege(blockPosition())) {
+            player.displayClientMessage(Component.translatable("dialogue.magicboom.wizard_siege"), false);
+            return;
+        }
         int line = 1 + random.nextInt(LINES);
         player.displayClientMessage(Component.translatable("dialogue.magicboom.wizard_villager." + line), false);
         if (tradingPlayer == null && !getOffers().isEmpty()) {

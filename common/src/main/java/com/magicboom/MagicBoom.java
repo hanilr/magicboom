@@ -69,6 +69,7 @@ public final class MagicBoom {
         ModStructures.init();
         // Essence drops, dread tides and wandering wizards on the Regnum ground.
         com.magicboom.world.GroundEvents.init();
+        com.magicboom.world.VillageRaids.init();
         // Spell books and the component that stores their selected spell.
         ModDataComponents.init();
         ModItems.init();

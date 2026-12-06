@@ -222,6 +222,26 @@ public final class WorldNeoForgeGameTests {
         WorldGameTests.vitexGrows(helper);
     }
 
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public static void raidersHaveStatsAndHex(GameTestHelper helper) {
+        WorldGameTests.raidersHaveStatsAndHex(helper);
+    }
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public static void campAndVillageBuild(GameTestHelper helper) {
+        WorldGameTests.campAndVillageBuild(helper);
+    }
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public static void raidRunsThreeWaves(GameTestHelper helper) {
+        WorldGameTests.raidRunsThreeWaves(helper);
+    }
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public static void warlordDeathLeavesOmen(GameTestHelper helper) {
+        WorldGameTests.warlordDeathLeavesOmen(helper);
+    }
+    @GameTest(template = TEMPLATE)
+    public static void marauderCampStructureLoads(GameTestHelper helper) {
+        WorldGameTests.marauderCampStructureLoads(helper);
+    }
     @GameTest(template = TEMPLATE)
     public static void regnumLifeTakesRoot(GameTestHelper helper) {
         WorldGameTests.regnumLifeTakesRoot(helper);

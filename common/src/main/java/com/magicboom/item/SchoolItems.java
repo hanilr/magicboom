@@ -75,6 +75,15 @@ public final class SchoolItems {
     public static final RegistrySupplier<Item> SHADE_SPAWN_EGG = ITEMS.register("shade_spawn_egg",
             () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.SHADE,
                     0x1B1B26, 0x6A4C93, new Item.Properties()));
+    public static final RegistrySupplier<Item> MARAUDER_SPAWN_EGG = ITEMS.register("marauder_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.MARAUDER,
+                    0x3A2A26, 0xB03A2A, new Item.Properties()));
+    public static final RegistrySupplier<Item> HEXER_SPAWN_EGG = ITEMS.register("hexer_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.HEXER,
+                    0x2E1E44, 0xC060E0, new Item.Properties()));
+    public static final RegistrySupplier<Item> WARLORD_SPAWN_EGG = ITEMS.register("warlord_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.WARLORD,
+                    0x2A1A1A, 0xFF7828, new Item.Properties()));
     public static final RegistrySupplier<Item> GRAVE_WISP_SPAWN_EGG = ITEMS.register("grave_wisp_spawn_egg",
             () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.GRAVE_WISP,
                     0x3A3A4A, 0x8FD3C8, new Item.Properties()));
@@ -281,6 +290,9 @@ public final class SchoolItems {
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_UMBRA);
         UMBRA_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, SHADE_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, MARAUDER_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, HEXER_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, WARLORD_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, GRAVE_WISP_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, HOLLOW_KNIGHT_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ARTIFACT_LUMEN);

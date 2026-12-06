@@ -217,6 +217,26 @@ public final class WorldFabricGameTests {
         WorldGameTests.vitexGrows(helper);
     }
 
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public void raidersHaveStatsAndHex(GameTestHelper helper) {
+        WorldGameTests.raidersHaveStatsAndHex(helper);
+    }
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public void campAndVillageBuild(GameTestHelper helper) {
+        WorldGameTests.campAndVillageBuild(helper);
+    }
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public void raidRunsThreeWaves(GameTestHelper helper) {
+        WorldGameTests.raidRunsThreeWaves(helper);
+    }
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public void warlordDeathLeavesOmen(GameTestHelper helper) {
+        WorldGameTests.warlordDeathLeavesOmen(helper);
+    }
+    @GameTest(template = TEMPLATE)
+    public void marauderCampStructureLoads(GameTestHelper helper) {
+        WorldGameTests.marauderCampStructureLoads(helper);
+    }
     @GameTest(template = TEMPLATE)
     public void regnumLifeTakesRoot(GameTestHelper helper) {
         WorldGameTests.regnumLifeTakesRoot(helper);

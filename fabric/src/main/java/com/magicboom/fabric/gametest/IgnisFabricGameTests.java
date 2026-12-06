@@ -22,7 +22,7 @@ public final class IgnisFabricGameTests {
         IgnisGameTests.novaWithNobodyInRangeCostsNothing(helper);
     }
 
-    @GameTest(template = TEMPLATE)
+    @GameTest(template = TEMPLATE, batch = "chain")
     public void chainHitsThreeTargetsAtMost(GameTestHelper helper) {
         IgnisGameTests.chainHitsThreeTargetsAtMost(helper);
     }

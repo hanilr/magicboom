@@ -120,6 +120,16 @@ public final class MagicBoomCommand {
                             context.getSource().sendSuccess(() -> Component.literal("A dread tide starts for players on the Regnum ground."), true);
                             return 1;
                         }))
+                        .then(Commands.literal("raid").executes(context -> {
+                            com.magicboom.world.VillageRaids.forceRaid();
+                            context.getSource().sendSuccess(() -> Component.literal("A dread raid starts in the village a player on the Regnum ground is standing in."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("patrol").executes(context -> {
+                            com.magicboom.world.VillageRaids.forcePatrol();
+                            context.getSource().sendSuccess(() -> Component.literal("A marauder patrol comes to the village a player on the Regnum ground is standing in."), true);
+                            return 1;
+                        }))
                         .then(Commands.literal("wanderer").executes(context -> {
                             com.magicboom.world.GroundEvents.forceWanderer();
                             context.getSource().sendSuccess(() -> Component.literal("A wandering wizard comes to a player on the Regnum ground."), true);
