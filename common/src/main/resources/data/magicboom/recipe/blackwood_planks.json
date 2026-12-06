@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "magicboom:blackwood_log"
+    }
+  ],
+  "result": {
+    "id": "magicboom:blackwood_planks",
+    "count": 4
+  }
+}

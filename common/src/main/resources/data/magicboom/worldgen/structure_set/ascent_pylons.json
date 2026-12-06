@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "magicboom:ascent_pylon",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 918275634,
+    "spacing": 26,
+    "separation": 10
+  }
+}

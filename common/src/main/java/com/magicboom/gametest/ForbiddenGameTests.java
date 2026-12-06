@@ -301,7 +301,9 @@ public final class ForbiddenGameTests {
     // --- The daily forbidden fight ----------------------------------------------------------------
 
     private static List<DreadEnemy> dread(GameTestHelper helper, ServerPlayer player) {
-        return helper.getLevel().getEntitiesOfClass(DreadEnemy.class, player.getBoundingBox().inflate(40.0));
+        // Only this player's enemies: other tests in the batch run nearby and may leave theirs.
+        return helper.getLevel().getEntitiesOfClass(DreadEnemy.class, player.getBoundingBox().inflate(40.0),
+                enemy -> player.getUUID().equals(enemy.owner()));
     }
 
     public static void dreadEnemiesScaleWithTheTier(GameTestHelper helper) {

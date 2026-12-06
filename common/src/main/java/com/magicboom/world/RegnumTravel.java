@@ -32,8 +32,8 @@ public final class RegnumTravel {
     /** Ticks a survival player stands in the portal before travelling; one second, like a nether portal's feel. */
     public static final int TRANSITION_TICKS = 20;
 
-    /** Below this height a player in the Regnum has fallen into the void. */
-    public static final int VOID_Y = 0;
+    /** Below this height a player in the Regnum has fallen through the ground (the ground reaches down to about y -10). */
+    public static final int VOID_Y = -48;
 
     private RegnumTravel() {
     }
@@ -60,7 +60,10 @@ public final class RegnumTravel {
                 RegnumHub.upgrade(regnum);
             }
         });
-        LifecycleEvent.SERVER_STOPPED.register(server -> LaunchPadBlock.clearCooldowns());
+        LifecycleEvent.SERVER_STOPPED.register(server -> {
+            LaunchPadBlock.clearCooldowns();
+            com.magicboom.block.AscentPadBlock.clear();
+        });
     }
 
     /**

@@ -9,8 +9,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -70,6 +68,9 @@ public final class PlantIslandPiece extends StructurePiece {
                             BoundingBox chunkBox, ChunkPos chunk, BlockPos pivot) {
         BlockPos center = layout.center();
         int radius = layout.radius();
+        // The realm the island floats in decides what it is made of; the same answer in every chunk pass.
+        IslandTerrain terrain = level.getBiome(center).unwrapKey()
+                .map(key -> IslandTerrain.forBiome(key.location().getPath())).orElse(IslandTerrain.MEADOW);
         for (int x = center.getX() - radius - 1; x <= center.getX() + radius + 1; x++) {
             for (int z = center.getZ() - radius - 1; z <= center.getZ() + radius + 1; z++) {
                 if (x < chunkBox.minX() || x > chunkBox.maxX() || z < chunkBox.minZ() || z > chunkBox.maxZ()) {
@@ -79,10 +80,17 @@ public final class PlantIslandPiece extends StructurePiece {
                 // The same wobble for a column in every chunk pass: a hash of the column and seed.
                 double wobble = RandomSource.create(seed ^ BlockPos.asLong(x, 0, z)).nextDouble();
                 int depth = layout.depthAt(distance, wobble);
+                RandomSource column = RandomSource.create(seed ^ BlockPos.asLong(x, 1, z));
                 for (int down = 0; down < depth; down++) {
-                    BlockState state = down == 0 ? Blocks.GRASS_BLOCK.defaultBlockState()
-                            : down <= 2 ? Blocks.DIRT.defaultBlockState() : Blocks.STONE.defaultBlockState();
-                    level.setBlock(new BlockPos(x, center.getY() - down, z), state, 2);
+                    var block = down == 0 ? terrain.top() : down <= 2 ? terrain.soil() : terrain.core();
+                    if (down == 0 && terrain.speckle() != null && column.nextDouble() < IslandTerrain.SPECKLE_CHANCE) {
+                        block = terrain.speckle();
+                    }
+                    level.setBlock(new BlockPos(x, center.getY() - down, z), block.defaultBlockState(), 2);
+                }
+                if (depth > 0 && terrain.decor() != null && column.nextDouble() < IslandTerrain.DECOR_CHANCE
+                        && level.getBlockState(new BlockPos(x, center.getY(), z)).is(terrain.top())) {
+                    level.setBlock(new BlockPos(x, center.getY() + 1, z), terrain.decor().defaultBlockState(), 2);
                 }
             }
         }

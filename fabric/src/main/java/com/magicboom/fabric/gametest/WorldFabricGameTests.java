@@ -223,6 +223,16 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void regnumRealmsAndTerrainsLoad(GameTestHelper helper) {
+        WorldGameTests.regnumRealmsAndTerrainsLoad(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void regnumGroundLoads(GameTestHelper helper) {
+        WorldGameTests.regnumGroundLoads(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void plantIslandStructureIsRegistered(GameTestHelper helper) {
         WorldGameTests.plantIslandStructureIsRegistered(helper);
     }
@@ -263,8 +273,8 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
-        WorldGameTests.hubTemplateHasPadsAndGuardian(helper);
+    public void hubTemplateHasNoPadsAndHasGuardian(GameTestHelper helper) {
+        WorldGameTests.hubTemplateHasNoPadsAndHasGuardian(helper);
     }
 
     @GameTest(template = TEMPLATE)

@@ -309,13 +309,22 @@ def files():
         tags['axe'].append(item(name + '_log'))
         tags['hoe'].append(item(name + '_leaves'))
 
+    # The ground's woods (tools/dread_assets.py) are logs and leaves too.
+    for wood in ('blackwood', 'bloodwood', 'ghostwood'):
+        tags['logs'].append(item(wood + '_log'))
+        tags['leaves'].append(item(wood + '_leaves'))
+        tags['axe'].append(item(wood + '_log'))
+        tags['hoe'].append(item(wood + '_leaves'))
+        tags['axe'].append(item(wood + '_planks'))
+        tags['dread_planks'] = tags.get('dread_planks', []) + [item(wood + '_planks')]
+        tags['saplings'].append(item(wood + '_sapling'))
     def tag(path, values):
         put_json(path, {'replace': False, 'values': values})
 
     for kind in ('block', 'item'):
         base = os.path.join(MC_DATA, 'tags', kind)
         tag(os.path.join(base, 'logs_that_burn.json'), tags['logs'])
-        tag(os.path.join(base, 'planks.json'), tags['planks'])
+        tag(os.path.join(base, 'planks.json'), tags['planks'] + tags['dread_planks'])
         tag(os.path.join(base, 'leaves.json'), tags['leaves'])
         tag(os.path.join(base, 'saplings.json'), tags['saplings'])
         tag(os.path.join(base, 'small_flowers.json'), tags['small_flowers'])

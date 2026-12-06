@@ -423,6 +423,24 @@ public final class SchoolRenderers {
         }
     }
 
+    /** A forest stalker or ruin warden: the zombie model with its own skin (textures/entity/NAME.png). */
+    public static final class StalkerRenderer<T extends com.magicboom.entity.ForestStalker> extends HumanoidMobRenderer<T, HumanoidModel<T>> {
+        private final ResourceLocation texture;
+        private final float scale;
+        public StalkerRenderer(EntityRendererProvider.Context context, String name, float scale) {
+            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+            this.texture = MagicBoom.id("textures/entity/" + name + ".png");
+            this.scale = scale;
+        }
+        @Override
+        protected void scale(T entity, PoseStack pose, float partialTick) {
+            pose.scale(scale, scale, scale);
+        }
+        @Override
+        public ResourceLocation getTextureLocation(T entity) {
+            return texture;
+        }
+    }
     /** The Shade: the zombie model in living shadow. */
     public static final class ShadeRenderer extends HumanoidMobRenderer<com.magicboom.entity.Shade, HumanoidModel<com.magicboom.entity.Shade>> {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/shade.png");

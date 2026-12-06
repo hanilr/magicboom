@@ -1,14 +1,251 @@
 {
   "type": "magicboom:regnum",
   "generator": {
-    "type": "minecraft:flat",
-    "settings": {
-      "biome": "magicboom:regnum",
-      "layers": [],
-      "features": false,
-      "lakes": false,
-      "structure_overrides": [
-        "magicboom:plant_islands"
+    "type": "minecraft:noise",
+    "settings": "magicboom:regnum",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "magicboom:ember_barrens",
+          "parameters": {
+            "temperature": [
+              0.25,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.0
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              -1.0,
+              0.0
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "magicboom:verdant_hollows",
+          "parameters": {
+            "temperature": [
+              0.25,
+              1.0
+            ],
+            "humidity": [
+              0.0,
+              1.0
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              -1.0,
+              0.0
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "magicboom:gale_heights",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              -0.25
+            ],
+            "humidity": [
+              -1.0,
+              0.0
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              -1.0,
+              0.0
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "magicboom:radiant_meadows",
+          "parameters": {
+            "temperature": [
+              -0.25,
+              0.25
+            ],
+            "humidity": [
+              0.0,
+              1.0
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              -1.0,
+              0.0
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "magicboom:arcane_reaches",
+          "parameters": {
+            "temperature": [
+              -0.25,
+              0.25
+            ],
+            "humidity": [
+              -1.0,
+              0.0
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              -1.0,
+              0.0
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "magicboom:umbral_fens",
+          "parameters": {
+            "temperature": [
+              -1.0,
+              -0.25
+            ],
+            "humidity": [
+              0.0,
+              1.0
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              -1.0,
+              0.0
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "magicboom:dread_depths",
+          "parameters": {
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": [
+              -0.6,
+              0.7
+            ],
+            "depth": [
+              0.5,
+              1.0
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "magicboom:black_forest",
+          "parameters": {
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": [
+              0.7,
+              2.0
+            ],
+            "depth": [
+              0.5,
+              1.0
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "magicboom:blood_forest",
+          "parameters": {
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": [
+              -1.1,
+              -0.6
+            ],
+            "depth": [
+              0.5,
+              1.0
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "magicboom:ghost_forest",
+          "parameters": {
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": [
+              -2.0,
+              -1.1
+            ],
+            "depth": [
+              0.5,
+              1.0
+            ],
+            "offset": 0
+          }
+        }
       ]
     }
   }

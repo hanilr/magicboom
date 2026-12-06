@@ -80,6 +80,7 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.SPELL_PROJECTILE, SpellProjectileRenderer::new);
         EntityRendererRegistry.register(ModEntities.KEEPER, KeeperRenderer::new);
         EntityRendererRegistry.register(ModEntities.ISLAND_GUARDIAN, KeeperRenderer.Guardian::new);
+        EntityRendererRegistry.register(ModEntities.WIZARD_VILLAGER, KeeperRenderer.Wizard::new);
         // The Arcanum spells' entities: Pullus' chicken, Porta's ends (particles only), and Vigil.
         EntityRendererRegistry.register(ModEntities.POLYMORPH_CHICKEN, PolymorphChickenRenderer::new);
         EntityRendererRegistry.register(ModEntities.SPELL_PORTAL, net.minecraft.client.renderer.entity.NoopRenderer::new);
@@ -118,6 +119,10 @@ public final class MagicBoomClient {
         // The Umbra school: its two normal creatures, its elite, its boss, and its master.
         EntityRendererRegistry.register(ModEntities.DREAD_ENEMY, SchoolRenderers.DreadRenderer::new);
         EntityRendererRegistry.register(ModEntities.SHADE, SchoolRenderers.ShadeRenderer::new);
+        EntityRendererRegistry.register(ModEntities.LURKER, context -> new SchoolRenderers.StalkerRenderer<>(context, "lurker", 1.0F));
+        EntityRendererRegistry.register(ModEntities.REAVER, context -> new SchoolRenderers.StalkerRenderer<>(context, "reaver", 1.1F));
+        EntityRendererRegistry.register(ModEntities.PHANTOM, context -> new SchoolRenderers.StalkerRenderer<>(context, "phantom", 1.0F));
+        EntityRendererRegistry.register(ModEntities.RUIN_WARDEN, context -> new SchoolRenderers.StalkerRenderer<>(context, "ruin_warden", 1.35F));
         EntityRendererRegistry.register(ModEntities.GRAVE_WISP, SchoolRenderers.GraveWispRenderer::new);
         EntityRendererRegistry.register(ModEntities.HOLLOW_KNIGHT, SchoolRenderers.KnightRenderer::new);
         EntityRendererRegistry.register(ModEntities.TENEBRIS, SchoolRenderers.TenebrisRenderer::new);
@@ -126,9 +131,14 @@ public final class MagicBoomClient {
         // render_type; Fabric needs it registered here.
         if (Platform.isFabric()) {
             RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.REGNUM_PORTAL.get());
+            RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.MANA_POOL.get());
             ModPlants.LEAVES.values().forEach(leaves -> RenderTypeRegistry.register(RenderType.cutoutMipped(), leaves.get()));
             ModPlants.SAPLINGS.values().forEach(sapling -> RenderTypeRegistry.register(RenderType.cutout(), sapling.get()));
             RenderTypeRegistry.register(RenderType.cutout(), ModPlants.ECHINACEA.get());
+            for (String wood : com.magicboom.plant.ModDreadwood.WOODS) {
+                RenderTypeRegistry.register(RenderType.cutoutMipped(), com.magicboom.plant.ModDreadwood.leaves(wood));
+                RenderTypeRegistry.register(RenderType.cutout(), com.magicboom.plant.ModDreadwood.sapling(wood));
+            }
         }
         // On Fabric the menu types exist by now; NeoForge registers the screens from its own
         // event in MagicBoomNeoForgeClient, because they are not registered yet at this point.

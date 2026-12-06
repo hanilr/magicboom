@@ -54,7 +54,7 @@ public final class RegnumHub {
      * its bridge, and the vault in the tower's basement (M7c). Version 5: the Ignis island, tower,
      * bridge, and arena (M8).
      */
-    public static final int CURRENT_VERSION = 10;
+    public static final int CURRENT_VERSION = 12;
     /** The first version with the schools; a hub older than this gets them whole. */
     private static final int SCHOOLS_VERSION = 3;
     /** The first version with the arenas and the vaults; a hub older than this gets them. */
@@ -72,6 +72,8 @@ public final class RegnumHub {
     /** The first version with the forbidden district island. */
     private static final int DISTRICT_VERSION = 10;
 
+    /** The first version with no launch pads and the paths laid on up to the bridges (12; 11 missed a block). */
+    private static final int PATHS_VERSION = 12;
     /** The first version with the launch pads; a hub older than this is placed again. */
     private static final int PADS_VERSION = 2;
     public static final String GUARDIAN_MARKER = "magicboom:island_guardian";
@@ -125,6 +127,9 @@ public final class RegnumHub {
             if (needsDistrict(data.version)) {
                 ForbiddenDistrict.placeIsland(regnum);
             }
+            if (data.version < PATHS_VERSION) {
+                joinPathsToBridges(regnum);
+            }
             data.version = CURRENT_VERSION;
             data.setDirty();
         }
@@ -140,6 +145,51 @@ public final class RegnumHub {
         if (data.version > 0 && data.version < CURRENT_VERSION) {
             ensurePlaced(regnum);
         }
+    }
+
+    /** The school colors of the hub's paths, in path order (see {@code PATHS} in tools/structures.py). */
+    private static final String[] PATH_COLORS = {"red", "green", "yellow", "white", "purple", "black"};
+    private static final com.magicboom.spell.SpellSchool[] PATH_SCHOOLS = {
+            com.magicboom.spell.SpellSchool.IGNIS, com.magicboom.spell.SpellSchool.TERRA, com.magicboom.spell.SpellSchool.AER,
+            com.magicboom.spell.SpellSchool.LUMEN, com.magicboom.spell.SpellSchool.ARCANUM, com.magicboom.spell.SpellSchool.UMBRA};
+
+    /**
+     * Replaces the launch pads with path and lays each path on, as wide as its bridge's deck, from
+     * the plaza to the bridge's hub end, so no block is left between them (owner decisions,
+     * 2026-12-06). Only air and pads are replaced, so a bridge and the plaza are left alone.
+     */
+    static void joinPathsToBridges(ServerLevel regnum) {
+        for (int i = 0; i < PATH_COLORS.length; i++) {
+            Bridge bridge = SchoolSite.of(PATH_SCHOOLS[i]).orElseThrow().bridge();
+            BlockPos hubEnd = bridge.start().distSqr(CENTER) <= bridge.end().distSqr(CENTER) ? bridge.start() : bridge.end();
+            double angle = Math.toRadians(30 + 60 * i);
+            // From inside the plaza, along the path, to the bridge's end block (block centers).
+            double fromX = CENTER.getX() + 0.5 + Math.sin(angle) * 8.0;
+            double fromZ = CENTER.getZ() + 0.5 - Math.cos(angle) * 8.0;
+            double toX = hubEnd.getX() + 0.5;
+            double toZ = hubEnd.getZ() + 0.5;
+            var path = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .get(ResourceLocation.withDefaultNamespace(PATH_COLORS[i] + "_concrete")).defaultBlockState();
+            for (int x = Math.min(hubEnd.getX(), CENTER.getX()) - 12; x <= Math.max(hubEnd.getX(), CENTER.getX()) + 12; x++) {
+                for (int z = Math.min(hubEnd.getZ(), CENTER.getZ()) - 12; z <= Math.max(hubEnd.getZ(), CENTER.getZ()) + 12; z++) {
+                    if (distanceToSegment(x + 0.5, z + 0.5, fromX, fromZ, toX, toZ) > Bridge.HALF + 0.5) {
+                        continue;
+                    }
+                    BlockPos pos = new BlockPos(x, CENTER.getY(), z);
+                    var state = regnum.getBlockState(pos);
+                    if (state.isAir() || state.is(com.magicboom.block.ModBlocks.LAUNCH_PAD.get())) {
+                        regnum.setBlock(pos, path, Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+        }
+    }
+
+    private static double distanceToSegment(double x, double z, double sx, double sz, double ex, double ez) {
+        double dx = ex - sx;
+        double dz = ez - sz;
+        double t = Math.max(0.0, Math.min(1.0, ((x - sx) * dx + (z - sz) * dz) / (dx * dx + dz * dz)));
+        return Math.hypot(x - (sx + dx * t), z - (sz + dz * t));
     }
 
     private static void place(ServerLevel regnum) {

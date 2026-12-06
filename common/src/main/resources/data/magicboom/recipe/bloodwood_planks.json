@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "magicboom:bloodwood_log"
+    }
+  ],
+  "result": {
+    "id": "magicboom:bloodwood_planks",
+    "count": 4
+  }
+}

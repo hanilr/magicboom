@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "magicboom:block/ghostwood_log_top",
+    "side": "magicboom:block/ghostwood_log"
+  }
+}

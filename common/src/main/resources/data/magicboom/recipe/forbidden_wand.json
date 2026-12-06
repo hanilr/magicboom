@@ -13,6 +13,15 @@
     },
     {
       "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "magicboom:blackwood_log"
+    },
+    {
+      "item": "magicboom:bloodwood_log"
+    },
+    {
+      "item": "magicboom:ghostwood_log"
     }
   ],
   "result": {

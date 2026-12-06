@@ -228,6 +228,16 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void regnumRealmsAndTerrainsLoad(GameTestHelper helper) {
+        WorldGameTests.regnumRealmsAndTerrainsLoad(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void regnumGroundLoads(GameTestHelper helper) {
+        WorldGameTests.regnumGroundLoads(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void plantIslandStructureIsRegistered(GameTestHelper helper) {
         WorldGameTests.plantIslandStructureIsRegistered(helper);
     }
@@ -268,8 +278,8 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
-        WorldGameTests.hubTemplateHasPadsAndGuardian(helper);
+    public static void hubTemplateHasNoPadsAndHasGuardian(GameTestHelper helper) {
+        WorldGameTests.hubTemplateHasNoPadsAndHasGuardian(helper);
     }
 
     @GameTest(template = TEMPLATE)

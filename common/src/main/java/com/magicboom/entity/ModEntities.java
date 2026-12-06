@@ -39,6 +39,14 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("keeper"));
 
+    // A wizard in a village on the Regnum's ground, the Keeper's size.
+    public static final RegistrySupplier<EntityType<com.magicboom.npc.WizardVillagerEntity>> WIZARD_VILLAGER = ENTITIES.register(
+            "wizard_villager",
+            () -> EntityType.Builder.<com.magicboom.npc.WizardVillagerEntity>of(com.magicboom.npc.WizardVillagerEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build("wizard_villager"));
     // The Island Guardian on the Regnum hub, the Keeper's size.
     public static final RegistrySupplier<EntityType<IslandGuardianEntity>> ISLAND_GUARDIAN = ENTITIES.register(
             "island_guardian",
@@ -277,6 +285,11 @@ public final class ModEntities {
                     .eyeHeight(1.7F)
                     .clientTrackingRange(8)
                     .build("shade"));
+    // One stalker for each ground forest, and the guardian of the cave ruins.
+    public static final RegistrySupplier<EntityType<ForestStalker.Lurker>> LURKER = stalker("lurker", ForestStalker.Lurker::new, 0.6F, 1.95F);
+    public static final RegistrySupplier<EntityType<ForestStalker.Reaver>> REAVER = stalker("reaver", ForestStalker.Reaver::new, 0.7F, 2.1F);
+    public static final RegistrySupplier<EntityType<ForestStalker.Phantom>> PHANTOM = stalker("phantom", ForestStalker.Phantom::new, 0.6F, 1.95F);
+    public static final RegistrySupplier<EntityType<ForestStalker.RuinWarden>> RUIN_WARDEN = stalker("ruin_warden", ForestStalker.RuinWarden::new, 0.9F, 2.6F);
     public static final RegistrySupplier<EntityType<GraveWisp>> GRAVE_WISP = ENTITIES.register(
             "grave_wisp",
             () -> EntityType.Builder.<GraveWisp>of(GraveWisp::new, MobCategory.MONSTER)
@@ -364,10 +377,58 @@ public final class ModEntities {
     private ModEntities() {
     }
 
+    /**
+     * Where the Regnum's own creatures may spawn naturally (the Dread Depths, {@code docs/world.md}
+     * section 4.3), in any light. The walkers need ground under them; the wisps and the imp fly.
+     */
+    private static <T extends net.minecraft.world.entity.monster.Monster> RegistrySupplier<EntityType<T>> stalker(
+            String name, EntityType.EntityFactory<T> factory, float width, float height) {
+        return ENTITIES.register(name, () -> EntityType.Builder.<T>of(factory, MobCategory.MONSTER)
+                .sized(width, height).eyeHeight(height * 0.87F).clientTrackingRange(8).build(name));
+    }
+
+    private static void registerGroundSpawns() {
+        walker(LURKER);
+        walker(REAVER);
+        walker(PHANTOM);
+        walker(CINDER_HOUND);
+        walker(ROOT_CRAWLER);
+        walker(THORN_BEAST);
+        walker(SHADE);
+        walker(RUNE_CONSTRUCT);
+        walker(HOLLOW_KNIGHT);
+        flyer(GRAVE_WISP);
+        flyer(EMBER_IMP);
+        flyer(GALE_WISP);
+        flyer(MIRROR_WISP);
+    }
+
+    /** Any light, and only one attempt in four goes through, so the ground is not crowded. */
+    private static boolean rareSpawn(EntityType<? extends net.minecraft.world.entity.monster.Monster> type,
+                                     net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.entity.MobSpawnType reason,
+                                     net.minecraft.core.BlockPos pos, net.minecraft.util.RandomSource random) {
+        return random.nextInt(4) == 0 && net.minecraft.world.entity.monster.Monster.checkAnyLightMonsterSpawnRules(type, level, reason, pos, random);
+    }
+
+    private static <T extends net.minecraft.world.entity.monster.Monster> void walker(RegistrySupplier<EntityType<T>> type) {
+        dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(type,
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ModEntities::rareSpawn);
+    }
+
+    private static <T extends net.minecraft.world.entity.monster.Monster> void flyer(RegistrySupplier<EntityType<T>> type) {
+        dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(type,
+                net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ModEntities::rareSpawn);
+    }
+
     public static void init() {
         ENTITIES.register();
         EntityAttributeRegistry.register(KEEPER, StillNpc::createAttributes);
         EntityAttributeRegistry.register(ISLAND_GUARDIAN, StillNpc::createAttributes);
+        EntityAttributeRegistry.register(WIZARD_VILLAGER, StillNpc::createAttributes);
         EntityAttributeRegistry.register(POLYMORPH_CHICKEN, net.minecraft.world.entity.animal.Chicken::createAttributes);
         EntityAttributeRegistry.register(SENTRY, Sentry::createAttributes);
         EntityAttributeRegistry.register(FAMILIAR, Familiar::createAttributes);
@@ -397,6 +458,11 @@ public final class ModEntities {
         EntityAttributeRegistry.register(SOLARA, Solara::createAttributes);
         EntityAttributeRegistry.register(MASTER_LUMEN, StillNpc::createAttributes);
         EntityAttributeRegistry.register(SHADE, Shade::createAttributes);
+        EntityAttributeRegistry.register(LURKER, ForestStalker.Lurker::createAttributes);
+        EntityAttributeRegistry.register(REAVER, ForestStalker.Reaver::createAttributes);
+        EntityAttributeRegistry.register(PHANTOM, ForestStalker.Phantom::createAttributes);
+        EntityAttributeRegistry.register(RUIN_WARDEN, ForestStalker.RuinWarden::createAttributes);
+        registerGroundSpawns();
         EntityAttributeRegistry.register(DREAD_ENEMY, DreadEnemy::createAttributes);
         EntityAttributeRegistry.register(GRAVE_WISP, GraveWisp::createAttributes);
         EntityAttributeRegistry.register(HOLLOW_KNIGHT, HollowKnight::createAttributes);

@@ -26,6 +26,20 @@ public final class KeeperRenderer extends MobRenderer<KeeperEntity, VillagerMode
     }
 
     /**
+     * A wizard of the ground's villages: the same model and a skin of his own.
+     */
+    public static final class Wizard extends MobRenderer<com.magicboom.npc.WizardVillagerEntity, VillagerModel<com.magicboom.npc.WizardVillagerEntity>> {
+        public Wizard(EntityRendererProvider.Context context) {
+            super(context, new VillagerModel<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.5F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.npc.WizardVillagerEntity entity) {
+            return MagicBoom.id("textures/entity/wizard_" + entity.role().id() + ".png");
+        }
+    }
+
+    /**
      * The Island Guardian: the same model with his own placeholder skin.
      */
     public static final class Guardian extends MobRenderer<IslandGuardianEntity, VillagerModel<IslandGuardianEntity>> {

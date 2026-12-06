@@ -82,7 +82,8 @@ the Regnum.
 - **Sky:** dark violet, no sun; light comes from floating crystal clusters.
 - **Terrain:** floating islands connected by bridges, with a central hub island.
 - **Hub:** a circular plaza with six paths leading to the six schools.
-- **Hazards:** void between islands. A player who falls below y 0 is not killed: the void throws
+- **Hazards:** the space between islands is open air, and **the ground lies far below** (section
+  4.3). A player who falls below y -48, through the ground, is not killed: the void throws
   them back in front of the shrine portal they last came through (or to the world spawn) with at
   most half their health and no fall damage. Creative and spectator players are left alone.
 - **Mobs:** school-aligned creatures, plus hostile rogue mages that use wands.
@@ -95,7 +96,7 @@ the Regnum.
   nothing spawns, and beds and respawn anchors do not work (as in the Nether).
 - **So far (M6b):** small floating islands fill the space around the hub (section 4.1). The Island
   Guardian stands on the plaza three blocks east of the arrival point and teaches `Pervenire`, the
-  glide spell. A launch pad at the end of each path throws a player who knows `Pervenire` about 85
+  glide spell (since the launch pads went, it is for leaping between islands and landing safely after a fall). A launch pad at the end of each path throws a player who knows `Pervenire` about 85
   blocks up and outward (4.8 blocks/tick up, 3.6 out; a glide from it reaches roughly 350 blocks), already gliding (the pad starts the glide
   without mana; owner decision, 2026-12-01), so the player glides to an island. There are no bridges. Hubs placed before M6b get the pads and the Guardian
   when the server next starts.
@@ -126,6 +127,93 @@ the Regnum.
   the flower itself; 4 branches craft into 2 planks; in the Regnum, bone meal on it drops another
   flower.
 - Saplings can be planted anywhere, but they (and Echinacea's bone meal) work only in the Regnum.
+
+### 4.2 Realms and Island Terrain
+
+- The Regnum is no longer one flat biome: it is a void world (noise generator, all air) whose
+  **six realms** are biomes picked by two slow noises (temperature, humidity), regions a few
+  hundred blocks wide. Each has its own sky, fog, water, ambient particles and sounds.
+  The hub and school islands are fixed structures and sit in whatever realm they land in.
+- A plant island's terrain follows the realm at its center (`IslandTerrain`); plants root on every
+  top. Worlds made before the realms keep the old `magicboom:regnum` biome, which counts as a meadow.
+
+| Realm (biome) | Terrain | Top / core | Extras | Air |
+|---|---|---|---|---|
+| Ember Barrens | ember | coarse dirt / blackstone | blackstone speckles | ash |
+| Verdant Hollows | verdant | moss / stone | rooted dirt, moss carpet | spores |
+| Gale Heights | gale | grass / calcite | short grass | clouds |
+| Radiant Meadows | radiant | grass / diorite | sea lantern speckles | end rods |
+| Arcane Reaches | arcane | podzol / tuff | amethyst speckles | witch sparks |
+| Umbral Fens | umbral | mycelium / deepslate | brown mushrooms | souls |
+
+### 4.3 The Ground and the Paths (owner decisions, 2026-12-06)
+
+- **No launch pads.** The hub template has none; the Regnum is crossed on foot. Each of the six
+  hub paths now runs straight on into its school's bridge: the gap between a path's end and its
+  bridge is filled (hub version 11 also swaps pads in older hubs for path blocks). The pad block
+  and the Island Guardian's glide spell stay in the game.
+- **The ground.** Below the islands the Regnum has real ground: soul sand on soul soil on
+  deepslate, rolling between about y 5 and 40, with **mountains** (a slow noise lifts the ground
+  by up to about 30 blocks) and bedrock at the bottom. The islands, bridges and hub float well
+  above it (their undersides stay above y 60). The biome source tells the two apart by height:
+  below about y 66 it is the **Dread Depths**, above it one of the six realms. The realms are
+  several hundred blocks across.
+- **The ground's biomes** (picked by a slow weirdness noise, regions about 100–200 blocks across):
+  the **Dread Depths** (`magicboom:dread_depths`), and three forests: the **Black Forest**
+  (blackwood), the **Blood Forest** (bloodwood) and the **Ghost Forest** (ghostwood). **Only the
+  Regnum's own creatures spawn there** (no vanilla mobs), in any light, but rarely (one attempt
+  in four goes through, and each creature keeps others away from it). Dread Depths: Shades,
+  Cinder Hounds, Root Crawlers, Thorn Beasts, Rune Constructs, Grave Wisps, Ember Imps, Gale
+  Wisps, Mirror Wisps. Black Forest: Shades, Grave Wisps, Hollow Knights, Root Crawlers. Blood
+  Forest: Cinder Hounds, Ember Imps, Thorn Beasts. Ghost Forest: Mirror Wisps, Grave Wisps, Rune
+  Constructs, Gale Wisps. Nothing hostile spawns on the islands, because only the ground has
+  spawners.
+- **Ground woods** (`ModDreadwood`): blackwood, bloodwood and ghostwood each have a log and
+  leaves and grow only on soul sand (a forest biome packs them; the Dread Depths has a few). They
+  are raw material for the forbidden items to come; they have no planks or saplings yet.
+- **Wand materials under the soul sand:** redstone, lapis, gold and emerald ores, about twice
+  vanilla's amounts and only below y 24 (`ore_*` features), obsidian pockets, **amethyst geodes
+  only deep down** (y -58 to -16, never at the surface), and fossils whose bone blocks make
+  bone meal (skeletons no longer drop bones here).
+- **Mana pools:** purple lakes on the ground (`magicboom:mana_lake`, filled with the
+  `magicboom:mana_pool` block, which has no collision). A player standing in one gains 0.5 mana a
+  tick, up to 5 above the maximum as overcharge, which drains away again by itself.
+- **Caves:** the vanilla cave carvers cut the ground, with lava pools near the bottom. **Cave
+  ruins** (`magicboom:cave_ruin`, about one per 9 chunks, y -48 and up to 14 below the surface)
+  are round chambers in three kinds: a **crypt** (coffins, skulls, cobwebs), a **mana grotto** (a
+  pool, amethyst and glowstone) and a **shrine** (an obsidian altar, pillars, soul fire). Each
+  has a chest (`chests/regnum_ruin`) of the wands' materials.
+- **Wizard villages** (`magicboom:wizard_village`, about one per 32 chunks): levelled soul sand
+  round a square, 3–5 wizards' houses, and **six kinds**, each with its own materials and
+  centerpiece: Hat Hollow (dark oak, purple roofs, a cauldron), Bone Hamlet (bone and basalt, a
+  heap of bones), Crimson Cloister (crimson wood, a soul campfire), Moss Coven (mossy stone, a
+  mana basin), Black Spires (tall blackstone towers, an obsidian obelisk) and Amber Camp
+  (terracotta, a lectern and campfire). Every village has a quest board, a wizard in each house
+  and one in the square (`wizard_villager`, who says one of six lines). Nothing hostile spawns
+  inside one.
+- A fall to the ground hurts and leaves the player among the creatures; the void return now only
+  catches a player who falls below y -48. There is no way up from the ground yet (a player can
+  build, or die and respawn).
+- **Hub version 12** lays each path on, as wide as its bridge, from the plaza to the bridge's hub
+  end (version 11 left a block open on the white and black paths).
+- **Ascent pylons.** A rare ground structure (spacing 26 chunks) with an Ascent Pad: standing on it
+  for 3 seconds carries a player to the hub's arrival point. Building up with blocks also works.
+- **Village life.** Wizards trade (`WizardRole`): the elder (village square) trades Dread Essence for
+  diamonds, echo shards, wither roses, experience and netherite; houses take the alchemist
+  (ores and shards), woodwright (dreadwood saplings and planks) and scribe in turn. A wandering
+  wizard trades emeralds and essence.
+- **Dread Essence.** Dropped (30%) by the mod's monsters killed on the ground; also needed (with
+  ground logs) in the forbidden wand and tome recipes. Blackwood, bloodwood and ghostwood have
+  planks and saplings (saplings root in soul sand or soul soil and grow only in the Regnum).
+- **Ground events (`GroundEvents`, in memory only).** Every 20-40 minutes a 90-second dread tide
+  brings extra creatures to players on the ground (boss bar); every 8-16 minutes a wandering wizard
+  camps near a player on the ground for 5 minutes.
+- **Forest creatures.** Blackwood Lurker (Black Forest, blinds), Bloodthorn Reaver (Blood Forest,
+  heals on hit), Ghostwood Phantom (Ghost Forest, slows); each cave ruin holds a Ruin Warden at its
+  chest (70 health, armored, knockback-resistant, weakens).
+- **Skins.** Villager-model skins come from `tools/npc_art.py` (robe folds, trim, face, hat); every
+  entity texture gets grain and lit tops from `world_assets.polish`.
+
 
 ## 5. The Schools of Magic
 
@@ -277,7 +365,7 @@ the spell through clickable chat lines (`/pact <spell>`).
 | NPC | Location | Role |
 |---|---|---|
 | The Keeper | Black shrine | Starts the story, builds the portal |
-| The Island Guardian | Regnum hub | Teaches `Pervenire` (glide) for the launch pads |
+| The Island Guardian | Regnum hub | Teaches `Pervenire` (glide) to cross between islands and survive falls |
 | Six school masters | Regnum towers | Teach spells, give quests |
 | Wandering Mage | Overworld, rare | Trades spell knowledge and potions |
 | Rogue Mage | Regnum, hostile | Uses wands, drops a random wand |

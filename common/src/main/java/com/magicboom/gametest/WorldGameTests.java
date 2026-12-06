@@ -799,6 +799,90 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    /** The six realm biomes load, and every island terrain has a top that plants can root in. */
+    public static void regnumRealmsAndTerrainsLoad(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        for (String realm : new String[] {"ember_barrens", "verdant_hollows", "gale_heights", "radiant_meadows", "arcane_reaches", "umbral_fens"}) {
+            expect(helper, biomes.get(MagicBoom.id(realm)) != null, "the realm biome " + realm + " did not load");
+            expect(helper, com.magicboom.world.IslandTerrain.forBiome(realm) != com.magicboom.world.IslandTerrain.MEADOW,
+                    realm + " has no terrain of its own");
+        }
+        for (var terrain : com.magicboom.world.IslandTerrain.values()) {
+            expect(helper, terrain.top().defaultBlockState().is(net.minecraft.tags.BlockTags.DIRT),
+                    terrain + " has a top that plants cannot root in");
+        }
+        helper.succeed();
+    }
+
+    /** The Regnum's ground: its biome spawns only the mod's creatures, its village and pool load, and the pool's mana rule holds. */
+    public static void regnumGroundLoads(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        var biome = registries.registryOrThrow(Registries.BIOME).get(MagicBoom.id("dread_depths"));
+        expect(helper, biome != null, "the dread_depths biome did not load");
+        var monsters = biome.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.MONSTER).unwrap();
+        expect(helper, !monsters.isEmpty(), "the ground spawns nothing");
+        for (var spawn : monsters) {
+            expect(helper, MagicBoom.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(spawn.type).getNamespace()),
+                    "the ground spawns a creature that is not the mod's: " + spawn.type);
+        }
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE).get(MagicBoom.id("wizard_village")) instanceof com.magicboom.world.WizardVillageStructure,
+                "the wizard_village structure did not load");
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE_SET).get(MagicBoom.id("wizard_villages")) != null,
+                "the wizard_villages structure set did not load");
+        expect(helper, registries.registryOrThrow(Registries.PLACED_FEATURE).get(MagicBoom.id("mana_lake")) != null, "the mana lake did not load");
+        for (String forest : new String[] {"black_forest", "blood_forest", "ghost_forest"}) {
+            var woods = registries.registryOrThrow(Registries.BIOME).get(MagicBoom.id(forest));
+            expect(helper, woods != null, "the biome " + forest + " did not load");
+            for (var spawn : woods.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.MONSTER).unwrap()) {
+                expect(helper, MagicBoom.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(spawn.type).getNamespace()),
+                        forest + " spawns a creature that is not the mod's: " + spawn.type);
+            }
+        }
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE).get(MagicBoom.id("cave_ruin")) instanceof com.magicboom.world.CaveRuinStructure,
+                "the cave_ruin structure did not load");
+        for (String wood : com.magicboom.plant.ModDreadwood.WOODS) {
+            expect(helper, registries.registryOrThrow(Registries.CONFIGURED_FEATURE).get(MagicBoom.id(wood + "_tree")) != null, wood + " has no tree");
+            expect(helper, com.magicboom.plant.ModDreadwood.log(wood).defaultBlockState().is(net.minecraft.tags.BlockTags.LOGS), wood + " logs are not logs");
+            expect(helper, com.magicboom.plant.ModDreadwood.leaves(wood).defaultBlockState().is(net.minecraft.tags.BlockTags.LEAVES), wood + " leaves are not leaves");
+        }
+        expect(helper, com.magicboom.entity.ModEntities.WIZARD_VILLAGER.get() != null, "no wizard villager");
+        expect(helper, registries.registryOrThrow(Registries.STRUCTURE).get(MagicBoom.id("ascent_pylon")) instanceof com.magicboom.world.AscentPylonStructure,
+                "the ascent_pylon structure did not load");
+        expect(helper, !com.magicboom.block.AscentPadBlock.charged(com.magicboom.block.AscentPadBlock.CHARGE_TICKS - 1)
+                && com.magicboom.block.AscentPadBlock.charged(com.magicboom.block.AscentPadBlock.CHARGE_TICKS), "the pad's charge time is off");
+        expect(helper, com.magicboom.entity.ModEntities.LURKER.get() != null && com.magicboom.entity.ModEntities.REAVER.get() != null
+                && com.magicboom.entity.ModEntities.PHANTOM.get() != null && com.magicboom.entity.ModEntities.RUIN_WARDEN.get() != null, "a forest creature is missing");
+        for (var role : com.magicboom.npc.WizardRole.values()) {
+            expect(helper, !role.offers().isEmpty(), role + " has nothing to trade");
+        }
+        for (String wood : com.magicboom.plant.ModDreadwood.WOODS) {
+            expect(helper, com.magicboom.plant.ModDreadwood.planks(wood).defaultBlockState().is(net.minecraft.tags.BlockTags.PLANKS), wood + " planks are not planks");
+            expect(helper, com.magicboom.plant.ModDreadwood.sapling(wood).defaultBlockState().is(net.minecraft.tags.BlockTags.SAPLINGS), wood + " saplings are not saplings");
+        }
+        expect(helper, com.magicboom.world.GroundEvents.dropsEssence(true, true, 20.0) && !com.magicboom.world.GroundEvents.dropsEssence(true, true, 90.0)
+                && !com.magicboom.world.GroundEvents.dropsEssence(false, true, 20.0), "essence drops in the wrong places");
+        expect(helper, ModBlocks.MANA_POOL.get().defaultBlockState().getCollisionShape(helper.getLevel(), BlockPos.ZERO).isEmpty(),
+                "a mana pool can be stood on");
+        double gained = com.magicboom.block.ManaPoolBlock.after(new com.magicboom.mana.ManaPool(10.0, 10.0));
+        expect(helper, gained == 10.0 + com.magicboom.block.ManaPoolBlock.GAIN_PER_TICK, "the pool does not push mana past the maximum: " + gained);
+        expect(helper, com.magicboom.block.ManaPoolBlock.after(new com.magicboom.mana.ManaPool(14.9, 10.0)) == 10.0 + com.magicboom.block.ManaPoolBlock.OVERCHARGE,
+                "the pool pushes mana past its cap");
+        expect(helper, com.magicboom.block.ManaPoolBlock.after(new com.magicboom.mana.ManaPool(30.0, 10.0)) == 30.0,
+                "the pool lowers mana that is already higher");
+        java.util.Set<Integer> kinds = new java.util.HashSet<>();
+        for (long s = 0; s < 200; s++) {
+            kinds.add(com.magicboom.world.WizardVillageLayout.roll(s).variant());
+        }
+        expect(helper, kinds.size() == com.magicboom.world.WizardVillageLayout.VARIANTS && kinds.size() >= 5, "villages come in " + kinds.size() + " kinds");
+        var village = com.magicboom.world.WizardVillageLayout.roll(5L);
+        expect(helper, village.houses().size() >= 3 && village.houses().size() <= 5, "a village has " + village.houses().size() + " houses");
+        for (var house : village.houses()) {
+            expect(helper, house.door().getStepX() * house.dx() <= 0 && house.door().getStepZ() * house.dz() <= 0,
+                    "a house's door faces away from the square: " + house);
+        }
+        helper.succeed();
+    }
+
     // --- Pervenire ---
 
     public static void pervenireStartsAGlide(GameTestHelper helper) {
@@ -920,15 +1004,16 @@ public final class WorldGameTests {
         expect(helper, player.getHealth() == 6.0F, "a low health was raised to " + player.getHealth());
         expect(helper, !RegnumTravel.voidReturnApplies(-5.0, true), "creative players are caught by the void");
         expect(helper, !RegnumTravel.voidReturnApplies(5.0, false), "a player above the void is caught");
-        expect(helper, RegnumTravel.voidReturnApplies(-0.5, false), "a falling player is not caught");
+        expect(helper, !RegnumTravel.voidReturnApplies(-0.5, false), "a player on the ground is caught");
+        expect(helper, RegnumTravel.voidReturnApplies(RegnumTravel.VOID_Y - 0.5, false), "a falling player is not caught");
         leave(player);
         helper.succeed();
     }
 
-    public static void hubTemplateHasPadsAndGuardian(GameTestHelper helper) {
+    public static void hubTemplateHasNoPadsAndHasGuardian(GameTestHelper helper) {
         StructureTemplate template = helper.getLevel().getStructureManager().get(RegnumHub.TEMPLATE).orElseThrow();
         StructurePlaceSettings settings = new StructurePlaceSettings();
-        expect(helper, positions(template, settings, ModBlocks.LAUNCH_PAD.get()).size() == 6, "the hub does not have six launch pads");
+        expect(helper, positions(template, settings, ModBlocks.LAUNCH_PAD.get()).isEmpty(), "the hub still has launch pads");
         List<StructureTemplate.StructureBlockInfo> markers = template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
         expect(helper, markers.size() == 1 && RegnumHub.GUARDIAN_MARKER.equals(markers.get(0).nbt().getString("metadata")),
                 "the hub has no Guardian marker");
@@ -944,7 +1029,7 @@ public final class WorldGameTests {
         current.putInt("hub_version", RegnumHub.CURRENT_VERSION);
         current.putBoolean("hub_placed", true);
         expect(helper, RegnumHub.versionOf(current) == RegnumHub.CURRENT_VERSION, "the current version did not round trip");
-        expect(helper, RegnumHub.CURRENT_VERSION == 10, "the forbidden district is hub version 10");
+        expect(helper, RegnumHub.CURRENT_VERSION == 12, "joining the paths to the bridges is hub version 12");
         expect(helper, RegnumHub.needsIgnisCorner(4), "an M7c hub at version 4 still needs the Ignis corner");
         expect(helper, RegnumHub.needsIgnisCorner(0), "a fresh Regnum needs the whole Ignis corner");
         expect(helper, !RegnumHub.needsIgnisCorner(RegnumHub.CURRENT_VERSION), "a current hub needs no Ignis placement");
