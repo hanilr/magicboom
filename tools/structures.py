@@ -33,6 +33,7 @@ bridge has no template: SchoolSites lays it along its segment. Standard library 
     python tools/structures.py --check  fail if a template differs from what this script writes
 """
 import gzip
+import school_grounds as _grounds
 import io
 import math
 import random
@@ -200,9 +201,9 @@ PATHS = ['red', 'green', 'yellow', 'white', 'purple', 'black']  # ignis, terra, 
 
 # --- Arcanum school (SchoolSite.java) -----------------------------------------------------------
 
-SCHOOL_SIZE = (31, 31, 31)
-SCHOOL_CENTER = (15, 8, 15)  # the island's middle floor block, under the tower's center
-SCHOOL_RADIUS = 14
+SCHOOL_SIZE = (47, 31, 47)
+SCHOOL_CENTER = (23, 8, 23)  # the island's middle floor block, under the tower's center
+SCHOOL_RADIUS = 22
 TOWER_HALF = 5
 LEVEL_HEIGHT = 5
 LEVELS = 4  # Arcanum: ground and three floors; the roof is on top of them
@@ -522,7 +523,7 @@ def school_arcanum():
     top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
+    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -619,6 +620,7 @@ def school_arcanum():
     t.set((cx, p, cz), 'beacon')
     t.set((cx, p + 1, cz), 'purple_stained_glass')
     _exterior(t, 'arcanum', cx, fy, cz, levels)
+    _grounds.build(t, 'arcanum', cx, fy, cz)
     return t
 
 
@@ -642,7 +644,7 @@ def school_ignis():
     top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
+    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -755,6 +757,7 @@ def school_ignis():
     t.set((cx, p + 1, cz), 'red_stained_glass')
     _flavor(t, 'ignis', cx, fy, cz, levels)
     _exterior(t, 'ignis', cx, fy, cz, levels)
+    _grounds.build(t, 'ignis', cx, fy, cz)
     return t
 
 
@@ -786,7 +789,7 @@ ARENA_ISLAND_RADIUS = 18
 ARENA_FLOOR_RADIUS = 12
 ARENA_WALL_OUTER = 15
 ARENA_WALL_HEIGHT = 3
-ARENA_BRIDGE_LENGTH = 17  # from the arena island's rim (x -141) to the school island's (x -125)
+ARENA_BRIDGE_LENGTH = 9  # from the arena island's rim (x -141) to the school island's (x -125)
 
 
 def arena_arcanum():
@@ -853,7 +856,7 @@ def bridge_arena_arcanum():
 
 # --- Ignis arena (ArenaSite.java) --------------------------------------------------------------
 
-ARENA_IGNIS_BRIDGE_LENGTH = 32  # from the school island's east rim (x 70) to the arena's west rim (x 101)
+ARENA_IGNIS_BRIDGE_LENGTH = 24  # from the school island's east rim (x 70) to the arena's west rim (x 101)
 
 
 def arena_ignis():
@@ -925,7 +928,7 @@ TERRA_TOWER_BAND = 'green_concrete'
 TERRA_TOWER_CORNER = 'stripped_oak_log'
 TERRA_TOWER_FLOOR = 'stone_bricks'
 TERRA_BRIDGE_LENGTH = 79  # from the hub's green path end (x 17) to the island's west rim (x 95)
-TERRA_ARENA_BRIDGE_LENGTH = 17  # from the school island's east rim (x 125) to the arena's west rim (x 141)
+TERRA_ARENA_BRIDGE_LENGTH = 9  # from the school island's east rim (x 125) to the arena's west rim (x 141)
 
 
 def school_terra():
@@ -940,7 +943,7 @@ def school_terra():
     top = size[1] - 1
     # The island: an upside-down cone of stone with a mossy rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
+    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -1055,6 +1058,7 @@ def school_terra():
     t.set((cx, p + 1, cz), 'green_stained_glass')
     _flavor(t, 'terra', cx, fy, cz, levels)
     _exterior(t, 'terra', cx, fy, cz, levels)
+    _grounds.build(t, 'terra', cx, fy, cz)
     return t
 
 
@@ -1126,7 +1130,7 @@ AER_TOWER_WALL = 'smooth_sandstone'
 AER_TOWER_BAND = 'yellow_concrete'
 AER_TOWER_CORNER = 'chiseled_quartz_block'
 AER_TOWER_FLOOR = 'quartz_bricks'
-ARENA_AER_BRIDGE_LENGTH = 32  # from the school island's east rim (x 70) to the arena's west rim (x 101)
+ARENA_AER_BRIDGE_LENGTH = 24  # from the school island's east rim (x 70) to the arena's west rim (x 101)
 
 
 def school_aer():
@@ -1141,7 +1145,7 @@ def school_aer():
     top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
+    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -1259,6 +1263,7 @@ def school_aer():
     t.set((cx, p + 1, cz), 'yellow_stained_glass')
     _flavor(t, 'aer', cx, fy, cz, levels)
     _exterior(t, 'aer', cx, fy, cz, levels)
+    _grounds.build(t, 'aer', cx, fy, cz)
     return t
 
 
@@ -1330,7 +1335,7 @@ LUMEN_TOWER_WALL = 'smooth_quartz'
 LUMEN_TOWER_BAND = 'white_concrete'
 LUMEN_TOWER_CORNER = 'chiseled_quartz_block'
 LUMEN_TOWER_FLOOR = 'quartz_bricks'
-ARENA_LUMEN_BRIDGE_LENGTH = 32  # from the school island's west rim (x -70) to the arena's east rim (x -101)
+ARENA_LUMEN_BRIDGE_LENGTH = 24  # from the school island's west rim (x -70) to the arena's east rim (x -101)
 
 
 def school_lumen():
@@ -1345,7 +1350,7 @@ def school_lumen():
     top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
+    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -1463,6 +1468,7 @@ def school_lumen():
     t.set((cx, p + 1, cz), 'white_stained_glass')
     _flavor(t, 'lumen', cx, fy, cz, levels)
     _exterior(t, 'lumen', cx, fy, cz, levels)
+    _grounds.build(t, 'lumen', cx, fy, cz)
     return t
 
 
@@ -1534,7 +1540,7 @@ UMBRA_TOWER_WALL = 'deepslate_bricks'
 UMBRA_TOWER_BAND = 'black_concrete'
 UMBRA_TOWER_CORNER = 'polished_blackstone'
 UMBRA_TOWER_FLOOR = 'polished_deepslate'
-ARENA_UMBRA_BRIDGE_LENGTH = 32  # from the school island's west rim (x -70) to the arena's east rim (x -101)
+ARENA_UMBRA_BRIDGE_LENGTH = 24  # from the school island's west rim (x -70) to the arena's east rim (x -101)
 
 
 def school_umbra():
@@ -1549,7 +1555,7 @@ def school_umbra():
     top = size[1] - 1
     # The island: an upside-down cone of blackstone with a deepslate rim, and clear air above it,
     # so whatever stood there before (a floating plant island) is gone.
-    radii = [SCHOOL_RADIUS, 13, 12, 11, 10, 8, 6, 4, 2]
+    radii = [SCHOOL_RADIUS, 21, 20, 18, 16, 14, 11, 8, 5]
     for depth, radius in enumerate(radii):
         y = fy - depth
         for x in range(SCHOOL_SIZE[0]):
@@ -1662,6 +1668,7 @@ def school_umbra():
     t.set((cx, p + 1, cz), 'purple_stained_glass')
     _flavor(t, 'umbra', cx, fy, cz, levels)
     _exterior(t, 'umbra', cx, fy, cz, levels)
+    _grounds.build(t, 'umbra', cx, fy, cz)
     return t
 
 
@@ -1732,7 +1739,7 @@ def bridge_arena_umbra():
 DISTRICT_SIZE = (21, 10, 21)
 DISTRICT_CENTER = (10, 6, 10)  # the platform's middle block, on the island's top
 DISTRICT_RADIUS = 10
-DISTRICT_BRIDGE_LENGTH = 35  # from the Umbra school's east rim (x -40) to the district's west rim (x -6)
+DISTRICT_BRIDGE_LENGTH = 27  # from the Umbra school's east rim (x -40) to the district's west rim (x -6)
 
 
 def forbidden_district():

@@ -21,7 +21,7 @@ class ArenaSiteTest {
         ArenaSite umbra = ArenaSite.UMBRA;
         assertEquals(new BlockPos(-1165, 100, -600), umbra.center());
         assertEquals(Direction.EAST, umbra.archFacing());
-        assertEquals(32, umbra.bridge().length());
+        assertEquals(24, umbra.bridge().length());
         assertTrue(umbra.altar().getX() > umbra.center().getX(), "the altar is inside the east arch");
         assertTrue(umbra.bossSpawn().getX() < umbra.center().getX(), "the boss appears opposite the arch");
         assertEquals(4, umbra.hazardSpots().size());
@@ -32,7 +32,7 @@ class ArenaSiteTest {
         ArenaSite lumen = ArenaSite.LUMEN;
         assertEquals(new BlockPos(-565, 100, 1000), lumen.center());
         assertEquals(Direction.EAST, lumen.archFacing());
-        assertEquals(32, lumen.bridge().length());
+        assertEquals(24, lumen.bridge().length());
         assertEquals(lumen.center().getX() + lumen.islandRadius() + 1, lumen.bridge().start().getX());
         assertEquals(SchoolSite.LUMEN.center().getX() - SchoolSite.LUMEN.islandRadius() - 1, lumen.bridge().end().getX());
         assertTrue(lumen.altar().getX() > lumen.center().getX(), "the altar is inside the east arch");
@@ -45,7 +45,7 @@ class ArenaSiteTest {
         ArenaSite aer = ArenaSite.AER;
         assertEquals(new BlockPos(765, 100, 900), aer.center());
         assertEquals(Direction.WEST, aer.archFacing());
-        assertEquals(32, aer.bridge().length());
+        assertEquals(24, aer.bridge().length());
         assertEquals(SchoolSite.AER.center().getX() + SchoolSite.AER.islandRadius() + 1, aer.bridge().start().getX());
         assertTrue(aer.altar().getX() < aer.center().getX(), "the altar is inside the west arch");
         assertTrue(aer.bossSpawn().getX() > aer.center().getX(), "the boss appears opposite the arch");
@@ -59,7 +59,7 @@ class ArenaSiteTest {
         assertEquals(ARCANUM.center().getX() + ARCANUM.islandRadius() + 1, ARCANUM.bridge().start().getX());
         assertEquals(new BlockPos(-931, 100, 300), ARCANUM.bridge().start());
         assertEquals(school.center().getX() - school.islandRadius() - 1, ARCANUM.bridge().end().getX());
-        assertEquals(17, ARCANUM.bridge().length());
+        assertEquals(9, ARCANUM.bridge().length());
     }
 
     @Test
@@ -67,9 +67,9 @@ class ArenaSiteTest {
         assertEquals(new BlockPos(465, 100, -1000), IGNIS.center());
         assertEquals(18, IGNIS.islandRadius());
         assertEquals(Direction.WEST, IGNIS.archFacing());
-        assertEquals(new BlockPos(415, 100, -1000), IGNIS.bridge().start());
+        assertEquals(new BlockPos(423, 100, -1000), IGNIS.bridge().start());
         assertEquals(new BlockPos(446, 100, -1000), IGNIS.bridge().end());
-        assertEquals(32, IGNIS.bridge().length());
+        assertEquals(24, IGNIS.bridge().length());
         assertTrue(IGNIS.altar().getX() < IGNIS.center().getX(), "the altar is inside the west arch");
         assertTrue(IGNIS.bossSpawn().getX() > IGNIS.center().getX(), "the boss appears opposite the arch");
         IGNIS.arch().forEach(pos -> assertTrue(pos.getX() < IGNIS.center().getX(), "the arch is in the west wall"));
@@ -83,7 +83,7 @@ class ArenaSiteTest {
         assertEquals(Direction.WEST, TERRA.archFacing());
         assertEquals(TERRA.center().getX() - TERRA.islandRadius() - 1, TERRA.bridge().start().getX());
         assertEquals(school.center().getX() + school.islandRadius() + 1, TERRA.bridge().end().getX());
-        assertEquals(17, TERRA.bridge().length());
+        assertEquals(9, TERRA.bridge().length());
         assertTrue(TERRA.altar().getX() < TERRA.center().getX(), "the altar is inside the west arch");
         assertTrue(TERRA.bossSpawn().getX() > TERRA.center().getX(), "the boss appears opposite the arch");
         TERRA.arch().forEach(pos -> assertTrue(pos.getX() < TERRA.center().getX(), "the arch is in the west wall"));
@@ -116,7 +116,7 @@ class ArenaSiteTest {
     void protectsIslandWallsAndBridge() {
         assertTrue(ARCANUM.protects(new BlockPos(-950, 100, 300)));
         assertTrue(ARCANUM.protects(new BlockPos(-937, 102, 300)), "a wall");
-        assertTrue(ARCANUM.protects(new BlockPos(-920, 100, 300)), "the bridge deck");
+        assertTrue(ARCANUM.protects(new BlockPos(-927, 100, 300)), "the bridge deck");
         assertFalse(ARCANUM.protects(new BlockPos(-950, 120, 300)), "high above");
         assertFalse(ARCANUM.protects(new BlockPos(-990, 100, 300)));
     }

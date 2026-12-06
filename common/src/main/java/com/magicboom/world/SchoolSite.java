@@ -25,29 +25,29 @@ public record SchoolSite(SpellSchool school, BlockPos center, int islandRadius, 
     public static final int LEVEL_HEIGHT = 5;
 
     public static final SchoolSite ARCANUM = new SchoolSite(SpellSchool.ARCANUM,
-            new BlockPos(-900, 100, 300), 14, MagicBoom.id("school_arcanum"), new BlockPos(15, 8, 15), 4,
+            new BlockPos(-900, 100, 300), 22, MagicBoom.id("school_arcanum"), new BlockPos(23, 8, 23), 4,
             Direction.EAST);
 
     public static final SchoolSite IGNIS = new SchoolSite(SpellSchool.IGNIS,
-            new BlockPos(400, 100, -1000), 14, MagicBoom.id("school_ignis"), new BlockPos(15, 8, 15), 3,
+            new BlockPos(400, 100, -1000), 22, MagicBoom.id("school_ignis"), new BlockPos(23, 8, 23), 3,
             Direction.SOUTH);
 
     // Aer sits south-east on the hub's yellow path, the mirror of Ignis; its door faces south.
     public static final SchoolSite AER = new SchoolSite(SpellSchool.AER,
-            new BlockPos(700, 100, 900), 14, MagicBoom.id("school_aer"), new BlockPos(15, 8, 15), 6,
+            new BlockPos(700, 100, 900), 22, MagicBoom.id("school_aer"), new BlockPos(23, 8, 23), 6,
             Direction.SOUTH);
     // Lumen sits south-west on the hub's white path, the mirror of Aer; its door faces south.
     public static final SchoolSite LUMEN = new SchoolSite(SpellSchool.LUMEN,
-            new BlockPos(-500, 100, 1000), 14, MagicBoom.id("school_lumen"), new BlockPos(15, 8, 15), 4,
+            new BlockPos(-500, 100, 1000), 22, MagicBoom.id("school_lumen"), new BlockPos(23, 8, 23), 4,
             Direction.SOUTH);
     // Umbra sits north-west on the hub's black path, the mirror of Ignis; its door faces south.
     public static final SchoolSite UMBRA = new SchoolSite(SpellSchool.UMBRA,
-            new BlockPos(-1100, 100, -600), 14, MagicBoom.id("school_umbra"), new BlockPos(15, 8, 15), 5,
+            new BlockPos(-1100, 100, -600), 22, MagicBoom.id("school_umbra"), new BlockPos(23, 8, 23), 5,
             Direction.SOUTH);
     /** The master's marker in the school template. */
     // Terra sits due east on the hub's green path, the mirror of Arcanum; its door faces south.
     public static final SchoolSite TERRA = new SchoolSite(SpellSchool.TERRA,
-            new BlockPos(1100, 100, 200), 14, MagicBoom.id("school_terra"), new BlockPos(15, 8, 15), 5,
+            new BlockPos(1100, 100, 200), 22, MagicBoom.id("school_terra"), new BlockPos(23, 8, 23), 5,
             Direction.SOUTH);
 
     public static String masterMarker(SpellSchool school) {

@@ -22,8 +22,8 @@ public final class ForbiddenDistrict {
     /** The island template's floor block (its middle). */
     public static final BlockPos TEMPLATE_CENTER = new BlockPos(10, 6, 10);
     /** The bridge's first block and length: from the Umbra school's east rim to the district's west rim. */
-    public static final BlockPos BRIDGE_ORIGIN = new BlockPos(-1085, 100, -602);
-    public static final int BRIDGE_LENGTH = 35;
+    public static final BlockPos BRIDGE_ORIGIN = new BlockPos(-1077, 100, -602);
+    public static final int BRIDGE_LENGTH = 27;
 
     private ForbiddenDistrict() {
     }
