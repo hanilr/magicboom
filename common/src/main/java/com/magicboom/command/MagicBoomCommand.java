@@ -106,6 +106,17 @@ public final class MagicBoomCommand {
                         .then(Commands.literal("reset").executes(MagicBoomCommand::resetKeeper))))
                 .then(Commands.literal("reset").then(Commands.argument("players", EntityArgument.players())
                         .executes(MagicBoomCommand::reset)))
+                .then(Commands.literal("world")
+                        .then(Commands.literal("tide").executes(context -> {
+                            com.magicboom.world.GroundEvents.forceTide();
+                            context.getSource().sendSuccess(() -> Component.literal("A dread tide starts for players on the Regnum ground."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("wanderer").executes(context -> {
+                            com.magicboom.world.GroundEvents.forceWanderer();
+                            context.getSource().sendSuccess(() -> Component.literal("A wandering wizard comes to a player on the Regnum ground."), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("reload").executes(MagicBoomCommand::reload)));
     }
 

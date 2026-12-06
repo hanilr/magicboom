@@ -36,6 +36,27 @@ public abstract class ForestStalker extends Monster {
                 .add(Attributes.FOLLOW_RANGE, 24.0);
     }
 
+    protected abstract net.minecraft.sounds.SoundEvent ambient();
+
+    protected abstract net.minecraft.sounds.SoundEvent hurt();
+
+    protected abstract net.minecraft.sounds.SoundEvent death();
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        return ambient();
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source) {
+        return hurt();
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        return death();
+    }
+
     /** What a hit leaves on the player (or heals in the stalker); nothing by default. */
     protected void afterHit(LivingEntity target, float damage) {
     }
@@ -66,6 +87,21 @@ public abstract class ForestStalker extends Monster {
             super(type, level);
         }
 
+        @Override
+        protected net.minecraft.sounds.SoundEvent ambient() {
+            return ModSounds.LURKER_AMBIENT.get();
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent hurt() {
+            return ModSounds.LURKER_HURT.get();
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent death() {
+            return ModSounds.LURKER_DEATH.get();
+        }
+
         public static AttributeSupplier.Builder createAttributes() {
             return attributes(26.0, 5.0, 0.27);
         }
@@ -80,6 +116,21 @@ public abstract class ForestStalker extends Monster {
     public static final class Reaver extends ForestStalker {
         public Reaver(EntityType<? extends Reaver> type, Level level) {
             super(type, level);
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent ambient() {
+            return ModSounds.REAVER_AMBIENT.get();
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent hurt() {
+            return ModSounds.REAVER_HURT.get();
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent death() {
+            return ModSounds.REAVER_DEATH.get();
         }
 
         public static AttributeSupplier.Builder createAttributes() {
@@ -98,6 +149,21 @@ public abstract class ForestStalker extends Monster {
             super(type, level);
         }
 
+        @Override
+        protected net.minecraft.sounds.SoundEvent ambient() {
+            return ModSounds.PHANTOM_AMBIENT.get();
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent hurt() {
+            return ModSounds.PHANTOM_HURT.get();
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent death() {
+            return ModSounds.PHANTOM_DEATH.get();
+        }
+
         public static AttributeSupplier.Builder createAttributes() {
             return attributes(22.0, 4.0, 0.26);
         }
@@ -113,6 +179,21 @@ public abstract class ForestStalker extends Monster {
         public RuinWarden(EntityType<? extends RuinWarden> type, Level level) {
             super(type, level);
             setPersistenceRequired();
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent ambient() {
+            return ModSounds.WARDEN_AMBIENT.get();
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent hurt() {
+            return ModSounds.WARDEN_HURT.get();
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent death() {
+            return ModSounds.WARDEN_DEATH.get();
         }
 
         public static AttributeSupplier.Builder createAttributes() {

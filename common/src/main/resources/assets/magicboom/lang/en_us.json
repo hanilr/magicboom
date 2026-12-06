@@ -510,5 +510,17 @@
   "entity.magicboom.lurker": "Blackwood Lurker",
   "entity.magicboom.reaver": "Bloodthorn Reaver",
   "entity.magicboom.phantom": "Ghostwood Phantom",
-  "entity.magicboom.ruin_warden": "Ruin Warden"
+  "entity.magicboom.ruin_warden": "Ruin Warden",
+  "subtitles.magicboom.lurker.ambient": "Lurker growls",
+  "subtitles.magicboom.lurker.hurt": "Lurker hurts",
+  "subtitles.magicboom.lurker.death": "Lurker dies",
+  "subtitles.magicboom.reaver.ambient": "Reaver growls",
+  "subtitles.magicboom.reaver.hurt": "Reaver hurts",
+  "subtitles.magicboom.reaver.death": "Reaver dies",
+  "subtitles.magicboom.phantom.ambient": "Phantom growls",
+  "subtitles.magicboom.phantom.hurt": "Phantom hurts",
+  "subtitles.magicboom.phantom.death": "Phantom dies",
+  "subtitles.magicboom.ruin_warden.ambient": "Ruin Warden growls",
+  "subtitles.magicboom.ruin_warden.hurt": "Ruin Warden hurts",
+  "subtitles.magicboom.ruin_warden.death": "Ruin Warden dies"
 }

@@ -211,6 +211,8 @@ the Regnum.
 - **Forest creatures.** Blackwood Lurker (Black Forest, blinds), Bloodthorn Reaver (Blood Forest,
   heals on hit), Ghostwood Phantom (Ghost Forest, slows); each cave ruin holds a Ruin Warden at its
   chest (70 health, armored, knockback-resistant, weakens).
+- **Testing the events.** `/magicboom world tide` and `/magicboom world wanderer` (op) start one at the next check for players on the ground.
+- **Stalker model and voices.** The forest stalkers and the Ruin Warden use `StalkerModel` (hunched, horned, spined, long arms; zombie skin layout) and their own sound events (`ModSounds`, mapped to pitched vanilla sounds in `sounds.json`; no new audio files).
 - **Skins.** Villager-model skins come from `tools/npc_art.py` (robe folds, trim, face, hat); every
   entity texture gets grain and lit tops from `world_assets.polish`.
 

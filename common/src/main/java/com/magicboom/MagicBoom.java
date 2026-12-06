@@ -59,6 +59,7 @@ public final class MagicBoom {
         ModParticles.init();
         // The light placed by Lux and the projectile fired by bolt spells.
         ModBlocks.init();
+        com.magicboom.entity.ModSounds.init();
         ModEntities.init();
         // The eight wand plants: logs, planks, leaves, saplings, Echinacea, and branches.
         ModPlants.init();

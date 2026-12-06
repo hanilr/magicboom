@@ -58,6 +58,8 @@ public final class GroundEvents {
     private static long nextTide;
     private static long tideEnds;
     private static long nextWanderer;
+    private static boolean forceTide;
+    private static boolean forceWanderer;
 
     private GroundEvents() {
     }
@@ -65,6 +67,16 @@ public final class GroundEvents {
     /** Whether a creature of this kind dying here drops essence: the mod's own monsters, on the ground. */
     public static boolean dropsEssence(boolean modMonster, boolean inRegnum, double y) {
         return modMonster && inRegnum && y < GROUND_Y;
+    }
+
+    /** For {@code /magicboom world tide}: the next check starts a tide for players on the ground. */
+    public static void forceTide() {
+        forceTide = true;
+    }
+
+    /** For {@code /magicboom world wanderer}: the next check sets up a wandering wizard. */
+    public static void forceWanderer() {
+        forceWanderer = true;
     }
 
     public static void init() {
@@ -112,7 +124,8 @@ public final class GroundEvents {
             }
         } else {
             TIDE_BAR.removeAllPlayers();
-            if (now >= nextTide) {
+            if (now >= nextTide || forceTide) {
+                forceTide = false;
                 tideEnds = now + TIDE_TICKS;
                 nextTide = tideEnds + TIDE_MIN_WAIT + random.nextInt(TIDE_MAX_WAIT - TIDE_MIN_WAIT);
                 below.forEach(p -> {
@@ -121,7 +134,8 @@ public final class GroundEvents {
                 });
             }
         }
-        if (now >= nextWanderer) {
+        if (now >= nextWanderer || forceWanderer) {
+            forceWanderer = false;
             nextWanderer = now + WANDERER_MIN_WAIT + random.nextInt(WANDERER_MAX_WAIT - WANDERER_MIN_WAIT);
             ServerPlayer host = below.get(random.nextInt(below.size()));
             BlockPos spot = findFloor(regnum, host.blockPosition().offset(random.nextInt(11) + 12, 0, random.nextInt(11) + 12));

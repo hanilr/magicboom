@@ -428,7 +428,7 @@ public final class SchoolRenderers {
         private final ResourceLocation texture;
         private final float scale;
         public StalkerRenderer(EntityRendererProvider.Context context, String name, float scale) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+            super(context, new StalkerModel<>(context.bakeLayer(StalkerModel.LAYER)), 0.6F);
             this.texture = MagicBoom.id("textures/entity/" + name + ".png");
             this.scale = scale;
         }
