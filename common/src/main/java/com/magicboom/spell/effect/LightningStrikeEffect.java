@@ -22,6 +22,11 @@ public final class LightningStrikeEffect implements SpellEffect {
         LivingEntity victim = target.get();
         SpellDamage.deal(victim, SpellDamage.spell(context.level(), caster, caster), (float) context.scaled(context.spell().damage()));
         context.landed(victim);
+        // The thunder the vanilla bolt entity used to play; the flash is the client's own.
+        context.level().playSound(null, victim.getX(), victim.getY(), victim.getZ(),
+                net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_THUNDER, net.minecraft.sounds.SoundSource.WEATHER, 4.0F, 1.0F);
+        context.level().playSound(null, victim.getX(), victim.getY(), victim.getZ(),
+                net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_IMPACT, net.minecraft.sounds.SoundSource.WEATHER, 2.0F, 1.0F);
         return true;
     }
 }

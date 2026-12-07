@@ -90,6 +90,10 @@ final class Fx {
     // ---- Light ----
 
     static void flash(Vec3 at, int color, double size) {
+        // "Hide Lightning Flashes" keeps every burst small.
+        if (net.minecraft.client.Minecraft.getInstance().options.hideLightningFlash().get()) {
+            size = Math.min(size, 0.5);
+        }
         sprite(Tex.GLOW, at).color(color).size(size * 0.7, size * 1.8).life(11).alpha(0.9);
         sprite(Tex.STAR, at).color(FxStage.mix(color, 0xFFFFFF, 0.6F)).size(size * 0.6, size * 2.2).life(10).roll(rand(0, 6), 0.05);
     }

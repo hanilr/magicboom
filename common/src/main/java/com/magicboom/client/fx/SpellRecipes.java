@@ -103,7 +103,8 @@ public final class SpellRecipes {
         }
         String id = data.spell().getPath();
         if (data.impact()) {
-            Consumer<Vec3> impact = IMPACT.get(id);
+            // Looks without a recipe of their own (sentry shots, old saves) fly as a plain bolt.
+            Consumer<Vec3> impact = IMPACT.getOrDefault(id, IMPACT.get("bolt"));
             if (impact != null) {
                 impact.accept(data.from());
             }
@@ -125,10 +126,7 @@ public final class SpellRecipes {
 
     /** One tick of a flying projectile. */
     public static void trail(Entity projectile, String spell) {
-        Consumer<Vec3> trail = TRAIL.get(spell.substring(spell.indexOf(':') + 1));
-        if (trail == null) {
-            return;
-        }
+        Consumer<Vec3> trail = TRAIL.getOrDefault(spell.substring(spell.indexOf(':') + 1), TRAIL.get("bolt"));
         Vec3 now = projectile.position();
         Vec3 step = projectile.getDeltaMovement();
         trail.accept(now);

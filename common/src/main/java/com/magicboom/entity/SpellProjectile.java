@@ -102,7 +102,7 @@ public class SpellProjectile extends Projectile {
             return spell.getPath();
         }
         return switch (particle.getPath()) {
-            case "flame" -> "bolt_fire";
+            case "flame", "ignis" -> "bolt_fire";
             case "snowflake" -> "bolt_frost";
             case "smoke", "soul" -> "bolt_shadow";
             case "end_rod" -> "bolt_light";
@@ -333,7 +333,9 @@ public class SpellProjectile extends Projectile {
         range = tag.getDouble("range");
         gravity = tag.getDouble("gravity");
         travelled = tag.getDouble("travelled");
-        entityData.set(PARTICLE, tag.getString("particle"));
+        // Projectiles saved by older versions hold a namespaced particle id.
+        String saved = tag.getString("particle");
+        entityData.set(PARTICLE, saved.substring(saved.indexOf(':') + 1));
         igniteTicks = tag.getInt("ignite_ticks");
         armorPierce = tag.getDouble("armor_pierce");
         spell = tag.contains("spell", Tag.TAG_STRING) ? Optional.ofNullable(ResourceLocation.tryParse(tag.getString("spell"))) : Optional.empty();
