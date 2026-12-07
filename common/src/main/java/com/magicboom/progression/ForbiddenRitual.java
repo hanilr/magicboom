@@ -36,7 +36,7 @@ public final class ForbiddenRitual {
     public static final double REACH = 8.0;
 
     public enum Result {
-        OK, NOT_MASTER, NO_ALTAR, BAD_PLATFORM, NOT_CHARGED, NO_ITEMS, TOO_WEAK, UNKNOWN_SPELL, ALREADY_KNOWN
+        OK, NOT_MASTER, NOT_TAUGHT, NO_ALTAR, BAD_PLATFORM, NOT_CHARGED, NO_ITEMS, TOO_WEAK, UNKNOWN_SPELL, ALREADY_KNOWN
     }
 
     // The altar each player last opened. Server thread only.
@@ -80,6 +80,12 @@ public final class ForbiddenRitual {
     public static Result check(ServerPlayer player, BlockPos altar) {
         if (!mastered(player)) {
             return Result.NOT_MASTER;
+        }
+        // The altar answers only the Keeper's pupil; whoever already holds a forbidden spell was one before the lesson existed.
+        var data = PlayerDataStore.get(player.serverLevel(), player.getUUID());
+        if (!data.darkLesson() && data.learnedSpells().stream()
+                .noneMatch(id -> SpellRegistry.INSTANCE.get(id).map(Spell::forbidden).orElse(false))) {
+            return Result.NOT_TAUGHT;
         }
         var state = player.serverLevel().getBlockState(altar);
         if (!state.is(ModBlocks.DARK_ALTAR.get()) || player.distanceToSqr(altar.getCenter()) > REACH * REACH) {

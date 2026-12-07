@@ -60,6 +60,7 @@ public final class PlayerData {
     private static final String REFUSED_SHRINES = "refused_shrines";
     private static final String LAST_PORTAL = "last_portal";
     private static final String SHRINE_BONUS_CLAIMED = "shrine_bonus_claimed";
+    private static final String DARK_LESSON = "dark_lesson";
     private static final String POCKET = "pocket";
     private static final String QUESTS = "quests";
     private static final String DISCOVERED_SCHOOLS = "discovered_schools";
@@ -90,6 +91,8 @@ public final class PlayerData {
     // The shrine portal block the player last entered, where the hub's return gate sends them.
     private GlobalPos lastPortal;
     private boolean shrineBonusClaimed;
+    // Whether the Keeper has taught this player the forbidden arts.
+    private boolean darkLesson;
     // The Sinus pocket's items, as saved item tags with their slot; encoded and decoded by
     // spell/effect/PocketEffect, which has the registries that items need.
     private ListTag pocket = new ListTag();
@@ -301,6 +304,14 @@ public final class PlayerData {
         this.pocket = items.copy();
     }
 
+    public boolean darkLesson() {
+        return darkLesson;
+    }
+
+    public void learnDarkLesson() {
+        this.darkLesson = true;
+    }
+
     public boolean shrineBonusClaimed() {
         return shrineBonusClaimed;
     }
@@ -383,6 +394,7 @@ public final class PlayerData {
             tag.put(LAST_PORTAL, portal);
         }
         tag.putBoolean(SHRINE_BONUS_CLAIMED, shrineBonusClaimed);
+        tag.putBoolean(DARK_LESSON, darkLesson);
         tag.put(POCKET, pocket.copy());
         CompoundTag questsTag = new CompoundTag();
         quests.forEach((school, progress) -> {
@@ -455,6 +467,7 @@ public final class PlayerData {
             data.lastPortal = GlobalPos.of(ResourceKey.create(Registries.DIMENSION, portalDimension), BlockPos.of(portal.getLong("pos")));
         }
         data.shrineBonusClaimed = tag.getBoolean(SHRINE_BONUS_CLAIMED);
+        data.darkLesson = tag.getBoolean(DARK_LESSON);
         // Version 4 and older saves have no pocket; an empty one is their migration.
         data.pocket = tag.getList(POCKET, Tag.TAG_COMPOUND).copy();
         // Version 5 and older saves have no quests and no discovered schools; none is their

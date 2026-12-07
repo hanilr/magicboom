@@ -312,6 +312,20 @@ public final class WorldGameTests {
         ServerPlayer player = visitor(helper, shrine, false, KeeperStage.JOIN_OFFER);
         ServerLevel level = helper.getLevel();
 
+        // First the pupil with all six schools mastered: the Keeper asks his price, then teaches.
+        ServerPlayer pupil = visitor(helper, shrine, true, KeeperStage.RETURN);
+        for (com.magicboom.spell.SpellSchool school : com.magicboom.spell.SpellSchool.values()) {
+            com.magicboom.data.PlayerDataStore.setQuest(level, pupil.getUUID(), school,
+                    new com.magicboom.quest.QuestProgress(com.magicboom.quest.QuestStage.MASTERED, 0, 0));
+        }
+        KeeperService.interact(pupil, shrine.keeper());
+        say(pupil, shrine, KeeperDialogue.CONTINUE);
+        pupil.getInventory().add(new net.minecraft.world.item.ItemStack(com.magicboom.item.ModItems.DREAD_ESSENCE.get(), KeeperService.LESSON_PRICE));
+        say(pupil, shrine, KeeperDialogue.GIVE);
+        expect(helper, data(pupil).darkLesson(), "the lesson was not given");
+        expect(helper, pupil.getInventory().countItem(com.magicboom.item.ModItems.DREAD_ESSENCE.get()) == 0, "the price was not taken");
+        leave(pupil);
+
         KeeperService.interact(player, shrine.keeper());
         say(player, shrine, KeeperDialogue.REFUSE);
 

@@ -56,7 +56,8 @@ public final class KeeperDialogue {
      */
     public static List<String> options(KeeperStage stage) {
         return switch (stage) {
-            case FIRST_MEETING, EXPLANATION, ACCEPT -> List.of(CONTINUE);
+            case FIRST_MEETING, EXPLANATION, ACCEPT, DARK_CALL -> List.of(CONTINUE);
+            case DARK_PRICE -> List.of(GIVE, LEAVE);
             case JOIN_OFFER -> List.of(JOIN, REFUSE);
             case TAUGHT -> List.of(GIVE, LEAVE);
             default -> List.of(LEAVE);

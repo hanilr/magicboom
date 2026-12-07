@@ -227,6 +227,7 @@ public final class ForbiddenGameTests {
 
     private static void master(ServerPlayer player) {
         PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.UMBRA, new QuestProgress(QuestStage.MASTERED, 0, 0));
+        PlayerDataStore.learnDarkLesson(player.serverLevel(), player.getUUID());
     }
 
     public static void ritualChecksEveryCondition(GameTestHelper helper) {
@@ -234,6 +235,8 @@ public final class ForbiddenGameTests {
         ServerPlayer player = caster(helper);
         player.teleportTo(altar.getX() - 2.0, altar.getY(), altar.getZ());
         expect(helper, ForbiddenRitual.check(player, altar) == ForbiddenRitual.Result.NOT_MASTER, "an unmastered player is refused");
+        PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), SpellSchool.UMBRA, new QuestProgress(QuestStage.MASTERED, 0, 0));
+        expect(helper, ForbiddenRitual.check(player, altar) == ForbiddenRitual.Result.NOT_TAUGHT, "without the Keeper's lesson the altar is silent");
         master(player);
         expect(helper, ForbiddenRitual.check(player, altar) == ForbiddenRitual.Result.NOT_CHARGED, "a cold altar is refused");
         helper.setBlock(new BlockPos(8, 3, 8), ModBlocks.DARK_ALTAR.get().defaultBlockState().setValue(DarkAltarBlock.CHARGED, true));

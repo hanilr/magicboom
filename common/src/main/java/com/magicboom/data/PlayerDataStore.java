@@ -142,6 +142,11 @@ public final class PlayerDataStore {
     /**
      * Remembers that the player refused the Keeper of the given shrine, and marks the save dirty.
      */
+    /** Marks the Keeper's forbidden lesson as given, and marks the save dirty. */
+    public static void learnDarkLesson(ServerLevel level, UUID playerId) {
+        update(level, playerId, PlayerData::learnDarkLesson);
+    }
+
     public static void addRefusedShrine(ServerLevel level, UUID playerId, BlockPos shrineId) {
         update(level, playerId, data -> data.addRefusedShrine(shrineId));
     }

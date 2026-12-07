@@ -407,6 +407,12 @@ dark (light 7 or less). Any creature counts, not only the school's own.
 Built in M8: the district is an island at (−1040, 100, −600) east of the Umbra school, placed with it; the bridge from the school is laid when the first player masters Umbra. The altar picks
 the spell through clickable chat lines (`/pact <spell>`).
 
+### The Keeper's lesson
+
+Once all six schools are mastered, the joined player's Keeper shows another face: for 8 Dread Essence he teaches
+how the forbidden arts are used. The dark altar answers only after this lesson (players who already hold a
+forbidden spell keep their access).
+
 ### Dark Pact Ritual
 
 1. Place **4 soul torches** on the four corner blocks of the platform.

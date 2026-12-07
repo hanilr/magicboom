@@ -18,7 +18,11 @@ public enum KeeperStage {
     MATERIALS_DELIVERED,
     PORTAL_BUILT,
     PORTAL_ACTIVATED,
-    RETURN;
+    RETURN,
+    // The Keeper's other face, once every school is mastered. Never stored (see KeeperService).
+    DARK_CALL,
+    DARK_PRICE,
+    DARK_LESSON;
 
     public String serializedName() {
         return name().toLowerCase(Locale.ROOT);

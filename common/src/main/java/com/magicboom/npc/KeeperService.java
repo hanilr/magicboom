@@ -112,6 +112,10 @@ public final class KeeperService {
             return;
         }
         boolean refusedHere = shrine.isPresent() && data.refusedShrines().contains(shrine.get().id());
+        if (!refusedHere && data.joinedKeeper() && !data.darkLesson() && allSchoolsMastered(player)) {
+            show(player, keeper, new KeeperDialogue.View(KeeperStage.DARK_CALL, KeeperDialogue.options(KeeperStage.DARK_CALL)));
+            return;
+        }
         Optional<KeeperDialogue.View> view = KeeperDialogue.open(data.keeperStage(), data.joinedKeeper(), portal(shrine), refusedHere);
         if (view.isEmpty()) {
             // He no longer speaks to this player; a shake of the head is all they get.
@@ -134,6 +138,10 @@ public final class KeeperService {
         if (!(player.serverLevel().getEntity(keeperId) instanceof KeeperEntity keeper) || !keeper.isAlive()
                 || player.distanceToSqr(keeper) > MAX_DISTANCE * MAX_DISTANCE) {
             OPEN.remove(player.getUUID());
+            return;
+        }
+        if (open.shown() == KeeperStage.DARK_CALL || open.shown() == KeeperStage.DARK_PRICE || open.shown() == KeeperStage.DARK_LESSON) {
+            darkChoice(player, keeper, open.shown(), option);
             return;
         }
         PlayerData data = data(player);
@@ -172,6 +180,39 @@ public final class KeeperService {
         } else {
             OPEN.remove(player.getUUID());
         }
+    }
+
+    /** The Dread Essence the Keeper asks for the forbidden lesson. */
+    public static final int LESSON_PRICE = 8;
+
+    private static boolean allSchoolsMastered(ServerPlayer player) {
+        for (com.magicboom.spell.SpellSchool school : com.magicboom.spell.SpellSchool.values()) {
+            if (com.magicboom.quest.MasterService.progress(player, school).stage() != com.magicboom.quest.QuestStage.MASTERED) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void darkChoice(ServerPlayer player, KeeperEntity keeper, KeeperStage shown, String option) {
+        if (!KeeperDialogue.options(shown).contains(option)) {
+            return;
+        }
+        if (shown == KeeperStage.DARK_CALL) {
+            show(player, keeper, new KeeperDialogue.View(KeeperStage.DARK_PRICE, KeeperDialogue.options(KeeperStage.DARK_PRICE)));
+            return;
+        }
+        if (shown == KeeperStage.DARK_PRICE && option.equals(KeeperDialogue.GIVE)) {
+            net.minecraft.world.item.Item essence = com.magicboom.item.ModItems.DREAD_ESSENCE.get();
+            if (player.getInventory().countItem(essence) >= LESSON_PRICE) {
+                player.getInventory().clearOrCountMatchingItems(stack -> stack.is(essence), LESSON_PRICE, player.inventoryMenu.getCraftSlots());
+                PlayerDataStore.learnDarkLesson(player.serverLevel(), player.getUUID());
+                show(player, keeper, new KeeperDialogue.View(KeeperStage.DARK_LESSON, KeeperDialogue.options(KeeperStage.DARK_LESSON)));
+                return;
+            }
+            player.displayClientMessage(Component.translatable("message.magicboom.keeper.dark_price", LESSON_PRICE), true);
+        }
+        OPEN.remove(player.getUUID());
     }
 
     private static void show(ServerPlayer player, KeeperEntity keeper, KeeperDialogue.View view) {
