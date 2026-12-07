@@ -1,6 +1,11 @@
 {
   "values": [
     "magicboom:ritual_stone",
-    "magicboom:spell_pylon"
+    "magicboom:spell_pylon",
+    "magicboom:dread_bricks",
+    "magicboom:umbral_bricks",
+    "magicboom:blood_bricks",
+    "magicboom:ghost_bricks",
+    "magicboom:rune_lamp"
   ]
 }

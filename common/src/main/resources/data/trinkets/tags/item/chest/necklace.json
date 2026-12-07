@@ -5,6 +5,9 @@
     "magicboom:artifact_terra",
     "magicboom:artifact_aer",
     "magicboom:artifact_lumen",
-    "magicboom:artifact_umbra"
+    "magicboom:artifact_umbra",
+    "magicboom:ember_talisman",
+    "magicboom:root_talisman",
+    "magicboom:light_talisman"
   ]
 }

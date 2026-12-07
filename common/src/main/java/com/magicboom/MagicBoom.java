@@ -64,6 +64,7 @@ public final class MagicBoom {
         ModEntities.init();
         // The eight wand plants: logs, planks, leaves, saplings, Echinacea, and branches.
         ModPlants.init();
+        com.magicboom.block.BuildingBlocks.init();
         // The ground woods of the Regnum: black, blood, and ghost logs and leaves.
         com.magicboom.plant.ModDreadwood.init();
         // The black shrine's structure and piece types; where it generates is worldgen data.
@@ -133,6 +134,7 @@ public final class MagicBoom {
         com.magicboom.progression.ModAdvancements.init();
         SchoolUniform.init();
         com.magicboom.item.SchoolArtifacts.init();
+        com.magicboom.item.Talismans.init();
         SchoolSites.init();
         com.magicboom.arena.ArenaService.init();
         // Book contents, wand parts, and learned spells for the client's screens and tooltips.

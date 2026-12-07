@@ -194,6 +194,14 @@ public final class IgnisGameTests {
         expect(helper, !without && with, "a rune is needed to set a rune");
         expect(helper, Math.abs(cost - spell.manaCost() * 0.7) < 1.0E-6, "thrift takes 30% off, got " + cost);
         expect(helper, spell.withReach(2.0).radius() == spell.radius() * 2.0, "reach widens the area");
+        var talisman = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(com.magicboom.MagicBoom.id("ember_talisman"));
+        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(talisman));
+        com.magicboom.item.Talismans.refresh(player);
+        expect(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE), "the ember talisman wards off fire");
+        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        for (String made : new String[] {"ignis_crystal", "potio_minor_from_pool", "dread_bricks", "rune_lamp", "ember_talisman"}) {
+            expect(helper, helper.getLevel().getRecipeManager().byKey(com.magicboom.MagicBoom.id(made)).isPresent(), "recipe " + made + " loads");
+        }
         player.getInventory().add(new net.minecraft.world.item.ItemStack(com.magicboom.item.ModItems.RUNES.get(com.magicboom.rune.Rune.CHAIN.ordinal()).get()));
         com.magicboom.rune.RuneService.apply(player, helper.absolutePos(table), nova, com.magicboom.rune.Rune.CHAIN.ordinal());
         var first = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.ZOMBIE, 2, 2, 2);

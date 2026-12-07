@@ -936,5 +936,13 @@
   "subtitles.magicboom.interact.board": "Quest board rustles",
   "subtitles.magicboom.interact.pool": "Pool ripples",
   "subtitles.magicboom.interact.table": "Table used",
-  "subtitles.magicboom.interact.pad": "Pad used"
+  "subtitles.magicboom.interact.pad": "Pad used",
+  "block.magicboom.dread_bricks": "Dread Bricks",
+  "block.magicboom.umbral_bricks": "Umbral Bricks",
+  "block.magicboom.blood_bricks": "Blood Bricks",
+  "block.magicboom.ghost_bricks": "Ghost Bricks",
+  "block.magicboom.rune_lamp": "Rune Lamp",
+  "item.magicboom.ember_talisman": "Ember Talisman",
+  "item.magicboom.root_talisman": "Root Talisman",
+  "item.magicboom.light_talisman": "Light Talisman"
 }

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "magicboom:ember"
+    },
+    {
+      "item": "magicboom:ember"
+    },
+    {
+      "item": "magicboom:rune_fragment"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "result": {
+    "id": "magicboom:ember_talisman",
+    "count": 1
+  }
+}

@@ -116,7 +116,7 @@ public final class SchoolArtifacts {
         return carries(player, SchoolItems.ARTIFACT_IGNIS.get()) ? IGNIS_IGNITE_BONUS : 0;
     }
 
-    private static boolean carries(ServerPlayer player, net.minecraft.world.item.Item artifact) {
+    static boolean carries(ServerPlayer player, net.minecraft.world.item.Item artifact) {
         if (player.getOffhandItem().is(artifact) || accessorySlots.test(player, artifact)) {
             return true;
         }

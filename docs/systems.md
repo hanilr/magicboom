@@ -142,3 +142,10 @@ See `docs/tech.md` for the full list.
 - Ritual stone: eight candles two blocks around it, a catalyst and mana; weather and time follow the game rules.
 - Helper: picks up, reaps and fills a chest within 8 blocks of where its charm was used.
 - Spell pylon: redstone-powered, with its own four effects; it does not cast the player spells.
+
+## Regnum crafting (owner request, 2026-12-07; `tools/craft_assets.py`)
+
+- A boss material and 4 amethyst shards make that school's crystal.
+- Pool buckets: mana + 3 bottles = 3 Potio Minor; life + 4 seeds = 8 bone meal; blood + 4 rotten flesh = 4 leather; tide + 4 flint = 4 prismarine shards.
+- Bricks of the four dread sands (2×2) and the rune lamp (rune fragment + glowstone).
+- Talismans (2 boss materials + rune fragment + gold ingot), carried like artifacts: ember = fire resistance, root = slow regeneration, light = night vision.

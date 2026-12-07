@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "magicboom:living_root"
+    },
+    {
+      "item": "magicboom:living_root"
+    },
+    {
+      "item": "magicboom:rune_fragment"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "result": {
+    "id": "magicboom:root_talisman",
+    "count": 1
+  }
+}

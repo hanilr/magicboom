@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "magicboom:light_shard"
+    },
+    {
+      "item": "magicboom:light_shard"
+    },
+    {
+      "item": "magicboom:rune_fragment"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "result": {
+    "id": "magicboom:light_talisman",
+    "count": 1
+  }
+}

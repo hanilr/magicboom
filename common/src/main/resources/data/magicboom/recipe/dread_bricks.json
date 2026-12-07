@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:dread_sand"
+    }
+  },
+  "result": {
+    "id": "magicboom:dread_bricks",
+    "count": 4
+  }
+}

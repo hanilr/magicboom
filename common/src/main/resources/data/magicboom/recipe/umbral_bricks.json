@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:umbral_sand"
+    }
+  },
+  "result": {
+    "id": "magicboom:umbral_bricks",
+    "count": 4
+  }
+}
