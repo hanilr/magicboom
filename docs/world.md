@@ -666,9 +666,13 @@ timing (`docs/combat.md`), quest numbers and materials (section 5.3), uniform re
 - **Creative menu:** a "Magic Boom" page lists every item.
 - **Not done yet:** higher-resolution block textures and school-styled item and armor pixel art.
 
-## Overworld boss lairs (owner request, 2026-12-07; `tools/lairs.py`)
+## Regnum boss lairs (owner request, 2026-12-08; `tools/lairs.py`)
 
-Three very rare ruins on the overworld surface (one per 90-chunk region each), with a boss saved in the template:
-the **Elder Golem** (300 health), the **Wild Dragon** (250 health, flies and spits fire) and the **Ancient Beast**
-(280 health). Each drops a diamond spell book, diamonds, netherite scrap, a totem and a school material.
-Only newly generated chunks hold them.
+Three rare walled courts on the Regnum's ground biomes, each with a gatehouse and its own boss (`entity/LairBoss`:
+boss bar, a turn of skills that quickens below half health, telegraphed strikes, a 34-block leash):
+
+- **Elder Golem** (450 health): ground slam, boulders, wakes rune constructs; takes 40% less damage below half.
+- **Wild Dragon** (380): fire spit while circling, fire breath, firestorm, wing gust, dive.
+- **Ancient Beast** (420): charge, rooting grip, poison spores, a howl that heals and calls thorn beasts.
+
+Each drops a diamond spell book, diamonds, netherite scrap, a totem and a school material. Only new chunks hold them.

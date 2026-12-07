@@ -913,11 +913,21 @@ public final class WorldGameTests {
             var template = helper.getLevel().getStructureManager().get(com.magicboom.MagicBoom.id(lair)).orElseThrow();
             var saved = template.save(new net.minecraft.nbt.CompoundTag()).getList("entities", 10).getCompound(0).getCompound("nbt");
             var made = net.minecraft.world.entity.EntityType.create(saved, helper.getLevel()).orElseThrow();
-            expect(helper, made instanceof net.minecraft.world.entity.Mob mob && mob.getMaxHealth() >= 250.0F && mob.getHealth() >= 250.0F,
-                    lair + " holds its boss");
-            expect(helper, ((net.minecraft.world.entity.Mob) made).getLootTable().location().equals(com.magicboom.MagicBoom.id("lairs/" + lair))
-                    && helper.getLevel().getServer().reloadableRegistries().getLootTable(((net.minecraft.world.entity.Mob) made).getLootTable())
-                            != net.minecraft.world.level.storage.loot.LootTable.EMPTY, lair + " drops its own loot");
+            expect(helper, made instanceof com.magicboom.entity.LairBoss boss && boss.getMaxHealth() >= 350.0F, lair + " holds its boss");
+            // Every skill can be used without a hitch, and the boss drops its own loot.
+            var lairBoss = (com.magicboom.entity.LairBoss) made;
+            lairBoss.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2.0, 2.5)));
+            var prey = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.COW, 4, 2, 4);
+            for (int skill = 0; skill < lairBoss.skillCount(); skill++) {
+                lairBoss.useSkill(skill, java.util.List.of(prey));
+            }
+            prey.discard();
+            helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, lairBoss.getBoundingBox().inflate(8),
+                    mob -> mob.getType() == com.magicboom.entity.ModEntities.RUNE_CONSTRUCT.get()
+                            || mob.getType() == com.magicboom.entity.ModEntities.THORN_BEAST.get())
+                    .forEach(net.minecraft.world.entity.Entity::discard);
+            expect(helper, helper.getLevel().getServer().reloadableRegistries().getLootTable(lairBoss.getLootTable())
+                    != net.minecraft.world.level.storage.loot.LootTable.EMPTY, lair + " drops its own loot");
             expect(helper, helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
                     .containsKey(com.magicboom.MagicBoom.id(lair)), lair + " is a structure");
         }

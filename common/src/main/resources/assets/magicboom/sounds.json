@@ -791,6 +791,54 @@
     ],
     "subtitle": "subtitles.magicboom.entity.wild_dragon.death"
   },
+  "entity.elder_golem.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/elder_golem/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.elder_golem.ambient"
+  },
+  "entity.elder_golem.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/elder_golem/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.elder_golem.hurt"
+  },
+  "entity.elder_golem.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/elder_golem/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.elder_golem.death"
+  },
+  "entity.ancient_beast.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ancient_beast/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ancient_beast.ambient"
+  },
+  "entity.ancient_beast.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ancient_beast/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ancient_beast.hurt"
+  },
+  "entity.ancient_beast.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ancient_beast/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ancient_beast.death"
+  },
   "entity.ember_imp.ambient": {
     "sounds": [
       {

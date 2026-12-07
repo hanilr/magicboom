@@ -957,5 +957,11 @@
   "message.magicboom.keeper.dark_price": "The Keeper wants %s Dread Essence.",
   "message.magicboom.pact.not_taught": "The altar is silent. Master all six schools and return to your Keeper.",
   "message.magicboom.keeper.calls": "Somewhere far off, your Keeper speaks your name. Go back to the black shrine.",
-  "commands.magicboom.quest.mastered": "All schools mastered for %s player(s)"
+  "commands.magicboom.quest.mastered": "All schools mastered for %s player(s)",
+  "subtitles.magicboom.entity.elder_golem.ambient": "Elder Golem murmurs",
+  "subtitles.magicboom.entity.elder_golem.hurt": "Elder Golem hurts",
+  "subtitles.magicboom.entity.elder_golem.death": "Elder Golem dies",
+  "subtitles.magicboom.entity.ancient_beast.ambient": "Ancient Beast murmurs",
+  "subtitles.magicboom.entity.ancient_beast.hurt": "Ancient Beast hurts",
+  "subtitles.magicboom.entity.ancient_beast.death": "Ancient Beast dies"
 }
