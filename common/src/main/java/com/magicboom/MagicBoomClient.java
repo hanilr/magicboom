@@ -131,7 +131,7 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.REAVER, context -> new SchoolRenderers.StalkerRenderer<>(context, "reaver", 1.1F));
         EntityRendererRegistry.register(ModEntities.PHANTOM, context -> new SchoolRenderers.StalkerRenderer<>(context, "phantom", 1.0F));
         EntityRendererRegistry.register(ModEntities.RUIN_WARDEN, context -> new SchoolRenderers.StalkerRenderer<>(context, "ruin_warden", 1.35F));
-        EntityRendererRegistry.register(ModEntities.HELPER, context -> new SchoolRenderers.RaiderRenderer<>(context, "wizard_villager", 0.5F));
+        EntityRendererRegistry.register(ModEntities.HELPER, com.magicboom.client.KeeperRenderer.Servant::new);
         EntityRendererRegistry.register(ModEntities.GRAVE_WISP, SchoolRenderers.GraveWispRenderer::new);
         EntityRendererRegistry.register(ModEntities.HOLLOW_KNIGHT, SchoolRenderers.KnightRenderer::new);
         EntityRendererRegistry.register(ModEntities.TENEBRIS, SchoolRenderers.TenebrisRenderer::new);

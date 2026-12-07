@@ -232,4 +232,16 @@ public final class IgnisGameTests {
         helper.setBlock(new net.minecraft.core.BlockPos(2, 2, 6), Blocks.REDSTONE_BLOCK);
         helper.succeedWhen(() -> helper.assertTrue(zombie.getHealth() < zombie.getMaxHealth(), "the pylon strikes"));
     }
+
+    public static void poweredPylonLightsTheDark(GameTestHelper helper) {
+        net.minecraft.core.BlockPos pylon = new net.minecraft.core.BlockPos(4, 2, 4);
+        helper.setBlock(pylon, com.magicboom.block.ModBlocks.SPELL_PYLON.get().defaultBlockState()
+                .setValue(com.magicboom.block.SpellPylonBlock.MODE, com.magicboom.block.SpellPylonBlock.Mode.LIGHT));
+        helper.setBlock(pylon.west(), Blocks.REDSTONE_BLOCK);
+        helper.succeedWhen(() -> {
+            boolean lit = net.minecraft.core.BlockPos.betweenClosedStream(pylon.offset(-8, -2, -8), pylon.offset(8, 2, 8))
+                    .anyMatch(at -> helper.getBlockState(at).is(com.magicboom.block.ModBlocks.MAGIC_LIGHT.get()));
+            helper.assertTrue(lit, "the pylon places a light");
+        });
+    }
 }

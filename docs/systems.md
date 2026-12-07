@@ -141,4 +141,4 @@ See `docs/tech.md` for the full list.
 - Rune table: one rune (power, reach, thrift, haste) per learned spell, saved with the world (`rune/RuneStore`).
 - Ritual stone: eight candles two blocks around it, a catalyst and mana; weather and time follow the game rules.
 - Helper: picks up, reaps and fills a chest within 8 blocks of where its charm was used.
-- Spell pylon: redstone-powered, with its own three effects; it does not cast the player spells.
+- Spell pylon: redstone-powered, with its own four effects; it does not cast the player spells.

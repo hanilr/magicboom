@@ -4,6 +4,7 @@ import com.magicboom.MagicBoom;
 import com.magicboom.spell.SpellFx;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,12 +30,13 @@ import java.util.Locale;
 
 /**
  * A block that casts on its own while it has redstone power, every two seconds. Right-click turns it
- * between striking nearby monsters, warding nearby players and speeding nearby crops. It has its own
- * three effects instead of the spells, which all need a player as caster; it never harms players.
+ * between striking nearby monsters, warding nearby players, speeding nearby crops and lighting dark
+ * spots. It has its own
+ * four effects instead of the spells, which all need a player as caster; it never harms players.
  */
 public class SpellPylonBlock extends Block {
     public enum Mode implements StringRepresentable {
-        SENTINEL, WARD, BLOOM;
+        SENTINEL, WARD, BLOOM, LIGHT;
 
         @Override
         public String getSerializedName() {
@@ -48,6 +51,9 @@ public class SpellPylonBlock extends Block {
     private static final float STRIKE_DAMAGE = 3.0F;
     private static final double WARD_RANGE = 6.0;
     private static final int BLOOM_RANGE = 4;
+    private static final int LIGHT_RANGE = 8;
+    private static final int LIGHT_TICKS = 600;
+    private static final int DARK = 8;
 
     public SpellPylonBlock(Properties properties) {
         super(properties);
@@ -115,6 +121,13 @@ public class SpellPylonBlock extends Block {
                     SpellFx.impact(level, MagicBoom.id("bolt_venom"), at.getCenter(), null);
                 }
             }
+            case LIGHT -> BlockPos.findClosestMatch(pos, LIGHT_RANGE, 2, at -> level.isEmptyBlock(at)
+                            && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)
+                            && level.getBrightness(LightLayer.BLOCK, at) < DARK)
+                    .ifPresent(at -> {
+                        level.setBlock(at, ModBlocks.MAGIC_LIGHT.get().defaultBlockState(), Block.UPDATE_ALL);
+                        level.scheduleTick(at, ModBlocks.MAGIC_LIGHT.get(), LIGHT_TICKS);
+                    });
         }
         level.scheduleTick(pos, this, INTERVAL);
     }

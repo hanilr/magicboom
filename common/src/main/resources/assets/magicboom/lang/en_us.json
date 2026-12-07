@@ -1,4 +1,5 @@
 {
+  "message.magicboom.pylon.light": "Pylon: lights dark spots",
   "subtitles.magicboom.entity.helper.ambient": "Helper chimes",
   "subtitles.magicboom.entity.helper.hurt": "Helper hurts",
   "subtitles.magicboom.entity.helper.death": "Helper fades",
@@ -15,7 +16,7 @@
   "guide.magicboom.rituals.title": "Rituals",
   "guide.magicboom.rituals.text": "Set a ritual stone with eight candles two blocks around it, then right-click it with a catalyst.\n\nFeather (6 mana): rain or clear sky.\nClock (8 mana, kept): day or night.\nBlock of bone (5 mana): ripens the crops around.\nEnder pearl (4 mana): Revoca and your respawn return here.",
   "guide.magicboom.servants.title": "Servants",
-  "guide.magicboom.servants.text": "A helper charm calls a servant onto a spot. Within 8 blocks of it the servant picks up items, reaps and replants ripe crops and fills the nearest chest. Sneak and right-click takes it back.\n\nA spell pylon with redstone power acts every two seconds. Right-click changes it: strike monsters, ward players or speed crops.",
+  "guide.magicboom.servants.text": "A helper charm calls a servant onto a spot. Within 8 blocks of it the servant picks up items, reaps and replants ripe crops and fills the nearest chest. Sneak and right-click takes it back.\n\nA spell pylon with redstone power acts every two seconds. Right-click changes it: strike monsters, ward players, speed crops or light dark spots.",
   "block.magicboom.rune_table": "Rune Table",
   "screen.magicboom.runes.none": "Learn a spell first.",
   "screen.magicboom.runes.set": "Set in this spell",
@@ -25,7 +26,7 @@
   "item.magicboom.rune_thrift": "Rune of Thrift",
   "item.magicboom.rune_haste": "Rune of Haste",
   "guide.magicboom.runes.title": "Runes",
-  "guide.magicboom.runes.text": "Craft a rune table and runes. At the table pick a spell you have learned and click a rune you carry.\n\nPower: 25% stronger. Reach: 35% longer and wider. Thrift: 30% less mana. Haste: 30% shorter cooldown.\n\nA spell holds one rune; the old one comes back. Runes work however you cast.",
+  "guide.magicboom.runes.text": "Craft a rune table and runes. At the table pick a spell you have learned and click a rune you carry.\n\nPower: 25% stronger. Reach: range and area 35% larger, for spells that have them. Thrift: 30% less mana. Haste: 30% shorter cooldown.\n\nA spell holds one rune; the old one comes back. Runes work however you cast.",
   "item.magicboom.ignis_crystal": "Ignis Crystal",
   "item.magicboom.terra_crystal": "Terra Crystal",
   "item.magicboom.aer_crystal": "Aer Crystal",

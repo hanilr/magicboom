@@ -76,4 +76,9 @@ public final class IgnisNeoForgeGameTests {
     public static void poweredPylonStrikesMonsters(GameTestHelper helper) {
         IgnisGameTests.poweredPylonStrikesMonsters(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void poweredPylonLightsTheDark(GameTestHelper helper) {
+        IgnisGameTests.poweredPylonLightsTheDark(helper);
+    }
 }

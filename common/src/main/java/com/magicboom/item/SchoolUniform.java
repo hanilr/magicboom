@@ -94,7 +94,8 @@ public final class SchoolUniform {
     }
 
     /**
-     * What the spell costs this player: an Arcanum spell costs less for each worn Arcanum piece.
+     * What the spell costs this player: an Arcanum spell costs less for each worn Arcanum piece,
+     * and a thrift rune in the spell takes more off.
      */
     public static double manaCost(LivingEntity caster, Spell spell) {
         double cost = baseManaCost(caster, spell);

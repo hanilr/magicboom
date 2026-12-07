@@ -71,4 +71,9 @@ public final class IgnisFabricGameTests {
     public void poweredPylonStrikesMonsters(GameTestHelper helper) {
         IgnisGameTests.poweredPylonStrikesMonsters(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void poweredPylonLightsTheDark(GameTestHelper helper) {
+        IgnisGameTests.poweredPylonLightsTheDark(helper);
+    }
 }

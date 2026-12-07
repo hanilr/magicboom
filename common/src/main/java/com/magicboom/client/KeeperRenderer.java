@@ -39,6 +39,25 @@ public final class KeeperRenderer extends MobRenderer<KeeperEntity, VillagerMode
         }
     }
 
+    /** A helper: a half-size wizard villager. */
+    public static final class Servant extends MobRenderer<com.magicboom.entity.Helper, VillagerModel<com.magicboom.entity.Helper>> {
+        private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/wizard_villager.png");
+
+        public Servant(EntityRendererProvider.Context context) {
+            super(context, new VillagerModel<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.25F);
+        }
+
+        @Override
+        protected void scale(com.magicboom.entity.Helper entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+            pose.scale(0.5F, 0.5F, 0.5F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(com.magicboom.entity.Helper entity) {
+            return TEXTURE;
+        }
+    }
+
     /**
      * The Island Guardian: the same model with his own placeholder skin.
      */
