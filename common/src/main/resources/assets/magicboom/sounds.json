@@ -671,6 +671,24 @@
     ],
     "subtitle": "subtitles.magicboom.spell.withering"
   },
+  "music.regnum": {
+    "sounds": [
+      {
+        "name": "magicboom:music/regnum",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.magicboom.music.regnum"
+  },
+  "music.regnum_dark": {
+    "sounds": [
+      {
+        "name": "magicboom:music/regnum_dark",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.magicboom.music.regnum_dark"
+  },
   "entity.rune_construct.ambient": {
     "sounds": [
       {

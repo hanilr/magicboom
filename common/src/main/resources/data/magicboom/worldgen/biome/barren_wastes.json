@@ -24,7 +24,7 @@
       "tick_chance": 0.0111
     },
     "music": {
-      "sound": "minecraft:music.nether.soul_sand_valley",
+      "sound": "magicboom:music.regnum_dark",
       "min_delay": 6000,
       "max_delay": 24000,
       "replace_current_music": true

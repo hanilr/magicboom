@@ -217,11 +217,47 @@ def machine_sounds():
     yield 'portal.ambient', norm(bell([392, 523], 3.0, 1.2, 0.01) * np.sin(np.pi * t(3.0) / 3.0)) * 0.6
 
 
+def music(chords, scale, seed, bar=8.0):
+    """A slow piece: soft pads moving through the chords, a sparse bell melody and a long echo."""
+    own = np.random.default_rng(seed)
+    order = chords * 3
+    out = np.zeros(int(RATE * (bar * len(order) + 6)))
+
+    def add(at, data):
+        start = int(RATE * at)
+        out[start:start + len(data)] += data[:len(out) - start]
+
+    x = t(bar + 3)
+    swell = np.sin(np.pi * x / (bar + 3)) ** 2
+    for i, chord in enumerate(order):
+        pad = sum(np.sin(2 * np.pi * f * x) + 0.5 * np.sin(2 * np.pi * f * 1.004 * x) + 0.15 * np.sin(2 * np.pi * f * 2 * x)
+                  for f in chord)
+        add(i * bar, pad * swell * 0.16 + np.sin(np.pi * chord[0] * x) * swell * 0.3)
+        # The melody rests through the first round, so the piece fades in.
+        if i >= len(chords):
+            for beat in range(8):
+                if own.random() < 0.45:
+                    note = scale[own.integers(len(scale))]
+                    add(i * bar + beat * bar / 8, bell([note, note * 2.01], 2.5, 1.8) * 0.12)
+    for delay, gain in ((0.37, 0.35), (0.83, 0.2), (1.51, 0.1)):
+        shift = int(RATE * delay)
+        out[shift:] += out[:-shift].copy() * gain
+    return out
+
+
+def music_tracks():
+    # A minor, F, C, G for the open sky; a lower, tenser turn for the dark lands.
+    yield 'music.regnum', music([(220, 261.6, 329.6), (174.6, 220, 261.6), (130.8, 196, 329.6), (196, 246.9, 293.7)],
+                                [440, 523.3, 587.3, 659.3, 784, 880], 11)
+    yield 'music.regnum_dark', music([(110, 130.8, 164.8), (116.5, 138.6, 174.6), (98, 116.5, 146.8), (103.8, 123.5, 155.6)],
+                                     [220, 233.1, 261.6, 329.6, 349.2, 415.3], 23)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(ROOT, 'sounds.json')
     registry = json.load(open(path, encoding='utf8'))
-    for key in [k for k in registry if k.startswith(('cast.', 'spell.', 'block.', 'interact.'))  or k.startswith('entity.')]:
+    for key in [k for k in registry if k.startswith(('cast.', 'spell.', 'block.', 'interact.', 'music.'))  or k.startswith('entity.')]:
         registry.pop(key)
     for old in os.listdir(OUT):
         if old.startswith('cast_'):
@@ -231,7 +267,11 @@ def main():
         file = key.replace('.', '/')
         path = os.path.join(OUT, file + '.ogg')
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        sf.write(path, norm(data).astype(np.float32), RATE, format='OGG', subtype='VORBIS')
+        samples = norm(data).astype(np.float32)
+        # In blocks: libsndfile crashes when a long Vorbis file is written in one piece.
+        with sf.SoundFile(path, 'w', RATE, 1, format='OGG', subtype='VORBIS') as out:
+            for start in range(0, len(samples), RATE):
+                out.write(samples[start:start + RATE])
         registry[key] = {'sounds': [{'name': 'magicboom:' + file}], 'subtitle': 'subtitles.magicboom.' + key}
 
     count = 0
@@ -241,6 +281,10 @@ def main():
         count += 1
     for name, school in spells().items():
         write('spell.' + name, school_voice(school, name, 0.5 + 0.9 * unit(name, 'len')))
+        count += 1
+    for key, data in music_tracks():
+        write(key, data)
+        registry[key]['sounds'][0]['stream'] = True
         count += 1
     for gen in (creature_sounds, block_sounds, machine_sounds):
         for key, data in gen():

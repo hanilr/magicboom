@@ -635,7 +635,7 @@ The Rogue Mage lives only in the Regnum (section 7).
 - **Ambient sounds (vanilla):** `block.amethyst_block.chime`, `ambient.cave`, `entity.breeze.idle`,
   and `block.beacon.ambient` near towers.
 - **Umbra district:** ash particles, `ambient.soul_sand_valley`, and dim lighting.
-- **Music:** vanilla End music for now; custom music later.
+- **Music:** two synthesised tracks of our own (`music.regnum`, and `music.regnum_dark` in the dark biomes; `tools/sounds.py`).
 
 ## 13. Multiplayer and Shared Content
 

@@ -131,7 +131,7 @@ def biome_base(sky, fog, water, particle, prob, sound):
             'particle': {'options': {'type': particle}, 'probability': prob},
             'mood_sound': {'sound': 'minecraft:ambient.cave', 'tick_delay': 6000, 'block_search_extent': 8, 'offset': 2.0},
             'additions_sound': {'sound': sound, 'tick_chance': 0.0111},
-            'music': {'sound': 'minecraft:music.end', 'min_delay': 6000, 'max_delay': 24000, 'replace_current_music': True},
+            'music': {'sound': 'magicboom:music.regnum', 'min_delay': 6000, 'max_delay': 24000, 'replace_current_music': True},
         },
         'spawners': {}, 'spawn_costs': {}, 'carvers': {}, 'features': [[] for _ in range(11)],
     }
@@ -140,7 +140,7 @@ def biome_base(sky, fog, water, particle, prob, sound):
 def ground_biome(name, sky, fog, water, particle, prob, trees, mobs):
     b = biome(sky, fog, water, particle, prob, 'minecraft:ambient.soul_sand_valley.additions', TINTS[name])
     b['effects']['mood_sound']['sound'] = 'minecraft:ambient.soul_sand_valley.mood'
-    b['effects']['music']['sound'] = 'minecraft:music.nether.soul_sand_valley'
+    b['effects']['music']['sound'] = 'magicboom:music.regnum_dark'
     b['spawners'] = {'monster': [{'type': 'magicboom:' + n, 'weight': w, 'minCount': lo, 'maxCount': hi} for n, w, lo, hi in mobs]}
     # Spaced out: each creature's charge keeps others from piling up near it.
     b['spawn_costs'] = {'magicboom:' + n: {'energy_budget': 0.1, 'charge': 0.7} for n, _, _, _ in mobs}
