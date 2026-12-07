@@ -7,8 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Container;
-import net.minecraft.world.Containers;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -18,23 +17,22 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
  * A refused shrine falling apart ({@code docs/world.md} section 1): every block in its box is
- * removed with break particles and no drops, the chest's contents (its loot, rolled now if it was
- * never opened) fall to the ground, and the Keeper fades away.
+ * removed with break particles and no drops, whatever the chest held (or would have rolled) is gone
+ * with it, and the Keeper fades away.
  */
 public final class ShrineCollapse {
     private ShrineCollapse() {
     }
 
-    public static void collapse(ServerLevel level, ShrineRecord shrine, KeeperEntity keeper, ServerPlayer refuser) {
+    public static void collapse(ServerLevel level, ShrineRecord shrine, KeeperEntity keeper) {
         BoundingBox box = shrine.bounds();
         for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
+            // Emptied before removal, or the block would spill what it holds (and roll its unopened loot).
             if (blockEntity instanceof RandomizableContainerBlockEntity lootContainer) {
-                lootContainer.unpackLootTable(refuser);
+                lootContainer.setLootTable(null);
             }
-            if (blockEntity instanceof Container container) {
-                Containers.dropContents(level, pos, container);
-            }
+            Clearable.tryClear(blockEntity);
         }
         for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             BlockState state = level.getBlockState(pos);

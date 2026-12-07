@@ -212,7 +212,7 @@ public final class KeeperService {
         }
         PlayerDataStore.addRefusedShrine(player.serverLevel(), player.getUUID(), shrine.get().id());
         if (shrine.get().portal() == KeeperDialogue.Portal.NONE) {
-            ShrineCollapse.collapse(player.serverLevel(), shrine.get(), keeper, player);
+            ShrineCollapse.collapse(player.serverLevel(), shrine.get(), keeper);
         }
     }
 

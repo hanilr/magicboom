@@ -11,7 +11,7 @@ The story, the schools of magic, the portal, the dimension, and the world conten
    portal.
 3. He asks the player to **join him**.
    - **Refuse:** the shrine collapses and the Keeper disappears: every block of the shrine is
-     removed without drops, and the chest's contents fall to the ground. No new shrine is generated; the
+     removed without drops, and the chest's contents vanish with it. No new shrine is generated; the
      player must find another shrine elsewhere in the world. If a portal already stands at the
      shrine (built for another player), the shrine does not collapse, but the Keeper never speaks
      to the refusing player again.
