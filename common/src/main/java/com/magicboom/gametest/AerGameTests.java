@@ -113,11 +113,11 @@ public final class AerGameTests {
         helper.succeed();
     }
 
-    public static void telekinesisWithNothingAheadCostsNothing(GameTestHelper helper) {
+    public static void telekinesisWithNothingAheadStillCasts(GameTestHelper helper) {
         ServerPlayer player = caster(helper, "telekinesis");
         CastResult result = SpellCaster.castVerbal(player, "Telekinesis");
-        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
-        expect(helper, ManaService.get(player).current() == 10.0, "an empty pull costs nothing");
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, ManaService.get(player).current() < 10.0, "an empty area spell is still paid for");
         leave(player);
         helper.succeed();
     }
@@ -159,11 +159,11 @@ public final class AerGameTests {
         helper.succeed();
     }
 
-    public static void whirlwindWithNobodyInRangeCostsNothing(GameTestHelper helper) {
+    public static void whirlwindWithNobodyInRangeStillCasts(GameTestHelper helper) {
         ServerPlayer player = caster(helper, "whirlwind");
         CastResult result = SpellCaster.castVerbal(player, "Turbo");
-        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
-        expect(helper, ManaService.get(player).current() == 10.0, "an empty whirlwind costs nothing");
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, ManaService.get(player).current() < 10.0, "an empty area spell is still paid for");
         leave(player);
         helper.succeed();
     }

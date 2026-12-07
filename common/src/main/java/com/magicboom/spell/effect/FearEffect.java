@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * {@code magicboom:fear} ({@code fear}, Timor): every non-boss creature within the radius forgets
- * its target and runs away from the caster. Nobody in range is a miss that costs nothing.
+ * its target and runs away from the caster. With nobody in range it is still cast.
  */
 public final class FearEffect implements SpellEffect {
     public static final double FLEE_DISTANCE = 14.0;
@@ -19,9 +19,6 @@ public final class FearEffect implements SpellEffect {
         double radius = context.scaled(context.spell().radius());
         List<Mob> mobs = context.level().getEntitiesOfClass(Mob.class, caster.getBoundingBox().inflate(radius),
                 mob -> mob.isAlive() && mob.distanceTo(caster) <= radius && Targets.mayAffect(caster, mob) && !Targets.isBoss(mob));
-        if (mobs.isEmpty()) {
-            return false;
-        }
         for (Mob mob : mobs) {
             Vec3 away = mob.position().subtract(caster.position()).multiply(1.0, 0.0, 1.0);
             away = away.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : away.normalize();

@@ -75,6 +75,10 @@ public final class HoldEffect implements SpellEffect {
             Mob mob = (Mob) entity;
             mob.setNoAi(true);
             mob.setTarget(null);
+            if (mob instanceof net.minecraft.world.entity.monster.Creeper creeper) {
+                // The fuse counts outside the AI, so a swelling creeper has to be told to calm down.
+                creeper.setSwellDir(-1);
+            }
             HOLDS.removeIf(hold -> hold.mob() == mob);
             HOLDS.add(new Hold(context.level(), mob, context.level().getGameTime() + context.spell().durationTicks(), wakesOnDamage));
             context.landed(mob);

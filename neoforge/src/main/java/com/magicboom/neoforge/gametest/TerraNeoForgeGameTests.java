@@ -28,8 +28,8 @@ public final class TerraNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void quakeWithNobodyInRangeCostsNothing(GameTestHelper helper) {
-        TerraGameTests.quakeWithNobodyInRangeCostsNothing(helper);
+    public static void quakeWithNobodyInRangeStillCasts(GameTestHelper helper) {
+        TerraGameTests.quakeWithNobodyInRangeStillCasts(helper);
     }
 
     @GameTest(template = TEMPLATE)

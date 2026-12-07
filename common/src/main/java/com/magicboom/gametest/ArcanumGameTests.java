@@ -62,7 +62,7 @@ public final class ArcanumGameTests {
     }
 
     /** Casts a spell at power 1 without the learned and cooldown checks. */
-    private static CastResult cast(GameTestHelper helper, ServerPlayer player, String id) {
+    static CastResult cast(GameTestHelper helper, ServerPlayer player, String id) {
         return SpellCaster.applySpell(player, spell(id), now(helper), 1.0, 1.0);
     }
 
@@ -99,9 +99,9 @@ public final class ArcanumGameTests {
 
         CastResult result = SpellCaster.castVerbal(player, "Trabs");
 
-        expect(helper, result == CastResult.NO_TARGET, "a beam that hits nobody costs nothing, got " + result);
+        expect(helper, result == CastResult.SUCCESS, "a beam that hits nobody still fires, got " + result);
         expect(helper, behind.getHealth() == behind.getMaxHealth(), "the beam must stop at the wall");
-        expect(helper, ManaService.get(player).current() == 10.0, "a missed beam must not cost mana");
+        expect(helper, ManaService.get(player).current() < 10.0, "a missed beam is still paid for");
         leave(player);
         helper.succeed();
     }
@@ -110,7 +110,7 @@ public final class ArcanumGameTests {
     public static void beamSparesPlayersWithoutPvp(GameTestHelper helper) {
         castAtPlayerWithoutPvp(helper, "beam", "Trabs", (target, result) -> {
             expect(helper, target.getHealth() == target.getMaxHealth(), "PvP is off, the player must not be hurt");
-            expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
+            expect(helper, result == CastResult.SUCCESS, "the cast still goes off, got " + result);
         });
     }
 
@@ -333,6 +333,13 @@ public final class ArcanumGameTests {
         expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
         expect(helper, player.getMainHandItem().getDamageValue() == expected,
                 "damage should drop to " + expected + ", is " + player.getMainHandItem().getDamageValue());
+        // With a wand in the main hand the tool in the off hand is the one that is repaired.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.WANDS.get(0).get()));
+        ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
+        pickaxe.setDamageValue(1000);
+        player.setItemInHand(InteractionHand.OFF_HAND, pickaxe);
+        CastResult second = cast(helper, player, "repair");
+        expect(helper, second == CastResult.SUCCESS && pickaxe.getDamageValue() < 1000, "the off-hand tool is repaired, got " + second);
         leave(player);
         helper.succeed();
     }

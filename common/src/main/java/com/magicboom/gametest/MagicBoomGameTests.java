@@ -213,6 +213,8 @@ public final class MagicBoomGameTests {
         ServerPlayer player = caster(helper, "blink");
         Vec3 start = player.position();
 
+        CastResult aim = SpellCaster.castVerbal(player, "Nictare");
+        expect(helper, aim == CastResult.AIMING && player.position().equals(start), "the first cast only aims, got " + aim);
         CastResult result = SpellCaster.castVerbal(player, "Nictare");
 
         double moved = player.getX() - start.x;
@@ -230,6 +232,8 @@ public final class MagicBoomGameTests {
         ServerPlayer player = caster(helper, "blink");
         Vec3 start = player.position();
 
+        CastResult aim = SpellCaster.castVerbal(player, "Nictare");
+        expect(helper, aim == CastResult.AIMING && player.position().equals(start), "the first cast only aims, got " + aim);
         CastResult result = SpellCaster.castVerbal(player, "Nictare");
 
         double moved = player.getX() - start.x;
@@ -406,6 +410,7 @@ public final class MagicBoomGameTests {
         ServerPlayer player = caster(helper, "blink");
         Vec3 start = player.position();
 
+        SpellCaster.castVerbal(player, "Nictare");
         SpellCaster.castVerbal(player, "Nictare");
 
         double moved = player.getX() - start.x;
@@ -762,13 +767,13 @@ public final class MagicBoomGameTests {
         helper.succeed();
     }
 
-    public static void forcePushWithNothingAheadCostsNothing(GameTestHelper helper) {
+    public static void forcePushWithNothingAheadStillCasts(GameTestHelper helper) {
         ServerPlayer player = caster(helper, "force_push");
 
         CastResult result = SpellCaster.castVerbal(player, "Impelle");
 
-        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
-        expect(helper, ManaService.get(player).current() == 10.0, "an empty push must not cost mana");
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, ManaService.get(player).current() < 10.0, "an empty area spell is still paid for");
         leave(player);
         helper.succeed();
     }
@@ -1075,7 +1080,7 @@ public final class MagicBoomGameTests {
             Vec3 motion = target.getDeltaMovement();
             expect(helper, Math.abs(motion.x) < 0.01 && Math.abs(motion.z) < 0.01,
                     "PvP is off, the player must not be pushed; motion " + motion);
-            expect(helper, result == CastResult.NO_TARGET, "a cone holding only a protected player finds nothing, got " + result);
+            expect(helper, result == CastResult.SUCCESS, "the cast still goes off, got " + result);
         });
     }
 

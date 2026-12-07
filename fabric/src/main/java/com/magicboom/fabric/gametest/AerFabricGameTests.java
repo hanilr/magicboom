@@ -28,8 +28,8 @@ public final class AerFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void telekinesisWithNothingAheadCostsNothing(GameTestHelper helper) {
-        AerGameTests.telekinesisWithNothingAheadCostsNothing(helper);
+    public void telekinesisWithNothingAheadStillCasts(GameTestHelper helper) {
+        AerGameTests.telekinesisWithNothingAheadStillCasts(helper);
     }
 
     @GameTest(template = TEMPLATE)
@@ -48,8 +48,8 @@ public final class AerFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void whirlwindWithNobodyInRangeCostsNothing(GameTestHelper helper) {
-        AerGameTests.whirlwindWithNobodyInRangeCostsNothing(helper);
+    public void whirlwindWithNobodyInRangeStillCasts(GameTestHelper helper) {
+        AerGameTests.whirlwindWithNobodyInRangeStillCasts(helper);
     }
 
     @GameTest(template = TEMPLATE)

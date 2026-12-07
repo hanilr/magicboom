@@ -268,6 +268,12 @@ public final class SpellRecipes {
                         .delay((int) (d / 4));
             }
         });
+        // Not a spell: the mark that shows where blink will land.
+        spell("blink_aim", s -> {
+            Vec3 spot = s.to();
+            sigil(spot, ARCANE, 0.7, 6);
+            pillar(spot, ARCANE, 1.9, 0.05, 6);
+        });
         spell("blink", s -> {
             Vec3 gone = s.feet();
             implode(at(gone.add(0, 1, 0)), Tex.GLOW, ARCANE, 36, 1.2, 10);

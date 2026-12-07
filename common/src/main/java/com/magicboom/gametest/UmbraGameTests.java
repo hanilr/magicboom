@@ -50,6 +50,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import java.util.List;
 
+import static com.magicboom.gametest.ArcanumGameTests.cast;
 import static com.magicboom.gametest.MagicBoomGameTests.SPAWN_PROTECTION_TICKS;
 import static com.magicboom.gametest.MagicBoomGameTests.caster;
 import static com.magicboom.gametest.MagicBoomGameTests.casterAt;
@@ -119,11 +120,11 @@ public final class UmbraGameTests {
         });
     }
 
-    public static void fearScattersCreaturesAndNeedsSome(GameTestHelper helper) {
+    public static void fearScattersCreaturesAndCastsAlone(GameTestHelper helper) {
         ServerPlayer empty = caster(helper, "fear");
         CastResult none = SpellCaster.castVerbal(empty, "Timor");
-        expect(helper, none == CastResult.NO_TARGET, "expected NO_TARGET, got " + none);
-        expect(helper, ManaService.get(empty).current() == 10.0, "an empty fear costs nothing");
+        expect(helper, none == CastResult.SUCCESS, "expected SUCCESS, got " + none);
+        expect(helper, ManaService.get(empty).current() < 10.0, "an empty fear is still paid for");
         leave(empty);
         net.minecraft.world.entity.monster.Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 4.5F, 2.0F, 6.5F);
         ServerPlayer player = caster(helper, "fear");
@@ -143,6 +144,11 @@ public final class UmbraGameTests {
         expect(helper, cow.isNoAi(), "the cow sleeps");
         cow.hurt(helper.getLevel().damageSources().generic(), 1.0F);
         expect(helper, !cow.isNoAi() && !HoldEffect.held(cow), "damage wakes the cow");
+        cow.discard();
+        var creeper = helper.spawnWithNoFreeWill(EntityType.CREEPER, 4.5F, 2.0F, 6.5F);
+        creeper.setSwellDir(1);
+        cast(helper, player, "sleep");
+        expect(helper, creeper.isNoAi() && creeper.getSwellDir() < 0, "a sleeping creeper stops swelling");
         leave(player);
         helper.succeed();
     }

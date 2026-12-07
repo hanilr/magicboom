@@ -56,13 +56,13 @@ public final class IgnisGameTests {
         });
     }
 
-    public static void novaWithNobodyInRangeCostsNothing(GameTestHelper helper) {
+    public static void novaWithNobodyInRangeStillCasts(GameTestHelper helper) {
         ServerPlayer player = caster(helper, "nova");
 
         CastResult result = SpellCaster.castVerbal(player, "Nova");
 
-        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
-        expect(helper, ManaService.get(player).current() == 10.0, "an empty Nova costs nothing");
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, ManaService.get(player).current() < 10.0, "an empty area spell is still paid for");
         leave(player);
         helper.succeed();
     }
@@ -117,6 +117,11 @@ public final class IgnisGameTests {
         expect(helper, far.getHealth() == 10.0F, "the cow outside the radius must be untouched");
         helper.assertBlockPresent(Blocks.AIR, 4, 2, 6);
         helper.assertBlockPresent(Blocks.AIR, 4, 1, 6);
+        // The dead cow drops its meat; the broken ground drops nothing.
+        boolean blockDrops = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(helper.absolutePos(new net.minecraft.core.BlockPos(4, 2, 6))).inflate(6.0))
+                .stream().anyMatch(item -> item.getItem().getItem() instanceof net.minecraft.world.item.BlockItem);
+        expect(helper, !blockDrops, "blocks the meteor breaks must not drop");
         leave(player);
         helper.succeed();
     }

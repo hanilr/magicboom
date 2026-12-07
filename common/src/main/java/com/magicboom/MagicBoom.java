@@ -102,6 +102,7 @@ public final class MagicBoom {
         com.magicboom.spell.effect.LastStandEffect.init();
         com.magicboom.spell.effect.SanctuaryEffect.init();
         com.magicboom.spell.effect.HoldEffect.init();
+        com.magicboom.spell.effect.TeleportEffect.init();
         // Pervenire's glide: its mob effect and the tick that ends it on landing.
         GlideEffect.init();
         // The Arcanum spells' marker effects (marked, confused, mirror ward) and Reddo's copies.

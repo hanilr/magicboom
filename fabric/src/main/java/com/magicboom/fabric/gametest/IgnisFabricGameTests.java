@@ -18,8 +18,8 @@ public final class IgnisFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void novaWithNobodyInRangeCostsNothing(GameTestHelper helper) {
-        IgnisGameTests.novaWithNobodyInRangeCostsNothing(helper);
+    public void novaWithNobodyInRangeStillCasts(GameTestHelper helper) {
+        IgnisGameTests.novaWithNobodyInRangeStillCasts(helper);
     }
 
     @GameTest(template = TEMPLATE, batch = "chain")

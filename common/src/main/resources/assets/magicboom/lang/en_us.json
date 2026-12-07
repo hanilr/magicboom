@@ -18,6 +18,7 @@
   "message.magicboom.cast.on_cooldown": "%1$s is ready again in %2$s s.",
   "message.magicboom.cast.no_mana": "Not enough mana for %1$s.",
   "message.magicboom.cast.no_target": "%1$s finds nothing to act on.",
+  "message.magicboom.cast.aiming": "%1$s: cast again to jump to the mark.",
   "death.attack.magicboom.mistype": "%1$s botched an incantation",
   "death.attack.magicboom.mistype.player": "%1$s botched an incantation while fighting %2$s",
   "block.magicboom.magic_light": "Magic Light",

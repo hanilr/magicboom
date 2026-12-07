@@ -110,11 +110,11 @@ public final class TerraGameTests {
         });
     }
 
-    public static void quakeWithNobodyInRangeCostsNothing(GameTestHelper helper) {
+    public static void quakeWithNobodyInRangeStillCasts(GameTestHelper helper) {
         ServerPlayer player = caster(helper, "quake");
         CastResult result = SpellCaster.castVerbal(player, "Tremo");
-        expect(helper, result == CastResult.NO_TARGET, "expected NO_TARGET, got " + result);
-        expect(helper, ManaService.get(player).current() == 10.0, "an empty quake costs nothing");
+        expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, ManaService.get(player).current() < 10.0, "an empty area spell is still paid for");
         leave(player);
         helper.succeed();
     }

@@ -136,7 +136,8 @@ public final class StatusEffects {
             List<LivingEntity> targets = Targets.inRadius(caster, context.scaled(context.spell().radius()),
                     entity -> entity instanceof Mob && Targets.mayAffect(caster, entity));
             targets.forEach(entity -> StatusEffects.apply(context, entity));
-            return !targets.isEmpty();
+            // An area spell is cast even when nobody stands in it.
+            return true;
         }
     }
 

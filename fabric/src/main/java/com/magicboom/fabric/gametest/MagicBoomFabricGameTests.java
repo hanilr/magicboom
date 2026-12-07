@@ -257,8 +257,8 @@ public final class MagicBoomFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void forcePushWithNothingAheadCostsNothing(GameTestHelper helper) {
-        MagicBoomGameTests.forcePushWithNothingAheadCostsNothing(helper);
+    public void forcePushWithNothingAheadStillCasts(GameTestHelper helper) {
+        MagicBoomGameTests.forcePushWithNothingAheadStillCasts(helper);
     }
 
     @GameTest(template = TEMPLATE)

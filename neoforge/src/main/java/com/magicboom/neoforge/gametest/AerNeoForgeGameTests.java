@@ -33,8 +33,8 @@ public final class AerNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void telekinesisWithNothingAheadCostsNothing(GameTestHelper helper) {
-        AerGameTests.telekinesisWithNothingAheadCostsNothing(helper);
+    public static void telekinesisWithNothingAheadStillCasts(GameTestHelper helper) {
+        AerGameTests.telekinesisWithNothingAheadStillCasts(helper);
     }
 
     @GameTest(template = TEMPLATE)
@@ -53,8 +53,8 @@ public final class AerNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void whirlwindWithNobodyInRangeCostsNothing(GameTestHelper helper) {
-        AerGameTests.whirlwindWithNobodyInRangeCostsNothing(helper);
+    public static void whirlwindWithNobodyInRangeStillCasts(GameTestHelper helper) {
+        AerGameTests.whirlwindWithNobodyInRangeStillCasts(helper);
     }
 
     @GameTest(template = TEMPLATE)

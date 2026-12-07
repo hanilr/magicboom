@@ -62,7 +62,9 @@ public final class SpellBlocks {
         int broken = 0;
         for (BlockPos pos : dome(impact, radius, depth)) {
             if (mayBreak(caster, pos)) {
-                caster.serverLevel().destroyBlock(pos, true, caster);
+                // No drops, also not from torches or flowers that lose their support.
+                caster.serverLevel().setBlock(pos, caster.serverLevel().getFluidState(pos).createLegacyBlock(),
+                        net.minecraft.world.level.block.Block.UPDATE_ALL | net.minecraft.world.level.block.Block.UPDATE_SUPPRESS_DROPS);
                 broken++;
             }
         }

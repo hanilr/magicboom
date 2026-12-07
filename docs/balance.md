@@ -38,7 +38,7 @@ Sound keys are resolved in `docs/systems.md` (vanilla sound palette).
 | 13 | `levitate` | Subvolo | Target | Lifts 3 blocks | 12 | 4s | wind_cast |
 | 14 | `reveal` | Ostendo | Area | Glowing on mobs | 16 radius | 10s | light_cast |
 | 15 | `veil` | Velum | Self | Invisibility | self | 5s | dark_cast |
-| 16 | `blink` | Nictare | Self | Teleports 8 blocks | 8 | instant | teleport_cast |
+| 16 | `blink` | Nictare | Self | Teleports 8 blocks (first cast marks the spot, second jumps) | 8 | instant | teleport_cast |
 | 17 | `feather` | Penna | Self | Slow falling | self | 10s | wind_cast |
 | 18 | `soul_drain` | Cloaca | Target | 6 damage, heals the caster by the damage dealt | 12 | instant | dark_cast |
 | 19 | `raise_dead` | Tolle | Ground | Summons a zombie servant | 6 | 30s | summon_cast |
@@ -56,7 +56,7 @@ Sound keys are resolved in `docs/systems.md` (vanilla sound palette).
 | 31 | `barrier` | Obex | Ground | 3×3 wall of `force_wall` blocks | 8 | 5s | arcane_cast |
 | 32 | `thorns` | Spinae | Self | 3 damage to attackers | self | 8s | shield_cast |
 | 33 | `telekinesis` | Telekinesis | Area (cone) | Pulls entities and items | 10 | instant | wind_cast |
-| 34 | `repair` | Refectio | Self (held item) | Restores 25% durability | self | instant | arcane_cast |
+| 34 | `repair` | Refectio | Self (main hand, off hand, armour) | Restores 25% durability | self | instant | arcane_cast |
 | 35 | `night_eye` | Oculus | Self | Night vision | self | 60s | light_cast |
 | 36 | `dispel` | Abigo | Target | Removes effects | 12 | instant | arcane_cast |
 | 37 | `dash` | Lineola | Self | 6 block forward burst | 6 | instant | wind_cast |
@@ -238,6 +238,7 @@ Rules that keep spells from losing items, breaking worlds, or being exploited.
 
 ### Blocks
 
+- Area spells and the beams are cast even with nobody to hit. Blocks `meteor` breaks drop nothing.
 - `unmake` and `meteor` break blocks only when the server config `spell_block_damage` is true
   (default true).
 - They never break unbreakable blocks (bedrock, barriers, end portal frames), block entities that
@@ -280,7 +281,7 @@ Owner decisions of 2026-12-01 are marked (owner).
   when a spell did it). Named, tamed, and leashed mobs, riders and mounts, players, and bosses are
   never changed.
 - `mark` raises all damage the target takes by 30% (the spell's `amount`), from any source.
-- `repair` restores 25% of the held item's durability; wands are repaired only at the repair table.
+- `repair` restores 25% of the durability of the first damaged item in the main hand, off hand or armour; wands are repaired only at the repair table.
 - `swap` and `portal` never move bosses, riders, or their mounts, and check for room so nobody
   ends inside a block. A portal end sends a creature to the other end, then waits 2s for it.
 - `sentry` (10 HP) shoots 3 damage once a second at the nearest hostile mob, or mob hunting its

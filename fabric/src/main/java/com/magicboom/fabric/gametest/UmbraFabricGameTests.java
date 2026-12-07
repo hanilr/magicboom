@@ -28,8 +28,8 @@ public final class UmbraFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void fearScattersCreaturesAndNeedsSome(GameTestHelper helper) {
-        UmbraGameTests.fearScattersCreaturesAndNeedsSome(helper);
+    public void fearScattersCreaturesAndCastsAlone(GameTestHelper helper) {
+        UmbraGameTests.fearScattersCreaturesAndCastsAlone(helper);
     }
 
     @GameTest(template = TEMPLATE)

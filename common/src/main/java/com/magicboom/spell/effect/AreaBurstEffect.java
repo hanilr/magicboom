@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * {@code magicboom:area_burst} ({@code nova}): every living thing around the caster that the caster
  * may affect takes the spell's damage and is thrown away from the caster ({@code docs/balance.md}
- * section 1). The caster is never hit; a burst with nobody in range costs nothing.
+ * section 1). The caster is never hit; a burst with nobody in range still goes off.
  */
 public final class AreaBurstEffect implements SpellEffect {
     @Override
@@ -18,9 +18,6 @@ public final class AreaBurstEffect implements SpellEffect {
         ServerPlayer caster = context.caster();
         List<LivingEntity> targets = Targets.inRadius(caster, context.scaled(context.spell().radius()),
                 entity -> Targets.mayAffect(caster, entity));
-        if (targets.isEmpty()) {
-            return false;
-        }
         DamageSource source = SpellDamage.spell(context.level(), caster, caster);
         double strength = context.scaled(context.spell().knockback()) * ConeEffect.Push.STRENGTH_PER_BLOCK;
         for (LivingEntity target : targets) {

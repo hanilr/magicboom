@@ -33,8 +33,8 @@ public final class UmbraNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void fearScattersCreaturesAndNeedsSome(GameTestHelper helper) {
-        UmbraGameTests.fearScattersCreaturesAndNeedsSome(helper);
+    public static void fearScattersCreaturesAndCastsAlone(GameTestHelper helper) {
+        UmbraGameTests.fearScattersCreaturesAndCastsAlone(helper);
     }
 
     @GameTest(template = TEMPLATE)

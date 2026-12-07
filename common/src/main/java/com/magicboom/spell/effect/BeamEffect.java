@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * {@code magicboom:beam} ({@code beam}, Trabs): an instant line from the caster's eyes along the
  * look direction, up to {@code range} or the first block. Every creature on the line takes the
- * spell's damage (the beam pierces them all). A beam that hits nobody costs nothing.
+ * spell's damage (the beam pierces them all). A beam that hits nobody still fires.
  */
 public final class BeamEffect implements SpellEffect {
     // How far around the line a creature's box may be and still be hit.
@@ -39,9 +39,6 @@ public final class BeamEffect implements SpellEffect {
                 .stream()
                 .sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(eye)))
                 .toList();
-        if (targets.isEmpty()) {
-            return false;
-        }
         DamageSource source = SpellDamage.spell(context.level(), caster, caster);
         for (LivingEntity target : targets) {
             SpellDamage.deal(target, source, (float) context.scaled(context.spell().damage()));

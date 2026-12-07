@@ -24,7 +24,9 @@ public enum CastResult implements StringRepresentable {
     // The spell a book or wand was asked to cast is not loaded or cannot be cast from it.
     UNAVAILABLE,
     // The wand has no durability left; it must be repaired before it casts again.
-    WAND_BROKEN;
+    WAND_BROKEN,
+    // Blink is showing where it leads; casting again jumps. Nothing is paid.
+    AIMING;
 
     public static final Codec<CastResult> CODEC = StringRepresentable.fromEnum(CastResult::values);
 

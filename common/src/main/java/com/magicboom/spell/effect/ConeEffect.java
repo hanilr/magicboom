@@ -11,7 +11,7 @@ import java.util.List;
  * A short-range wave in front of the caster: {@code magicboom:cone_push} ({@code force_push}) and
  * {@code magicboom:cone_fire} ({@code fire_burst}). Every living thing in the cone the caster may
  * affect takes the spell's damage, then the variant's extra (a push or flames). The caster is never
- * hit; a cone with nobody in it costs nothing.
+ * hit; a cone with nobody in it still goes off.
  */
 public abstract class ConeEffect implements SpellEffect {
     /**
@@ -26,9 +26,6 @@ public abstract class ConeEffect implements SpellEffect {
                 .stream()
                 .filter(target -> Targets.mayAffect(caster, target))
                 .toList();
-        if (targets.isEmpty()) {
-            return false;
-        }
         DamageSource source = SpellDamage.spell(context.level(), caster, caster);
         for (LivingEntity target : targets) {
             if (context.spell().damage() > 0.0) {

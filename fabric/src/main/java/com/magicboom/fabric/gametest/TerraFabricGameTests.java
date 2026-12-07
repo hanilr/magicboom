@@ -23,8 +23,8 @@ public final class TerraFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public void quakeWithNobodyInRangeCostsNothing(GameTestHelper helper) {
-        TerraGameTests.quakeWithNobodyInRangeCostsNothing(helper);
+    public void quakeWithNobodyInRangeStillCasts(GameTestHelper helper) {
+        TerraGameTests.quakeWithNobodyInRangeStillCasts(helper);
     }
 
     @GameTest(template = TEMPLATE)

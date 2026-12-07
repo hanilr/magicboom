@@ -9,8 +9,8 @@ import java.util.List;
 
 /**
  * {@code magicboom:pull} ({@code telekinesis}): draws the creatures in the cone ahead of the caster,
- * and the dropped items near that line, toward the caster. Nothing in the cone is a miss that costs
- * nothing. Bosses are not pulled.
+ * and the dropped items near that line, toward the caster. With nothing in the cone it is still
+ * cast. Bosses are not pulled.
  */
 public final class PullEffect implements SpellEffect {
     public static final double STRENGTH = 0.9;
@@ -30,9 +30,6 @@ public final class PullEffect implements SpellEffect {
                     return offset.length() <= range && offset.normalize().dot(look) > 0.5;
                 })
                 .toList();
-        if (targets.isEmpty() && items.isEmpty()) {
-            return false;
-        }
         for (LivingEntity target : targets) {
             drag(caster, target);
             context.landed(target);

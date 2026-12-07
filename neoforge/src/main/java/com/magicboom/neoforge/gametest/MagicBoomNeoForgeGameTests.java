@@ -273,8 +273,8 @@ public final class MagicBoomNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void forcePushWithNothingAheadCostsNothing(GameTestHelper helper) {
-        MagicBoomGameTests.forcePushWithNothingAheadCostsNothing(helper);
+    public static void forcePushWithNothingAheadStillCasts(GameTestHelper helper) {
+        MagicBoomGameTests.forcePushWithNothingAheadStillCasts(helper);
     }
 
     @GameTest(template = TEMPLATE)

@@ -23,8 +23,8 @@ public final class IgnisNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void novaWithNobodyInRangeCostsNothing(GameTestHelper helper) {
-        IgnisGameTests.novaWithNobodyInRangeCostsNothing(helper);
+    public static void novaWithNobodyInRangeStillCasts(GameTestHelper helper) {
+        IgnisGameTests.novaWithNobodyInRangeStillCasts(helper);
     }
 
     @GameTest(template = TEMPLATE, batch = "chain")

@@ -222,6 +222,11 @@ public final class SpellCaster {
             return CastResult.NO_TARGET;
         }
         double cast = power * SchoolUniform.powerMultiplier(player, spell);
+        // Blink asks first: the first cast only shows where it leads and costs nothing.
+        if (effect.get() instanceof com.magicboom.spell.effect.TeleportEffect blink
+                && !blink.confirm(new SpellContext(player, spell, cast))) {
+            return CastResult.AIMING;
+        }
         SpellFx.begin();
         if (!com.magicboom.spell.effect.SpellDamage.during(spell.school(), () -> effect.get().apply(new SpellContext(player, spell, cast)))) {
             return CastResult.NO_TARGET;

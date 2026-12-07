@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * {@code magicboom:whirlwind} ({@code whirlwind}, Turbo): everything around the caster takes the
- * spell's damage and is lifted into the air. The caster is never hit; nobody in range is a miss.
+ * spell's damage and is lifted into the air. The caster is never hit; it rises even with nobody in range.
  */
 public final class WhirlwindEffect implements SpellEffect {
     public static final double LIFT = 0.9;
@@ -18,9 +18,6 @@ public final class WhirlwindEffect implements SpellEffect {
         ServerPlayer caster = context.caster();
         List<LivingEntity> targets = Targets.inRadius(caster, context.scaled(context.spell().radius()),
                 entity -> Targets.mayAffect(caster, entity));
-        if (targets.isEmpty()) {
-            return false;
-        }
         DamageSource source = SpellDamage.spell(context.level(), caster, caster);
         for (LivingEntity target : targets) {
             SpellDamage.deal(target, source, (float) context.scaled(context.spell().damage()));
