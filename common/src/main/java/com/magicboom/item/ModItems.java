@@ -61,6 +61,9 @@ public final class ModItems {
         return ITEMS.register(name, () -> new ManaPotionItem(new Item.Properties().stacksTo(16), kind));
     }
 
+    public static final RegistrySupplier<Item> GUIDE_BOOK =
+            ITEMS.register("guide_book", () -> new GuideBookItem(new Item.Properties().stacksTo(1)));
+
     public static final RegistrySupplier<Item> DREAD_ESSENCE = ITEMS.register("dread_essence", () -> new Item(new Item.Properties()));
 
     private ModItems() {

@@ -33,6 +33,8 @@ public final class ClientNetwork {
         NetworkManager.registerReceiver(NetworkManager.s2c(), com.magicboom.network.SpellFxPayload.TYPE, com.magicboom.network.SpellFxPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> com.magicboom.client.fx.SpellRecipes.play(payload)));
         com.magicboom.client.fx.WorldFx.init();
+        NetworkManager.registerReceiver(NetworkManager.s2c(), com.magicboom.network.GuidePayload.TYPE, com.magicboom.network.GuidePayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> net.minecraft.client.Minecraft.getInstance().setScreen(new GuideScreen(payload.spells()))));
         NetworkManager.registerReceiver(NetworkManager.s2c(), OpenDialoguePayload.TYPE, OpenDialoguePayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> Minecraft.getInstance().setScreen(new DialogueScreen(payload))));
     }
