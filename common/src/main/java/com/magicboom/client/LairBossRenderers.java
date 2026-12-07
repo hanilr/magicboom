@@ -40,7 +40,7 @@ public final class LairBossRenderers {
     }
 
     public static MobRenderer<WildDragon, Model<WildDragon>> dragon(EntityRendererProvider.Context context) {
-        return new Renderer<>(context, "wild_dragon", 2.4F, dragonLayer(), (model, age, swing, amount) -> {
+        return new Renderer<>(context, "wild_dragon", 4.0F, dragonLayer(), (model, age, swing, amount) -> {
             float beat = Mth.sin(age * 0.25F) * 0.6F;
             model.part("left_wing").zRot = beat;
             model.part("right_wing").zRot = -beat;
@@ -151,16 +151,30 @@ public final class LairBossRenderers {
             PartDefinition neck = root.addOrReplaceChild("neck", box(0, 32, -2.5F, -2.5F, -10, 5, 5, 10), PartPose.offset(0, 11, -8));
             neck.addOrReplaceChild("head", box(0, 0, -4, -4, -8, 8, 6, 8)
                             .texOffs(32, 32).addBox(-3, -1, -13, 6, 3, 5)
-                            .texOffs(56, 32).addBox(-4, -9, -2, 1, 5, 1)
-                            .texOffs(56, 32).addBox(3, -9, -2, 1, 5, 1),
-                    PartPose.offsetAndRotation(0, 0, -10, 0.5F, 0, 0));
+                            // Long swept horns, brow spikes, upper fangs.
+                            .texOffs(56, 32).addBox(-4, -12, -1, 1, 8, 1)
+                            .texOffs(56, 32).addBox(3, -12, -1, 1, 8, 1)
+                            .texOffs(56, 32).addBox(-6, -3, -2, 2, 1, 6)
+                            .texOffs(56, 32).addBox(4, -3, -2, 2, 1, 6)
+                            .texOffs(56, 32).addBox(-3, 2, -13, 1, 2, 1)
+                            .texOffs(56, 32).addBox(2, 2, -13, 1, 2, 1)
+                            .texOffs(56, 32).addBox(-3, 2, -10, 1, 1, 1)
+                            .texOffs(56, 32).addBox(2, 2, -10, 1, 1, 1),
+                    PartPose.offsetAndRotation(0, 0, -10, 0.5F, 0, 0))
+                    // The jaw hangs open.
+                    .addOrReplaceChild("jaw", box(92, 32, -3, 0, -9, 6, 2, 9)
+                            .texOffs(56, 32).addBox(-3, -2, -9, 1, 2, 1)
+                            .texOffs(56, 32).addBox(2, -2, -9, 1, 2, 1)
+                            .texOffs(56, 32).addBox(-0.5F, -1, -9, 1, 1, 1),
+                    PartPose.offsetAndRotation(0, 2, -3, 0.35F, 0, 0));
             root.addOrReplaceChild("body", box(0, 48, -6, -5, -9, 12, 10, 18)
                     .texOffs(56, 32).addBox(-0.5F, -9, -6, 1, 4, 2)
                     .texOffs(56, 32).addBox(-0.5F, -9, -1, 1, 4, 2)
-                    .texOffs(56, 32).addBox(-0.5F, -8, 4, 1, 3, 2), PartPose.offset(0, 13, 0));
-            root.addOrReplaceChild("left_wing", box(0, 96, 0, -1, -2, 16, 2, 3).texOffs(0, 104).addBox(0, 0, 0, 22, 0.5F, 14),
+                    .texOffs(56, 32).addBox(-0.5F, -8, 4, 1, 3, 2)
+                    .texOffs(56, 32).addBox(-0.5F, -7, 7, 1, 2, 2), PartPose.offset(0, 13, 0));
+            root.addOrReplaceChild("left_wing", box(0, 96, 0, -1, -2, 16, 2, 3).texOffs(56, 32).addBox(15, -5, -2, 2, 4, 2).texOffs(0, 104).addBox(0, 0, 0, 22, 0.5F, 14),
                     PartPose.offset(6, 9, -4));
-            root.addOrReplaceChild("right_wing", box(0, 96, -16, -1, -2, 16, 2, 3).texOffs(0, 104).addBox(-22, 0, 0, 22, 0.5F, 14),
+            root.addOrReplaceChild("right_wing", box(0, 96, -16, -1, -2, 16, 2, 3).texOffs(56, 32).addBox(-17, -5, -2, 2, 4, 2).texOffs(0, 104).addBox(-22, 0, 0, 22, 0.5F, 14),
                     PartPose.offset(-6, 9, -4));
             root.addOrReplaceChild("tail", box(62, 48, -2.5F, -2.5F, 0, 5, 5, 10)
                     .texOffs(62, 64).addBox(-1.5F, -1.5F, 10, 3, 3, 10)

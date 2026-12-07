@@ -675,4 +675,5 @@ boss bar, a turn of skills that quickens below half health, telegraphed strikes,
 - **Wild Dragon** (380): fire spit while circling, fire breath, firestorm, wing gust, dive.
 - **Ancient Beast** (420): charge, rooting grip, poison spores, a howl that heals and calls thorn beasts.
 
-Each drops a diamond spell book, diamonds, netherite scrap, a totem and a school material. Only new chunks hold them.
+Each drops a diamond spell book, diamonds, netherite scrap, a totem and a school material.
+Their two chests hold rich treasure (`chests/boss_lair`). Only new chunks hold them.

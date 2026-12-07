@@ -59,7 +59,7 @@ public class WildDragon extends LairBoss {
         LivingEntity target = getTarget();
         if (diving > 0) {
             diving--;
-            strike(position(), 4.0, 12.0F, victim -> victim.igniteForSeconds(3));
+            strike(position(), 6.0, 12.0F, victim -> victim.igniteForSeconds(3));
         } else if (target != null && target.isAlive()) {
             // It circles its prey low enough for a jumping sword to reach.
             double angle = tickCount * 0.03;

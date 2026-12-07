@@ -296,7 +296,7 @@ public final class ModEntities {
     // The marauders: the cult that haunts the wizard villages (docs/world.md section 4.4).
     public static final RegistrySupplier<EntityType<DreadRaider.Marauder>> MARAUDER = stalker("marauder", DreadRaider.Marauder::new, 0.6F, 1.95F);
     public static final RegistrySupplier<EntityType<WildDragon>> WILD_DRAGON = ENTITIES.register("wild_dragon",
-            () -> EntityType.Builder.<WildDragon>of(WildDragon::new, MobCategory.MONSTER).sized(4.0F, 2.8F).eyeHeight(1.8F)
+            () -> EntityType.Builder.<WildDragon>of(WildDragon::new, MobCategory.MONSTER).sized(6.5F, 4.5F).eyeHeight(3.0F)
                     .fireImmune().clientTrackingRange(10).build("wild_dragon"));
     public static final RegistrySupplier<EntityType<ElderGolem>> ELDER_GOLEM = ENTITIES.register("elder_golem",
             () -> EntityType.Builder.<ElderGolem>of(ElderGolem::new, MobCategory.MONSTER).sized(2.6F, 4.8F).eyeHeight(4.2F)

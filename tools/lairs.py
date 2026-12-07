@@ -25,7 +25,7 @@ def boss(entity, above):
 
 def chest(t, x, y, z, facing):
     t.set((x, y, z), 'chest', {'facing': facing, 'type': 'single', 'waterlogged': 'false'},
-          {'id': 'minecraft:chest', 'LootTable': 'magicboom:chests/school_storage'})
+          {'id': 'minecraft:chest', 'LootTable': 'magicboom:chests/boss_lair'})
 
 
 def column(t, x, z, height, block, top=None):
@@ -198,6 +198,22 @@ for lair_id, entity, look, decorate, above, material in LAIRS:
         pool(1, [('minecraft:netherite_scrap', 2)]),
         pool(1, [('minecraft:totem_of_undying', 1)])]})
 
+def treasure(name, weight, lo=1, hi=1):
+    return {'type': 'minecraft:item', 'name': name, 'weight': weight,
+            'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}]}
+
+
+# The lair chests: far richer than a school's; the diamond spell book stays the boss's own drop.
+write(os.path.join(DATA, 'loot_table', 'chests', 'boss_lair.json'), {'type': 'minecraft:chest', 'pools': [
+    {'rolls': {'type': 'minecraft:uniform', 'min': 5, 'max': 8}, 'bonus_rolls': 0, 'entries': [
+        treasure('minecraft:diamond', 10, 2, 5), treasure('minecraft:emerald', 8, 4, 10), treasure('minecraft:gold_ingot', 10, 5, 12),
+        treasure('minecraft:golden_apple', 6, 1, 3), treasure('minecraft:experience_bottle', 8, 6, 16),
+        treasure('minecraft:netherite_scrap', 3, 1, 2), treasure('magicboom:dread_essence', 6, 3, 8)]},
+    {'rolls': 1, 'bonus_rolls': 0, 'entries': [
+        treasure('minecraft:enchanted_golden_apple', 1), treasure('minecraft:netherite_upgrade_smithing_template', 2),
+        treasure('minecraft:totem_of_undying', 2), treasure('minecraft:diamond_block', 3)]}]})
+
+
 # One set for all three, so two lairs can never be built on the same spot.
 write(os.path.join(DATA, 'worldgen', 'structure_set', 'boss_lairs.json'), {
     'structures': [{'structure': 'magicboom:' + lair[0], 'weight': 1} for lair in LAIRS],
@@ -245,8 +261,8 @@ rng = random.Random(7)
 skin('elder_golem', (112, 112, 104), (82, 104, 62), (255, 180, 50),
      ((70, 32, 14, 7, (255, 160, 40)), (48, 60, 16, 12, (80, 220, 200))), (8, 8), rng)
 # Dragon: dark red scales, bone horns and spines, an orange wing membrane.
-skin('wild_dragon', (112, 28, 30), (70, 16, 22), (255, 220, 60),
-     ((56, 32, 20, 8, (214, 200, 170)), (0, 104, 72, 24, (176, 84, 40))), (8, 8), rng)
+skin('wild_dragon', (58, 14, 18), (24, 10, 14), (255, 110, 10),
+     ((56, 32, 20, 8, (214, 200, 170)), (0, 104, 72, 24, (130, 36, 24))), (8, 8), rng)
 # Beast: dark brown hide with violet patches, ivory horns, tusks and thorns.
 skin('ancient_beast', (74, 52, 38), (68, 40, 78), (190, 255, 80),
      ((72, 0, 24, 10, (216, 204, 170)),), (12, 9), rng)
