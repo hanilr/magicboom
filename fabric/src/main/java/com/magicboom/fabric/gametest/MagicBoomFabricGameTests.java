@@ -25,6 +25,21 @@ public final class MagicBoomFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void minorPotionRestoresHalfUpToTheMaximum(GameTestHelper helper) {
+        MagicBoomGameTests.minorPotionRestoresHalfUpToTheMaximum(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void growthPotionStopsAtFive(GameTestHelper helper) {
+        MagicBoomGameTests.growthPotionStopsAtFive(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void potionRecipeWantsWaterOnly(GameTestHelper helper) {
+        MagicBoomGameTests.potionRecipeWantsWaterOnly(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void mendAtFullHealthIsFree(GameTestHelper helper) {
         MagicBoomGameTests.mendAtFullHealthIsFree(helper);
     }

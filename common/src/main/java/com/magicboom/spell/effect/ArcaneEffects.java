@@ -41,6 +41,11 @@ public final class ArcaneEffects {
             () -> new MobEffect(MobEffectCategory.HARMFUL, 0x7B3FA0) {
             });
 
+    /** The elixir's doubled mana regeneration. */
+    public static final RegistrySupplier<MobEffect> MANA_SURGE = EFFECTS.register("mana_surge",
+            () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x4FA8FF) {
+            });
+
     public static final RegistrySupplier<MobEffect> CONFUSED = EFFECTS.register("confused",
             () -> new Confused(MobEffectCategory.HARMFUL, 0xB07FD0));
 

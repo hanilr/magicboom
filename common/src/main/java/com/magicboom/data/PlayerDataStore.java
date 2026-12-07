@@ -53,6 +53,12 @@ public final class PlayerDataStore {
     /**
      * Writes the player's maximum mana bonus and marks the save dirty.
      */
+    public static void drinkGrowthPotion(ServerLevel level, UUID playerId) {
+        PlayerDataFile file = file(level);
+        file.get(playerId, ServerConfigLoader.get()).drinkGrowthPotion();
+        file.setDirty();
+    }
+
     public static void setMaxManaBonus(ServerLevel level, UUID playerId, int value) {
         PlayerDataFile file = file(level);
         file.get(playerId, ServerConfigLoader.get()).setMaxManaBonus(value);

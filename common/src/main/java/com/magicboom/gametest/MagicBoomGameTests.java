@@ -2175,4 +2175,48 @@ public final class MagicBoomGameTests {
                 "the upgraded book should keep light selected");
         helper.succeed();
     }
+
+    private static void drink(ServerPlayer player, Item potion) {
+        new ItemStack(potion).finishUsingItem(player.level(), player);
+    }
+
+    public static void minorPotionRestoresHalfUpToTheMaximum(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        ManaService.set(player, 2.0);
+        drink(player, com.magicboom.item.ModItems.POTIO_MINOR.get());
+        expect(helper, ManaService.get(player).current() == 7.0, "2 + half of 10 is 7, got " + ManaService.get(player).current());
+        drink(player, com.magicboom.item.ModItems.POTIO_MINOR.get());
+        expect(helper, ManaService.get(player).current() == 10.0, "a minor potion stops at the maximum");
+        drink(player, com.magicboom.item.ModItems.ELIXIR.get());
+        expect(helper, ManaService.get(player).current() == 15.0, "the elixir overcharges to 15");
+        drink(player, com.magicboom.item.ModItems.POTIO_MAIOR.get());
+        expect(helper, ManaService.get(player).current() == 15.0, "no potion takes overcharge away");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void growthPotionStopsAtFive(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        double before = ManaService.get(player).max();
+        for (int i = 0; i < 6; i++) {
+            drink(player, com.magicboom.item.ModItems.POTIO_GROWTH.get());
+        }
+        expect(helper, ManaService.get(player).max() == before + 5.0, "five potions add 5, got " + (ManaService.get(player).max() - before));
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void potionRecipeWantsWaterOnly(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (var potion : java.util.List.of(net.minecraft.world.item.alchemy.Potions.WATER, net.minecraft.world.item.alchemy.Potions.HEALING)) {
+            var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 1, java.util.List.of(
+                    net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, potion),
+                    new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD),
+                    new ItemStack(net.minecraft.world.item.Items.GLOW_BERRIES)));
+            boolean matches = level.getRecipeManager()
+                    .getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level).isPresent();
+            expect(helper, matches == (potion == net.minecraft.world.item.alchemy.Potions.WATER), "only water should match");
+        }
+        helper.succeed();
+    }
 }

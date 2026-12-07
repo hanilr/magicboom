@@ -208,6 +208,8 @@ The shrine, towers, and arenas are built from vanilla blocks.
 | `confused` | Mob effect | `confuse`: a player's movement keys are reversed, a mob stumbles |
 | `mirror_ward` | Mob effect | `mirror_ward`: the next spell that lands is cast back |
 | `book_upgrade` | Recipe serializer | Shapeless recipe that keeps the old spell book's components |
+| `water_bottle` | Recipe serializer | Shapeless recipe whose bottle must hold water (the potions) |
+| `mana_surge` | Mob effect | The elixir: mana regenerates twice as fast for 10 s |
 | `selected_spell` | Item component | A spell book's selected spell |
 | `wand` | Item component | A wand's durability, failed casts, and active slot |
 | `temporary_enchantment` | Item component | The enchantment `enchant` lent the item and when it ends |

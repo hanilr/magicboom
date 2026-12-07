@@ -45,6 +45,7 @@ public final class PlayerData {
 
     private static final String CURRENT_MANA = "current_mana";
     private static final String MAX_MANA_BONUS = "max_mana_bonus";
+    private static final String GROWTH_POTIONS_USED = "growth_potions_used";
     private static final String DATA_VERSION = "data_version";
     private static final String LEARNED_SPELLS = "learned_spells";
     private static final String COOLDOWNS = "cooldowns";
@@ -68,6 +69,7 @@ public final class PlayerData {
 
     private double currentMana;
     private int maxManaBonus;
+    private int growthPotionsUsed;
     private int dataVersion = CURRENT_DATA_VERSION;
     private final Set<ResourceLocation> learnedSpells = new LinkedHashSet<>();
     // Spell id to the overworld game time at which its cooldown ends, so cooldowns survive a relog.
@@ -122,6 +124,14 @@ public final class PlayerData {
         this.currentMana = Math.max(0.0, value);
     }
 
+    public int growthPotionsUsed() {
+        return growthPotionsUsed;
+    }
+
+    void drinkGrowthPotion() {
+        growthPotionsUsed++;
+    }
+
     public int maxManaBonus() {
         return maxManaBonus;
     }
@@ -147,7 +157,7 @@ public final class PlayerData {
      * section 2), still under the configured ceiling.
      */
     public double maxMana(double baseMax, int levelBonus, double cap) {
-        return Math.min(baseMax + maxManaBonus + levelBonus, cap);
+        return Math.min(baseMax + maxManaBonus + growthPotionsUsed + levelBonus, cap);
     }
 
     public int wizardLevel() {
@@ -343,6 +353,7 @@ public final class PlayerData {
         CompoundTag tag = new CompoundTag();
         tag.putDouble(CURRENT_MANA, currentMana);
         tag.putInt(MAX_MANA_BONUS, maxManaBonus);
+        tag.putInt(GROWTH_POTIONS_USED, growthPotionsUsed);
         tag.putInt(DATA_VERSION, dataVersion);
 
         ListTag learned = new ListTag();
@@ -402,6 +413,7 @@ public final class PlayerData {
         PlayerData data = new PlayerData();
         data.currentMana = Math.max(0.0, tag.getDouble(CURRENT_MANA));
         data.maxManaBonus = Math.max(0, tag.getInt(MAX_MANA_BONUS));
+        data.growthPotionsUsed = Math.max(0, tag.getInt(GROWTH_POTIONS_USED));
         data.dataVersion = tag.contains(DATA_VERSION) ? tag.getInt(DATA_VERSION) : CURRENT_DATA_VERSION;
 
         // Ids that no longer parse can only come from a hand-edited save; they are skipped.

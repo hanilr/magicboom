@@ -50,6 +50,17 @@ public final class ModItems {
             () -> new com.magicboom.wand.ForbiddenWandItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
     public static final RegistrySupplier<Item> FORBIDDEN_SPELL_BOOK = spellBook("forbidden_spell_book");
     /** What the creatures of the Regnum's ground sometimes drop; the wizards of its villages trade for it. */
+    public static final RegistrySupplier<Item> POTIO_MINOR = potion("potio_minor", ManaPotionItem.Kind.MINOR);
+    public static final RegistrySupplier<Item> POTIO_MAIOR = potion("potio_maior", ManaPotionItem.Kind.MAIOR);
+    public static final RegistrySupplier<Item> ELIXIR = potion("elixir", ManaPotionItem.Kind.ELIXIR);
+    public static final RegistrySupplier<Item> POTIO_GROWTH = potion("potio_growth", ManaPotionItem.Kind.GROWTH);
+    public static final RegistrySupplier<Item> NETHER_STAR_FRAGMENT =
+            ITEMS.register("nether_star_fragment", () -> new Item(new Item.Properties()));
+
+    private static RegistrySupplier<Item> potion(String name, ManaPotionItem.Kind kind) {
+        return ITEMS.register(name, () -> new ManaPotionItem(new Item.Properties().stacksTo(16), kind));
+    }
+
     public static final RegistrySupplier<Item> DREAD_ESSENCE = ITEMS.register("dread_essence", () -> new Item(new Item.Properties()));
 
     private ModItems() {
@@ -82,6 +93,10 @@ public final class ModItems {
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, FORBIDDEN_SPELL_BOOK);
         CreativeTabRegistry.append(CreativeModeTabs.COMBAT, FORBIDDEN_WAND);
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, DREAD_ESSENCE);
+        CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, NETHER_STAR_FRAGMENT);
+        for (RegistrySupplier<Item> potion : java.util.List.of(POTIO_MINOR, POTIO_MAIOR, ELIXIR, POTIO_GROWTH)) {
+            CreativeTabRegistry.append(CreativeModeTabs.FOOD_AND_DRINKS, potion);
+        }
         // Wands are weapons first, so they sit in the Combat tab.
         WANDS.forEach(wand -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, wand));
         CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, WAND_CRAFTING_TABLE);

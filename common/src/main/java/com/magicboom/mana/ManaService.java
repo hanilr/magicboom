@@ -121,13 +121,14 @@ public final class ManaService {
     private static void tickAll(MinecraftServer server) {
         ManaRegen regen = ServerConfigLoader.get().manaRegen();
         long tick = server.getTickCount();
+        ManaRegen surged = new ManaRegen(regen.regenPerSecond() * 2.0, regen.overchargeDrainPerSecond());
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ManaTracker tracker = tracker(player);
             // Sleeping through the night restores mana to full (docs/design.md section 1).
             if (player.isSleepingLongEnough() && tracker.pool().current() < tracker.pool().max()) {
                 tracker.set(tracker.pool().withCurrent(tracker.pool().max()));
             }
-            tracker.tick(regen);
+            tracker.tick(player.hasEffect(com.magicboom.spell.effect.ArcaneEffects.MANA_SURGE) ? surged : regen);
             if (tracker.needsSync(tick)) {
                 sync(player, tracker, tick);
             }

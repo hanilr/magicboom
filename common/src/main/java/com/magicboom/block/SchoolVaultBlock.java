@@ -25,8 +25,8 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * The school vault in a tower's basement ({@code docs/world.md} section 5.1): used with the
  * school's key it opens once for each player, who keeps the key and gets their own loot, a gold
- * spell book and 4–8 amethyst shards (the potions of {@code docs/world.md} section 8 come with the
- * potions). The Arcanum and Ignis vaults exist so far; any other vault falls back to Arcanum.
+ * spell book and 4–8 amethyst shards, two potions and a 10% growth potion ({@code docs/world.md}
+ * section 8). The Arcanum and Ignis vaults exist so far; any other vault falls back to Arcanum.
  */
 public class SchoolVaultBlock extends Block {
     /** Amethyst shards in the loot: from this many... */
@@ -92,6 +92,11 @@ public class SchoolVaultBlock extends Block {
         int amethyst = MIN_AMETHYST + player.getRandom().nextInt(MAX_AMETHYST - MIN_AMETHYST + 1);
         give(player, new ItemStack(ModItems.GOLD_SPELL_BOOK.get()));
         give(player, new ItemStack(Items.AMETHYST_SHARD, amethyst));
+        give(player, new ItemStack(ModItems.POTIO_MINOR.get()));
+        give(player, new ItemStack(ModItems.POTIO_MAIOR.get()));
+        if (player.getRandom().nextInt(10) == 0) {
+            give(player, new ItemStack(ModItems.POTIO_GROWTH.get()));
+        }
         player.serverLevel().playSound(null, pos, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS, 1.0F, 1.0F);
         player.sendSystemMessage(Component.translatable("message.magicboom.vault.opened"));
         return true;

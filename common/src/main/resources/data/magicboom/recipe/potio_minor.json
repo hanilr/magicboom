@@ -1,0 +1,19 @@
+{
+  "type": "magicboom:water_bottle",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:potion"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:glow_berries"
+    }
+  ],
+  "result": {
+    "id": "magicboom:potio_minor",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "magicboom:water_bottle",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:potion"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "magicboom:nether_star_fragment"
+    }
+  ],
+  "result": {
+    "id": "magicboom:potio_growth",
+    "count": 1
+  }
+}

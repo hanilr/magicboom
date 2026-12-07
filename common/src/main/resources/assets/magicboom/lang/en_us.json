@@ -1,4 +1,11 @@
 {
+  "item.magicboom.potio_minor": "Potio Minor",
+  "item.magicboom.potio_maior": "Potio Maior",
+  "item.magicboom.elixir": "Elixir",
+  "item.magicboom.potio_growth": "Potio Growth",
+  "item.magicboom.nether_star_fragment": "Nether Star Fragment",
+  "effect.magicboom.mana_surge": "Mana Surge",
+  "message.magicboom.potion.grown_out": "Your mana cannot grow any further from potions.",
   "spell.magicboom.bolt.desc": "Fires a bolt of arcane force at the first creature in its path.",
   "spell.magicboom.light.desc": "Places a floating magic light where you aim. It fades after a while.",
   "spell.magicboom.mend.desc": "Heals your own wounds.",

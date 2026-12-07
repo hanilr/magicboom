@@ -226,6 +226,35 @@ def dread_essence(name):
     return img.rgb, img.a
 
 
+def mana_potion(name, liquid, glow, level):
+    """A corked flask; `level` is how high the liquid stands."""
+    rng = rng_for(name)
+    img = Img()
+    gl = ramp('b8c8e0', 5, 0.06)
+    liq = ramp(liquid, 5, 0.08)
+    body = ell(32, 42, 17, 16) | rrect(26, 14, 38, 32, 2)
+    img.shape(rect(24, 10, 40, 15), gl, bevel=1.5, base=0.6)
+    img.shape(body, gl, bevel=4, base=0.62, k=0.9)
+    inner = (ell(32, 42.5, 13.8, 13) | rrect(28.5, 21, 35.5, 33, 1)) & (PY > level)
+    img.shape(inner, liq, bevel=5, base=0.52, k=0.9, light=(1, 1), tex=smooth_noise(rng, 8), tex_amp=0.4)
+    img.glow(32, 44, 13, glow, 0.5, only=inner.astype(float))
+    for (x, y) in ((27, 40), (37, 45), (31, 50)):
+        img.flat(disc(x, y, 1.2) & inner, (255, 255, 255))
+    img.flat(ring(32, 42, 15, 16.4) & (PX - 32 + PY - 42 < -10) & (PX < 34), (240, 246, 255))
+    img.shape(rrect(27, 4, 37, 12, 2), ramp('9a6a3a', 5, 0.07), bevel=2, base=0.55)
+    img.outline(2, 0.30)
+    return img.rgb, img.a
+
+
+def nether_star_fragment(name):
+    img = Img()
+    shard = star_poly(32, 32, 4, 27, 8, rot=-1.1)
+    img.shape(poly(shard), ramp('e8e4c0', 5, 0.07), bevel=4, base=0.62)
+    img.flat(disc(30, 30, 3), (255, 255, 255))
+    img.outline(2, 0.30)
+    return img.rgb, img.a
+
+
 def ember(name):
     rng = rng_for(name)
     img = Img()
@@ -659,6 +688,10 @@ def all_items():
         d[k + '_spell_book'] = (lambda n, k=k: spell_book(n, k))
     for k in BRANCHES:
         d[k + '_branch'] = (lambda n, k=k: branch(n, k))
+    for n, liquid, glow, level in (('potio_minor', '2f78d8', (110, 190, 255), 40), ('potio_maior', '2546c8', (90, 140, 255), 27),
+                                   ('elixir', 'b03aa8', (255, 130, 240), 25), ('potio_growth', '2f9a58', (130, 255, 160), 27)):
+        d[n] = (lambda m, liquid=liquid, glow=glow, level=level: mana_potion(m, liquid, glow, level))
+    d['nether_star_fragment'] = nether_star_fragment
     d.update({'dread_essence': dread_essence, 'ember': ember, 'light_shard': light_shard, 'living_root': living_root,
               'rune_fragment': rune_fragment, 'storm_feather': storm_feather, 'umbral_ash': umbral_ash, 'forbidden_wand': forbidden_wand})
     for size in WAND_LEN:

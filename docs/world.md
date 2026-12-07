@@ -45,8 +45,7 @@ the Regnum.
   - a **central altar** of polished blackstone with a lectern on top,
   - the Keeper stands two blocks in front of the altar.
 - **Loot:** a chest behind the altar containing a coal spell book, 2–4 amethyst shards, one
-  `potio_minor`, and a lore book describing the schools. Until the potions exist the chest has no
-  potion, and the lore book is a vanilla written book with translated pages.
+  `potio_minor`, and a lore book describing the schools. The lore book is a vanilla written book with translated pages.
 - **Activation:** right-clicking the Keeper or the altar's lectern starts the dialogue.
 - **Finding one:** the Wandering Mage sells a shrine map (a vanilla explorer map that points to the
   nearest black shrine).

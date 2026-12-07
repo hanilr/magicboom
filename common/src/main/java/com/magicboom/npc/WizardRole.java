@@ -70,6 +70,8 @@ public enum WizardRole {
                 add(offers, cost(ModItems.DREAD_ESSENCE.get(), 1), new ItemStack(Items.EMERALD, 3), 12, 3);
             }
             case WANDERER -> {
+                add(offers, cost(Items.EMERALD, 4), new ItemStack(ModItems.POTIO_MINOR.get()), 6, 4);
+                add(offers, cost(Items.EMERALD, 10), new ItemStack(ModItems.POTIO_MAIOR.get()), 3, 10);
                 add(offers, cost(Items.EMERALD, 6), new ItemStack(Items.ECHO_SHARD), 2, 10);
                 add(offers, cost(Items.EMERALD, 4), new ItemStack(Items.DIAMOND), 3, 8);
                 add(offers, cost(Items.EMERALD, 2), new ItemStack(Items.WITHER_ROSE), 4, 6);

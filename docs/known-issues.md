@@ -102,8 +102,8 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   (bind every 8 s for 2 s, pull 3, reach 12, 5% island share), Aetheron's (bolt intervals, barrage
   5 × 3, swap burst 7 within 3, mirror 4 s), the rift wait (2 s), the first-clear +1 max mana, and
   the vault loot are Java constants, not config or data.
-- The potions of the design are missing: the Weaver drops no `potio_minor` and the vault gives no
-  potions or `potio_growth` until potions exist.
+- The potion restore ratios are Java constants, not server config. The mage hut of the design does
+  not exist, so its potions are only sold by the wandering wizard.
 - Only one artifact exists, so "one artifact active at a time" is not enforced yet.
 - The spell mirror sends back the damage of a spell, not the spell itself: a spell's fire or
   knockback is not mirrored.
@@ -198,7 +198,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 - The Regnum sky is the overworld sky in the biome's violet colors; the dark violet sky with
   drifting crystal lights needs client sky effects (one registration per loader).
-- The shrine chest has no `potio_minor` yet (potions do not exist), and the lore book is a vanilla
+- The shrine lore book is a vanilla
   written book, not the `lore_book` item; its title ("Regnum Arcanum") and author ("Custos") are
   plain Latin strings, since a book cover cannot be translated.
 - The Keeper has no spawn egg (registry lists one); `/summon magicboom:keeper` makes a Keeper

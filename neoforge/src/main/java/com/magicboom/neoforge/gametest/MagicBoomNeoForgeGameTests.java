@@ -41,6 +41,21 @@ public final class MagicBoomNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void minorPotionRestoresHalfUpToTheMaximum(GameTestHelper helper) {
+        MagicBoomGameTests.minorPotionRestoresHalfUpToTheMaximum(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void growthPotionStopsAtFive(GameTestHelper helper) {
+        MagicBoomGameTests.growthPotionStopsAtFive(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void potionRecipeWantsWaterOnly(GameTestHelper helper) {
+        MagicBoomGameTests.potionRecipeWantsWaterOnly(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void mendAtFullHealthIsFree(GameTestHelper helper) {
         MagicBoomGameTests.mendAtFullHealthIsFree(helper);
     }
