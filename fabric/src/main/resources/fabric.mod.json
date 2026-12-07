@@ -17,6 +17,9 @@
     "client": [
       "com.magicboom.fabric.MagicBoomFabricClient"
     ],
+    "emi": [
+      "com.magicboom.integration.MagicBoomEmiPlugin"
+    ],
     "jei_mod_plugin": [
       "com.magicboom.integration.MagicBoomJeiPlugin"
     ],

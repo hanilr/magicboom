@@ -47,6 +47,7 @@ dependencies {
     modCompileOnly "dev.emi:trinkets:${rootProject.trinkets_version}"
     // Optional: JEI shows the wand tables when it is installed.
     compileOnly "mezz.jei:jei-${rootProject.minecraft_version}-common-api:${rootProject.jei_version}"
+    modCompileOnly "dev.emi:emi-fabric:${rootProject.emi_version}+${rootProject.minecraft_version}:api"
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
     shadowCommon(project(path: ":common", configuration: "transformProductionFabric")) { transitive false }
