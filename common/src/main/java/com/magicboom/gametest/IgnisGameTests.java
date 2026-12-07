@@ -113,6 +113,8 @@ public final class IgnisGameTests {
         CastResult result = SpellCaster.castVerbal(player, "Bothynus");
 
         expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
+        expect(helper, near.isAlive(), "nothing happens while the meteor is still in the air");
+        helper.runAfterDelay(com.magicboom.spell.effect.MeteorEffect.FALL_TICKS + 2, () -> {
         expect(helper, near.isDeadOrDying(), "12 damage should kill the cow at the impact");
         expect(helper, far.getHealth() == 10.0F, "the cow outside the radius must be untouched");
         helper.assertBlockPresent(Blocks.AIR, 4, 2, 6);
@@ -124,6 +126,7 @@ public final class IgnisGameTests {
         expect(helper, !blockDrops, "blocks the meteor breaks must not drop");
         leave(player);
         helper.succeed();
+        });
     }
 
     public static void crystalsStrengthenTheirSchool(GameTestHelper helper) {

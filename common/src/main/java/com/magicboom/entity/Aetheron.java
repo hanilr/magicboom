@@ -106,6 +106,9 @@ public class Aetheron extends SchoolBoss {
             Vec3 spot = flat.lengthSqr() < 1.0E-4 ? position() : target.position().add(flat.normalize().scale(KEEP_DISTANCE));
             double y = arena().map(site -> site.floorY() + 1 + HOVER).orElse(target.getY() + HOVER);
             moveControl.setWantedPosition(spot.x, y, spot.z, 1.0);
+        } else if (tickCount % 60 == 0) {
+            // Nobody to fight: it drifts about where it hovers.
+            moveControl.setWantedPosition(getX() + random.nextInt(9) - 4, getY(), getZ() + random.nextInt(9) - 4, 0.6);
         }
     }
 

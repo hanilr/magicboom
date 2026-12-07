@@ -23,6 +23,27 @@ import java.util.List;
  * A cast aimed at nothing in range costs nothing.
  */
 public final class MeteorEffect implements SpellEffect {
+    /** How long the meteor is in the air; the client draws the same fall. */
+    public static final int FALL_TICKS = 11;
+
+    private record Falling(ServerLevel level, long lands, Runnable impact) {
+    }
+
+    // Meteors still in the air. Not saved: one lost to a server stop costs only its impact.
+    private static final List<Falling> FALLING = new java.util.ArrayList<>();
+
+    static {
+        dev.architectury.event.events.common.TickEvent.SERVER_LEVEL_POST.register(level -> {
+            for (Falling meteor : List.copyOf(FALLING)) {
+                if (meteor.level() == level && level.getGameTime() >= meteor.lands()) {
+                    FALLING.remove(meteor);
+                    meteor.impact().run();
+                }
+            }
+        });
+        dev.architectury.event.events.common.LifecycleEvent.SERVER_STOPPED.register(server -> FALLING.clear());
+    }
+
     @Override
     public boolean apply(SpellContext context) {
         ServerPlayer caster = context.caster();
@@ -35,6 +56,17 @@ public final class MeteorEffect implements SpellEffect {
         }
 
         BlockPos impact = hit.getBlockPos();
+        FALLING.add(new Falling(level, level.getGameTime() + FALL_TICKS,
+                () -> SpellDamage.during(context.spell(), () -> {
+                    strike(context, impact);
+                    return true;
+                })));
+        return true;
+    }
+
+    private static void strike(SpellContext context, BlockPos impact) {
+        ServerPlayer caster = context.caster();
+        ServerLevel level = context.level();
         Vec3 center = Vec3.atBottomCenterOf(impact);
         double radius = context.scaled(context.spell().radius());
         AABB area = new AABB(center, center).inflate(radius);
@@ -56,7 +88,6 @@ public final class MeteorEffect implements SpellEffect {
 
         playImpact(level, center);
         SpellBlocks.breakDome(caster, impact, radius, SpellBlocks.DOME_DEPTH);
-        return true;
     }
 
     private static void playImpact(ServerLevel level, Vec3 center) {

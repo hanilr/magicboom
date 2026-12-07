@@ -73,6 +73,14 @@ public abstract class SchoolBoss extends Monster {
 
     @Override
     protected void registerGoals() {
+        // With nobody to fight (a creative visitor is never a target) it still paces its ground.
+        goalSelector.addGoal(6, new net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal(this, 0.8) {
+            @Override
+            public boolean canUse() {
+                setInterval(30);
+                return getTarget() == null && !isNoGravity() && super.canUse();
+            }
+        });
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 16.0F));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false));

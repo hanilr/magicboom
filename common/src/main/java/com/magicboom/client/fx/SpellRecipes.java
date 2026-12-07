@@ -468,7 +468,7 @@ public final class SpellRecipes {
             Vec3 ground = s.to();
             double radius = s.radius(3);
             Vec3 sky = ground.add(-9, 20, -6);
-            int fall = 11;
+            int fall = com.magicboom.spell.effect.MeteorEffect.FALL_TICKS;
             Vec3 step = ground.subtract(sky).scale(1.0 / fall);
             sigil(ground, 0xFF4010, radius, fall + 4);
             sprite(Tex.ROCK_A, sky).color(0x6A3A28).size(1.1, 1.1).motion(step).drag(1.0).roll(0, 0.3).life(fall).fadeIn(0.05);
