@@ -17,6 +17,9 @@
     "client": [
       "com.magicboom.fabric.MagicBoomFabricClient"
     ],
+    "modmenu": [
+      "com.magicboom.fabric.MagicBoomModMenu"
+    ],
     "fabric-gametest": [
       "com.magicboom.fabric.gametest.MagicBoomFabricGameTests",
       "com.magicboom.fabric.gametest.WorldFabricGameTests",

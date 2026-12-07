@@ -13,7 +13,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
  */
 @Mod(MagicBoom.MOD_ID)
 public final class MagicBoomNeoForge {
-    public MagicBoomNeoForge(IEventBus modEventBus) {
+    public MagicBoomNeoForge(IEventBus modEventBus, net.neoforged.fml.ModContainer container) {
         MagicBoom.init();
         // Spells that touch blocks ask NeoForge's block events, where claim mods listen.
         BlockPermissions.install(new NeoForgeBlockPermissions());
@@ -21,6 +21,7 @@ public final class MagicBoomNeoForge {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             MagicBoomClient.init();
             MagicBoomNeoForgeClient.init(modEventBus);
+            MagicBoomNeoForgeConfigScreen.register(container);
         }
     }
 }

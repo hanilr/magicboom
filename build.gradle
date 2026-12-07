@@ -40,6 +40,11 @@ allprojects {
         // Parchment mappings and NeoForge artifacts are published here; Loom adds the Minecraft repositories itself.
         maven { url = "https://maven.parchmentmc.org" }
         maven { url = "https://maven.neoforged.net/releases/" }
+        // The optional integrations: Mod Menu and Trinkets, JEI, Curios, Cardinal Components.
+        maven { url = "https://maven.terraformersmc.com/releases/" }
+        maven { url = "https://maven.blamejared.com/" }
+        maven { url = "https://maven.theillusivec4.top/" }
+        maven { url = "https://maven.ladysnake.org/releases/" }
         // JUnit and other plain Maven dependencies used by the unit tests.
         mavenCentral()
     }

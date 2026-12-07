@@ -34,6 +34,19 @@ public final class ClientConfigLoader {
         return current;
     }
 
+    /** Applies a setting changed in game and writes it to the file. */
+    public static void save(ClientConfig config) {
+        current = config;
+        Path path = Platform.getConfigFolder().resolve(FILE_NAME);
+        try {
+            Files.createDirectories(path.getParent());
+            Files.writeString(path, GSON.toJson(ClientConfig.CODEC.encodeStart(JsonOps.INSTANCE, config).getOrThrow()),
+                    StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            LOGGER.error("Could not write client config {}.", path, exception);
+        }
+    }
+
     public static void load() {
         Path path = Platform.getConfigFolder().resolve(FILE_NAME);
         try {

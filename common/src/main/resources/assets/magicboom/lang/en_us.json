@@ -1,4 +1,12 @@
 {
+  "screen.magicboom.config": "Magic Boom settings",
+  "screen.magicboom.config.hud": "Mana bar",
+  "hud.magicboom.position.top_left": "Top left",
+  "hud.magicboom.position.top_center": "Top center",
+  "hud.magicboom.position.bottom_left": "Bottom left",
+  "hud.magicboom.position.bottom_center": "Bottom center",
+  "hud.magicboom.position.above_hotbar": "Above the hotbar",
+  "hud.magicboom.position.beside_hotbar": "Beside the hotbar",
   "item.magicboom.guide_book": "Magic Guide",
   "guide.magicboom.start.title": "Where to start",
   "guide.magicboom.start.text": "Somewhere in the overworld stands a black shrine. It is very rare.\n\nIts Keeper teaches your first spell, Lux, and asks for the portal materials: 14 polished blackstone, 4 crying obsidian and 1 amethyst shard.\n\nCast Lux into the finished portal frame to enter the Regnum Arcanum, where the schools of magic are.\n\nRefuse the Keeper and the shrine collapses.",
