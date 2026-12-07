@@ -156,13 +156,13 @@ def pool(rolls, entries):
 
 
 LAIRS = (
-    # id, boss, (floor, accent, wall, trim, tower, light), decoration, boss height, boss material, salt
+    # id, boss, (floor, accent, wall, trim, tower, light), decoration, boss height, boss material
     ('golem_ruin', 'elder_golem', ('stone_bricks', 'cracked_stone_bricks', 'mossy_stone_bricks', 'polished_andesite',
-                                   'deepslate_bricks', 'lantern'), golem_decor, 1, 'living_root', 51877301),
+                                   'deepslate_bricks', 'lantern'), golem_decor, 1, 'living_root'),
     ('dragon_roost', 'wild_dragon', ('blackstone', 'magma_block', 'polished_blackstone_bricks', 'polished_basalt',
-                                     'nether_bricks', 'shroomlight'), dragon_decor, 3, 'ember', 51877302),
+                                     'nether_bricks', 'shroomlight'), dragon_decor, 3, 'ember'),
     ('beast_den', 'ancient_beast', ('moss_block', 'rooted_dirt', 'mossy_cobblestone', 'dark_oak_wood',
-                                    'mangrove_roots', 'shroomlight'), beast_decor, 1, 'rune_fragment', 51877303),
+                                    'mangrove_roots', 'shroomlight'), beast_decor, 1, 'rune_fragment'),
 )
 
 lang = os.path.join(ASSETS, 'lang', 'en_us.json')
@@ -174,7 +174,7 @@ for key, value in (('entity.magicboom.elder_golem', 'Elder Golem'), ('entity.mag
         text += ',\n  "%s": "%s"' % (key, value)
 open(lang, 'w', encoding='utf-8', newline='\n').write(text + '\n}\n')
 
-for lair_id, entity, look, decorate, above, material, salt in LAIRS:
+for lair_id, entity, look, decorate, above, material in LAIRS:
     rng = random.Random(lair_id)
     template = lair(look, rng)
     decorate(template, rng)
@@ -190,9 +190,6 @@ for lair_id, entity, look, decorate, above, material, salt in LAIRS:
         'spawn_overrides': {'monster': {'bounding_box': 'full', 'spawns': []}}, 'terrain_adaptation': 'beard_thin', 'start_pool': 'magicboom:' + lair_id, 'size': 1,
         'start_height': {'absolute': 0}, 'project_start_to_heightmap': 'WORLD_SURFACE_WG',
         'max_distance_from_center': 80, 'use_expansion_hack': False})
-    write(os.path.join(DATA, 'worldgen', 'structure_set', lair_id + '.json'), {
-        'structures': [{'structure': 'magicboom:' + lair_id, 'weight': 1}],
-        'placement': {'type': 'minecraft:random_spread', 'spacing': 56, 'separation': 24, 'salt': salt}})
     # The strong things drop only here and from the school bosses.
     write(os.path.join(DATA, 'loot_table', 'entities', entity + '.json'), {'type': 'minecraft:entity', 'pools': [
         pool(1, [('magicboom:' + material, 6)]),
@@ -200,6 +197,13 @@ for lair_id, entity, look, decorate, above, material, salt in LAIRS:
         pool(1, [('minecraft:diamond', 6)]),
         pool(1, [('minecraft:netherite_scrap', 2)]),
         pool(1, [('minecraft:totem_of_undying', 1)])]})
+
+# One set for all three, so two lairs can never be built on the same spot.
+write(os.path.join(DATA, 'worldgen', 'structure_set', 'boss_lairs.json'), {
+    'structures': [{'structure': 'magicboom:' + lair[0], 'weight': 1} for lair in LAIRS],
+    'placement': {'type': 'minecraft:random_spread', 'spacing': 34, 'separation': 14, 'salt': 51877301,
+                  'exclusion_zone': {'other_set': 'magicboom:wizard_villages', 'chunk_count': 5}}})
+
 
 def chunk(kind, data):
     return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))

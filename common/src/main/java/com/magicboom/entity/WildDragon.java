@@ -1,6 +1,7 @@
 package com.magicboom.entity;
 
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
@@ -41,6 +42,13 @@ public class WildDragon extends LairBoss {
     }
 
     @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        // A saved entity without the NoGravity tag (the roost template) would otherwise load falling.
+        setNoGravity(true);
+    }
+
+    @Override
     protected PathNavigation createNavigation(Level level) {
         return new FlyingPathNavigation(this, level);
     }
@@ -61,7 +69,7 @@ public class WildDragon extends LairBoss {
                 marked(target.position(), 15, 2.0, 7.0F, ParticleTypes.SMALL_FLAME, ParticleTypes.LAVA, SoundEvents.BLAZE_SHOOT,
                         victim -> victim.igniteForSeconds(3));
             }
-        } else if (tickCount % 40 == 0) {
+        } else {
             double angle = tickCount * 0.02;
             moveControl.setWantedPosition(home().getX() + Math.cos(angle) * 9, home().getY() + 2, home().getZ() + Math.sin(angle) * 9, 0.6);
         }
