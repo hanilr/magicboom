@@ -11,7 +11,7 @@
   "forbidden_points": 0,
   "target": "target",
   "mana_cost": 7,
-  "cooldown_ticks": 240,
+  "cooldown_ticks": 160,
   "damage": 6.0,
   "heal": 0.0,
   "absorb": 0.0,

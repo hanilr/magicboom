@@ -67,16 +67,16 @@ public enum WizardRole {
                 add(offers, cost(Items.EMERALD, 3), new ItemStack(Items.EXPERIENCE_BOTTLE, 3), 12, 3);
                 add(offers, cost(Items.EMERALD, 1), new ItemStack(Items.SOUL_LANTERN), 12, 2);
                 add(offers, cost(Items.PAPER, 16), new ItemStack(Items.EMERALD), 12, 2);
-                add(offers, cost(ModItems.DREAD_ESSENCE.get(), 1), new ItemStack(Items.EMERALD, 3), 12, 3);
+                add(offers, cost(ModItems.DREAD_ESSENCE.get(), 1), new ItemStack(Items.EMERALD, 2), 12, 3);
             }
             case WANDERER -> {
                 add(offers, cost(Items.EMERALD, 4), new ItemStack(ModItems.POTIO_MINOR.get()), 6, 4);
                 add(offers, cost(Items.EMERALD, 10), new ItemStack(ModItems.POTIO_MAIOR.get()), 3, 10);
                 add(offers, cost(Items.EMERALD, 6), new ItemStack(Items.ECHO_SHARD), 2, 10);
-                add(offers, cost(Items.EMERALD, 4), new ItemStack(Items.DIAMOND), 3, 8);
+                add(offers, cost(Items.EMERALD, 6), new ItemStack(Items.DIAMOND), 3, 8);
                 add(offers, cost(Items.EMERALD, 2), new ItemStack(Items.WITHER_ROSE), 4, 6);
-                add(offers, cost(ModItems.DREAD_ESSENCE.get(), 1), new ItemStack(Items.EMERALD, 4), 8, 4);
-                add(offers, cost(Items.EMERALD, 8), new ItemStack(Items.NETHERITE_SCRAP), 2, 12);
+                add(offers, cost(ModItems.DREAD_ESSENCE.get(), 1), new ItemStack(Items.EMERALD, 2), 8, 4);
+                add(offers, cost(Items.EMERALD, 12), new ItemStack(Items.NETHERITE_SCRAP), 2, 12);
             }
             default -> {
             }

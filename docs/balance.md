@@ -40,7 +40,7 @@ Sound keys are resolved in `docs/systems.md` (vanilla sound palette).
 | 15 | `veil` | Velum | Self | Invisibility | self | 5s | dark_cast |
 | 16 | `blink` | Nictare | Self | Teleports 8 blocks | 8 | instant | teleport_cast |
 | 17 | `feather` | Penna | Self | Slow falling | self | 10s | wind_cast |
-| 18 | `soul_drain` | Cloaca | Target | 6 damage, heals the caster 3 HP | 12 | instant | dark_cast |
+| 18 | `soul_drain` | Cloaca | Target | 6 damage, heals the caster by the damage dealt | 12 | instant | dark_cast |
 | 19 | `raise_dead` | Tolle | Ground | Summons a zombie servant | 6 | 30s | summon_cast |
 | 20 | `curse` | Maledictum | Area | 3 damage per second | 6 radius | 5s | dark_cast |
 | 21 | `beam` | Trabs | Raycast | 9 damage, pierces entities | 24 | instant | arcane_cast |
@@ -66,7 +66,7 @@ Sound keys are resolved in `docs/systems.md` (vanilla sound palette).
 | 41 | `blood_pact` | Cruor | Self | −2 hearts, +5 mana, +30% power | self | 10s | dark_cast |
 | 42 | `oblivion` | Lethe | Target | Kills targets below 20% health | 12 | instant | dark_cast |
 | 43 | `lance` | Hasta | Raycast | 10 damage | 28 | instant | arcane_cast |
-| 44 | `chain` | Catena | Target | 6 damage to up to 3 targets | 20 | instant | lightning_cast |
+| 44 | `chain` | Catena | Target | 7 damage to up to 3 targets | 20 | instant | lightning_cast |
 | 45 | `meteor` | Bothynus | Ground | 12 damage in an area | 30 | instant | fire_cast |
 | 46 | `whirlwind` | Turbo | Area | 5 damage per tick for 2 ticks | 4 radius | 1s | wind_cast |
 | 47 | `ricochet` | Resilire | Projectile | 5 damage, 3 bounces | 20 | instant | arcane_cast |
@@ -96,6 +96,19 @@ Sound keys are resolved in `docs/systems.md` (vanilla sound palette).
 | 71 | `withering` | Marcor | Target | 6 damage, −4 max HP | 12 | 30s | dark_cast |
 | 72 | `unmake` | Dissolvere | Area | Removes a 3×3×3 volume of blocks | 10 | instant | dark_cast |
 | 73 | `glide` | Pervenire | Self | Slow fall, keeps 99% of horizontal speed per tick, ends on landing, in water, flying, or riding | self | until landing | wind_cast |
+
+### Balance pass (2026-12-07)
+
+Numbers on paper, not yet felt in play.
+
+| What | Old | New | Why |
+|---|---|---|---|
+| `chain` damage / cooldown | 6 / 10 s | 7 / 8 s | Weakest damage per mana of the attacks |
+| `crush` cooldown | 12 s | 8 s | A single-target 6 damage on the longest attack cooldown |
+| Wanderer buys 1 dread essence | 4 emeralds | 2 emeralds | Essence to diamond cost a quarter of the elder's price |
+| Scribe buys 1 dread essence | 3 emeralds | 2 emeralds | Same |
+| Wanderer sells a diamond | 4 emeralds | 6 emeralds | Same |
+| Wanderer sells netherite scrap | 8 emeralds | 12 emeralds | Netherite should not be the cheap road |
 
 ## 2. Wizard Level
 

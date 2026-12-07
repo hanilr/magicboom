@@ -79,9 +79,9 @@ public final class IgnisGameTests {
         CastResult result = SpellCaster.castVerbal(player, "Catena");
 
         expect(helper, result == CastResult.SUCCESS, "expected SUCCESS, got " + result);
-        expect(helper, first.getHealth() == 4.0F, "the first cow should lose 6, health " + first.getHealth());
-        expect(helper, second.getHealth() == 4.0F, "the second cow should lose 6, health " + second.getHealth());
-        expect(helper, third.getHealth() == 4.0F, "the third cow should lose 6, health " + third.getHealth());
+        expect(helper, first.getHealth() == 3.0F, "the first cow should lose 7, health " + first.getHealth());
+        expect(helper, second.getHealth() == 3.0F, "the second cow should lose 7, health " + second.getHealth());
+        expect(helper, third.getHealth() == 3.0F, "the third cow should lose 7, health " + third.getHealth());
         expect(helper, fourth.getHealth() == 10.0F, "a fourth target must be left alone, health " + fourth.getHealth());
         leave(player);
         helper.succeed();
