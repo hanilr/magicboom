@@ -34,6 +34,11 @@ public final class ModBlocks {
     public static final RegistrySupplier<Block> RUNE_TABLE = BLOCKS.register("rune_table",
             () -> new RuneTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE).sound(ModSoundTypes.TABLE)));
 
+    public static final RegistrySupplier<Block> RITUAL_STONE = BLOCKS.register("ritual_stone",
+            () -> new RitualStoneBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_BLACKSTONE)));
+    public static final RegistrySupplier<Block> SPELL_PYLON = BLOCKS.register("spell_pylon",
+            () -> new SpellPylonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_BLACKSTONE).lightLevel(state -> 7)));
+
     // The open portal's surface: no item, no drops, unbreakable by hand like a nether portal, and
     // lit so the frame glows.
     public static final RegistrySupplier<Block> REGNUM_PORTAL = BLOCKS.register("regnum_portal",

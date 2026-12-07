@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "magicboom:block/spell_pylon_top",
+    "side": "magicboom:block/spell_pylon_side"
+  }
+}

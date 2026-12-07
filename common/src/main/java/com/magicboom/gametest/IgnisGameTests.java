@@ -197,4 +197,39 @@ public final class IgnisGameTests {
         leave(player);
         helper.succeed();
     }
+
+    public static void ritualRipensCropsInsideACandleCircle(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        net.minecraft.core.BlockPos stone = new net.minecraft.core.BlockPos(4, 2, 4);
+        helper.setBlock(stone, com.magicboom.block.ModBlocks.RITUAL_STONE.get());
+        helper.setBlock(stone.offset(1, -1, 0), Blocks.FARMLAND);
+        helper.setBlock(stone.offset(1, 0, 0), Blocks.WHEAT);
+        var catalyst = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE_BLOCK);
+        String without = com.magicboom.block.RitualStoneBlock.perform(player, helper.absolutePos(stone), catalyst);
+        for (int[] at : new int[][] {{2, 0}, {-2, 0}, {0, 2}, {0, -2}, {2, 2}, {2, -2}, {-2, 2}, {-2, -2}}) {
+            helper.setBlock(stone.offset(at[0], -1, at[1]), Blocks.STONE);
+            helper.setBlock(stone.offset(at[0], 0, at[1]), Blocks.CANDLE);
+        }
+        String with = com.magicboom.block.RitualStoneBlock.perform(player, helper.absolutePos(stone), catalyst);
+        expect(helper, "circle".equals(without) && with == null, "the circle is needed: " + without + " / " + with);
+        helper.assertBlockProperty(stone.offset(1, 0, 0), net.minecraft.world.level.block.CropBlock.AGE, 7);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void helperCarriesLooseItemsToAChest(GameTestHelper helper) {
+        helper.setBlock(new net.minecraft.core.BlockPos(5, 2, 4), Blocks.CHEST);
+        var servant = helper.spawn(com.magicboom.entity.ModEntities.HELPER.get(), new net.minecraft.core.BlockPos(4, 2, 4));
+        servant.bind(helper.absolutePos(new net.minecraft.core.BlockPos(4, 2, 4)));
+        helper.spawnItem(net.minecraft.world.item.Items.DIAMOND, 4.5F, 2.0F, 5.0F);
+        helper.succeedWhen(() -> helper.assertContainerContains(new net.minecraft.core.BlockPos(5, 2, 4),
+                net.minecraft.world.item.Items.DIAMOND));
+    }
+
+    public static void poweredPylonStrikesMonsters(GameTestHelper helper) {
+        var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 5.5F, 2.0F, 6.5F);
+        helper.setBlock(new net.minecraft.core.BlockPos(3, 2, 6), com.magicboom.block.ModBlocks.SPELL_PYLON.get());
+        helper.setBlock(new net.minecraft.core.BlockPos(2, 2, 6), Blocks.REDSTONE_BLOCK);
+        helper.succeedWhen(() -> helper.assertTrue(zombie.getHealth() < zombie.getMaxHealth(), "the pylon strikes"));
+    }
 }

@@ -153,7 +153,7 @@ def spells():
 CREATURES = {
     'rune_construct': 'arcanum', 'mirror_wisp': 'arcanum', 'thread_weaver': 'arcanum', 'aetheron': 'arcanum',
     'ember_imp': 'ignis', 'cinder_hound': 'ignis', 'flame_warden': 'ignis', 'pyraxis': 'ignis',
-    'root_crawler': 'terra', 'thorn_beast': 'terra', 'stone_sentinel': 'terra', 'terramach': 'terra', 'familiar': 'terra',
+    'root_crawler': 'terra', 'thorn_beast': 'terra', 'stone_sentinel': 'terra', 'terramach': 'terra', 'familiar': 'terra', 'helper': 'arcanum',
     'gale_wisp': 'aer', 'storm_falcon': 'aer', 'tempest_herald': 'aer', 'zephyros': 'aer',
     'radiant_moth': 'lumen', 'dawn_sentinel': 'lumen', 'light_warden': 'lumen', 'solara': 'lumen',
     'shade': 'umbra', 'grave_wisp': 'umbra', 'hollow_knight': 'umbra', 'tenebris': 'umbra', 'dread_enemy': 'umbra',

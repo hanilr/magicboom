@@ -56,4 +56,19 @@ public final class IgnisFabricGameTests {
     public void runesChangeTheSpellTheyAreSetIn(GameTestHelper helper) {
         IgnisGameTests.runesChangeTheSpellTheyAreSetIn(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void ritualRipensCropsInsideACandleCircle(GameTestHelper helper) {
+        IgnisGameTests.ritualRipensCropsInsideACandleCircle(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void helperCarriesLooseItemsToAChest(GameTestHelper helper) {
+        IgnisGameTests.helperCarriesLooseItemsToAChest(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void poweredPylonStrikesMonsters(GameTestHelper helper) {
+        IgnisGameTests.poweredPylonStrikesMonsters(helper);
+    }
 }

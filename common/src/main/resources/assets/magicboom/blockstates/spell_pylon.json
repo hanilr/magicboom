@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "mode=sentinel": {
+      "model": "magicboom:block/spell_pylon"
+    },
+    "mode=ward": {
+      "model": "magicboom:block/spell_pylon"
+    },
+    "mode=bloom": {
+      "model": "magicboom:block/spell_pylon"
+    }
+  }
+}

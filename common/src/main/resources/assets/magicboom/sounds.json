@@ -1950,5 +1950,29 @@
       }
     ],
     "subtitle": "subtitles.magicboom.interact.pad"
+  },
+  "entity.helper.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/helper/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.helper.ambient"
+  },
+  "entity.helper.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/helper/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.helper.hurt"
+  },
+  "entity.helper.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/helper/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.helper.death"
   }
 }

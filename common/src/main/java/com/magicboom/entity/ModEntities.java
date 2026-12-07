@@ -92,6 +92,14 @@ public final class ModEntities {
                     .eyeHeight(0.68F)
                     .clientTrackingRange(8)
                     .build("familiar"));
+    // The servant the helper charm calls, half a villager's size.
+    public static final RegistrySupplier<EntityType<Helper>> HELPER = ENTITIES.register(
+            "helper",
+            () -> EntityType.Builder.<Helper>of(Helper::new, MobCategory.MISC)
+                    .sized(0.4F, 1.0F)
+                    .eyeHeight(0.85F)
+                    .clientTrackingRange(8)
+                    .build("helper"));
     // The Arcanum creatures: a golem-sized construct and a small flying wisp.
     public static final RegistrySupplier<EntityType<RuneConstruct>> RUNE_CONSTRUCT = ENTITIES.register(
             "rune_construct",
@@ -444,6 +452,7 @@ public final class ModEntities {
         EntityAttributeRegistry.register(POLYMORPH_CHICKEN, net.minecraft.world.entity.animal.Chicken::createAttributes);
         EntityAttributeRegistry.register(SENTRY, Sentry::createAttributes);
         EntityAttributeRegistry.register(FAMILIAR, Familiar::createAttributes);
+        EntityAttributeRegistry.register(HELPER, Helper::createAttributes);
         EntityAttributeRegistry.register(RUNE_CONSTRUCT, RuneConstruct::createAttributes);
         EntityAttributeRegistry.register(MIRROR_WISP, MirrorWisp::createAttributes);
         EntityAttributeRegistry.register(THREAD_WEAVER, ThreadWeaver::createAttributes);

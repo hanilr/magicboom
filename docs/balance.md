@@ -238,6 +238,8 @@ Rules that keep spells from losing items, breaking worlds, or being exploited.
 
 ### Blocks
 
+- Ritual stone (8 candles): weather 6 mana, day/night 8, ripen crops 5, set respawn 4. Spell pylon (redstone):
+  3 damage to a monster, resistance for players, or crop growth every 2 s. Helper: 8-block work radius.
 - Runes (rune table, one per learned spell): power ×1.25, reach (range and radius) ×1.35, mana ×0.7,
   cooldown ×0.7.
 - School crystals: +5% power for that school's spells per level (3 per item, +50% in all), from held and

@@ -18,7 +18,7 @@ import java.util.List;
  */
 public final class GuideScreen extends Screen {
     /** The text chapters, in reading order; each has a title and a body in the language file. */
-    public static final List<String> CHAPTERS = List.of("start", "mana", "voice", "books", "wands", "schools", "crystals", "runes", "forbidden");
+    public static final List<String> CHAPTERS = List.of("start", "mana", "voice", "books", "wands", "schools", "crystals", "runes", "rituals", "servants", "forbidden");
 
     private static final int PANEL_WIDTH = 380;
     private static final int PANEL_HEIGHT = 220;

@@ -85,6 +85,13 @@ public final class ModItems {
             .map(rune -> ITEMS.register("rune_" + rune.getSerializedName(), () -> new Item(new Item.Properties())))
             .toList();
 
+    public static final RegistrySupplier<Item> RITUAL_STONE =
+            ITEMS.register("ritual_stone", () -> new BlockItem(ModBlocks.RITUAL_STONE.get(), new Item.Properties()));
+    public static final RegistrySupplier<Item> SPELL_PYLON =
+            ITEMS.register("spell_pylon", () -> new BlockItem(ModBlocks.SPELL_PYLON.get(), new Item.Properties()));
+    public static final RegistrySupplier<Item> HELPER_CHARM =
+            ITEMS.register("helper_charm", () -> new HelperCharmItem(new Item.Properties().stacksTo(16)));
+
     public static final RegistrySupplier<Item> DREAD_ESSENCE = ITEMS.register("dread_essence", () -> new Item(new Item.Properties()));
 
     private ModItems() {

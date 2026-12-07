@@ -61,4 +61,19 @@ public final class IgnisNeoForgeGameTests {
     public static void runesChangeTheSpellTheyAreSetIn(GameTestHelper helper) {
         IgnisGameTests.runesChangeTheSpellTheyAreSetIn(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void ritualRipensCropsInsideACandleCircle(GameTestHelper helper) {
+        IgnisGameTests.ritualRipensCropsInsideACandleCircle(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void helperCarriesLooseItemsToAChest(GameTestHelper helper) {
+        IgnisGameTests.helperCarriesLooseItemsToAChest(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void poweredPylonStrikesMonsters(GameTestHelper helper) {
+        IgnisGameTests.poweredPylonStrikesMonsters(helper);
+    }
 }
