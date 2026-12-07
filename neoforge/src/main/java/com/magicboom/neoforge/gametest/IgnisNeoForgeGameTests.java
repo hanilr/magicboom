@@ -56,4 +56,9 @@ public final class IgnisNeoForgeGameTests {
     public static void crystalsStrengthenTheirSchool(GameTestHelper helper) {
         IgnisGameTests.crystalsStrengthenTheirSchool(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void runesChangeTheSpellTheyAreSetIn(GameTestHelper helper) {
+        IgnisGameTests.runesChangeTheSpellTheyAreSetIn(helper);
+    }
 }

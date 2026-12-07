@@ -78,6 +78,13 @@ public final class ModItems {
         return java.util.Optional.empty();
     }
 
+    public static final RegistrySupplier<Item> RUNE_TABLE =
+            ITEMS.register("rune_table", () -> new BlockItem(ModBlocks.RUNE_TABLE.get(), new Item.Properties()));
+    /** The runes, in the order of {@link com.magicboom.rune.Rune}. */
+    public static final List<RegistrySupplier<Item>> RUNES = java.util.Arrays.stream(com.magicboom.rune.Rune.values())
+            .map(rune -> ITEMS.register("rune_" + rune.getSerializedName(), () -> new Item(new Item.Properties())))
+            .toList();
+
     public static final RegistrySupplier<Item> DREAD_ESSENCE = ITEMS.register("dread_essence", () -> new Item(new Item.Properties()));
 
     private ModItems() {

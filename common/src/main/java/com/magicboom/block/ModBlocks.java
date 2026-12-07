@@ -31,6 +31,9 @@ public final class ModBlocks {
     public static final RegistrySupplier<Block> WAND_REPAIR_TABLE = BLOCKS.register("wand_repair_table",
             () -> new WandRepairTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE).sound(ModSoundTypes.TABLE)));
 
+    public static final RegistrySupplier<Block> RUNE_TABLE = BLOCKS.register("rune_table",
+            () -> new RuneTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE).sound(ModSoundTypes.TABLE)));
+
     // The open portal's surface: no item, no drops, unbreakable by hand like a nether portal, and
     // lit so the frame glows.
     public static final RegistrySupplier<Block> REGNUM_PORTAL = BLOCKS.register("regnum_portal",

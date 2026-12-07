@@ -97,6 +97,13 @@ public final class SchoolUniform {
      * What the spell costs this player: an Arcanum spell costs less for each worn Arcanum piece.
      */
     public static double manaCost(LivingEntity caster, Spell spell) {
+        double cost = baseManaCost(caster, spell);
+        return caster instanceof ServerPlayer player
+                ? cost * com.magicboom.rune.RuneStore.multiplier(player, spell, com.magicboom.rune.Rune.THRIFT)
+                : cost;
+    }
+
+    private static double baseManaCost(LivingEntity caster, Spell spell) {
         if (spell.forbidden() && caster instanceof ServerPlayer player) {
             return Math.max(0.0, spell.manaCost() - SchoolArtifacts.forbiddenDiscount(player));
         }

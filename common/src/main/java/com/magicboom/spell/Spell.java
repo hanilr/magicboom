@@ -69,6 +69,11 @@ public record Spell(
         List<SpellSource> allowedSources,
         Optional<ResourceLocation> variantOf
 ) {
+    /** The same spell reaching further and wider (the reach rune). */
+    public Spell withReach(double factor) {
+        return new Spell(id, displayName, effect, school, tags, forbidden, forbiddenPoints, target, manaCost, cooldownTicks, damage, heal, absorb, range * factor, durationTicks, radius * factor, knockback, armorPierce, amount, statusEffects, sound, particle, projectile, allowedSources, variantOf);
+    }
+
     /**
      * The nine numeric effect values, grouped only so the record codec stays inside the
      * sixteen-field limit of {@link RecordCodecBuilder}. The JSON keeps them as flat sibling

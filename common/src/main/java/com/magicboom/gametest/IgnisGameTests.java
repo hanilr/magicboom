@@ -180,4 +180,21 @@ public final class IgnisGameTests {
         leave(player);
         helper.succeed();
     }
+
+    public static void runesChangeTheSpellTheyAreSetIn(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "nova");
+        net.minecraft.core.BlockPos table = new net.minecraft.core.BlockPos(1, 2, 4);
+        helper.setBlock(table, com.magicboom.block.ModBlocks.RUNE_TABLE.get());
+        var nova = com.magicboom.MagicBoom.id("nova");
+        var spell = com.magicboom.spell.SpellRegistry.INSTANCE.get(nova).orElseThrow();
+        boolean without = com.magicboom.rune.RuneService.apply(player, helper.absolutePos(table), nova, 2);
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(com.magicboom.item.ModItems.RUNES.get(2).get()));
+        boolean with = com.magicboom.rune.RuneService.apply(player, helper.absolutePos(table), nova, 2);
+        double cost = com.magicboom.item.SchoolUniform.manaCost(player, spell);
+        expect(helper, !without && with, "a rune is needed to set a rune");
+        expect(helper, Math.abs(cost - spell.manaCost() * 0.7) < 1.0E-6, "thrift takes 30% off, got " + cost);
+        expect(helper, spell.withReach(2.0).radius() == spell.radius() * 2.0, "reach widens the area");
+        leave(player);
+        helper.succeed();
+    }
 }

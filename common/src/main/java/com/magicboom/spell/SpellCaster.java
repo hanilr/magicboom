@@ -214,14 +214,17 @@ public final class SpellCaster {
      * and a carried artifact's, rounded to whole ticks, and is stored under {@link Spell#baseId()}, so a variant shares it.
      * Callers have already run the checks; GameTests call it to cast a spell directly.
      */
-    public static CastResult applySpell(ServerPlayer player, Spell spell, long now, double power, double cooldownMultiplier) {
+    public static CastResult applySpell(ServerPlayer player, Spell base, long now, double power, double cooldownMultiplier) {
+        double reach = com.magicboom.rune.RuneStore.multiplier(player, base, com.magicboom.rune.Rune.REACH);
+        Spell spell = reach == 1.0 ? base : base.withReach(reach);
         Optional<SpellEffect> effect = SpellEffects.get(spell.effect());
         if (effect.isEmpty()) {
             // The data loader rejects unknown effects, so this only happens if the two disagree.
             LOGGER.error("Spell {} names unknown effect {}", spell.id(), spell.effect());
             return CastResult.NO_TARGET;
         }
-        double cast = power * SchoolUniform.powerMultiplier(player, spell) * com.magicboom.item.Crystal.power(player, spell.school());
+        double cast = power * SchoolUniform.powerMultiplier(player, spell) * com.magicboom.item.Crystal.power(player, spell.school())
+                * com.magicboom.rune.RuneStore.multiplier(player, spell, com.magicboom.rune.Rune.POWER);
         // Blink asks first: the first cast only shows where it leads and costs nothing.
         if (effect.get() instanceof com.magicboom.spell.effect.TeleportEffect blink
                 && !blink.confirm(new SpellContext(player, spell, cast))) {
@@ -236,7 +239,8 @@ public final class SpellCaster {
         ManaService.spend(player, SchoolUniform.manaCost(player, spell));
         // A carried school artifact shortens cooldowns on top of the wand's multiplier.
         long cooldown = Math.round(spell.cooldownTicks() * cooldownMultiplier
-                * com.magicboom.item.SchoolArtifacts.cooldownMultiplier(player));
+                * com.magicboom.item.SchoolArtifacts.cooldownMultiplier(player)
+                * com.magicboom.rune.RuneStore.multiplier(player, spell, com.magicboom.rune.Rune.HASTE));
         if (cooldown > 0) {
             PlayerDataStore.setCooldownEnd(player.serverLevel(), player.getUUID(), spell.baseId(), now + cooldown);
         }

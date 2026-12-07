@@ -26,6 +26,13 @@ public final class MagicBoomNetwork {
                     }
                 }));
 
+        // Setting a rune: the server re-checks the table, the spell and the rune item.
+        NetworkManager.registerReceiver(NetworkManager.c2s(), ApplyRunePayload.TYPE, ApplyRunePayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> {
+                    if (context.getPlayer() instanceof ServerPlayer player) {
+                        com.magicboom.rune.RuneService.apply(player, payload.table(), payload.spell(), payload.rune());
+                    }
+                }));
         // Selecting a spell in a book: the server re-checks the hand and the book's contents.
         NetworkManager.registerReceiver(NetworkManager.c2s(), SelectBookSpellPayload.TYPE, SelectBookSpellPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> {
@@ -54,6 +61,7 @@ public final class MagicBoomNetwork {
             NetworkManager.registerS2CPayloadType(OpenDialoguePayload.TYPE, OpenDialoguePayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(SpellFxPayload.TYPE, SpellFxPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(GuidePayload.TYPE, GuidePayload.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(RuneTablePayload.TYPE, RuneTablePayload.STREAM_CODEC);
         }
     }
 

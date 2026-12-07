@@ -51,4 +51,9 @@ public final class IgnisFabricGameTests {
     public void crystalsStrengthenTheirSchool(GameTestHelper helper) {
         IgnisGameTests.crystalsStrengthenTheirSchool(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void runesChangeTheSpellTheyAreSetIn(GameTestHelper helper) {
+        IgnisGameTests.runesChangeTheSpellTheyAreSetIn(helper);
+    }
 }
