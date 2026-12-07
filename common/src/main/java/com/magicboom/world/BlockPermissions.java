@@ -84,6 +84,7 @@ public final class BlockPermissions {
      * interaction there, and the loader's break event does not refuse it.
      */
     public static boolean mayBreak(ServerPlayer player, BlockPos pos) {
-        return player.mayBuild() && player.serverLevel().mayInteract(player, pos) && hooks.mayBreak(player, pos);
+        return player.mayBuild() && player.serverLevel().mayInteract(player, pos)
+                && (player.isCreative() || !LairChests.locked(player.serverLevel(), pos)) && hooks.mayBreak(player, pos);
     }
 }

@@ -4,6 +4,7 @@ import com.magicboom.MagicBoom;
 import com.magicboom.entity.LairBoss;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.BlockEvent;
+import dev.architectury.event.events.common.ExplosionEvent;
 import dev.architectury.event.events.common.InteractionEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -20,7 +21,10 @@ public final class LairChests {
     private LairChests() {
     }
 
+    // shortcut: a hopper dug in under a chest still drains it; guard the container itself if that gets used.
     public static void init() {
+        // TNT and creepers leave a locked chest standing; breaking one would spill the treasure.
+        ExplosionEvent.DETONATE.register((level, explosion, entities) -> explosion.getToBlow().removeIf(pos -> locked(level, pos)));
         InteractionEvent.RIGHT_CLICK_BLOCK.register((player, hand, pos, face) ->
                 refuse(player, pos) ? EventResult.interruptFalse() : EventResult.pass());
         BlockEvent.BREAK.register((level, pos, state, player, xp) ->

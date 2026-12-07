@@ -925,7 +925,11 @@ public final class WorldGameTests {
                             com.magicboom.MagicBoom.id("chests/boss_lair")));
             helper.getLevel().addFreshEntity(lairBoss);
             expect(helper, com.magicboom.world.LairChests.locked(helper.getLevel(), chestAt), lair + " keeps its chest shut");
+            helper.getLevel().explode(null, chestAt.getX() + 1.5, chestAt.getY() + 0.5, chestAt.getZ() + 0.5, 2.0F,
+                    net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+            expect(helper, helper.getLevel().getBlockState(chestAt).is(Blocks.CHEST), lair + " keeps its chest through a blast");
             lairBoss.discard();
+            expect(helper, !com.magicboom.world.LairChests.locked(helper.getLevel(), chestAt), lair + " opens its chest once the boss is gone");
             helper.getLevel().setBlockAndUpdate(chestAt, Blocks.AIR.defaultBlockState());
             var prey = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.COW, 4, 2, 4);
             for (int skill = 0; skill < lairBoss.skillCount(); skill++) {
