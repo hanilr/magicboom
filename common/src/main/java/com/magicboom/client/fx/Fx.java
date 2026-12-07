@@ -90,20 +90,20 @@ final class Fx {
     // ---- Light ----
 
     static void flash(Vec3 at, int color, double size) {
-        sprite(Tex.GLOW, at).color(color).size(size * 0.5, size * 1.4).life(8).alpha(0.9);
-        sprite(Tex.STAR, at).color(FxStage.mix(color, 0xFFFFFF, 0.6F)).size(size * 0.4, size * 1.6).life(7).roll(rand(0, 6), 0.05);
+        sprite(Tex.GLOW, at).color(color).size(size * 0.7, size * 1.8).life(11).alpha(0.9);
+        sprite(Tex.STAR, at).color(FxStage.mix(color, 0xFFFFFF, 0.6F)).size(size * 0.6, size * 2.2).life(10).roll(rand(0, 6), 0.05);
     }
 
     static void motes(Vec3 at, int color, int amount, double spread, double rise) {
         for (int i = 0; i < count(amount); i++) {
-            sprite(Tex.GLOW, at.add(dir().scale(rand(0, spread)))).color(0xFFFFFF, color).size(rand(0.05, 0.12), 0.01)
+            sprite(Tex.GLOW, at.add(dir().scale(rand(0, spread)))).color(0xFFFFFF, color).size(rand(0.08, 0.16), 0.02)
                     .motion(new Vec3(rand(-0.02, 0.02), rise * rand(0.4, 1.4), rand(-0.02, 0.02))).life((int) rand(14, 34));
         }
     }
 
     static void sparks(Vec3 at, int color, int amount, double speed, double gravity) {
         for (int i = 0; i < count(amount); i++) {
-            sprite(Tex.SPARK, at).color(0xFFFFFF, color).size(0.035, 0.012).streak(rand(4, 9))
+            sprite(Tex.SPARK, at).color(0xFFFFFF, color).size(0.06, 0.02).streak(rand(4, 9))
                     .motion(dir().scale(speed * rand(0.35, 1.2))).gravity(gravity).drag(0.9).bounce().life((int) rand(8, 22)).fadeIn(0.02);
         }
     }

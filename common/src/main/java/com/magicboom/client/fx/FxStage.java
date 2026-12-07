@@ -200,7 +200,7 @@ public final class FxStage extends Particle {
             if (shown <= 0.01F) {
                 return;
             }
-            float size = from + (to - from) * (1.0F - (1.0F - t) * (1.0F - t));
+            float size = (from + (to - from) * (1.0F - (1.0F - t) * (1.0F - t))) * (face == Face.GROUND ? 1.0F : 1.35F);
             int color = mix(rgb, rgbEnd, t);
             Vector3f c = view.relative(old.lerp(pos, partial));
             Vector3f right;
@@ -240,7 +240,8 @@ public final class FxStage extends Particle {
                double jag, double wave, long seed) {
             this.start = start;
             this.end = end;
-            this.width = (float) width;
+            // Thin bands vanish a few blocks away, so every band is drawn broader than asked.
+            this.width = (float) width * 1.9F;
             this.rgb = rgb;
             this.life = life;
             this.jag = (float) jag;

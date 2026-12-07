@@ -148,8 +148,8 @@ public final class SpellRecipes {
             sprite(Tex.SIGIL_B, hand).color(color).size(0.15, 0.55).roll(0, 0.25).life(9);
         });
         TRAIL.put(id, at -> {
-            sprite(Tex.GLOW, at).color(0xFFFFFF, color).size(0.3, 0.08).life(5).fadeIn(0.01);
-            sprite(Tex.GLOW, at).color(color).size(0.55, 0.1).life(7).alpha(0.6).fadeIn(0.01);
+            sprite(Tex.GLOW, at).color(0xFFFFFF, color).size(0.45, 0.1).life(8).fadeIn(0.01);
+            sprite(Tex.GLOW, at).color(color).size(0.85, 0.15).life(11).alpha(0.65).fadeIn(0.01);
             wake.accept(at);
         });
         IMPACT.put(id, at -> {
@@ -681,9 +681,13 @@ public final class SpellRecipes {
                     double h = rand(0, 4.0);
                     double r = radius * (0.25 + h / 5.5);
                     double a = age * 0.6 + rand(0, 6.3);
-                    sprite(i % 3 == 0 ? Tex.SPARK : Tex.SMOKE_B, feet.add(Math.cos(a) * r, h, Math.sin(a) * r))
-                            .color(i % 3 == 0 ? 0xE8FAFF : 0xB8C4CC).size(i % 3 == 0 ? 0.03 : 0.35, i % 3 == 0 ? 0.01 : 0.55)
-                            .alpha(i % 3 == 0 ? 1.0 : 0.3).motion(flat(a + Math.PI / 2).scale(r * 0.35).add(0, 0.09, 0)).streak(9).life(9);
+                    var wisp = sprite(i % 3 == 0 ? Tex.SPARK : Tex.SMOKE_B, feet.add(Math.cos(a) * r, h, Math.sin(a) * r))
+                            .color(i % 3 == 0 ? 0xE8FAFF : 0xB8C4CC).size(i % 3 == 0 ? 0.03 : 0.16, i % 3 == 0 ? 0.01 : 0.3)
+                            .alpha(i % 3 == 0 ? 1.0 : 0.2).motion(flat(a + Math.PI / 2).scale(r * 0.35).add(0, 0.09, 0)).life(9);
+                    // Only the sparks are drawn out: stretched smoke covers the whole screen.
+                    if (i % 3 == 0) {
+                        wisp.streak(9);
+                    }
                 }
                 if (age % 3 == 0) {
                     leaves(feet, 0x7A9A40, 3, radius * 0.7, 0.35);
