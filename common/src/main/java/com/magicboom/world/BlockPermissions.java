@@ -85,6 +85,6 @@ public final class BlockPermissions {
      */
     public static boolean mayBreak(ServerPlayer player, BlockPos pos) {
         return player.mayBuild() && player.serverLevel().mayInteract(player, pos)
-                && (player.isCreative() || !LairChests.locked(player.serverLevel(), pos)) && hooks.mayBreak(player, pos);
+                && (player.isCreative() || !LairChests.guarded(player.serverLevel(), pos)) && hooks.mayBreak(player, pos);
     }
 }

@@ -48,9 +48,10 @@ public final class ForbiddenEffects {
 
     public static void init() {
         TickEvent.SERVER_POST.register(server -> {
-            if (SHRINKS.isEmpty() || server.getTickCount() % 10 != 0) {
+            if (server.getTickCount() % 10 != 0) {
                 return;
             }
+            hold();
             SHRINKS.removeIf(shrink -> {
                 boolean over = !shrink.entity().isAlive() || shrink.level().getGameTime() >= shrink.end();
                 if (over) {
@@ -62,7 +63,11 @@ public final class ForbiddenEffects {
                 return over;
             });
         });
-        LifecycleEvent.SERVER_STOPPED.register(server -> SHRINKS.clear());
+        LifecycleEvent.SERVER_STOPPED.register(server -> {
+            SHRINKS.clear();
+            DOMINATED.clear();
+            PLAGUES.clear();
+        });
     }
 
     /** Changes an entity's max health by {@code amount} for {@code ticks}; the change is never saved. */
@@ -101,8 +106,8 @@ public final class ForbiddenEffects {
     }
 
     /**
-     * {@code raise_dead} and {@code demon}: calls {@code absorb} servants ({@link Familiar} bodies,
-     * no separate models yet) with {@code heal} health and {@code damage} attack for
+     * {@code raise_dead} and {@code demon}: calls {@code absorb} servants (a {@link Familiar}'s mind
+     * in a skeleton's or a demon's body) with {@code heal} health and {@code damage} attack for
      * {@code duration_ticks}. They are the caster's own, so a caster's earlier servants stay.
      */
     public static final class SummonServants implements SpellEffect {
@@ -111,7 +116,8 @@ public final class ForbiddenEffects {
             ServerPlayer caster = context.caster();
             int count = Math.max(1, (int) context.spell().absorb());
             for (int i = 0; i < count; i++) {
-                Familiar servant = ModEntities.FAMILIAR.get().create(context.level());
+                Familiar servant = (context.spell().id().getPath().equals("demon") ? ModEntities.DEMON_SERVANT : ModEntities.RISEN_DEAD)
+                        .get().create(context.level());
                 if (servant == null) {
                     return i > 0;
                 }
@@ -137,7 +143,73 @@ public final class ForbiddenEffects {
         }
     }
 
-    /** {@code dominate}: a non-boss mob turns on the nearest other enemy for a while. */
+    private record Dominated(ServerLevel level, Mob mob, ServerPlayer caster, long end) {
+    }
+
+    private record Plague(ServerLevel level, ServerPlayer caster, java.util.Set<LivingEntity> sick, List<MobEffectInstance> effects, long end) {
+    }
+
+    private static final List<Dominated> DOMINATED = new ArrayList<>();
+    private static final List<Plague> PLAGUES = new ArrayList<>();
+    private static final int MOST_SICK = 40;
+
+    private static void turn(Mob mob, ServerPlayer caster) {
+        mob.setTarget(mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(16.0),
+                        other -> other != mob && other != caster && other.isAlive() && other instanceof Enemy)
+                .stream().min(Comparator.comparingDouble(other -> other.distanceToSqr(mob))).orElse(null));
+    }
+
+    /** Holds every dominated mob to its new side, and lets the plague leap to whoever stands near the sick. */
+    private static void hold() {
+        DOMINATED.removeIf(held -> {
+            boolean over = !held.mob().isAlive() || held.level().getGameTime() >= held.end();
+            if (over) {
+                held.mob().setTarget(null);
+            } else {
+                turn(held.mob(), held.caster());
+            }
+            return over;
+        });
+        PLAGUES.removeIf(plague -> {
+            long left = plague.end() - plague.level().getGameTime();
+            if (left <= 0) {
+                return true;
+            }
+            for (LivingEntity host : List.copyOf(plague.sick())) {
+                if (!host.isAlive() || plague.sick().size() >= MOST_SICK) {
+                    continue;
+                }
+                for (LivingEntity near : plague.level().getEntitiesOfClass(LivingEntity.class, host.getBoundingBox().inflate(3.0),
+                        other -> other != plague.caster() && !plague.sick().contains(other) && Targets.mayAffect(plague.caster(), other))) {
+                    plague.sick().add(near);
+                    plague.effects().forEach(effect -> near.addEffect(new MobEffectInstance(effect.getEffect(),
+                            (int) Math.min(effect.getDuration(), left), effect.getAmplifier())));
+                }
+            }
+            return false;
+        });
+    }
+
+    /** {@code plague}: sickens those around, then spreads from each of them while it lasts. */
+    public static final class Pestilence implements SpellEffect {
+        @Override
+        public boolean apply(SpellContext context) {
+            if (!new StatusEffects.InArea().apply(context)) {
+                return false;
+            }
+            ServerPlayer caster = context.caster();
+            java.util.Set<LivingEntity> sick = new java.util.HashSet<>(context.level().getEntitiesOfClass(LivingEntity.class,
+                    caster.getBoundingBox().inflate(context.scaled(context.spell().radius())),
+                    other -> other != caster && other.hasEffect(MobEffects.POISON)));
+            List<MobEffectInstance> carried = sick.stream().findFirst()
+                    .<List<MobEffectInstance>>map(first -> first.getActiveEffects().stream().map(MobEffectInstance::new).toList())
+                    .orElse(List.of());
+            PLAGUES.add(new Plague(context.level(), caster, sick, carried, context.level().getGameTime() + context.spell().durationTicks()));
+            return true;
+        }
+    }
+
+    /** {@code dominate}: a non-boss mob turns on the nearest other enemy for as long as the spell lasts. */
     public static final class Dominate implements SpellEffect {
         @Override
         public boolean apply(SpellContext context) {
@@ -146,11 +218,8 @@ public final class ForbiddenEffects {
                 return false;
             }
             Mob mob = (Mob) found.get();
-            Optional<LivingEntity> victim = context.level().getEntitiesOfClass(LivingEntity.class,
-                            mob.getBoundingBox().inflate(16.0),
-                            other -> other != mob && other != context.caster() && other.isAlive() && other instanceof Enemy)
-                    .stream().min(Comparator.comparingDouble(other -> other.distanceToSqr(mob)));
-            mob.setTarget(victim.orElse(null));
+            turn(mob, context.caster());
+            DOMINATED.add(new Dominated(context.level(), mob, context.caster(), context.level().getGameTime() + context.spell().durationTicks()));
             mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, context.spell().durationTicks(), 0, false, false));
             context.landed(mob);
             return true;

@@ -250,6 +250,8 @@ known = json.loads(text + '}')
 for key, value in (('entity.magicboom.elder_golem', 'Elder Golem'), ('entity.magicboom.wild_dragon', 'Wild Dragon'),
                    ('entity.magicboom.ancient_beast', 'Ancient Beast'),
                    ('entity.magicboom.primordial_chimera', 'Primordial Chimera'),
+                   ('entity.magicboom.risen_dead', 'Risen Dead'), ('entity.magicboom.demon_servant', 'Demon Servant'),
+                   ('screen.magicboom.pact', 'The Dark Pact: choose a spell'),
                    ('message.magicboom.lair_chest_locked', 'The chest will not open while its guardian lives.'),
                    ('block.magicboom.chimera_egg', 'Primordial Chimera Egg'),
                    ('block.magicboom.chimera_egg.tooltip', 'Set an end crystal three blocks to each side to wake it.')):
@@ -439,3 +441,23 @@ write(os.path.join(ASSETS, 'models', 'item', 'chimera_egg.json'), {'parent': 'ma
 write(os.path.join(ASSETS, 'blockstates', 'chimera_egg.json'), {'variants': {'': {'model': 'magicboom:block/chimera_egg'}}})
 write(os.path.join(DATA, 'loot_table', 'blocks', 'chimera_egg.json'), {'type': 'minecraft:block', 'pools': [
     {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'magicboom:chimera_egg'}]}]})
+
+
+# The demon servant: a 64x64 humanoid sheet, charred red, with burning eyes and ivory horns.
+def demon(rng):
+    pixels = []
+    for y in range(64):
+        row = []
+        for x in range(64):
+            colour = (28, 10, 12) if (x // 2 * 5 + y // 2 * 11) % 7 < 2 else (118, 24, 20)
+            if x >= 56 and y < 8:
+                colour = (214, 200, 170)
+            shade = rng.randint(-12, 12)
+            row.append(tuple(max(0, min(255, c + shade)) for c in colour) + (255,))
+        pixels.append(row)
+    for x in (9, 10, 13, 14):
+        pixels[11][x] = pixels[12][x] = (255, 190, 40, 255)
+    return pixels
+
+
+png(os.path.join(ASSETS, 'textures', 'entity', 'demon_servant.png'), demon(random.Random('demon')))

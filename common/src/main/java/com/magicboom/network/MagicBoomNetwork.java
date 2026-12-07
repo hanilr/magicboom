@@ -61,6 +61,7 @@ public final class MagicBoomNetwork {
             NetworkManager.registerS2CPayloadType(OpenDialoguePayload.TYPE, OpenDialoguePayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(SpellFxPayload.TYPE, SpellFxPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(GuidePayload.TYPE, GuidePayload.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(PactPayload.TYPE, PactPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(RuneTablePayload.TYPE, RuneTablePayload.STREAM_CODEC);
         }
     }

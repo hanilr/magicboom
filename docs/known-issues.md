@@ -24,15 +24,13 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 ## Umbra (M8)
 
 - Forbidden spells (builder calls, all numbers in the spell JSON): `raise_dead` and `demon` call
-  wolf-bodied servants (`Familiar` with more health and damage, no own model); `dominate` points a
-  mob at its nearest enemy once, it does not control it for the whole time; `curse` and `plague` are
-  plain area status spells (the plague does not spread); `nightmare` is darkness, nausea and decay
+  `Familiar`-minded servants with skeleton and demon bodies; `curse` is a plain area status spell; `nightmare` is darkness, nausea and decay
   (not "while asleep"); `soul_steal` and `withering` change max health with a timed, unsaved
   modifier; `unmake` erases a 3x3x3 cube only where spells may break blocks and does nothing when
   `spell_block_damage` is off.
 - The dark pact: the district is an island east of the Umbra school (5, 100, -95) from hub version
   10; its bridge is laid when a player masters Umbra and the master tells the coordinates. The
-  altar lists spells as clickable chat lines that run `/pact <spell>` (no screen). Pact cost: 2
+  altar opens a screen whose buttons run `/pact <spell>`. Pact cost: 2
   hearts, 8 amethyst shards, an echo shard, the wither rose charge; the spell gives 1 point.
 - `silence` and `sleep` hold a non-boss mob by switching its AI off, so the mob cannot move either;
   `silence` does not stop a player from casting. `fear` sends mobs 14 blocks away once; they may

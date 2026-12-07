@@ -9,9 +9,7 @@ import com.magicboom.spell.Spell;
 import com.magicboom.spell.SpellRegistry;
 import com.magicboom.spell.SpellSchool;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
@@ -27,7 +25,7 @@ import java.util.UUID;
 /**
  * The dark pact ({@code docs/world.md} section 6): a player who has mastered Umbra learns one
  * forbidden spell at a charged dark altar on its platform, for 2 hearts, 8 amethyst shards, an echo
- * shard and the altar's charge. The player picks the spell from clickable chat lines, which run
+ * shard and the altar's charge. The player picks the spell on a screen, which runs
  * {@code /pact <spell>}.
  */
 public final class ForbiddenRitual {
@@ -68,6 +66,13 @@ public final class ForbiddenRitual {
         return MasterService.progress(player, SpellSchool.UMBRA).stage() == QuestStage.MASTERED;
     }
 
+    /** Whether the Keeper taught the player, or they already hold a forbidden spell. */
+    public static boolean taught(ServerPlayer player) {
+        var data = PlayerDataStore.get(player.serverLevel(), player.getUUID());
+        return data.darkLesson() || data.learnedSpells().stream()
+                .anyMatch(id -> SpellRegistry.INSTANCE.get(id).map(Spell::forbidden).orElse(false));
+    }
+
     /** The forbidden spells the player has not learned yet, easiest first. */
     public static List<Spell> available(ServerPlayer player) {
         var known = PlayerDataStore.get(player.serverLevel(), player.getUUID()).learnedSpells();
@@ -82,9 +87,7 @@ public final class ForbiddenRitual {
             return Result.NOT_MASTER;
         }
         // The altar answers only the Keeper's pupil; whoever already holds a forbidden spell was one before the lesson existed.
-        var data = PlayerDataStore.get(player.serverLevel(), player.getUUID());
-        if (!data.darkLesson() && data.learnedSpells().stream()
-                .noneMatch(id -> SpellRegistry.INSTANCE.get(id).map(Spell::forbidden).orElse(false))) {
+        if (!taught(player)) {
             return Result.NOT_TAUGHT;
         }
         var state = player.serverLevel().getBlockState(altar);
@@ -105,12 +108,10 @@ public final class ForbiddenRitual {
             return;
         }
         OPENED.put(player.getUUID(), altar.immutable());
-        player.sendSystemMessage(Component.translatable("message.magicboom.pact.choose"));
-        for (Spell spell : available(player)) {
-            player.sendSystemMessage(Component.literal("  " + spell.displayName().orElse(spell.id().getPath()) + " (" + spell.forbiddenPoints() + ")")
-                    .setStyle(Style.EMPTY.withColor(0xB39DDB)
-                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/pact " + spell.id().getPath()))));
-        }
+        com.magicboom.network.MagicBoomNetwork.sendToPlayer(player, new com.magicboom.network.PactPayload(available(player).stream()
+                .map(spell -> new com.magicboom.network.PactPayload.Entry(spell.id().getPath(),
+                        spell.displayName().orElse(spell.id().getPath()), spell.forbiddenPoints()))
+                .toList()));
     }
 
     /** Carries out the pact for the spell the player picked. */

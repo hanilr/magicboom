@@ -21,14 +21,13 @@ public final class LairChests {
     private LairChests() {
     }
 
-    // shortcut: a hopper dug in under a chest still drains it; guard the container itself if that gets used.
     public static void init() {
         // TNT and creepers leave a locked chest standing; breaking one would spill the treasure.
-        ExplosionEvent.DETONATE.register((level, explosion, entities) -> explosion.getToBlow().removeIf(pos -> locked(level, pos)));
+        ExplosionEvent.DETONATE.register((level, explosion, entities) -> explosion.getToBlow().removeIf(pos -> guarded(level, pos)));
         InteractionEvent.RIGHT_CLICK_BLOCK.register((player, hand, pos, face) ->
                 refuse(player, pos) ? EventResult.interruptFalse() : EventResult.pass());
         BlockEvent.BREAK.register((level, pos, state, player, xp) ->
-                refuse(player, pos) ? EventResult.interruptFalse() : EventResult.pass());
+                refuse(player, pos) || refuse(player, pos.above()) ? EventResult.interruptFalse() : EventResult.pass());
     }
 
     private static boolean refuse(Player player, BlockPos pos) {
@@ -37,6 +36,11 @@ public final class LairChests {
             player.displayClientMessage(Component.translatable("message.magicboom.lair_chest_locked"), true);
         }
         return locked;
+    }
+
+    /** A locked chest or the block under it: removing either would let the treasure out. */
+    public static boolean guarded(Level level, BlockPos pos) {
+        return locked(level, pos) || locked(level, pos.above());
     }
 
     /** Server side: the client never learns a chest's loot table. */

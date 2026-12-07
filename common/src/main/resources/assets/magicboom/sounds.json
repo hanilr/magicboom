@@ -863,6 +863,54 @@
     ],
     "subtitle": "subtitles.magicboom.entity.primordial_chimera.death"
   },
+  "entity.risen_dead.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/risen_dead/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.risen_dead.ambient"
+  },
+  "entity.risen_dead.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/risen_dead/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.risen_dead.hurt"
+  },
+  "entity.risen_dead.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/risen_dead/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.risen_dead.death"
+  },
+  "entity.demon_servant.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/demon_servant/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.demon_servant.ambient"
+  },
+  "entity.demon_servant.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/demon_servant/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.demon_servant.hurt"
+  },
+  "entity.demon_servant.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/demon_servant/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.demon_servant.death"
+  },
   "entity.ember_imp.ambient": {
     "sounds": [
       {

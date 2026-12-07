@@ -121,6 +121,11 @@ public final class SpellCaster {
                 found -> SchoolUniform.manaCost(player, found));
         CastResult result = outcome.result();
 
+        // The Forbidden Tome stays dumb for anyone the Keeper has not taught.
+        if (result == CastResult.SUCCESS && spell.orElseThrow().forbidden() && !com.magicboom.progression.ForbiddenRitual.taught(player)) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.magicboom.pact.not_taught"));
+            return CastResult.UNAVAILABLE;
+        }
         if (result == CastResult.SUCCESS) {
             Spell cast = spell.orElseThrow();
             result = applySpell(player, cast, now, book.orElseThrow().power(entry.orElseThrow().castLevel()) * CastEnchants.power(player, stack),

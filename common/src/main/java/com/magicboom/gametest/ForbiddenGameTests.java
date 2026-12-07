@@ -94,10 +94,12 @@ public final class ForbiddenGameTests {
         expect(helper, apply(helper, player, "raise_dead") == CastResult.SUCCESS, "raise_dead works");
         List<Familiar> dead = helper.getLevel().getEntitiesOfClass(Familiar.class, player.getBoundingBox().inflate(16.0));
         expect(helper, dead.size() == 2 && dead.get(0).getMaxHealth() == 20.0F, "two servants with 20 health, got " + dead.size());
+        expect(helper, dead.get(0).getType() == com.magicboom.entity.ModEntities.RISEN_DEAD.get(), "they are the risen dead");
         dead.forEach(Familiar::discard);
         apply(helper, player, "demon");
         List<Familiar> demons = helper.getLevel().getEntitiesOfClass(Familiar.class, player.getBoundingBox().inflate(16.0));
         expect(helper, demons.size() == 1 && demons.get(0).getMaxHealth() == 60.0F, "one demon with 60 health");
+        expect(helper, demons.get(0).getType() == com.magicboom.entity.ModEntities.DEMON_SERVANT.get(), "it is a demon");
         demons.forEach(Familiar::discard);
         leave(player);
         helper.succeed();
@@ -110,8 +112,13 @@ public final class ForbiddenGameTests {
         expect(helper, cow.hasEffect(MobEffects.WITHER) && cow.hasEffect(MobEffects.WEAKNESS), "the curse withers and weakens");
         apply(helper, player, "plague");
         expect(helper, cow.hasEffect(MobEffects.POISON) && cow.hasEffect(MobEffects.HUNGER), "the plague poisons and starves");
-        leave(player);
-        helper.succeed();
+        // A creature that comes near the sick afterwards catches it.
+        Cow late = helper.spawnWithNoFreeWill(EntityType.COW, 3.5F, 2.0F, 5.5F);
+        helper.runAfterDelay(25, () -> {
+            expect(helper, late.hasEffect(MobEffects.POISON), "the plague spreads");
+            leave(player);
+            helper.succeed();
+        });
     }
 
     public static void dominateTurnsAMobOnItsNeighbor(GameTestHelper helper) {

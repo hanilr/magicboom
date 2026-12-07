@@ -90,6 +90,8 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.SPELL_PORTAL, net.minecraft.client.renderer.entity.NoopRenderer::new);
         EntityRendererRegistry.register(ModEntities.SENTRY, SentryRenderer::new);
         EntityRendererRegistry.register(ModEntities.FAMILIAR, FamiliarRenderer::new);
+        EntityRendererRegistry.register(ModEntities.RISEN_DEAD, com.magicboom.client.ServantRenderer::dead);
+        EntityRendererRegistry.register(ModEntities.DEMON_SERVANT, com.magicboom.client.ServantRenderer::demon);
         // The Arcanum school: its two creatures and its master.
         EntityRendererRegistry.register(ModEntities.RUNE_CONSTRUCT, SchoolRenderers.Construct::new);
         EntityRendererRegistry.register(ModEntities.THREAD_WEAVER, SchoolRenderers.Weaver::new);

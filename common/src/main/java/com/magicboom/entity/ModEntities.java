@@ -307,6 +307,11 @@ public final class ModEntities {
     public static final RegistrySupplier<EntityType<PrimordialChimera>> PRIMORDIAL_CHIMERA = ENTITIES.register("primordial_chimera",
             () -> EntityType.Builder.<PrimordialChimera>of(PrimordialChimera::new, MobCategory.MONSTER).sized(6.0F, 6.5F).eyeHeight(5.0F)
                     .fireImmune().clientTrackingRange(12).build("primordial_chimera"));
+    public static final RegistrySupplier<EntityType<Familiar>> RISEN_DEAD = ENTITIES.register("risen_dead",
+            () -> EntityType.Builder.<Familiar>of(Familiar::new, MobCategory.CREATURE).sized(0.6F, 1.95F).clientTrackingRange(10).build("risen_dead"));
+    public static final RegistrySupplier<EntityType<Familiar>> DEMON_SERVANT = ENTITIES.register("demon_servant",
+            () -> EntityType.Builder.<Familiar>of(Familiar::new, MobCategory.CREATURE).sized(0.8F, 2.4F).fireImmune()
+                    .clientTrackingRange(10).build("demon_servant"));
     public static final RegistrySupplier<EntityType<DreadRaider.Hexer>> HEXER = stalker("hexer", DreadRaider.Hexer::new, 0.6F, 1.95F);
     public static final RegistrySupplier<EntityType<DreadRaider.Warlord>> WARLORD = stalker("warlord", DreadRaider.Warlord::new, 0.7F, 2.1F);
     public static final RegistrySupplier<EntityType<MagicAnimals.Mooncalf>> MOONCALF = ENTITIES.register("mooncalf",
@@ -477,6 +482,8 @@ public final class ModEntities {
         EntityAttributeRegistry.register(POLYMORPH_CHICKEN, net.minecraft.world.entity.animal.Chicken::createAttributes);
         EntityAttributeRegistry.register(SENTRY, Sentry::createAttributes);
         EntityAttributeRegistry.register(FAMILIAR, Familiar::createAttributes);
+        EntityAttributeRegistry.register(RISEN_DEAD, Familiar::createAttributes);
+        EntityAttributeRegistry.register(DEMON_SERVANT, Familiar::createAttributes);
         EntityAttributeRegistry.register(HELPER, Helper::createAttributes);
         EntityAttributeRegistry.register(RUNE_CONSTRUCT, RuneConstruct::createAttributes);
         EntityAttributeRegistry.register(MIRROR_WISP, MirrorWisp::createAttributes);

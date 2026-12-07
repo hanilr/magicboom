@@ -940,6 +940,7 @@ public final class WorldGameTests {
                             com.magicboom.MagicBoom.id("chests/boss_lair")));
             helper.getLevel().addFreshEntity(lairBoss);
             expect(helper, com.magicboom.world.LairChests.locked(helper.getLevel(), chestAt), lair + " keeps its chest shut");
+            expect(helper, com.magicboom.world.LairChests.guarded(helper.getLevel(), chestAt.below()), lair + " keeps the floor under it");
             helper.getLevel().explode(null, chestAt.getX() + 1.5, chestAt.getY() + 0.5, chestAt.getZ() + 0.5, 2.0F,
                     net.minecraft.world.level.Level.ExplosionInteraction.TNT);
             expect(helper, helper.getLevel().getBlockState(chestAt).is(Blocks.CHEST), lair + " keeps its chest through a blast");

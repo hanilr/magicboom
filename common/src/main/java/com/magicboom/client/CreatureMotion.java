@@ -161,6 +161,11 @@ public final class CreatureMotion {
                 turn(pose, age * 2 % 360);
                 squash(pose, wave(age, 0.25F) * 0.04F);
             }
+            case "risen_dead" -> roll(pose, wave(age, 0.11F) * 5);
+            case "demon_servant" -> {
+                squash(pose, wave(age, 0.1F) * 0.04F);
+                lean(pose, walk * 18);
+            }
             // The gentle ones.
             case "mooncalf" -> {
                 lift(pose, 0.06F + wave(age, 0.05F) * 0.06F);
@@ -300,6 +305,14 @@ public final class CreatureMotion {
                 spread(right, left, 0.45F);
                 right.xRot = angry ? -2.9F + Math.abs(Mth.sin(age * 0.2F)) * 1.6F : right.xRot;
                 head.xRot -= 0.1F;
+            }
+            case "risen_dead" -> {
+                both(right, left, angry ? -1.6F + Mth.sin(age * 0.5F) * 0.5F : -1.2F + slow * 0.1F);
+                head.zRot = Mth.sin(age * 0.06F) * 0.3F;
+            }
+            case "demon_servant" -> {
+                spread(right, left, 0.6F + slow * 0.15F);
+                both(right, left, angry ? -2.3F + Math.abs(Mth.sin(age * 0.3F)) * 1.8F : 0);
             }
             // Horrors.
             case "shade" -> {

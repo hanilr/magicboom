@@ -1,7 +1,7 @@
 {
   "id": "magicboom:plague",
   "display_name": "Pestis",
-  "effect": "magicboom:area_status",
+  "effect": "magicboom:plague",
   "school": "umbra",
   "tags": [
     "area",

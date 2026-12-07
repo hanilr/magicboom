@@ -970,5 +970,14 @@
   "subtitles.magicboom.entity.primordial_chimera.hurt": "Primordial Chimera hurts",
   "subtitles.magicboom.entity.primordial_chimera.death": "Primordial Chimera dies",
   "block.magicboom.chimera_egg": "Primordial Chimera Egg",
-  "block.magicboom.chimera_egg.tooltip": "Set an end crystal three blocks to each side to wake it."
+  "block.magicboom.chimera_egg.tooltip": "Set an end crystal three blocks to each side to wake it.",
+  "entity.magicboom.risen_dead": "Risen Dead",
+  "entity.magicboom.demon_servant": "Demon Servant",
+  "screen.magicboom.pact": "The Dark Pact: choose a spell",
+  "subtitles.magicboom.entity.risen_dead.ambient": "Risen Dead murmurs",
+  "subtitles.magicboom.entity.risen_dead.hurt": "Risen Dead hurts",
+  "subtitles.magicboom.entity.risen_dead.death": "Risen Dead dies",
+  "subtitles.magicboom.entity.demon_servant.ambient": "Demon Servant murmurs",
+  "subtitles.magicboom.entity.demon_servant.hurt": "Demon Servant hurts",
+  "subtitles.magicboom.entity.demon_servant.death": "Demon Servant dies"
 }

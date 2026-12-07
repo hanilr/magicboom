@@ -38,6 +38,8 @@ public final class ClientNetwork {
                     net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
                     client.setScreen(new RuneScreen(payload, client.screen instanceof RuneScreen open ? open : null));
                 }));
+        NetworkManager.registerReceiver(NetworkManager.s2c(), com.magicboom.network.PactPayload.TYPE, com.magicboom.network.PactPayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> net.minecraft.client.Minecraft.getInstance().setScreen(new PactScreen(payload.spells()))));
         NetworkManager.registerReceiver(NetworkManager.s2c(), com.magicboom.network.GuidePayload.TYPE, com.magicboom.network.GuidePayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> net.minecraft.client.Minecraft.getInstance().setScreen(new GuideScreen(payload.spells()))));
         NetworkManager.registerReceiver(NetworkManager.s2c(), OpenDialoguePayload.TYPE, OpenDialoguePayload.STREAM_CODEC,
