@@ -152,7 +152,7 @@ def spells():
 # the school each creature belongs to; the keepers and guardians sound like Arcanum
 CREATURES = {
     'rune_construct': 'arcanum', 'mirror_wisp': 'arcanum', 'thread_weaver': 'arcanum', 'aetheron': 'arcanum',
-    'wild_dragon': 'ignis', 'elder_golem': 'terra', 'ancient_beast': 'terra', 'ember_imp': 'ignis', 'cinder_hound': 'ignis', 'flame_warden': 'ignis', 'pyraxis': 'ignis',
+    'wild_dragon': 'ignis', 'elder_golem': 'terra', 'ancient_beast': 'terra', 'primordial_chimera': 'umbra', 'ember_imp': 'ignis', 'cinder_hound': 'ignis', 'flame_warden': 'ignis', 'pyraxis': 'ignis',
     'root_crawler': 'terra', 'thorn_beast': 'terra', 'stone_sentinel': 'terra', 'terramach': 'terra', 'familiar': 'terra', 'helper': 'arcanum',
     'gale_wisp': 'aer', 'storm_falcon': 'aer', 'tempest_herald': 'aer', 'zephyros': 'aer',
     'radiant_moth': 'lumen', 'dawn_sentinel': 'lumen', 'light_warden': 'lumen', 'solara': 'lumen',

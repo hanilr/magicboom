@@ -677,3 +677,8 @@ boss bar, a turn of skills that quickens below half health, telegraphed strikes,
 
 Each drops a diamond spell book, diamonds, netherite scrap, a totem and a school material.
 Their two chests hold rich treasure (`chests/boss_lair`). Only new chunks hold them.
+
+**Primordial Chimera** (1000 health, `chimera_citadel`, one lair in ten): golem, dragon and beast in one; seven
+skills including sweeping cataclysm rings, faster below two thirds and one third health. Its 83-block citadel holds
+two vault chests with netherite, enchanted gear or an elytra (`chests/mega_lair`).
+Lair chests cannot be opened or broken while a lair boss lives within 64 blocks (`world/LairChests`).

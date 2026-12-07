@@ -963,5 +963,10 @@
   "subtitles.magicboom.entity.elder_golem.death": "Elder Golem dies",
   "subtitles.magicboom.entity.ancient_beast.ambient": "Ancient Beast murmurs",
   "subtitles.magicboom.entity.ancient_beast.hurt": "Ancient Beast hurts",
-  "subtitles.magicboom.entity.ancient_beast.death": "Ancient Beast dies"
+  "subtitles.magicboom.entity.ancient_beast.death": "Ancient Beast dies",
+  "entity.magicboom.primordial_chimera": "Primordial Chimera",
+  "message.magicboom.lair_chest_locked": "The chest will not open while its guardian lives.",
+  "subtitles.magicboom.entity.primordial_chimera.ambient": "Primordial Chimera murmurs",
+  "subtitles.magicboom.entity.primordial_chimera.hurt": "Primordial Chimera hurts",
+  "subtitles.magicboom.entity.primordial_chimera.death": "Primordial Chimera dies"
 }

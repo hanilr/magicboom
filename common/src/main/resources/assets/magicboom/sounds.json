@@ -839,6 +839,30 @@
     ],
     "subtitle": "subtitles.magicboom.entity.ancient_beast.death"
   },
+  "entity.primordial_chimera.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/primordial_chimera/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.primordial_chimera.ambient"
+  },
+  "entity.primordial_chimera.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/primordial_chimera/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.primordial_chimera.hurt"
+  },
+  "entity.primordial_chimera.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/primordial_chimera/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.primordial_chimera.death"
+  },
   "entity.ember_imp.ambient": {
     "sounds": [
       {

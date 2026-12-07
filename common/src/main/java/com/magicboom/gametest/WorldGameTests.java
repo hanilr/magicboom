@@ -909,7 +909,7 @@ public final class WorldGameTests {
         helper.getLevel().setBlockAndUpdate(top, Blocks.AIR.defaultBlockState());
         helper.getLevel().setBlockAndUpdate(top.below(), Blocks.AIR.defaultBlockState());
         // Each lair's template loads its boss, with the size, health and loot written into it.
-        for (String lair : new String[] {"golem_ruin", "dragon_roost", "beast_den"}) {
+        for (String lair : new String[] {"golem_ruin", "dragon_roost", "beast_den", "chimera_citadel"}) {
             var template = helper.getLevel().getStructureManager().get(com.magicboom.MagicBoom.id(lair)).orElseThrow();
             var saved = template.save(new net.minecraft.nbt.CompoundTag()).getList("entities", 10).getCompound(0).getCompound("nbt");
             var made = net.minecraft.world.entity.EntityType.create(saved, helper.getLevel()).orElseThrow();
@@ -917,6 +917,16 @@ public final class WorldGameTests {
             // Every skill can be used without a hitch, and the boss drops its own loot.
             var lairBoss = (com.magicboom.entity.LairBoss) made;
             lairBoss.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2.0, 2.5)));
+            // The treasure is shut while the boss lives.
+            var chestAt = helper.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1));
+            helper.getLevel().setBlockAndUpdate(chestAt, Blocks.CHEST.defaultBlockState());
+            ((net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity) helper.getLevel().getBlockEntity(chestAt))
+                    .setLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                            com.magicboom.MagicBoom.id("chests/boss_lair")));
+            helper.getLevel().addFreshEntity(lairBoss);
+            expect(helper, com.magicboom.world.LairChests.locked(helper.getLevel(), chestAt), lair + " keeps its chest shut");
+            lairBoss.discard();
+            helper.getLevel().setBlockAndUpdate(chestAt, Blocks.AIR.defaultBlockState());
             var prey = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.COW, 4, 2, 4);
             for (int skill = 0; skill < lairBoss.skillCount(); skill++) {
                 lairBoss.useSkill(skill, java.util.List.of(prey));

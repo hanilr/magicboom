@@ -304,6 +304,9 @@ public final class ModEntities {
     public static final RegistrySupplier<EntityType<AncientBeast>> ANCIENT_BEAST = ENTITIES.register("ancient_beast",
             () -> EntityType.Builder.<AncientBeast>of(AncientBeast::new, MobCategory.MONSTER).sized(3.0F, 3.0F).eyeHeight(2.2F)
                     .clientTrackingRange(10).build("ancient_beast"));
+    public static final RegistrySupplier<EntityType<PrimordialChimera>> PRIMORDIAL_CHIMERA = ENTITIES.register("primordial_chimera",
+            () -> EntityType.Builder.<PrimordialChimera>of(PrimordialChimera::new, MobCategory.MONSTER).sized(6.0F, 6.5F).eyeHeight(5.0F)
+                    .fireImmune().clientTrackingRange(12).build("primordial_chimera"));
     public static final RegistrySupplier<EntityType<DreadRaider.Hexer>> HEXER = stalker("hexer", DreadRaider.Hexer::new, 0.6F, 1.95F);
     public static final RegistrySupplier<EntityType<DreadRaider.Warlord>> WARLORD = stalker("warlord", DreadRaider.Warlord::new, 0.7F, 2.1F);
     public static final RegistrySupplier<EntityType<MagicAnimals.Mooncalf>> MOONCALF = ENTITIES.register("mooncalf",
@@ -507,6 +510,7 @@ public final class ModEntities {
         EntityAttributeRegistry.register(WILD_DRAGON, WildDragon::createAttributes);
         EntityAttributeRegistry.register(ELDER_GOLEM, ElderGolem::createAttributes);
         EntityAttributeRegistry.register(ANCIENT_BEAST, AncientBeast::createAttributes);
+        EntityAttributeRegistry.register(PRIMORDIAL_CHIMERA, PrimordialChimera::createAttributes);
         EntityAttributeRegistry.register(WARLORD, DreadRaider.Warlord::createAttributes);
         EntityAttributeRegistry.register(MOONCALF, net.minecraft.world.entity.animal.Cow::createAttributes);
         EntityAttributeRegistry.register(EMBER_BOAR, net.minecraft.world.entity.animal.Pig::createAttributes);

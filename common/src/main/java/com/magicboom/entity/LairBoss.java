@@ -34,6 +34,8 @@ import java.util.function.Consumer;
 public abstract class LairBoss extends Monster {
     private static final double SIGHT = 40.0;
     private static final double LEASH = 34.0;
+    private static final int CAST_EVENT = 90;
+    private static final int CAST_TICKS = 30;
 
     private record Pending(int due, Runnable action) {
     }
@@ -43,6 +45,8 @@ public abstract class LairBoss extends Monster {
     private BlockPos home;
     private int skillTimer = 60;
     private int next;
+    private int castSkill = -1;
+    private int castStart = -CAST_TICKS;
 
     protected LairBoss(EntityType<? extends LairBoss> type, Level level, BossEvent.BossBarColor color) {
         super(type, level);
@@ -55,6 +59,31 @@ public abstract class LairBoss extends Monster {
 
     /** Uses one skill on these victims. Server side; GameTests call it directly. */
     public abstract void useSkill(int skill, List<LivingEntity> victims);
+
+    protected int skillDelay() {
+        return enraged() ? 55 : 90;
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id >= CAST_EVENT && id < CAST_EVENT + 10) {
+            castSkill = id - CAST_EVENT;
+            castStart = tickCount;
+        } else {
+            super.handleEntityEvent(id);
+        }
+    }
+
+    /** The skill being acted out at this age, or -1. Client side. */
+    public int castSkill(float age) {
+        return age - castStart < CAST_TICKS ? castSkill : -1;
+    }
+
+    /** 0 at rest, rising to 1 halfway through a skill. Client side. */
+    public float castPose(float age) {
+        float done = (age - castStart) / CAST_TICKS;
+        return done >= 0 && done < 1 ? (float) Math.sin(done * Math.PI) : 0;
+    }
 
     public boolean enraged() {
         return getHealth() < getMaxHealth() * 0.5F;
@@ -90,8 +119,11 @@ public abstract class LairBoss extends Monster {
         }
         List<LivingEntity> victims = victims();
         if (!victims.isEmpty() && --skillTimer <= 0) {
-            skillTimer = enraged() ? 55 : 90;
-            useSkill(next++ % skillCount(), victims);
+            skillTimer = skillDelay();
+            int skill = next++ % skillCount();
+            // Tells the clients which skill to act out.
+            level().broadcastEntityEvent(this, (byte) (CAST_EVENT + skill));
+            useSkill(skill, victims);
         }
     }
 

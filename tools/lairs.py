@@ -2,6 +2,7 @@
 
 The boss is saved inside each template, so the lairs are plain jigsaw structures with no code of their own."""
 import json
+import math
 import os
 import random
 
@@ -23,9 +24,9 @@ def boss(entity, above):
             'nbt': {'id': 'magicboom:' + entity, 'PersistenceRequired': True}}
 
 
-def chest(t, x, y, z, facing):
+def chest(t, x, y, z, facing, table='boss_lair'):
     t.set((x, y, z), 'chest', {'facing': facing, 'type': 'single', 'waterlogged': 'false'},
-          {'id': 'minecraft:chest', 'LootTable': 'magicboom:chests/boss_lair'})
+          {'id': 'minecraft:chest', 'LootTable': 'magicboom:chests/' + table})
 
 
 def column(t, x, z, height, block, top=None):
@@ -149,6 +150,84 @@ def beast_decor(t, rng):
                                                        'bone_block', 'red_mushroom_block')))
 
 
+def citadel(rng):
+    """The mega lair: a walled citadel with a lamp-lined approach, a lava moat, three-coloured ground and a vault."""
+    size, mid, wall, high = 83, 41, 36, 30
+    t = s.Template((size, high, size))
+    grounds = (('stone_bricks', 'mossy_stone_bricks'), ('blackstone', 'magma_block'), ('moss_block', 'rooted_dirt'))
+    for x in range(size):
+        for z in range(size):
+            dx, dz = x - mid, z - mid
+            far = (dx * dx + dz * dz) ** 0.5
+            path = abs(dx) <= 5 and dz > 0
+            if far > wall + 2.6 and not path:
+                continue
+            sector = int((math.atan2(dz, dx) + math.pi) / (2 * math.pi / 3)) % 3
+            floor = grounds[sector][1 if rng.random() < 0.15 else 0]
+            if int(far) in (6, 7, 14, 22) or (path and abs(dx) == 5):
+                floor = 'polished_blackstone'
+            if far < 22 and (abs(dx) <= 1 or abs(dz) <= 1 or abs(abs(dx) - abs(dz)) <= 1):
+                floor = 'gilded_blackstone' if rng.random() < 0.2 else 'polished_blackstone_bricks'
+            if 27 <= far < 30 and not (abs(dx) <= 5 or abs(dz) <= 4):
+                floor = 'lava'
+            if far < 2.5:
+                floor = 'crying_obsidian'
+            t.set((x, 0, z), floor)
+            for y in range(1, high):
+                t.set((x, y, z), 'air')
+            if wall - 0.6 <= far < wall + 2.4 and not path:
+                for y in range(1, 13):
+                    t.set((x, y, z), 'polished_blackstone' if y in (1, 8, 12)
+                          else 'cracked_deepslate_bricks' if rng.random() < 0.12 else 'deepslate_bricks')
+                if (x + z) % 3 == 0:
+                    t.set((x, 13, z), 'deepslate_brick_wall')
+
+    def tower(cx, cz, r, h, cap):
+        for ox in range(-r, r + 1):
+            for oz in range(-r, r + 1):
+                if abs(ox) + abs(oz) <= r + 1:
+                    for y in range(1, h + 1):
+                        t.set((cx + ox, y, cz + oz), 'polished_blackstone' if y % 6 == 0 else 'deepslate_tiles')
+        for y, block in enumerate(('chiseled_deepslate', cap, 'end_rod'), h + 1):
+            t.set((cx, y, cz), block)
+
+    for dx, dz in ((36, 0), (-36, 0), (26, 26), (-26, 26), (26, -26), (-26, -26), (14, -34), (-14, -34)):
+        tower(mid + dx, mid + dz, 3, 20, 'sea_lantern')
+    front = mid + wall
+    for side in (-1, 1):
+        tower(mid + side * 8, front, 3, 22, 'shroomlight')
+        for z in range(front + 3, size, 2):
+            column(t, mid + side * 5, z, 3, 'polished_blackstone', 'soul_lantern')
+    for x in range(mid - 5, mid + 6):
+        for oz in (-1, 0, 1):
+            for y in range(10 if abs(x - mid) > 3 else 12, 17):
+                t.set((x, y, front + oz), 'deepslate_bricks')
+        t.set((x, 17, front), 'gold_block' if x == mid else 'polished_blackstone')
+    # Obelisks outside the fighting floor, each with a light.
+    for dx, dz in ((24, 8), (-24, 8), (24, -8), (-24, -8), (10, 23), (-10, 23), (10, -23), (-10, -23)):
+        column(t, mid + dx, mid + dz, 9, 'obsidian', 'sea_lantern')
+        for ox, oz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            column(t, mid + dx + ox, mid + dz + oz, 3, 'polished_blackstone_bricks')
+    # The vault at the back: a pillared shrine on a dais, with the two great chests.
+    for x in range(mid - 7, mid + 8):
+        for z in range(mid - 34, mid - 29):
+            t.set((x, 1, z), 'polished_blackstone_bricks')
+            t.set((x, 8, z), 'deepslate_tiles')
+    for dx in (-7, -3, 3, 7):
+        column(t, mid + dx, mid - 30, 7, 'gold_block' if abs(dx) == 3 else 'polished_basalt')
+    for dx in (-2, 2):
+        chest(t, mid + dx, 2, mid - 32, 'south', 'mega_lair')
+    column(t, mid, mid - 33, 6, 'crying_obsidian', 'end_rod')
+    for _ in range(200):
+        dx, dz = rng.randint(-34, 34), rng.randint(-34, 34)
+        if 30 < (dx * dx + dz * dz) ** 0.5 < 34 and abs(dx) > 8:
+            column(t, mid + dx, mid + dz, rng.randint(1, 3), rng.choice(('bone_block', 'basalt', 'cobblestone', 'mangrove_wood')))
+    at = (mid, 1, mid - 8)
+    t.entities = [{'pos': [s.Double(at[0] + 0.5), s.Double(at[1]), s.Double(at[2] + 0.5)], 'blockPos': [s.Int(c) for c in at],
+                   'nbt': {'id': 'magicboom:primordial_chimera', 'PersistenceRequired': True}}]
+    return t
+
+
 def pool(rolls, entries):
     return {'rolls': rolls, 'entries': [
         {'type': 'minecraft:item', 'name': name, 'functions': [{'function': 'minecraft:set_count', 'count': count}]}
@@ -169,16 +248,14 @@ lang = os.path.join(ASSETS, 'lang', 'en_us.json')
 text = open(lang, encoding='utf-8').read().rstrip()[:-1].rstrip()
 known = json.loads(text + '}')
 for key, value in (('entity.magicboom.elder_golem', 'Elder Golem'), ('entity.magicboom.wild_dragon', 'Wild Dragon'),
-                   ('entity.magicboom.ancient_beast', 'Ancient Beast')):
+                   ('entity.magicboom.ancient_beast', 'Ancient Beast'),
+                   ('entity.magicboom.primordial_chimera', 'Primordial Chimera'),
+                   ('message.magicboom.lair_chest_locked', 'The chest will not open while its guardian lives.')):
     if key not in known:
         text += ',\n  "%s": "%s"' % (key, value)
 open(lang, 'w', encoding='utf-8', newline='\n').write(text + '\n}\n')
 
-for lair_id, entity, look, decorate, above, material in LAIRS:
-    rng = random.Random(lair_id)
-    template = lair(look, rng)
-    decorate(template, rng)
-    template.entities = [boss(entity, above)]
+def structure(lair_id, template):
     with open(os.path.join(s.OUT, lair_id + '.nbt'), 'wb') as f:
         f.write(s.nbt_bytes(template.to_nbt()))
     write(os.path.join(DATA, 'worldgen', 'template_pool', lair_id + '.json'), {
@@ -190,6 +267,14 @@ for lair_id, entity, look, decorate, above, material in LAIRS:
         'spawn_overrides': {'monster': {'bounding_box': 'full', 'spawns': []}}, 'terrain_adaptation': 'beard_thin', 'start_pool': 'magicboom:' + lair_id, 'size': 1,
         'start_height': {'absolute': 0}, 'project_start_to_heightmap': 'WORLD_SURFACE_WG',
         'max_distance_from_center': 80, 'use_expansion_hack': False})
+
+
+for lair_id, entity, look, decorate, above, material in LAIRS:
+    rng = random.Random(lair_id)
+    template = lair(look, rng)
+    decorate(template, rng)
+    template.entities = [boss(entity, above)]
+    structure(lair_id, template)
     # The strong things drop only here and from the school bosses.
     write(os.path.join(DATA, 'loot_table', 'entities', entity + '.json'), {'type': 'minecraft:entity', 'pools': [
         pool(1, [('magicboom:' + material, 6)]),
@@ -214,11 +299,33 @@ write(os.path.join(DATA, 'loot_table', 'chests', 'boss_lair.json'), {'type': 'mi
         treasure('minecraft:totem_of_undying', 2), treasure('minecraft:diamond_block', 3)]}]})
 
 
-# One set for all three, so two lairs can never be built on the same spot.
+def enchanted(name):
+    return {'type': 'minecraft:item', 'name': name,
+            'functions': [{'function': 'minecraft:enchant_with_levels', 'levels': 39, 'options': '#minecraft:on_random_loot'}]}
+
+
+structure('chimera_citadel', citadel(random.Random('chimera_citadel')))
+# The strongest things in the mod's world: each of the two vault chests holds all of these.
+write(os.path.join(DATA, 'loot_table', 'chests', 'mega_lair.json'), {'type': 'minecraft:chest', 'pools': [
+    pool(1, [('minecraft:netherite_ingot', 4)]), pool(1, [('minecraft:enchanted_golden_apple', 3)]),
+    pool(1, [('magicboom:netherite_spell_book', 1)]), pool(1, [('minecraft:totem_of_undying', 1)]),
+    pool(1, [('minecraft:diamond_block', 4)]), pool(1, [('magicboom:nether_star_fragment', 4)]),
+    {'rolls': 2, 'entries': [enchanted('minecraft:netherite_sword'), enchanted('minecraft:netherite_chestplate'),
+                             enchanted('minecraft:netherite_pickaxe'), enchanted('minecraft:netherite_boots'),
+                             enchanted('minecraft:netherite_helmet'), enchanted('minecraft:bow'),
+                             {'type': 'minecraft:item', 'name': 'minecraft:elytra'}]}]})
+write(os.path.join(DATA, 'loot_table', 'entities', 'primordial_chimera.json'), {'type': 'minecraft:entity', 'pools': [
+    pool(1, [('minecraft:nether_star', 1)]), pool(1, [('magicboom:netherite_spell_book', 1)]),
+    pool(1, [('minecraft:netherite_ingot', 4)]), pool(1, [('magicboom:living_root', 12)]),
+    pool(1, [('magicboom:ember', 12)]), pool(1, [('magicboom:rune_fragment', 12)])]})
+
+
+# One set for them all, so two lairs can never be built on the same spot; the citadel is one lair in ten.
 write(os.path.join(DATA, 'worldgen', 'structure_set', 'boss_lairs.json'), {
-    'structures': [{'structure': 'magicboom:' + lair[0], 'weight': 1} for lair in LAIRS],
+    'structures': [{'structure': 'magicboom:' + lair[0], 'weight': 3} for lair in LAIRS]
+                  + [{'structure': 'magicboom:chimera_citadel', 'weight': 1}],
     'placement': {'type': 'minecraft:random_spread', 'spacing': 34, 'separation': 14, 'salt': 51877301,
-                  'exclusion_zone': {'other_set': 'magicboom:wizard_villages', 'chunk_count': 5}}})
+                  'exclusion_zone': {'other_set': 'magicboom:wizard_villages', 'chunk_count': 8}}})
 
 
 def chunk(kind, data):
@@ -226,32 +333,36 @@ def chunk(kind, data):
 
 
 def png(path, pixels):
+    size = len(pixels)
     rows = b''.join(bytes(1) + bytes(c for p in row for c in p) for row in pixels)
     with open(path, 'wb') as f:
-        f.write(bytes((137, 80, 78, 71, 13, 10, 26, 10)) + chunk(b'IHDR', struct.pack('>IIBBBBB', 128, 128, 8, 6, 0, 0, 0))
+        f.write(bytes((137, 80, 78, 71, 13, 10, 26, 10)) + chunk(b'IHDR', struct.pack('>IIBBBBB', size, size, 8, 6, 0, 0, 0))
                 + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
 
 
-def skin(name, base, second, glow, regions, head, rng):
-    """A mottled 128x128 sheet; regions repaint boxes (u, v, w, h, colour), the eyes go on the head's front face."""
+def skin(name, base, second, glow, regions, head, rng, size=128, glowing=()):
+    """A mottled square sheet (glowing boxes also shine in the dark); regions repaint boxes (u, v, w, h, colour), the eyes go on the head's front face."""
     pixels = []
-    for y in range(128):
+    for y in range(size):
         row = []
-        for x in range(128):
+        for x in range(size):
             colour = second if (x // 3 * 7 + y // 3 * 13) % 11 < 3 else base
             shade = rng.randint(-12, 12) - (18 if y % 5 == 0 and x % 7 > 1 else 0)
             row.append(tuple(max(0, min(255, c + shade)) for c in colour) + (255,))
         pixels.append(row)
     for u, v, w, h, colour in regions:
-        for y in range(v, min(128, v + h)):
-            for x in range(u, min(128, u + w)):
+        for y in range(v, min(size, v + h)):
+            for x in range(u, min(size, u + w)):
                 shade = rng.randint(-14, 14)
                 pixels[y][x] = tuple(max(0, min(255, c + shade)) for c in colour) + (255,)
-    eyes = [[(0, 0, 0, 0)] * 128 for _ in range(128)]
+    eyes = [[(0, 0, 0, 0)] * size for _ in range(size)]
     w, d = head
     for x in (d + 1, d + 2, d + w - 3, d + w - 2):
         for y in (d + 2, d + 3):
             pixels[y][x] = eyes[y][x] = glow + (255,)
+    for u, v, w, h in glowing:
+        for y in range(v, v + h):
+            eyes[y][u:u + w] = pixels[y][u:u + w]
     png(os.path.join(ASSETS, 'textures', 'entity', name + '.png'), pixels)
     png(os.path.join(ASSETS, 'textures', 'entity', name + '_eyes.png'), eyes)
 
@@ -266,3 +377,8 @@ skin('wild_dragon', (58, 14, 18), (24, 10, 14), (255, 110, 10),
 # Beast: dark brown hide with violet patches, ivory horns, tusks and thorns.
 skin('ancient_beast', (74, 52, 38), (68, 40, 78), (190, 255, 80),
      ((72, 0, 24, 10, (216, 204, 170)),), (12, 9), rng)
+# Chimera: ashen hide with violet scars, ivory horns, grey stone, a burning core, teal crystals, red wings.
+skin('primordial_chimera', (52, 40, 44), (84, 36, 92), (255, 60, 30),
+     ((128, 0, 40, 28, (220, 206, 170)), (96, 72, 60, 40, (110, 112, 108)), (160, 32, 48, 48, (104, 106, 100)),
+      (210, 0, 20, 10, (255, 170, 40)), (210, 12, 16, 14, (70, 230, 210)), (0, 144, 96, 24, (150, 30, 40))),
+     (14, 12), rng, size=256, glowing=((210, 0, 20, 10), (210, 12, 16, 14)))

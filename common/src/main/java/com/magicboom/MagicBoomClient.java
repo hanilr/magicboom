@@ -127,6 +127,7 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.WILD_DRAGON, com.magicboom.client.LairBossRenderers::dragon);
         EntityRendererRegistry.register(ModEntities.ELDER_GOLEM, com.magicboom.client.LairBossRenderers::golem);
         EntityRendererRegistry.register(ModEntities.ANCIENT_BEAST, com.magicboom.client.LairBossRenderers::beast);
+        EntityRendererRegistry.register(ModEntities.PRIMORDIAL_CHIMERA, com.magicboom.client.LairBossRenderers::chimera);
         EntityRendererRegistry.register(ModEntities.HEXER, com.magicboom.client.HexerRenderer::new);
         EntityRendererRegistry.register(ModEntities.WARLORD, context -> new SchoolRenderers.RaiderRenderer<>(context, "warlord", 1.2F));
         dev.architectury.registry.client.level.entity.EntityModelLayerRegistry.register(com.magicboom.client.StalkerModel.LAYER, com.magicboom.client.StalkerModel::createLayer);
