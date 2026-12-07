@@ -100,6 +100,8 @@ public final class MagicBoomCommand {
                 .then(Commands.literal("forbidden").then(Commands.argument("players", EntityArgument.players())
                         .then(Commands.literal("set").then(Commands.argument("points", IntegerArgumentType.integer(0))
                                 .executes(MagicBoomCommand::setForbidden)))))
+                .then(Commands.literal("quest").then(Commands.argument("players", EntityArgument.players())
+                        .then(Commands.literal("master").executes(MagicBoomCommand::masterSchools))))
                 .then(Commands.literal("keeper").then(Commands.argument("players", EntityArgument.players())
                         .then(Commands.literal("stage").then(Commands.argument("stage", StringArgumentType.word()).suggests(KEEPER_STAGES)
                                 .executes(MagicBoomCommand::setKeeperStage)))
@@ -224,6 +226,20 @@ public final class MagicBoomCommand {
         }
         context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.xp.success",
                 amount, players.size()), true);
+        return players.size();
+    }
+
+    /** Marks every school as mastered, to reach what comes after the schools. */
+    private static int masterSchools(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
+        for (ServerPlayer player : players) {
+            for (com.magicboom.spell.SpellSchool school : com.magicboom.spell.SpellSchool.values()) {
+                com.magicboom.data.PlayerDataStore.setQuest(player.serverLevel(), player.getUUID(), school,
+                        new com.magicboom.quest.QuestProgress(com.magicboom.quest.QuestStage.MASTERED, 0, 0));
+            }
+            com.magicboom.npc.KeeperService.callIfReady(player);
+        }
+        context.getSource().sendSuccess(() -> Component.translatable("commands.magicboom.quest.mastered", players.size()), true);
         return players.size();
     }
 

@@ -180,6 +180,7 @@ public final class MasterService {
         setProgress(player, school, after);
         revealDistrict(player, school);
         if (after.stage() == QuestStage.MASTERED) {
+            com.magicboom.npc.KeeperService.callIfReady(player);
             // The next school is found by compass; Umbra's is given once it is unlocked.
             RegnumArrivals.next(school).filter(next -> next != SpellSchool.UMBRA || umbraUnlocked(player))
                     .ifPresent(next -> give(player, RegnumArrivals.compass(next)));

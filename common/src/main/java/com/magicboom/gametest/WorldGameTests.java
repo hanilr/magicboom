@@ -323,6 +323,8 @@ public final class WorldGameTests {
         pupil.getInventory().add(new net.minecraft.world.item.ItemStack(com.magicboom.item.ModItems.DREAD_ESSENCE.get(), KeeperService.LESSON_PRICE));
         say(pupil, shrine, KeeperDialogue.GIVE);
         expect(helper, data(pupil).darkLesson(), "the lesson was not given");
+        expect(helper, data(pupil).learnedSpells().stream().anyMatch(id -> com.magicboom.spell.SpellRegistry.INSTANCE.get(id)
+                .orElseThrow().forbidden()), "the lesson teaches a first forbidden spell");
         expect(helper, pupil.getInventory().countItem(com.magicboom.item.ModItems.DREAD_ESSENCE.get()) == 0, "the price was not taken");
         leave(pupil);
 

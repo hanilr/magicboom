@@ -222,3 +222,9 @@ the turned-in line after each turn-in. The Trial of Knowledge line ends with the
 | `dialogue.magicboom.master.knowledge_materials` | Shared Trial of Knowledge line |
 
 Pattern: `dialogue.magicboom.<npc>.<stage>`
+
+## The Keeper's lesson (all six schools mastered)
+
+- `dark_call`: "Six masters call you theirs, {player}. Then you have seen what they taught, and what they would not. Did you think a Keeper only guards a door?"
+- `dark_price`: "There are twelve words no school will say aloud. I will teach you how they are spoken. Bring me eight Dread Essence: knowledge like this is paid for in something that once hurt."
+- `dark_lesson`: "Listen. Go to the district east of the Umbra school. Stand its altar on polished blackstone with a soul torch on each corner, feed it a wither rose, and give it blood and amethyst for one word at a time. Every forbidden word you cast leaves a mark. At dawn the marks are counted, and something comes to collect."

@@ -58,7 +58,10 @@ public final class MeteorEffect implements SpellEffect {
         BlockPos impact = hit.getBlockPos();
         FALLING.add(new Falling(level, level.getGameTime() + FALL_TICKS,
                 () -> SpellDamage.during(context.spell(), () -> {
-                    strike(context, impact);
+                    // A caster who left the world meanwhile takes the meteor along.
+                    if (!caster.isRemoved() && caster.serverLevel() == level) {
+                        strike(context, impact);
+                    }
                     return true;
                 })));
         return true;

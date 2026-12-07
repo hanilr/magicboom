@@ -467,7 +467,9 @@ public final class SpellRecipes {
         spell("meteor", s -> {
             Vec3 ground = s.to();
             double radius = s.radius(3);
-            Vec3 sky = ground.add(-9, 20, -6);
+            // From beyond the target, toward the caster, so the fall is always in view.
+            Vec3 ahead = ground.subtract(s.from()).multiply(1, 0, 1).normalize();
+            Vec3 sky = ground.add(ahead.x * 9, 20, ahead.z * 9);
             int fall = com.magicboom.spell.effect.MeteorEffect.FALL_TICKS;
             Vec3 step = ground.subtract(sky).scale(1.0 / fall);
             sigil(ground, 0xFF4010, radius, fall + 4);

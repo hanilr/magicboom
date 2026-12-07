@@ -955,5 +955,7 @@
   "dialogue.magicboom.keeper.dark_price": "There are twelve words no school will say aloud. I will teach you how they are spoken. Bring me eight Dread Essence: knowledge like this is paid for in something that once hurt.",
   "dialogue.magicboom.keeper.dark_lesson": "Listen. Go to the district east of the Umbra school. Stand its altar on polished blackstone with a soul torch on each corner, feed it a wither rose, and give it blood and amethyst for one word at a time. Every forbidden word you cast leaves a mark. At dawn the marks are counted, and something comes to collect.",
   "message.magicboom.keeper.dark_price": "The Keeper wants %s Dread Essence.",
-  "message.magicboom.pact.not_taught": "The altar is silent. Master all six schools and return to your Keeper."
+  "message.magicboom.pact.not_taught": "The altar is silent. Master all six schools and return to your Keeper.",
+  "message.magicboom.keeper.calls": "Somewhere far off, your Keeper speaks your name. Go back to the black shrine.",
+  "commands.magicboom.quest.mastered": "All schools mastered for %s player(s)"
 }

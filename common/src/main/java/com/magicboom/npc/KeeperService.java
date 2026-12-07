@@ -185,6 +185,14 @@ public final class KeeperService {
     /** The Dread Essence the Keeper asks for the forbidden lesson. */
     public static final int LESSON_PRICE = 8;
 
+    /** Tells a pupil who has just mastered the last school that the Keeper wants them back. */
+    public static void callIfReady(ServerPlayer player) {
+        PlayerData data = data(player);
+        if (data.joinedKeeper() && !data.darkLesson() && allSchoolsMastered(player)) {
+            player.sendSystemMessage(Component.translatable("message.magicboom.keeper.calls"));
+        }
+    }
+
     private static boolean allSchoolsMastered(ServerPlayer player) {
         for (com.magicboom.spell.SpellSchool school : com.magicboom.spell.SpellSchool.values()) {
             if (com.magicboom.quest.MasterService.progress(player, school).stage() != com.magicboom.quest.QuestStage.MASTERED) {
@@ -207,6 +215,11 @@ public final class KeeperService {
             if (player.getInventory().countItem(essence) >= LESSON_PRICE) {
                 player.getInventory().clearOrCountMatchingItems(stack -> stack.is(essence), LESSON_PRICE, player.inventoryMenu.getCraftSlots());
                 PlayerDataStore.learnDarkLesson(player.serverLevel(), player.getUUID());
+                // The first forbidden word comes from his own mouth, with its mark; the altar gives the rest.
+                com.magicboom.progression.ForbiddenRitual.available(player).stream().findFirst().ifPresent(spell -> {
+                    Learning.learn(player, spell, LearningSource.KEEPER);
+                    com.magicboom.progression.ForbiddenPoints.add(player, 1);
+                });
                 show(player, keeper, new KeeperDialogue.View(KeeperStage.DARK_LESSON, KeeperDialogue.options(KeeperStage.DARK_LESSON)));
                 return;
             }
