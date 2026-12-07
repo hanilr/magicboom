@@ -45,6 +45,8 @@ def modMetadata = [
 
 dependencies {
     neoForge "net.neoforged:neoforge:${rootProject.neoforge_version}"
+    // Optional: JEI shows the wand tables when it is installed.
+    compileOnly "mezz.jei:jei-${rootProject.minecraft_version}-common-api:${rootProject.jei_version}"
     modApi "dev.architectury:architectury-neoforge:${rootProject.architectury_api_version}"
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }

@@ -17,6 +17,9 @@
     "client": [
       "com.magicboom.fabric.MagicBoomFabricClient"
     ],
+    "jei_mod_plugin": [
+      "com.magicboom.integration.MagicBoomJeiPlugin"
+    ],
     "modmenu": [
       "com.magicboom.fabric.MagicBoomModMenu"
     ],
@@ -42,5 +45,9 @@
     "java": ">=21",
     "architectury": ">=13.0.0",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "jei": "*",
+    "modmenu": "*"
   }
 }

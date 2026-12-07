@@ -11,6 +11,8 @@ dependencies {
     // Do not use other Fabric Loader classes here.
     modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
     modApi "dev.architectury:architectury:${rootProject.architectury_api_version}"
+    // Optional: JEI shows the wand tables when it is installed.
+    compileOnly "mezz.jei:jei-${rootProject.minecraft_version}-common-api:${rootProject.jei_version}"
 }
 
 dependencies {

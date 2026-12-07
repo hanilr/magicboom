@@ -1,4 +1,5 @@
 {
+  "jei.magicboom.repair": "Place a wand and planks of a wand plant. Each plank restores 1 durability; a wand holds 3.",
   "screen.magicboom.config": "Magic Boom settings",
   "screen.magicboom.config.hud": "Mana bar",
   "hud.magicboom.position.top_left": "Top left",
