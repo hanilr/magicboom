@@ -74,6 +74,12 @@ for key, value in (('entity.magicboom.elder_golem', 'Elder Golem'), ('entity.mag
         text += ',\n  "%s": "%s"' % (key, value)
 open(lang, 'w', encoding='utf-8', newline='\n').write(text + '\n}\n')
 
+# Land only: on an ocean or a river the ruin would sit on the water.
+write(os.path.join(DATA, 'tags', 'worldgen', 'biome', 'has_boss_lair.json'), {'values': ['minecraft:' + b for b in (
+    'plains', 'sunflower_plains', 'snowy_plains', 'desert', 'forest', 'flower_forest', 'birch_forest', 'dark_forest',
+    'taiga', 'snowy_taiga', 'savanna', 'savanna_plateau', 'jungle', 'badlands', 'meadow', 'windswept_hills',
+    'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'cherry_grove')]})
+
 for lair_id, entity, name, health, damage, scale, look, above, material, salt in LAIRS:
     template = lair(*look)
     template.entities = [boss(entity, name, health, damage, scale, lair_id, above)]
@@ -84,7 +90,7 @@ for lair_id, entity, name, health, damage, scale, look, above, material, salt in
             'element_type': 'minecraft:single_pool_element', 'location': 'magicboom:' + lair_id,
             'processors': 'minecraft:empty', 'projection': 'rigid'}}]})
     write(os.path.join(DATA, 'worldgen', 'structure', lair_id + '.json'), {
-        'type': 'minecraft:jigsaw', 'biomes': '#minecraft:is_overworld', 'step': 'surface_structures',
+        'type': 'minecraft:jigsaw', 'biomes': '#magicboom:has_boss_lair', 'step': 'surface_structures',
         'spawn_overrides': {}, 'terrain_adaptation': 'beard_thin', 'start_pool': 'magicboom:' + lair_id, 'size': 1,
         'start_height': {'absolute': 0}, 'project_start_to_heightmap': 'WORLD_SURFACE_WG',
         'max_distance_from_center': 80, 'use_expansion_hack': False})

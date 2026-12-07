@@ -867,6 +867,31 @@ public final class WorldGameTests {
                 .getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
         expect(helper, plains.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.MONSTER).unwrap().stream()
                 .anyMatch(spawn -> spawn.type == com.magicboom.entity.ModEntities.HEXER.get()), "hexers walk the overworld");
+        // A school placed with the old storage: the chest comes out from under the barrel, contents kept.
+        var site = com.magicboom.world.SchoolSite.of(com.magicboom.spell.SpellSchool.ARCANUM).orElseThrow();
+        var upper = helper.getLevel().getStructureManager().getOrCreate(site.template())
+                .filterBlocks(site.origin(), new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), Blocks.CHEST)
+                .stream().filter(info -> info.nbt() != null).toList();
+        var far = upper.stream().map(info -> info.pos()).toList();
+        far.forEach(pos -> helper.getLevel().getChunk(pos));
+        var top = far.get(0);
+        for (var pos : far) {
+            var template = helper.getLevel().getStructureManager().getOrCreate(site.template());
+            if (template.filterBlocks(site.origin(), new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), Blocks.BARREL)
+                    .stream().anyMatch(info -> info.pos().equals(pos.below()))) {
+                top = pos;
+                break;
+            }
+        }
+        helper.getLevel().setBlockAndUpdate(top.below(), Blocks.CHEST.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(top, Blocks.BARREL.defaultBlockState());
+        ((net.minecraft.world.Container) helper.getLevel().getBlockEntity(top.below())).setItem(0, new net.minecraft.world.item.ItemStack(Items.DIAMOND));
+        com.magicboom.world.SchoolSites.restock(helper.getLevel(), site);
+        expect(helper, helper.getLevel().getBlockState(top).is(Blocks.CHEST) && helper.getLevel().getBlockState(top.below()).is(Blocks.BARREL),
+                "the chest stands on the barrel");
+        expect(helper, ((net.minecraft.world.Container) helper.getLevel().getBlockEntity(top)).getItem(0).is(Items.DIAMOND), "what was in the chest stays in it");
+        helper.getLevel().setBlockAndUpdate(top, Blocks.AIR.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(top.below(), Blocks.AIR.defaultBlockState());
         // Each lair's template loads its boss, with the size, health and loot written into it.
         for (String lair : new String[] {"golem_ruin", "dragon_roost", "beast_den"}) {
             var template = helper.getLevel().getStructureManager().get(com.magicboom.MagicBoom.id(lair)).orElseThrow();
@@ -874,6 +899,9 @@ public final class WorldGameTests {
             var made = net.minecraft.world.entity.EntityType.create(saved, helper.getLevel()).orElseThrow();
             expect(helper, made instanceof net.minecraft.world.entity.Mob mob && mob.getMaxHealth() >= 250.0F && mob.getHealth() >= 250.0F,
                     lair + " holds its boss");
+            expect(helper, ((net.minecraft.world.entity.Mob) made).getLootTable().location().equals(com.magicboom.MagicBoom.id("lairs/" + lair))
+                    && helper.getLevel().getServer().reloadableRegistries().getLootTable(((net.minecraft.world.entity.Mob) made).getLootTable())
+                            != net.minecraft.world.level.storage.loot.LootTable.EMPTY, lair + " drops its own loot");
             expect(helper, helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
                     .containsKey(com.magicboom.MagicBoom.id(lair)), lair + " is a structure");
         }

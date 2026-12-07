@@ -33,7 +33,7 @@ import java.util.Set;
 public final class RegnumHub {
     public static final ResourceKey<Level> REGNUM = ResourceKey.create(Registries.DIMENSION, MagicBoom.id("regnum"));
     /** The saved layout version: 13 is the one without a hub, with the schools spread out. */
-    public static final int CURRENT_VERSION = 13;
+    public static final int CURRENT_VERSION = 14;
     /** How near a player must come for a school (and its arena) to be placed. */
     public static final int PLACE_DISTANCE = 400;
     private static final String FILE_ID = "magicboom_regnum";
@@ -83,6 +83,21 @@ public final class RegnumHub {
                 data.setDirty();
             }
         }
+        restockNear(regnum, data);
+    }
+
+    /** A school placed before its storage was filled is put right when a player comes near. */
+    private static void restockNear(ServerLevel regnum, HubData data) {
+        for (SpellSchool school : SpellSchool.values()) {
+            Optional<SchoolSite> site = SchoolSite.of(school);
+            if (site.isPresent() && data.placed.contains(school.getSerializedName()) && !data.stocked.contains(school.getSerializedName())
+                    && regnum.players().stream().anyMatch(player -> placesAt(Math.hypot(player.getX() - site.get().center().getX(),
+                            player.getZ() - site.get().center().getZ())))) {
+                SchoolSites.restock(regnum, site.get());
+                data.stocked.add(school.getSerializedName());
+                data.setDirty();
+            }
+        }
     }
 
     /**
@@ -119,6 +134,7 @@ public final class RegnumHub {
         RealmBiomes.paint(regnum, site);
         data(regnum).painted.add(site.school().getSerializedName());
         SchoolSites.place(regnum, site);
+        data(regnum).stocked.add(site.school().getSerializedName());
         ArenaSite.of(site.school()).ifPresent(arena -> ArenaService.place(regnum, arena));
         if (site.school() == SpellSchool.UMBRA) {
             ForbiddenDistrict.placeIsland(regnum);
@@ -149,6 +165,9 @@ public final class RegnumHub {
         // Schools whose surroundings have been given their realm's biome.
         final Set<String> painted = new HashSet<>();
 
+        // Schools whose storage is in order.
+        final Set<String> stocked = new HashSet<>();
+
         @Override
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
             tag.putInt("hub_version", CURRENT_VERSION);
@@ -158,6 +177,9 @@ public final class RegnumHub {
             ListTag paintedList = new ListTag();
             painted.forEach(name -> paintedList.add(StringTag.valueOf(name)));
             tag.put("painted", paintedList);
+            ListTag stockedList = new ListTag();
+            stocked.forEach(name -> stockedList.add(StringTag.valueOf(name)));
+            tag.put("stocked", stockedList);
             return tag;
         }
 
@@ -166,6 +188,7 @@ public final class RegnumHub {
             // Older saves (a hub, schools around it) have no list: their schools come again, apart.
             tag.getList("placed", 8).forEach(entry -> data.placed.add(entry.getAsString()));
             tag.getList("painted", 8).forEach(entry -> data.painted.add(entry.getAsString()));
+            tag.getList("stocked", 8).forEach(entry -> data.stocked.add(entry.getAsString()));
             return data;
         }
     }

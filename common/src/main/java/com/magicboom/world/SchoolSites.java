@@ -1,5 +1,11 @@
 package com.magicboom.world;
 
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Direction;
 import com.magicboom.MagicBoom;
 import com.magicboom.config.ServerConfig;
 import com.magicboom.config.ServerConfigLoader;
@@ -56,6 +62,8 @@ import java.util.Optional;
  * (M7c). Nothing spawns in peaceful.
  */
 public final class SchoolSites {
+    private static final ResourceKey<LootTable> STORAGE_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE, com.magicboom.MagicBoom.id("chests/school_storage"));
     public static final int CREATURE_CAP = 6;
     public static final double COUNT_RADIUS = 32.0;
     public static final int MIN_SPAWN_DISTANCE = 16;
@@ -167,6 +175,53 @@ public final class SchoolSites {
         // the master's marker only shows where his chamber is (SchoolSite.masterSpot).
         for (StructureTemplate.StructureBlockInfo marker : school.filterBlocks(site.origin(), settings, Blocks.STRUCTURE_BLOCK)) {
             regnum.setBlock(marker.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /**
+     * Brings a school placed with empty storage up to date: a chest that stood under a barrel changes
+     * places with it, and empty chests and barrels get the storage loot. What a player put in stays.
+     */
+    public static void restock(ServerLevel regnum, SchoolSite site) {
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        StructureTemplate school = regnum.getStructureManager().getOrCreate(site.template());
+        for (StructureTemplate.StructureBlockInfo chest : school.filterBlocks(site.origin(), settings, Blocks.CHEST)) {
+            BlockPos below = chest.pos().below();
+            if (regnum.getBlockState(chest.pos()).is(Blocks.BARREL) && regnum.getBlockState(below).is(Blocks.CHEST)
+                    && regnum.getBlockEntity(chest.pos()) instanceof RandomizableContainerBlockEntity barrel
+                    && regnum.getBlockEntity(below) instanceof RandomizableContainerBlockEntity under) {
+                List<ItemStack> fromBarrel = take(barrel);
+                List<ItemStack> fromChest = take(under);
+                regnum.setBlock(below, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), Block.UPDATE_CLIENTS);
+                regnum.setBlock(chest.pos(), chest.state(), Block.UPDATE_CLIENTS);
+                put(regnum, chest.pos(), fromChest);
+                put(regnum, below, fromBarrel);
+            }
+        }
+        List<StructureTemplate.StructureBlockInfo> storage = new java.util.ArrayList<>(school.filterBlocks(site.origin(), settings, Blocks.CHEST));
+        storage.addAll(school.filterBlocks(site.origin(), settings, Blocks.BARREL));
+        for (StructureTemplate.StructureBlockInfo info : storage) {
+            if (regnum.getBlockEntity(info.pos()) instanceof RandomizableContainerBlockEntity container
+                    && container.getLootTable() == null && container.isEmpty()) {
+                container.setLootTable(STORAGE_LOOT);
+                container.setChanged();
+            }
+        }
+    }
+
+    private static List<ItemStack> take(RandomizableContainerBlockEntity container) {
+        List<ItemStack> items = new java.util.ArrayList<>();
+        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            items.add(container.removeItemNoUpdate(slot));
+        }
+        return items;
+    }
+
+    private static void put(ServerLevel level, BlockPos pos, List<ItemStack> items) {
+        if (level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity container) {
+            for (int slot = 0; slot < Math.min(items.size(), container.getContainerSize()); slot++) {
+                container.setItem(slot, items.get(slot));
+            }
         }
     }
 
