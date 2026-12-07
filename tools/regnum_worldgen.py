@@ -83,6 +83,13 @@ ROCKS = {'dread_depths': 'blackstone', 'black_forest': 'deepslate', 'blood_fores
 SANDS = ['dread_sand', 'umbral_sand', 'blood_sand', 'ghost_sand']
 MOBS = [n for _, (_, _, _, _, _, _, _, mobs) in GROUND.items() for n, _, _, _ in mobs]
 
+# The colored pool each forest has besides the purple mana pools (block/PoolKind).
+POOLS = {'blood_forest': 'blood_pool', 'black_forest': 'life_pool', 'ghost_forest': 'tide_pool'}
+
+# A lake fills origin..origin+15, and with a water-tagged fluid vanilla also reads the biomes there (for ice):
+# without this shift that reaches chunks that are not generated yet and world generation crashes.
+LAKE_SHIFT = {'type': 'minecraft:random_offset', 'xz_spread': -8, 'y_spread': 0}
+
 ORES = {  # name: (ore, deepslate ore, size, count, lowest, highest)
     'redstone': ('redstone_ore', 'deepslate_redstone_ore', 8, 16, -64, 24),
     'lapis': ('lapis_ore', 'deepslate_lapis_ore', 7, 9, -64, 24),
@@ -137,9 +144,11 @@ def ground_biome(name, sky, fog, water, particle, prob, trees, mobs):
     b['spawners'] = {'monster': [{'type': 'magicboom:' + n, 'weight': w, 'minCount': lo, 'maxCount': hi} for n, w, lo, hi in mobs]}
     # Spaced out: each creature's charge keeps others from piling up near it.
     b['spawn_costs'] = {'magicboom:' + n: {'energy_budget': 0.1, 'charge': 0.7} for n, _, _, _ in mobs}
-    b['carvers'] = {'air': ['minecraft:cave', 'minecraft:cave_extra_underground']}
+    b['carvers'] = {'air': ['minecraft:cave', 'minecraft:cave_extra_underground', 'magicboom:canyon', 'magicboom:fissure']}
+    b['spawners']['creature'] = [{'type': 'magicboom:' + n, 'weight': 10, 'minCount': 2, 'maxCount': 4} for n in ('mooncalf', 'ember_boar', 'glimmerfowl')]
+    b['creature_spawn_probability'] = 0.07
     steps = b['features']
-    steps[1] = ['magicboom:mana_lake']
+    steps[1] = ['magicboom:mana_lake'] + (['magicboom:%s_lake' % POOLS[name]] if name in POOLS else [])
     steps[3] = ['minecraft:fossil_lower']
     steps[6] = ['magicboom:ore_' + n for n in ORES] + ['magicboom:ore_obsidian']
     steps[7] = ['magicboom:deep_amethyst_geode']
@@ -205,7 +214,7 @@ def files():
             'barrier': 0, 'fluid_level_floodedness': 0, 'fluid_level_spread': 0, 'lava': 0,
             'temperature': climate('minecraft:temperature', 0.2),
             'vegetation': climate('minecraft:vegetation', 0.2),
-            'continents': 0, 'erosion': 0,
+            'continents': climate('minecraft:continentalness', 1.0, 1.5), 'erosion': 0,
             'depth': {'type': 'minecraft:y_clamped_gradient', 'from_y': 56, 'to_y': 76, 'from_value': 1.0, 'to_value': -1.0},
             # Weirdness picks the forests on the ground.
             'ridges': climate('minecraft:ridge', 0.25, 1.5),
@@ -225,21 +234,46 @@ def files():
                   'then_run': {'type': 'minecraft:block', 'result_state': block('magicboom:' + sand)}}
                  for sand, biome in (('dread_sand', 'dread_depths'), ('umbral_sand', 'black_forest'),
                                      ('blood_sand', 'blood_forest'), ('ghost_sand', 'ghost_forest'))
-             ] + [{'type': 'minecraft:block', 'result_state': block('minecraft:soul_sand')}]}},
+             ] + [{'type': 'minecraft:condition', 'if_true': {'type': 'minecraft:biome', 'biome_is': ['magicboom:barren_wastes']},
+                   'then_run': {'type': 'minecraft:block', 'result_state': block('minecraft:coarse_dirt')}},
+                  {'type': 'minecraft:block', 'result_state': block('minecraft:soul_sand')}]}},
             {'type': 'minecraft:condition', 'if_true': {'type': 'minecraft:stone_depth', 'offset': 0, 'surface_type': 'floor',
                                                          'add_surface_depth': True, 'secondary_depth_range': 0},
              'then_run': {'type': 'minecraft:block', 'result_state': block('minecraft:soul_soil')}},
         ]},
     })
 
-    entries = []
+    # Bare land: no trees, no plants, no pools; only coarse dirt, rocks and the cracks the carvers cut.
+    name, (sky, fog, water, particle, prob, _, trees, mobs) = 'dread_depths', GROUND['dread_depths']
+    bare = ground_biome(name, sky, fog, water, particle, prob, trees, mobs[:3])
+    bare['features'][1] = []
+    bare['features'][9] = []
+    put('worldgen/biome/barren_wastes.json', bare)
+
+    # Ravines that open the surface: wide canyons and thin deep fissures.
+    for carver, probability, y_scale, width in (('canyon', 0.02, 3.0, 6.0), ('fissure', 0.035, 6.0, 2.0)):
+        put('worldgen/configured_carver/%s.json' % carver, {'type': 'minecraft:canyon', 'config': {
+            'probability': probability,
+            'y': {'type': 'minecraft:uniform', 'min_inclusive': {'absolute': 52}, 'max_inclusive': {'absolute': 68}},
+            'yScale': y_scale, 'lava_level': {'above_bottom': 8}, 'replaceable': '#magicboom:carvable',
+            'vertical_rotation': {'type': 'minecraft:uniform', 'min_inclusive': -0.125, 'max_exclusive': 0.125},
+            'shape': {'distance_factor': {'type': 'minecraft:uniform', 'min_inclusive': 0.75, 'max_exclusive': 1.0},
+                      'thickness': {'type': 'minecraft:trapezoid', 'min': 0.0, 'max': width, 'plateau': width / 3},
+                      'width_smoothness': 3, 'horizontal_radius_factor': {'type': 'minecraft:uniform', 'min_inclusive': 0.75, 'max_exclusive': 1.0},
+                      'vertical_radius_default_factor': 1.0, 'vertical_radius_center_factor': 0.0}}})
+    put('tags/block/carvable.json', {'values': ['minecraft:deepslate', 'minecraft:soul_sand', 'minecraft:soul_soil', 'minecraft:coarse_dirt']
+                                     + ['magicboom:' + n for n in SANDS]})
+
+    entries = [{'biome': 'magicboom:barren_wastes', 'parameters': {
+        'temperature': [-2.0, 2.0], 'humidity': [-2.0, 2.0], 'continentalness': [0.7, 2.0], 'erosion': 0, 'weirdness': [-2.0, 2.0],
+        'depth': [0.5, 1.0], 'offset': 0}}]
     for name, (*_, t, h) in REALMS.items():
         entries.append({'biome': 'magicboom:' + name, 'parameters': {
-            'temperature': t, 'humidity': h, 'continentalness': 0, 'erosion': 0, 'weirdness': [-2.0, 2.0],
+            'temperature': t, 'humidity': h, 'continentalness': [-2.0, 2.0], 'erosion': 0, 'weirdness': [-2.0, 2.0],
             'depth': [-1.0, 0.0], 'offset': 0}})
     for name, (_, _, _, _, _, weird, _, _) in GROUND.items():
         entries.append({'biome': 'magicboom:' + name, 'parameters': {
-            'temperature': [-2.0, 2.0], 'humidity': [-2.0, 2.0], 'continentalness': 0, 'erosion': 0, 'weirdness': weird,
+            'temperature': [-2.0, 2.0], 'humidity': [-2.0, 2.0], 'continentalness': [-2.0, 0.7], 'erosion': 0, 'weirdness': weird,
             'depth': [0.5, 1.0], 'offset': 0}})
     put('dimension/regnum.json', {'type': 'magicboom:regnum', 'generator': {
         'type': 'minecraft:noise', 'settings': 'magicboom:regnum',
@@ -247,7 +281,7 @@ def files():
 
     # The islands' realms (the old single biome stays for worlds made before the realms), and the ground.
     put('tags/worldgen/biome/regnum.json', {'values': ['magicboom:regnum'] + ['magicboom:' + n for n in REALMS]})
-    put('tags/worldgen/biome/ground.json', {'values': ['magicboom:' + n for n in GROUND]})
+    put('tags/worldgen/biome/ground.json', {'values': ['magicboom:' + n for n in GROUND] + ['magicboom:barren_wastes']})
 
     # Features: ores (more of them than vanilla), deep geodes, mana lakes, obsidian, trees.
     for name, (ore, deep, size, count, low, high) in ORES.items():
@@ -267,11 +301,18 @@ def files():
         {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform', 'min_inclusive': {'absolute': -58}, 'max_inclusive': {'absolute': -16}}},
         {'type': 'minecraft:biome'}))
     put('worldgen/configured_feature/mana_lake.json', {'type': 'minecraft:lake', 'config': {
-        'fluid': {'type': 'minecraft:simple_state_provider', 'state': block('magicboom:mana_pool')},
+        'fluid': {'type': 'minecraft:simple_state_provider', 'state': block('magicboom:mana_pool', {'level': '0'})},
         'barrier': {'type': 'minecraft:simple_state_provider', 'state': block('minecraft:soul_soil')}}})
     put('worldgen/placed_feature/mana_lake.json', placed(
-        'magicboom:mana_lake', {'type': 'minecraft:rarity_filter', 'chance': 5}, {'type': 'minecraft:in_square'},
+        'magicboom:mana_lake', {'type': 'minecraft:rarity_filter', 'chance': 5}, {'type': 'minecraft:in_square'}, LAKE_SHIFT,
         {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR_WG'}, {'type': 'minecraft:biome'}))
+    for pool in POOLS.values():
+        put('worldgen/configured_feature/%s_lake.json' % pool, {'type': 'minecraft:lake', 'config': {
+            'fluid': {'type': 'minecraft:simple_state_provider', 'state': block('magicboom:' + pool, {'level': '0'})},
+            'barrier': {'type': 'minecraft:simple_state_provider', 'state': block('minecraft:soul_soil')}}})
+        put('worldgen/placed_feature/%s_lake.json' % pool, placed(
+            'magicboom:%s_lake' % pool, {'type': 'minecraft:rarity_filter', 'chance': 5}, {'type': 'minecraft:in_square'}, LAKE_SHIFT,
+            {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR_WG'}, {'type': 'minecraft:biome'}))
     on_soul_sand = {'type': 'minecraft:block_predicate_filter', 'predicate': {
         'type': 'minecraft:matching_blocks', 'blocks': ['minecraft:soul_sand', 'magicboom:dread_sand', 'magicboom:umbral_sand',
                                                       'magicboom:blood_sand', 'magicboom:ghost_sand'], 'offset': [0, -1, 0]}}
@@ -320,7 +361,7 @@ def files():
         'terrain_adaptation': 'none', 'spawn_overrides': {'monster': {'bounding_box': 'full', 'spawns': []}}})
     put('worldgen/structure_set/wizard_villages.json', {
         'structures': [{'structure': 'magicboom:wizard_village', 'weight': 1}],
-        'placement': {'type': 'minecraft:random_spread', 'salt': 731905228, 'spacing': 32, 'separation': 12}})
+        'placement': {'type': 'minecraft:random_spread', 'salt': 731905228, 'spacing': 40, 'separation': 12}})
     put('worldgen/structure/ascent_pylon.json', {
         'type': 'magicboom:ascent_pylon', 'biomes': '#magicboom:ground', 'step': 'surface_structures',
         'terrain_adaptation': 'none', 'spawn_overrides': {'monster': {'bounding_box': 'full', 'spawns': []}}})
@@ -334,15 +375,13 @@ def files():
         'structures': [{'structure': 'magicboom:cave_ruin', 'weight': 1}],
         'placement': {'type': 'minecraft:random_spread', 'salt': 220981347, 'spacing': 9, 'separation': 4}})
 
-    # The marauders' camps (docs/world.md section 4.4): the cult's headquarters; its guards respawn inside the camp.
+    # The marauders' camps (docs/world.md section 4.4): the cult's headquarters; only the guards it was built with; nothing hostile spawns inside.
     put('worldgen/structure/marauder_camp.json', {
         'type': 'magicboom:marauder_camp', 'biomes': '#magicboom:ground', 'step': 'surface_structures',
-        'terrain_adaptation': 'none', 'spawn_overrides': {'monster': {'bounding_box': 'full', 'spawns': [
-            {'type': 'magicboom:marauder', 'weight': 10, 'minCount': 1, 'maxCount': 3},
-            {'type': 'magicboom:hexer', 'weight': 4, 'minCount': 1, 'maxCount': 1}]}}})
+        'terrain_adaptation': 'none', 'spawn_overrides': {'monster': {'bounding_box': 'full', 'spawns': []}}})
     put('worldgen/structure_set/marauder_camps.json', {
         'structures': [{'structure': 'magicboom:marauder_camp', 'weight': 1}],
-        'placement': {'type': 'minecraft:random_spread', 'salt': 482915307, 'spacing': 30, 'separation': 12,
+        'placement': {'type': 'minecraft:random_spread', 'salt': 482915307, 'spacing': 64, 'separation': 24,
                       'exclusion_zone': {'other_set': 'magicboom:wizard_villages', 'chunk_count': 4}}})
     def spoils(name, weight, lo=1, hi=1):
         return {'type': 'minecraft:item', 'name': name, 'weight': weight,

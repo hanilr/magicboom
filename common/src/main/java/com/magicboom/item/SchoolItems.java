@@ -78,6 +78,18 @@ public final class SchoolItems {
     public static final RegistrySupplier<Item> MARAUDER_SPAWN_EGG = ITEMS.register("marauder_spawn_egg",
             () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.MARAUDER,
                     0x3A2A26, 0xB03A2A, new Item.Properties()));
+    public static final RegistrySupplier<Item> MOONCALF_SPAWN_EGG = ITEMS.register("mooncalf_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.MOONCALF,
+                    0x2C3464, 0xD2DCFF, new Item.Properties()));
+    public static final RegistrySupplier<Item> EMBER_BOAR_SPAWN_EGG = ITEMS.register("ember_boar_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.EMBER_BOAR,
+                    0x342220, 0xE8601C, new Item.Properties()));
+    public static final RegistrySupplier<Item> GLIMMERFOWL_SPAWN_EGG = ITEMS.register("glimmerfowl_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.GLIMMERFOWL,
+                    0x28A0A0, 0xF0BE3C, new Item.Properties()));
+    public static final RegistrySupplier<Item> MAGIC_GOLEM_SPAWN_EGG = ITEMS.register("magic_golem_spawn_egg",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.MAGIC_GOLEM,
+                    0x180E28, 0xD678FF, new Item.Properties()));
     public static final RegistrySupplier<Item> HEXER_SPAWN_EGG = ITEMS.register("hexer_spawn_egg",
             () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.HEXER,
                     0x2E1E44, 0xC060E0, new Item.Properties()));
@@ -290,6 +302,10 @@ public final class SchoolItems {
         CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, SCHOOL_KEY_UMBRA);
         UMBRA_UNIFORM_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, SHADE_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, MOONCALF_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, EMBER_BOAR_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, GLIMMERFOWL_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, MAGIC_GOLEM_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, MARAUDER_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, HEXER_SPAWN_EGG);
         CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, WARLORD_SPAWN_EGG);

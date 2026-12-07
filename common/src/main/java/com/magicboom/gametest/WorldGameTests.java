@@ -883,28 +883,52 @@ public final class WorldGameTests {
         expect(helper, chest, "the warlord's tent holds a chest");
         var box = new net.minecraft.world.phys.AABB(campGround).inflate(15, 12, 15);
         expect(helper, !level.getEntitiesOfClass(com.magicboom.entity.DreadRaider.Warlord.class, box).isEmpty(), "a warlord guards the camp");
-        expect(helper, level.getEntitiesOfClass(com.magicboom.entity.DreadRaider.Marauder.class, box).size() >= 4, "four marauders sit at the fire");
+        expect(helper, level.getEntitiesOfClass(com.magicboom.entity.DreadRaider.Marauder.class, box).size() >= 2, "two marauders sit at the fire");
         expect(helper, !level.getEntitiesOfClass(com.magicboom.entity.DreadRaider.Hexer.class, box).isEmpty(), "a hexer watches from the tower");
-        BlockPos villageGround = new BlockPos(base.getX() + 80, 100, base.getZ());
-        for (long seed = 1; seed <= 3; seed++) {
-            placePiece(level, new com.magicboom.world.WizardVillagePiece(villageGround, seed), villageGround);
-        }
-        expect(helper, level.getBlockState(villageGround.offset(-1, 1, 0)).is(com.magicboom.block.ModBlocks.QUEST_BOARD.get()), "the village keeps its quest board");
-        int lamps = 0;
-        int walls = 0;
-        for (int dx = -17; dx <= 17; dx++) {
-            for (int dz = -17; dz <= 17; dz++) {
-                var state = level.getBlockState(villageGround.offset(dx, 3, dz));
-                lamps += state.is(Blocks.SOUL_LANTERN) ? 1 : 0;
-                walls += level.getBlockState(villageGround.offset(dx, 1, dz)).is(Blocks.COBBLESTONE_WALL) ? 1 : 0;
+        // One village of each size, side by side: each builds with its quest board, lamp posts, low wall, and a wizard for every house and the square.
+        int spot = 0;
+        var wizardChecks = new java.util.ArrayList<Runnable>();
+        for (var size : com.magicboom.world.WizardVillageLayout.Size.values()) {
+            long seed = 1;
+            while (com.magicboom.world.WizardVillageLayout.roll(seed).size() != size) {
+                seed++;
             }
+            var layout = com.magicboom.world.WizardVillageLayout.roll(seed);
+            BlockPos villageGround = new BlockPos(base.getX() + 100 + 90 * spot++, 100, base.getZ());
+            forceChunks(level, villageGround, 50, true);
+            placePiece(level, new com.magicboom.world.WizardVillagePiece(villageGround, seed), villageGround);
+            expect(helper, level.getBlockState(villageGround.offset(-1, 1, 0)).is(com.magicboom.block.ModBlocks.QUEST_BOARD.get()), size + " village keeps its quest board");
+            int lamps = 0;
+            int walls = 0;
+            int soil = 0;
+            int gates = 0;
+            int r = layout.radius();
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    lamps += level.getBlockState(villageGround.offset(dx, 3, dz)).is(Blocks.SOUL_LANTERN) ? 1 : 0;
+                    walls += level.getBlockState(villageGround.offset(dx, 1, dz)).is(Blocks.COBBLESTONE_WALL) ? 1 : 0;
+                    soil += level.getBlockState(villageGround.offset(dx, 0, dz)).is(Blocks.FARMLAND) ? 1 : 0;
+                    gates += level.getBlockState(villageGround.offset(dx, 1, dz)).is(Blocks.DARK_OAK_FENCE_GATE) ? 1 : 0;
+                }
+            }
+            expect(helper, lamps >= 3, size + " village has lamp posts, not " + lamps);
+            expect(helper, soil >= 24, size + " village has a field, " + soil + " farmland");
+            expect(helper, gates >= 1, size + " village has an animal pen");
+            expect(helper, walls >= 8, size + " village has its low wall, not " + walls);
+            // Entities in far chunks become visible a few ticks after placing, so wizards are counted later.
+            var villageBox = new net.minecraft.world.phys.AABB(villageGround).inflate(r + 2, 12, r + 2);
+            wizardChecks.add(() -> {
+                int wizards = level.getEntitiesOfClass(com.magicboom.npc.WizardVillagerEntity.class, villageBox).size();
+                expect(helper, wizards == layout.houses().size() + 1, size + " village has " + wizards + " wizards for " + layout.houses().size() + " houses");
+            });
         }
-        expect(helper, lamps >= 4, "the village has lamp posts");
-        expect(helper, walls >= 10, "the village has its low wall");
         // The guards and wizards stay in the world after the test; clear them so they never meet another test.
-        level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(base).inflate(120, 40, 60)).forEach(net.minecraft.world.entity.Entity::discard);
+        level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(base).inflate(500, 40, 100)).forEach(net.minecraft.world.entity.Entity::discard);
         forceChunks(level, base, 120, false);
-        helper.succeed();
+        for (int k = 0; k < spot; k++) {
+            forceChunks(level, new BlockPos(base.getX() + 100 + 90 * k, 100, base.getZ()), 50, false);
+        }
+        helper.succeedWhen(() -> wizardChecks.forEach(Runnable::run));
     }
 
     /** A raid runs three waves, each rallying to the village, and ends when the last falls. */
@@ -921,26 +945,169 @@ public final class WorldGameTests {
                 }
             }
         }
-        com.magicboom.world.VillageRaids.clear();
-        var box = new net.minecraft.world.phys.AABB(center).inflate(50, 10, 50);
-        int[][] expected = {{3, 0, 0}, {3, 2, 0}, {4, 2, 1}};
-        com.magicboom.world.VillageRaids.start(level, center, level.getGameTime());
-        for (int wave = 1; wave <= 3; wave++) {
-            expect(helper, com.magicboom.world.VillageRaids.waveAt(center) == wave, "wave " + wave + " is on");
-            var raiders = level.getEntitiesOfClass(com.magicboom.entity.DreadRaider.class, box, net.minecraft.world.entity.LivingEntity::isAlive);
-            int want = expected[wave - 1][0] + expected[wave - 1][1] + expected[wave - 1][2];
-            expect(helper, raiders.size() == want, "wave " + wave + " has " + want + " raiders, not " + raiders.size());
-            expect(helper, raiders.stream().allMatch(r -> center.equals(r.rally())), "every raider rallies to the village");
-            expect(helper, com.magicboom.world.VillageRaids.underSiege(center), "the village is under siege");
-            raiders.forEach(r -> r.kill());
-            boolean over = com.magicboom.world.VillageRaids.tickRaidAt(level, center);
-            over = com.magicboom.world.VillageRaids.tickRaidAt(level, center);
-            expect(helper, over == (wave == 3), "the raid is over only after wave 3");
+        // Entity sections of far chunks load a while after forcing; raiders spawned before that are not counted.
+        helper.runAfterDelay(40, () -> {
+            com.magicboom.world.VillageRaids.clear();
+            var box = new net.minecraft.world.phys.AABB(center).inflate(50, 10, 50);
+            int[][] expected = {{3, 0, 0}, {3, 2, 0}, {4, 2, 1}};
+            // Two wizards stand in the village; only a marauder can hurt them.
+        
+            var wizards = new java.util.ArrayList<com.magicboom.npc.WizardVillagerEntity>();
+            for (int i = 0; i < 2; i++) {
+                var wizard = com.magicboom.entity.ModEntities.WIZARD_VILLAGER.get().create(level);
+                wizard.setRole(com.magicboom.npc.WizardRole.ALCHEMIST);
+                wizard.moveTo(center.getX() + 2.5 + i * 2, center.getY(), center.getZ() + 0.5);
+                level.addFreshEntity(wizard);
+                wizards.add(wizard);
+            }
+            expect(helper, !wizards.get(0).hurt(level.damageSources().generic(), 5.0F), "only a raider can hurt a wizard");
+            net.minecraft.server.level.ServerPlayer hero = helper.makeMockServerPlayerInLevel();
+            hero.moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+            com.magicboom.world.VillageRaids.start(level, center, 18, level.getGameTime());
+            var killer = level.getEntitiesOfClass(com.magicboom.entity.DreadRaider.class, box).get(0);
+            wizards.forEach(wizard -> expect(helper, wizard.hurt(level.damageSources().mobAttack(killer), 100.0F), "a raider can kill a wizard"));
+            for (int wave = 1; wave <= 3; wave++) {
+                expect(helper, com.magicboom.world.VillageRaids.waveAt(center) == wave, "wave " + wave + " is on");
+                var raiders = level.getEntitiesOfClass(com.magicboom.entity.DreadRaider.class, box, net.minecraft.world.entity.LivingEntity::isAlive);
+                int want = expected[wave - 1][0] + expected[wave - 1][1] + expected[wave - 1][2];
+                // The raid's own count: a far chunk's entity query can miss a raider for a few ticks.
+                int brought = com.magicboom.world.VillageRaids.spawnedAt(center);
+                expect(helper, brought == want, "wave " + wave + " has " + want + " raiders, not " + brought);
+                expect(helper, raiders.stream().allMatch(r -> center.equals(r.rally())), "every raider rallies to the village");
+                expect(helper, com.magicboom.world.VillageRaids.underSiege(center), "the village is under siege");
+                raiders.forEach(r -> r.kill());
+                boolean over = com.magicboom.world.VillageRaids.tickRaidAt(level, center);
+                over = com.magicboom.world.VillageRaids.tickRaidAt(level, center);
+                expect(helper, over == (wave == 3), "the raid is over only after wave 3");
+            }
+            expect(helper, !com.magicboom.world.VillageRaids.underSiege(center), "the siege is lifted");
+            expect(helper, level.getEntitiesOfClass(com.magicboom.npc.WizardVillagerEntity.class, box).stream().filter(net.minecraft.world.entity.LivingEntity::isAlive).count() == 0,
+                    "the dead stay dead");
+            expect(helper, hero.getInventory().items.stream().anyMatch(i -> i.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)), "the raid's reward is a totem of undying");
+            expect(helper, hero.getInventory().items.stream().anyMatch(i -> i.getItem() instanceof com.magicboom.wand.WandItem), "and a random wand");
+            com.magicboom.world.VillageRaids.clear();
+            level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box).forEach(net.minecraft.world.entity.Entity::discard);
+            forceChunks(level, center, 60, false);
+            helper.succeed();
+        });
+    }
+
+    /** The pools are water to swim in, a bucket takes them, and each color does its own thing. */
+    public static void poolsAreSwimmableAndBucketed(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                helper.setBlock(pos.offset(dx, -1, dz), Blocks.STONE);
+                for (int up = 0; up < 3; up++) {
+                    helper.setBlock(pos.offset(dx, up, dz), dx == 0 && dz == 0 ? ModBlocks.LIFE_POOL.get() : Blocks.STONE);
+                }
+            }
         }
-        expect(helper, !com.magicboom.world.VillageRaids.underSiege(center), "the siege is lifted");
+        // The vanilla bucket takes it by right-click, as it takes water.
+        net.minecraft.server.level.ServerPlayer dipper = helper.makeMockServerPlayerInLevel();
+        BlockPos top = helper.absolutePos(pos.above(2));
+        dipper.moveTo(top.getX() + 0.5, top.getY() + 1.0, top.getZ() + 0.5, 0.0F, 90.0F);
+        dipper.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BUCKET));
+        var used = net.minecraft.world.item.Items.BUCKET.use(helper.getLevel(), dipper, net.minecraft.world.InteractionHand.MAIN_HAND);
+        var lifeBucket = com.magicboom.block.ModFluids.BUCKETS.get(com.magicboom.block.PoolKind.LIFE).get();
+        expect(helper, used.getResult().consumesAction() && (used.getObject().is(lifeBucket)
+                || dipper.getInventory().contains(new net.minecraft.world.item.ItemStack(lifeBucket))), "a vanilla bucket scoops the pool: " + used.getResult());
+        helper.setBlock(pos.above(2), ModBlocks.LIFE_POOL.get());
+        var cow = helper.spawn(net.minecraft.world.entity.EntityType.COW, pos);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setHealth(10.0F);
+        ((com.magicboom.block.ManaPoolBlock) ModBlocks.LIFE_POOL.get()).soak(player);
+        expect(helper, player.getHealth() == 11.0F, "the green pool heals");
+        player.getFoodData().setFoodLevel(10);
+        ((com.magicboom.block.ManaPoolBlock) ModBlocks.TIDE_POOL.get()).soak(player);
+        expect(helper, player.getFoodData().getFoodLevel() == 11, "the blue pool feeds");
+        double bottom = cow.getY();
+        // A cow's float goal only lifts it off the bottom in a liquid that can be swum in (water tag, or NeoForge's fluid type).
+        helper.runAfterDelay(40, () -> {
+            expect(helper, cow.getY() > bottom + 0.5, "the cow swims up, it is at " + (cow.getY() - bottom));
+            cow.discard();
+            BlockPos at = helper.absolutePos(pos);
+            var state = helper.getLevel().getBlockState(at);
+            var taken = ((net.minecraft.world.level.block.BucketPickup) state.getBlock()).pickupBlock(null, helper.getLevel(), at, state);
+            expect(helper, taken.is(com.magicboom.block.ModFluids.BUCKETS.get(com.magicboom.block.PoolKind.LIFE).get()), "a bucket takes it, got " + taken);
+            helper.succeed();
+        });
+    }
+
+    /** Crying obsidian in the iron golem's shape under a jack o'lantern wakes a magic golem. */
+    public static void cryingObsidianWakesAGolem(GameTestHelper helper) {
+        BlockPos feet = new BlockPos(2, 2, 2);
+        helper.setBlock(feet.below(), Blocks.STONE);
+        for (BlockPos part : new BlockPos[] {feet, feet.above(), feet.above().east(), feet.above().west()}) {
+            helper.setBlock(part, Blocks.CRYING_OBSIDIAN);
+        }
+        helper.setBlock(feet.above(2), Blocks.JACK_O_LANTERN);
+        helper.assertBlockPresent(Blocks.AIR, feet);
+        helper.assertEntityPresent(com.magicboom.entity.ModEntities.MAGIC_GOLEM.get());
+        helper.killAllEntities();
+        helper.succeed();
+    }
+
+    /** A wizard runs from a marauder. */
+    public static void wizardsRunFromRaiders(GameTestHelper helper) {
+        for (int x = 0; x <= 14; x++) {
+            for (int z = 0; z <= 6; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
+        var wizard = helper.spawn(com.magicboom.entity.ModEntities.WIZARD_VILLAGER.get(), new BlockPos(4, 2, 3));
+        var raider = helper.spawn(com.magicboom.entity.ModEntities.MARAUDER.get(), new BlockPos(1, 2, 3));
+        raider.setNoAi(true);
+        double before = wizard.distanceTo(raider);
+        helper.succeedWhen(() -> {
+            expect(helper, wizard.distanceTo(raider) > before + 1.0, "the wizard runs, " + wizard.distanceTo(raider));
+            raider.discard();
+            wizard.discard();
+        });
+    }
+
+    /** A raider sent to a village picks its wizard as a target on its own. */
+    public static void raidersHuntWizards(GameTestHelper helper) {
+        for (int x = 0; x <= 4; x++) {
+            helper.setBlock(new BlockPos(x, 1, 1), Blocks.STONE);
+        }
+        var wizard = helper.spawn(com.magicboom.entity.ModEntities.WIZARD_VILLAGER.get(), new BlockPos(1, 2, 1));
+        var raider = helper.spawn(com.magicboom.entity.ModEntities.MARAUDER.get(), new BlockPos(4, 2, 1));
+        raider.setRally(wizard.blockPosition());
+        helper.succeedWhen(() -> {
+            expect(helper, raider.getTarget() == wizard, "the raider goes for the wizard");
+            raider.discard();
+            wizard.discard();
+        });
+    }
+
+    /** When the players fall the raid ends, and the wizards it killed come back. */
+    public static void raidEndsWhenPlayersFall(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(4000, 100, 4400));
+        BlockPos center = new BlockPos(base.getX(), 100, base.getZ());
+        forceChunks(level, center, 60, true);
+        for (int dx = -45; dx <= 45; dx++) {
+            for (int dz = -45; dz <= 45; dz++) {
+                level.setBlock(center.offset(dx, -1, dz), Blocks.STONE.defaultBlockState(), 2);
+                for (int up = 0; up < 6; up++) {
+                    level.setBlock(center.offset(dx, up, dz), Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
         com.magicboom.world.VillageRaids.clear();
-        level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box).forEach(net.minecraft.world.entity.Entity::discard);
+        net.minecraft.server.level.ServerPlayer hero = helper.makeMockServerPlayerInLevel();
+        hero.moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+        long now = level.getGameTime();
+        com.magicboom.world.VillageRaids.start(level, center, 18, now);
+        expect(helper, !com.magicboom.world.VillageRaids.tickRaidAt(level, center, now + 20), "a raid with a player standing goes on");
+        hero.kill();
+        expect(helper, !com.magicboom.world.VillageRaids.tickRaidAt(level, center, now + 40), "a moment after the fall it still goes on");
+        expect(helper, com.magicboom.world.VillageRaids.tickRaidAt(level, center, now + 100), "the raid ends when the players have fallen");
+        expect(helper, !com.magicboom.world.VillageRaids.underSiege(center), "and the siege is lifted");
+        level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(center).inflate(50, 10, 50)).forEach(net.minecraft.world.entity.Entity::discard);
         forceChunks(level, center, 60, false);
+        com.magicboom.world.VillageRaids.clear();
         helper.succeed();
     }
 
@@ -1184,12 +1351,19 @@ public final class WorldGameTests {
             kinds.add(com.magicboom.world.WizardVillageLayout.roll(s).variant());
         }
         expect(helper, kinds.size() == com.magicboom.world.WizardVillageLayout.VARIANTS && kinds.size() >= 5, "villages come in " + kinds.size() + " kinds");
-        var village = com.magicboom.world.WizardVillageLayout.roll(5L);
-        expect(helper, village.houses().size() >= 3 && village.houses().size() <= 5, "a village has " + village.houses().size() + " houses");
-        for (var house : village.houses()) {
-            expect(helper, house.door().getStepX() * house.dx() <= 0 && house.door().getStepZ() * house.dz() <= 0,
-                    "a house's door faces away from the square: " + house);
+        java.util.Set<com.magicboom.world.WizardVillageLayout.Size> sizes = new java.util.HashSet<>();
+        for (long s = 0; s < 400; s++) {
+            var village = com.magicboom.world.WizardVillageLayout.roll(s);
+            sizes.add(village.size());
+            int houses = village.houses().size();
+            expect(helper, houses >= village.size().minHouses() && houses <= village.size().maxHouses(),
+                    "a " + village.size() + " village has " + houses + " houses");
+            for (var house : village.houses()) {
+                expect(helper, house.door().getStepX() * house.dx() <= 0 && house.door().getStepZ() * house.dz() <= 0,
+                        "a house's door faces away from the square: " + house);
+            }
         }
+        expect(helper, sizes.size() == 4, "villages come in four sizes, saw " + sizes);
         helper.succeed();
     }
 

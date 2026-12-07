@@ -19,8 +19,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A wizard of the Regnum ground's villages (owner decision, 2026-12-06). He stands where the
- * village put him ({@link StillNpc}), says one of a few lines, and trades by his {@link WizardRole}.
+ * A wizard of the Regnum ground's villages (owner decision, 2026-12-06). He strolls round the
+ * spot the village put him on and runs from raiders, says one of a few lines, and trades by his {@link WizardRole}.
  */
 public final class WizardVillagerEntity extends StillNpc implements Merchant, Npc {
     /** How many lines there are ({@code dialogue.magicboom.wizard_villager.1} and on). */
@@ -52,9 +52,39 @@ public final class WizardVillagerEntity extends StillNpc implements Merchant, Np
         lifetime = ticks;
     }
 
+    /** Where he lives: he strolls round it and comes back after running from raiders. */
+    @Nullable
+    private net.minecraft.core.BlockPos home;
+
+    public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {
+        return StillNpc.createAttributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.5);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(0, new net.minecraft.world.entity.ai.goal.FloatGoal(this));
+        goalSelector.addGoal(0, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(this, com.magicboom.entity.DreadRaider.class, 10.0F, 0.6, 0.75));
+        goalSelector.addGoal(0, new net.minecraft.world.entity.ai.goal.PanicGoal(this, 0.75));
+        goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 0.5));
+        goalSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal(this, 0.4) {
+            @Override
+            public boolean canUse() {
+                return tradingPlayer == null && super.canUse();
+            }
+        });
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (!level().isClientSide() && tickCount % 20 == 1) {
+            if (home == null) {
+                home = blockPosition();
+            }
+            // Under siege he may run much farther: the flee goals only pick spots inside this.
+            restrictTo(home, com.magicboom.world.VillageRaids.underSiege(home) ? 32 : 8);
+        }
         if (lifetime > 0 && --lifetime == 0 && !level().isClientSide()) {
             discard();
         }
@@ -70,6 +100,9 @@ public final class WizardVillagerEntity extends StillNpc implements Merchant, Np
         super.addAdditionalSaveData(tag);
         tag.putInt("Role", entityData.get(ROLE));
         tag.putInt("Lifetime", lifetime);
+        if (home != null) {
+            tag.putLong("Home", home.asLong());
+        }
     }
 
     @Override
@@ -77,6 +110,13 @@ public final class WizardVillagerEntity extends StillNpc implements Merchant, Np
         super.readAdditionalSaveData(tag);
         entityData.set(ROLE, tag.getInt("Role"));
         lifetime = tag.getInt("Lifetime");
+        home = tag.contains("Home") ? net.minecraft.core.BlockPos.of(tag.getLong("Home")) : null;
+    }
+
+    /** Nothing but a marauder can hurt a wizard (and the operator's /kill, as for any still NPC). */
+    @Override
+    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
+        return !(source.getEntity() instanceof com.magicboom.entity.DreadRaider) && super.isInvulnerableTo(source);
     }
 
     @Override

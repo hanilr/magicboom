@@ -82,6 +82,9 @@ public abstract class DreadRaider extends Monster {
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, DreadRaider.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        // Raiders sent to a village also go for its wizards.
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, com.magicboom.npc.WizardVillagerEntity.class, 10, true, false,
+                wizard -> rally != null));
     }
 
     protected abstract void addAttackGoals();

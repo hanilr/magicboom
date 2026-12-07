@@ -115,6 +115,23 @@ public final class SchoolSites {
         TickEvent.SERVER_POST.register(SchoolSites::tick);
         BlockEvent.BREAK.register((level, pos, state, player, xp) ->
                 isProtected(level, pos, player) ? EventResult.interruptFalse() : EventResult.pass());
+        // No pouring on a school or its arena: a bucket of lava would win the fight by itself.
+        dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register((player, hand) -> {
+            net.minecraft.world.item.ItemStack stack = player.getItemInHand(hand);
+            if (player instanceof ServerPlayer server && stack.getItem() instanceof net.minecraft.world.item.BucketItem
+                    && !stack.is(net.minecraft.world.item.Items.BUCKET)
+                    && server.pick(server.blockInteractionRange(), 1.0F, false) instanceof net.minecraft.world.phys.BlockHitResult hit
+                    && (isProtected(server.level(), hit.getBlockPos(), server)
+                    || isProtected(server.level(), hit.getBlockPos().relative(hit.getDirection()), server))) {
+                server.containerMenu.sendAllDataToRemote();
+                // The client already poured its own copy: put the real blocks back.
+                for (BlockPos pos : new BlockPos[] {hit.getBlockPos(), hit.getBlockPos().relative(hit.getDirection())}) {
+                    server.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(server.level(), pos));
+                }
+                return dev.architectury.event.CompoundEventResult.interruptFalse(stack);
+            }
+            return dev.architectury.event.CompoundEventResult.pass();
+        });
     }
 
     /**

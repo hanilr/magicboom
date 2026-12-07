@@ -4,6 +4,7 @@ import com.magicboom.block.ModBlocks;
 import com.magicboom.entity.ModEntities;
 import com.magicboom.npc.WizardRole;
 import com.magicboom.npc.WizardVillagerEntity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -59,13 +60,18 @@ public final class WizardVillagePiece extends StructurePiece {
     private final long seed;
     private final WizardVillageLayout layout;
 
+    /** How far the village's flattened ground reaches from its middle. */
+    public int radius() {
+        return layout.radius();
+    }
+
     /** The village's middle, at ground level. */
     public BlockPos ground() {
         return ground;
     }
 
     public WizardVillagePiece(BlockPos ground, long seed) {
-        super(ModStructures.WIZARD_VILLAGE_PIECE.get(), 0, box(ground));
+        super(ModStructures.WIZARD_VILLAGE_PIECE.get(), 0, box(ground, WizardVillageLayout.roll(seed).radius()));
         this.ground = ground.immutable();
         this.seed = seed;
         this.layout = WizardVillageLayout.roll(seed);
@@ -78,8 +84,7 @@ public final class WizardVillagePiece extends StructurePiece {
         this.layout = WizardVillageLayout.roll(seed);
     }
 
-    private static BoundingBox box(BlockPos ground) {
-        int r = WizardVillageLayout.RADIUS;
+    private static BoundingBox box(BlockPos ground, int r) {
         return new BoundingBox(ground.getX() - r, ground.getY() - DEPTH, ground.getZ() - r,
                 ground.getX() + r, ground.getY() + HEIGHT, ground.getZ() + r);
     }
@@ -96,7 +101,7 @@ public final class WizardVillagePiece extends StructurePiece {
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
                             BoundingBox chunkBox, ChunkPos chunk, BlockPos pivot) {
         Palette palette = PALETTES[layout.variant()];
-        int r = WizardVillageLayout.RADIUS;
+        int r = layout.radius();
         // Level the ground: soul sand on top, soul soil and deepslate under it, air above.
         for (int x = ground.getX() - r; x <= ground.getX() + r; x++) {
             for (int z = ground.getZ() - r; z <= ground.getZ() + r; z++) {
@@ -121,11 +126,20 @@ public final class WizardVillagePiece extends StructurePiece {
                     new WizardRole[] {WizardRole.ALCHEMIST, WizardRole.WOODWRIGHT, WizardRole.SCRIBE}[index++ % 3]);
         }
         details(level, chunkBox, palette);
+        // Magic golems stand guard on the roads off the square.
+        int out = layout.square() + 2;
+        int[][] posts = {{out, 0}, {-out, 0}, {0, out}};
+        for (int i = 0; i < Math.max(1, layout.size().ordinal()); i++) {
+            BlockPos post = ground.offset(posts[i][0], 1, posts[i][1]);
+            if (inChunk(chunkBox, post.getX(), post.getZ())) {
+                spawn(level, ModEntities.MAGIC_GOLEM.get(), post);
+            }
+        }
     }
 
     /** The square: paving, a quest board, lanterns on posts, and this kind's centerpiece. */
     private void square(WorldGenLevel level, BoundingBox box, Palette palette) {
-        int s = WizardVillageLayout.SQUARE;
+        int s = layout.square();
         for (int dx = -s; dx <= s; dx++) {
             for (int dz = -s; dz <= s; dz++) {
                 set(level, box, ground.offset(dx, 0, dz), palette.paving());
@@ -251,8 +265,8 @@ public final class WizardVillagePiece extends StructurePiece {
     /** The cells (offsets from the square's middle) of the roads: three-wide main roads along the axes, and a path from every door. */
     private java.util.Set<Long> roads() {
         java.util.Set<Long> cells = new java.util.HashSet<>();
-        int edge = WizardVillageLayout.SQUARE + 1;
-        for (int along = edge; along <= 17; along++) {
+        int edge = layout.square() + 1;
+        for (int along = edge; along <= layout.radius() - 1; along++) {
             for (int side = -1; side <= 1; side++) {
                 for (int sign : new int[] {-1, 1}) {
                     cells.add(cell(sign * along, side));
@@ -265,23 +279,18 @@ public final class WizardVillagePiece extends StructurePiece {
             int x = house.dx() + house.door().getStepX() * (half + 1);
             int z = house.dz() + house.door().getStepZ() * (half + 1);
             boolean alongX = house.door().getAxis() == Direction.Axis.X;
-            // Straight out of the door toward the square, then along the other axis to it.
-            for (int guard = 0; guard < 30; guard++) {
+            // Two cells out of the door toward the square, then along the other axis to the main road.
+            for (int out = 0; out < 3; out++) {
                 cells.add(cell(x, z));
-                if (alongX ? Math.abs(x) > edge : Math.abs(z) > edge) {
-                    if (alongX) {
-                        x -= Integer.signum(x);
-                    } else {
-                        z -= Integer.signum(z);
-                    }
-                } else if (alongX ? Math.abs(z) > WizardVillageLayout.SQUARE : Math.abs(x) > WizardVillageLayout.SQUARE) {
-                    if (alongX) {
-                        z -= Integer.signum(z);
-                    } else {
-                        x -= Integer.signum(x);
-                    }
+                x += house.door().getStepX();
+                z += house.door().getStepZ();
+            }
+            for (int guard = 0; guard < 40 && (alongX ? Math.abs(z) > 1 : Math.abs(x) > 1); guard++) {
+                cells.add(cell(x, z));
+                if (alongX) {
+                    z -= Integer.signum(z);
                 } else {
-                    break;
+                    x -= Integer.signum(x);
                 }
             }
         }
@@ -292,27 +301,29 @@ public final class WizardVillagePiece extends StructurePiece {
     private void details(WorldGenLevel level, BoundingBox box, Palette palette) {
         java.util.Set<Long> roads = roads();
         int variant = layout.variant();
+        java.util.Set<Long> stallTaken = new java.util.HashSet<>();
         // Roads: gravel and coarse dirt among the paving, trodden flat with the ground.
         for (long c : roads) {
             int dx = (int) (c >> 32);
             int dz = (int) (long) c;
-            if (Math.hypot(dx, dz) > WizardVillageLayout.RADIUS - 1) {
+            if (Math.hypot(dx, dz) > layout.radius() - 1) {
                 continue;
             }
             int roll = RandomSource.create(seed ^ BlockPos.asLong(dx, 5, dz)).nextInt(5);
             set(level, box, ground.offset(dx, 0, dz), roll < 2 ? Blocks.GRAVEL : roll == 2 ? Blocks.COARSE_DIRT : palette.paving());
         }
+        farmsAndPens(level, box, roads, stallTaken);
         // Lamp posts every few cells along the roads' edges.
         for (long c : roads) {
             int dx = (int) (c >> 32);
             int dz = (int) (long) c;
-            if (Math.floorMod(dx * 3 + dz * 5, 7) != 0 || Math.hypot(dx, dz) > 15) {
+            if (Math.floorMod(dx * 3 + dz * 5, 7) != 0 || Math.hypot(dx, dz) > layout.radius() - 3) {
                 continue;
             }
             int sx = Math.abs(dx) >= Math.abs(dz) ? 0 : 1;
             int lx = dx + (sx == 0 ? 0 : (dx >= 0 ? 2 : -2));
             int lz = dz + (sx == 0 ? (dz >= 0 ? 2 : -2) : 0);
-            if (roads.contains(cell(lx, lz)) || inHouse(lx, lz, 1) || Math.abs(lx) <= WizardVillageLayout.SQUARE + 1 && Math.abs(lz) <= WizardVillageLayout.SQUARE + 1) {
+            if (roads.contains(cell(lx, lz)) || stallTaken.contains(cell(lx, lz)) || inHouse(lx, lz, 1) || Math.abs(lx) <= layout.square() + 1 && Math.abs(lz) <= layout.square() + 1) {
                 continue;
             }
             set(level, box, ground.offset(lx, 1, lz), Blocks.POLISHED_BLACKSTONE_BRICK_WALL);
@@ -320,10 +331,11 @@ public final class WizardVillagePiece extends StructurePiece {
             set(level, box, ground.offset(lx, 3, lz), Blocks.SOUL_LANTERN);
         }
         // A low wall round the village with the main roads as gates, a lantern post now and then.
-        for (int dx = -17; dx <= 17; dx++) {
-            for (int dz = -17; dz <= 17; dz++) {
+        int wall = layout.radius() - 1;
+        for (int dx = -wall; dx <= wall; dx++) {
+            for (int dz = -wall; dz <= wall; dz++) {
                 double d = Math.hypot(dx, dz);
-                if (d < 16.0 || d >= 17.0 || Math.abs(dx) <= 2 || Math.abs(dz) <= 2 || inHouse(dx, dz, 1)) {
+                if (d < wall - 1.0 || d >= wall || Math.abs(dx) <= 2 || Math.abs(dz) <= 2 || inHouse(dx, dz, 1)) {
                     continue;
                 }
                 boolean post = Math.floorMod(dx * 5 + dz * 3, 6) == 0;
@@ -334,35 +346,37 @@ public final class WizardVillagePiece extends StructurePiece {
                 }
             }
         }
-        // Market stalls beside the square, between the houses.
+        // Market stalls round the square, where nothing else stands: one in a small village, up to four in a mega one.
         int stalls = 0;
-        for (int i = 0; i < layout.houses().size() && stalls < 2; i++) {
-            WizardVillageLayout.House a = layout.houses().get(i);
-            WizardVillageLayout.House b = layout.houses().get((i + 1) % layout.houses().size());
-            double mx = a.dx() + b.dx();
-            double mz = a.dz() + b.dz();
-            double len = Math.hypot(mx, mz);
-            if (len < 1.0) {
-                continue;
-            }
-            int sx = (int) Math.round(mx / len * 6.0);
-            int sz = (int) Math.round(mz / len * 6.0);
+        int maxStalls = 1 + layout.size().ordinal();
+        double stallRing = layout.square() + 3.5;
+        for (int i = 0; i < 16 && stalls < maxStalls; i++) {
+            double angle = i * Math.PI / 8.0 + 0.4;
+            int sx = (int) Math.round(Math.cos(angle) * stallRing);
+            int sz = (int) Math.round(Math.sin(angle) * stallRing);
             boolean clear = !inHouse(sx, sz, 2);
-            for (int ox = -1; ox <= 1 && clear; ox++) {
-                for (int oz = -1; oz <= 1; oz++) {
+            for (int ox = -2; ox <= 2 && clear; ox++) {
+                for (int oz = -2; oz <= 2; oz++) {
                     clear &= !roads.contains(cell(sx + ox, sz + oz))
-                            && (Math.abs(sx + ox) > WizardVillageLayout.SQUARE || Math.abs(sz + oz) > WizardVillageLayout.SQUARE);
+                            && (Math.abs(sx + ox) > layout.square() || Math.abs(sz + oz) > layout.square())
+                            && !stallTaken.contains(cell(sx + ox, sz + oz));
                 }
             }
             if (clear) {
-                stall(level, box, ground.offset(sx, 0, sz), CARPETS[variant], stalls++);
+                for (int ox = -2; ox <= 2; ox++) {
+                    for (int oz = -2; oz <= 2; oz++) {
+                        stallTaken.add(cell(sx + ox, sz + oz));
+                    }
+                }
+                stall(level, box, ground.offset(sx, 0, sz), CARPETS[(variant + stalls) % CARPETS.length], stalls++);
             }
         }
         // Gardens: flowers, ferns and mushrooms on the bare ground between the buildings.
-        for (int dx = -15; dx <= 15; dx++) {
-            for (int dz = -15; dz <= 15; dz++) {
+        int bound = layout.radius() - 2;
+        for (int dx = -bound; dx <= bound; dx++) {
+            for (int dz = -bound; dz <= bound; dz++) {
                 double d = Math.hypot(dx, dz);
-                if (d < 5.0 || d > 15.5 || roads.contains(cell(dx, dz)) || inHouse(dx, dz, 1)) {
+                if (d < layout.square() + 2.0 || d > bound + 0.5 || stallTaken.contains(cell(dx, dz)) || roads.contains(cell(dx, dz)) || inHouse(dx, dz, 1)) {
                     continue;
                 }
                 RandomSource roll = RandomSource.create(seed ^ BlockPos.asLong(dx, 9, dz));
@@ -400,6 +414,98 @@ public final class WizardVillagePiece extends StructurePiece {
         }
     }
 
+    /** Fields and animal pens, 5 by 5, on free ground: one of each in a small or medium village, up to three in a mega one. */
+    private void farmsAndPens(WorldGenLevel level, BoundingBox box, java.util.Set<Long> roads, java.util.Set<Long> taken) {
+        int wanted = 2 * Math.max(1, layout.size().ordinal());
+        int placed = 0;
+        int reach = layout.radius() - 2;
+        // Outermost free spots first, spread round the village; the same in every chunk.
+        for (int ring = reach - 2; ring > layout.square() + 2 && placed < wanted; ring--) {
+            for (int i = 0; i < 48 && placed < wanted; i++) {
+                double angle = (i * 17 % 48) * Math.PI / 24.0;
+                int px = (int) Math.round(Math.cos(angle) * ring);
+                int pz = (int) Math.round(Math.sin(angle) * ring);
+                boolean clear = true;
+                for (int ox = -2; ox <= 2 && clear; ox++) {
+                    for (int oz = -2; oz <= 2 && clear; oz++) {
+                        int x = px + ox;
+                        int z = pz + oz;
+                        clear = Math.hypot(x, z) <= reach && !roads.contains(cell(x, z)) && !inHouse(x, z, 1) && !taken.contains(cell(x, z))
+                                && (Math.abs(x) > layout.square() || Math.abs(z) > layout.square());
+                    }
+                }
+                if (!clear) {
+                    continue;
+                }
+                for (int ox = -2; ox <= 2; ox++) {
+                    for (int oz = -2; oz <= 2; oz++) {
+                        taken.add(cell(px + ox, pz + oz));
+                    }
+                }
+                BlockPos middle = ground.offset(px, 0, pz);
+                if (placed % 2 == 0) {
+                    field(level, box, middle, placed / 2);
+                } else {
+                    pen(level, box, middle, placed / 2);
+                }
+                placed++;
+            }
+        }
+    }
+
+    private void field(WorldGenLevel level, BoundingBox box, BlockPos middle, int kind) {
+        Block crop = new Block[] {Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES}[(layout.variant() + kind) % 3];
+        BlockState grown = ((net.minecraft.world.level.block.CropBlock) crop).getStateForAge(7);
+        for (int ox = -2; ox <= 2; ox++) {
+            for (int oz = -2; oz <= 2; oz++) {
+                BlockPos soil = middle.offset(ox, 0, oz);
+                if (!inChunk(box, soil.getX(), soil.getZ())) {
+                    continue;
+                }
+                if (ox == 0 && oz == 0) {
+                    level.setBlock(soil, Blocks.WATER.defaultBlockState(), 2);
+                } else {
+                    level.setBlock(soil, Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7), 2);
+                    level.setBlock(soil.above(), grown, 2);
+                }
+            }
+        }
+    }
+
+    private void pen(WorldGenLevel level, BoundingBox box, BlockPos middle, int kind) {
+        for (int ox = -2; ox <= 2; ox++) {
+            for (int oz = -2; oz <= 2; oz++) {
+                BlockPos at = middle.offset(ox, 1, oz);
+                if (inChunk(box, at.getX(), at.getZ()) && (Math.abs(ox) == 2 || Math.abs(oz) == 2)) {
+                    BlockState fence = ox == 0 && oz == -2 ? Blocks.DARK_OAK_FENCE_GATE.defaultBlockState() : Blocks.DARK_OAK_FENCE.defaultBlockState();
+                    // The fences join up when the chunk finishes generating.
+                    level.setBlock(at, fence, 2);
+                    level.getChunk(at).markPosForPostprocessing(at);
+                }
+            }
+        }
+        set(level, box, middle.offset(1, 1, 1), Blocks.HAY_BLOCK);
+        EntityType<? extends net.minecraft.world.entity.Mob> animal = switch ((layout.variant() + kind) % 3) {
+            case 0 -> ModEntities.MOONCALF.get();
+            case 1 -> ModEntities.EMBER_BOAR.get();
+            default -> ModEntities.GLIMMERFOWL.get();
+        };
+        for (BlockPos at : new BlockPos[] {middle.offset(-1, 1, 0), middle.offset(0, 1, 1)}) {
+            if (inChunk(box, at.getX(), at.getZ())) {
+                spawn(level, animal, at);
+            }
+        }
+    }
+
+    private static void spawn(WorldGenLevel level, EntityType<? extends net.minecraft.world.entity.Mob> type, BlockPos pos) {
+        net.minecraft.world.entity.Mob mob = type.create(level.getLevel());
+        if (mob != null) {
+            mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+            mob.setPersistenceRequired();
+            level.addFreshEntity(mob);
+        }
+    }
+
     /** A market stall: four posts, a wool awning, a counter and a hanging lantern; the first sells at a barrel, the second shows wares. */
     private void stall(WorldGenLevel level, BoundingBox box, BlockPos at, Block awning, int kind) {
         for (int ox : new int[] {-1, 1}) {
@@ -413,8 +519,8 @@ public final class WizardVillagePiece extends StructurePiece {
                 set(level, box, at.offset(ox, 3, oz), awning);
             }
         }
-        set(level, box, at.offset(0, 1, 0), kind == 0 ? Blocks.BARREL : Blocks.COMPOSTER);
-        set(level, box, at.offset(0, 1, 1), kind == 0 ? Blocks.LOOM : Blocks.FLETCHING_TABLE);
+        set(level, box, at.offset(0, 1, 0), kind % 2 == 0 ? Blocks.BARREL : Blocks.COMPOSTER);
+        set(level, box, at.offset(0, 1, 1), kind % 2 == 0 ? Blocks.LOOM : Blocks.FLETCHING_TABLE);
         if (inChunk(box, at.getX(), at.getZ())) {
             level.setBlock(at.offset(0, 2, 0), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true), 2);
         }

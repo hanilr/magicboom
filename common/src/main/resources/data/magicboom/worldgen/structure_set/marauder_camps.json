@@ -8,8 +8,8 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 482915307,
-    "spacing": 30,
-    "separation": 12,
+    "spacing": 64,
+    "separation": 24,
     "exclusion_zone": {
       "other_set": "magicboom:wizard_villages",
       "chunk_count": 4

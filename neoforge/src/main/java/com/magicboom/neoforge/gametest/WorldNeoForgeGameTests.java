@@ -242,6 +242,26 @@ public final class WorldNeoForgeGameTests {
     public static void marauderCampStructureLoads(GameTestHelper helper) {
         WorldGameTests.marauderCampStructureLoads(helper);
     }
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public static void poolsAreSwimmableAndBucketed(GameTestHelper helper) {
+        WorldGameTests.poolsAreSwimmableAndBucketed(helper);
+    }
+    @GameTest(template = TEMPLATE)
+    public static void cryingObsidianWakesAGolem(GameTestHelper helper) {
+        WorldGameTests.cryingObsidianWakesAGolem(helper);
+    }
+    @GameTest(template = TEMPLATE)
+    public static void wizardsRunFromRaiders(GameTestHelper helper) {
+        WorldGameTests.wizardsRunFromRaiders(helper);
+    }
+    @GameTest(template = TEMPLATE)
+    public static void raidersHuntWizards(GameTestHelper helper) {
+        WorldGameTests.raidersHuntWizards(helper);
+    }
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public static void raidEndsWhenPlayersFall(GameTestHelper helper) {
+        WorldGameTests.raidEndsWhenPlayersFall(helper);
+    }
     @GameTest(template = TEMPLATE)
     public static void regnumLifeTakesRoot(GameTestHelper helper) {
         WorldGameTests.regnumLifeTakesRoot(helper);

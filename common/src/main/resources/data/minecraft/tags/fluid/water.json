@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "magicboom:mana_pool",
+    "magicboom:mana_pool_flowing",
+    "magicboom:blood_pool",
+    "magicboom:blood_pool_flowing",
+    "magicboom:life_pool",
+    "magicboom:life_pool_flowing",
+    "magicboom:tide_pool",
+    "magicboom:tide_pool_flowing"
+  ]
+}

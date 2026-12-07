@@ -4,7 +4,10 @@
     "fluid": {
       "type": "minecraft:simple_state_provider",
       "state": {
-        "Name": "magicboom:mana_pool"
+        "Name": "magicboom:mana_pool",
+        "Properties": {
+          "level": "0"
+        }
       }
     },
     "barrier": {

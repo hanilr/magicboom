@@ -58,6 +58,7 @@ public final class MagicBoom {
         // Registered content: the cast particles named by the spell JSON.
         ModParticles.init();
         // The light placed by Lux and the projectile fired by bolt spells.
+        com.magicboom.block.ModFluids.init();
         ModBlocks.init();
         com.magicboom.entity.ModSounds.init();
         ModEntities.init();

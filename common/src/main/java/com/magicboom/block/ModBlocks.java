@@ -98,16 +98,35 @@ public final class ModBlocks {
                     .strength(-1.0F, 3600000.0F)
                     .noLootTable()));
 
-    // The purple liquid of the Regnum's mana pools: no collision, no item, no drops; mana climbs while a player stands in it.
-    public static final RegistrySupplier<Block> MANA_POOL = BLOCKS.register("mana_pool",
-            () -> new ManaPoolBlock(BlockBehaviour.Properties.of()
-                    .noCollission()
-                    .noOcclusion()
-                    .noLootTable()
-                    .replaceable()
-                    .strength(100.0F)
-                    .sound(ModSoundTypes.POOL)
-                    .lightLevel(state -> 9)));
+    // The Regnum pools' liquid blocks (block/PoolKind): real fluids, with no item of their own.
+    public static final RegistrySupplier<Block> MANA_POOL = poolBlock(PoolKind.MANA);
+    public static final RegistrySupplier<Block> BLOOD_POOL = poolBlock(PoolKind.BLOOD);
+    public static final RegistrySupplier<Block> LIFE_POOL = poolBlock(PoolKind.LIFE);
+    public static final RegistrySupplier<Block> TIDE_POOL = poolBlock(PoolKind.TIDE);
+
+    private static RegistrySupplier<Block> poolBlock(PoolKind kind) {
+        return BLOCKS.register(kind.id(), () -> new ManaPoolBlock(kind, BlockBehaviour.Properties.of()
+                .noCollission()
+                .noLootTable()
+                .replaceable()
+                .liquid()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                .strength(100.0F)
+                .sound(ModSoundTypes.POOL)
+                .lightLevel(state -> 9)));
+    }
+
+    @SuppressWarnings("unchecked")
+    static RegistrySupplier<net.minecraft.world.level.block.LiquidBlock> pool(PoolKind kind) {
+        RegistrySupplier<Block> block = switch (kind) {
+            case MANA -> MANA_POOL;
+            case BLOOD -> BLOOD_POOL;
+            case LIFE -> LIFE_POOL;
+            case TIDE -> TIDE_POOL;
+        };
+        return (RegistrySupplier<net.minecraft.world.level.block.LiquidBlock>) (RegistrySupplier<?>) block;
+    }
+
     // The pad of an ascent pylon on the Regnum's ground: stand on it and be carried up to the hub.
     public static final RegistrySupplier<Block> ASCENT_PAD = BLOCKS.register("ascent_pad",
             () -> new AscentPadBlock(BlockBehaviour.Properties.of()

@@ -18,11 +18,12 @@ import net.minecraft.world.entity.Entity;
  * closes this one. Walking away from the speaker closes it too.
  */
 public final class DialogueScreen extends Screen {
-    private static final int PANEL_WIDTH = 320;
-    private static final int BUTTON_WIDTH = 96;
-    private static final int BUTTON_HEIGHT = 20;
-    private static final int GAP = 6;
-    private static final int PADDING = 8;
+    private static final int PANEL_WIDTH = 340;
+    private static final int PORTRAIT = 76;
+    private static final int OPTION_HEIGHT = 18;
+    private static final int GAP = 3;
+    private static final int PADDING = 10;
+    private static final int TEXT_WIDTH = PANEL_WIDTH - PORTRAIT - 2 * PADDING;
     private static final double MAX_DISTANCE = 6.5;
     private static final String LEAVE = "leave";
 
@@ -38,17 +39,57 @@ public final class DialogueScreen extends Screen {
     protected void init() {
         String player = Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getName().getString() : "";
         Component text = Component.translatable("dialogue.magicboom." + dialogue.npc() + "." + dialogue.stage(), player);
-        lines = MultiLineLabel.create(font, text, PANEL_WIDTH - 2 * PADDING);
+        lines = MultiLineLabel.create(font, text, TEXT_WIDTH);
 
-        int count = dialogue.options().size();
-        int rowWidth = count * BUTTON_WIDTH + (count - 1) * GAP;
-        int x = (width - rowWidth) / 2;
-        int y = height - BUTTON_HEIGHT - 2 * PADDING;
+        int y = top() + PADDING + textBlock() + PADDING;
+        int number = 1;
         for (String option : dialogue.options()) {
-            addRenderableWidget(Button.builder(Component.translatable("dialogue.magicboom.option." + option), button -> choose(option))
-                    .bounds(x, y, BUTTON_WIDTH, BUTTON_HEIGHT)
-                    .build());
-            x += BUTTON_WIDTH + GAP;
+            Component label = Component.literal(number++ + ".  ").append(Component.translatable("dialogue.magicboom.option." + option));
+            addRenderableWidget(new Option(left() + PORTRAIT + PADDING, y, TEXT_WIDTH, label, button -> choose(option)));
+            y += OPTION_HEIGHT + GAP;
+        }
+    }
+
+    private int left() {
+        return (width - PANEL_WIDTH) / 2;
+    }
+
+    /** The name and the spoken lines. */
+    private int textBlock() {
+        return font.lineHeight + 6 + lines.getLineCount() * (font.lineHeight + 1);
+    }
+
+    private int panelHeight() {
+        return Math.max(PORTRAIT + 2 * PADDING, textBlock() + dialogue.options().size() * (OPTION_HEIGHT + GAP) + 3 * PADDING);
+    }
+
+    private int top() {
+        return Math.max(4, height - panelHeight() - 12);
+    }
+
+    /** The number keys answer too. */
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        int index = keyCode - org.lwjgl.glfw.GLFW.GLFW_KEY_1;
+        if (index >= 0 && index < dialogue.options().size()) {
+            choose(dialogue.options().get(index));
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    /** An answer: a flat row that lights up, left aligned so a list of them reads at a glance. */
+    private final class Option extends Button {
+        Option(int x, int y, int width, Component message, OnPress press) {
+            super(x, y, width, OPTION_HEIGHT, message, press, DEFAULT_NARRATION);
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            boolean lit = isHoveredOrFocused();
+            GuiStyle.panel(graphics, getX(), getY(), getWidth(), getHeight(), lit ? GuiStyle.SELECTED : GuiStyle.CARD,
+                    lit ? GuiStyle.GOLD : GuiStyle.BORDER);
+            graphics.drawString(font, getMessage(), getX() + 8, getY() + 5, lit ? GuiStyle.TEXT : GuiStyle.DIM);
         }
     }
 
@@ -75,15 +116,21 @@ public final class DialogueScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // The panel first, so the answers (drawn by super) lie on top of it.
+        int left = left();
+        int top = top();
+        GuiStyle.panel(graphics, left, top, PANEL_WIDTH, panelHeight(), GuiStyle.PANEL, GuiStyle.BORDER);
+        GuiStyle.panel(graphics, left + PADDING, top + PADDING, PORTRAIT - PADDING, PORTRAIT, GuiStyle.CARD, GuiStyle.BORDER);
+        if (Minecraft.getInstance().level != null
+                && Minecraft.getInstance().level.getEntity(dialogue.npcEntityId()) instanceof net.minecraft.world.entity.LivingEntity speaker) {
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(graphics,
+                    left + PADDING + 1, top + PADDING + 1, left + PORTRAIT - 1, top + PADDING + PORTRAIT - 1, 32, 0.1F, mouseX, mouseY, speaker);
+        }
+        int textX = left + PORTRAIT + PADDING;
+        graphics.drawString(font, title, textX, top + PADDING, GuiStyle.GOLD);
+        graphics.fill(textX, top + PADDING + font.lineHeight + 2, textX + TEXT_WIDTH, top + PADDING + font.lineHeight + 3, GuiStyle.LINE);
+        lines.renderLeftAligned(graphics, textX, top + PADDING + font.lineHeight + 6, font.lineHeight + 1, GuiStyle.TEXT);
         super.render(graphics, mouseX, mouseY, partialTick);
-        int textHeight = lines.getLineCount() * font.lineHeight;
-        int panelHeight = font.lineHeight + GAP + textHeight + 2 * PADDING;
-        int left = (width - PANEL_WIDTH) / 2;
-        int top = height - BUTTON_HEIGHT - 3 * PADDING - panelHeight;
-        graphics.fill(left, top, left + PANEL_WIDTH, top + panelHeight, 0xC0101018);
-        graphics.renderOutline(left, top, PANEL_WIDTH, panelHeight, 0xFF7B3FA0);
-        graphics.drawString(font, title, left + PADDING, top + PADDING, 0xFFC99CE8);
-        lines.renderLeftAligned(graphics, left + PADDING, top + PADDING + font.lineHeight + GAP, font.lineHeight, 0xFFFFFFFF);
     }
 
     @Override

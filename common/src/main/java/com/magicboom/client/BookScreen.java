@@ -22,20 +22,13 @@ import java.util.Optional;
  * selects that spell; the server checks the choice. The game keeps running behind it.
  */
 public final class BookScreen extends Screen {
-    private static final int PANEL_WIDTH = 300;
-    private static final int LIST_WIDTH = 110;
+    private static final int PANEL_WIDTH = 340;
+    private static final int LIST_WIDTH = 136;
     // The panel height and row sizes come from BookListLayout, which grows the panel with the list.
     private static final int ROW_HEIGHT = BookListLayout.ROW_HEIGHT;
     private static final int PADDING = BookListLayout.PADDING;
     // Room on the right of a row for the learned mark.
     private static final int MARK_WIDTH = 12;
-
-    private static final int PANEL_COLOUR = 0xE0101018;
-    private static final int ROW_HOVER = 0x40FFFFFF;
-    private static final int ROW_SELECTED = 0x607B3FA0;
-    private static final int TEXT = 0xFFFFFF;
-    private static final int TEXT_DIM = 0xA0A0A0;
-    private static final int LEARNED = 0x7FD17F;
 
     private final InteractionHand hand;
     private ResourceLocation selected;
@@ -110,42 +103,52 @@ public final class BookScreen extends Screen {
         }
         int left = left();
         int top = top();
-        graphics.fill(left, top, left + PANEL_WIDTH, top + panelHeight(), PANEL_COLOUR);
-        graphics.drawString(font, getTitle(), left + PADDING, top + PADDING, TEXT);
+        GuiStyle.panel(graphics, left, top, PANEL_WIDTH, panelHeight(), GuiStyle.PANEL, GuiStyle.BORDER);
+        graphics.drawString(font, getTitle(), left + PADDING, top + PADDING, GuiStyle.GOLD);
 
         List<BookDataSyncPayload.Entry> entries = entries();
         if (entries.isEmpty()) {
             graphics.drawWordWrap(font, Component.translatable("screen.magicboom.book.empty"), left + PADDING,
-                    top + PADDING + BookListLayout.HEADER_HEIGHT, PANEL_WIDTH - 2 * PADDING, TEXT_DIM);
+                    top + PADDING + BookListLayout.HEADER_HEIGHT, PANEL_WIDTH - 2 * PADDING, GuiStyle.DIM);
             return;
         }
         Optional<BookDataSyncPayload.Entry> shown = shown();
         int rowTop = top + PADDING + BookListLayout.HEADER_HEIGHT;
         int rows = visibleRows();
         scroll = BookListLayout.clampScroll(scroll, entries.size(), rows);
+        graphics.fill(left + PADDING, rowTop - 3, left + PANEL_WIDTH - PADDING, rowTop - 2, GuiStyle.LINE);
         for (int row = 0; row < rows && scroll + row < entries.size(); row++) {
             BookDataSyncPayload.Entry entry = entries.get(scroll + row);
+            int x = left + PADDING;
             int y = rowTop + row * ROW_HEIGHT;
             boolean isShown = shown.isPresent() && shown.get().spell().equals(entry.spell());
-            boolean hovered = mouseX >= left + PADDING && mouseX < left + PADDING + LIST_WIDTH && mouseY >= y && mouseY < y + ROW_HEIGHT;
+            boolean hovered = mouseX >= x && mouseX < x + LIST_WIDTH && mouseY >= y && mouseY < y + ROW_HEIGHT;
             if (isShown || hovered) {
-                graphics.fill(left + PADDING, y, left + PADDING + LIST_WIDTH, y + ROW_HEIGHT, isShown ? ROW_SELECTED : ROW_HOVER);
+                graphics.fill(x, y, x + LIST_WIDTH, y + ROW_HEIGHT - 1, isShown ? GuiStyle.SELECTED : GuiStyle.HOVER);
             }
-            // Long names are cut to the list column so they never run into the learned mark.
-            String name = font.plainSubstrByWidth(entry.displayName(), LIST_WIDTH - MARK_WIDTH - 3);
-            graphics.drawString(font, name, left + PADDING + 3, y + 3, TEXT);
+            if (isShown) {
+                graphics.fill(x, y, x + 2, y + ROW_HEIGHT - 1, GuiStyle.GOLD);
+            }
+            // Long names are cut to the list column so they never run into the mark and the cost.
+            String cost = String.valueOf(Math.round(entry.manaCost()));
+            String name = font.plainSubstrByWidth(entry.displayName(), LIST_WIDTH - MARK_WIDTH - font.width(cost) - 10);
+            graphics.drawString(font, name, x + 6, y + 3, isShown || hovered ? GuiStyle.TEXT : GuiStyle.DIM);
+            graphics.drawString(font, cost, x + LIST_WIDTH - font.width(cost) - 3, y + 3, GuiStyle.MANA);
             if (ClientBookData.hasLearned(entry.spell())) {
                 // A mark for spells that can also be cast verbally or with a wand.
-                graphics.drawString(font, "✦", left + PADDING + LIST_WIDTH - 10, y + 3, LEARNED);
+                graphics.drawString(font, "✦", x + LIST_WIDTH - font.width(cost) - MARK_WIDTH - 2, y + 3, GuiStyle.LEARNED);
             }
         }
-        if (scroll > 0) {
-            graphics.drawString(font, "\u25B2", left + PADDING + LIST_WIDTH - 9, rowTop - 10, TEXT_DIM);
+        if (entries.size() > rows) {
+            // A scroll bar beside the list.
+            int barX = left + PADDING + LIST_WIDTH + 2;
+            int track = rows * ROW_HEIGHT;
+            int thumb = Math.max(8, track * rows / entries.size());
+            int at = rowTop + (track - thumb) * scroll / (entries.size() - rows);
+            graphics.fill(barX, rowTop, barX + 2, rowTop + track, GuiStyle.LINE);
+            graphics.fill(barX, at, barX + 2, at + thumb, GuiStyle.BORDER);
         }
-        if (scroll + rows < entries.size()) {
-            graphics.drawString(font, "\u25BC", left + PADDING + LIST_WIDTH - 9, rowTop + rows * ROW_HEIGHT + 1, TEXT_DIM);
-        }
-        shown.ifPresent(entry -> renderDetails(graphics, entry, left + PADDING * 2 + LIST_WIDTH, rowTop));
+        shown.ifPresent(entry -> renderDetails(graphics, entry, left + PADDING * 2 + LIST_WIDTH + 4, rowTop));
     }
 
     @Override
@@ -155,23 +158,42 @@ public final class BookScreen extends Screen {
     }
 
     private void renderDetails(GuiGraphics graphics, BookDataSyncPayload.Entry entry, int x, int y) {
-        int detailWidth = PANEL_WIDTH - LIST_WIDTH - PADDING * 3;
+        int detailWidth = PANEL_WIDTH - LIST_WIDTH - PADDING * 3 - 4;
         BookDataSyncPayload.Book book = book().orElseThrow();
-        graphics.drawString(font, entry.displayName(), x, y, TEXT);
+        graphics.drawString(font, entry.displayName(), x, y + 2, GuiStyle.GOLD);
         int line = y + 14;
-        graphics.drawWordWrap(font, Component.translatable(BookText.descriptionKey(entry.spell())), x, line, detailWidth, TEXT_DIM);
-        line += font.wordWrapHeight(Component.translatable(BookText.descriptionKey(entry.spell())), detailWidth) + 8;
-        graphics.drawString(font, Component.translatable("screen.magicboom.book.mana", entry.manaCost()), x, line, TEXT);
+        if (ClientBookData.hasLearned(entry.spell())) {
+            graphics.drawString(font, Component.translatable("screen.magicboom.book.learned"), x, line, GuiStyle.LEARNED);
+            line += 11;
+        }
+        graphics.fill(x, line, x + detailWidth, line + 1, GuiStyle.LINE);
+        line += 5;
+        graphics.drawString(font, Component.translatable("screen.magicboom.book.mana", entry.manaCost()), x, line, GuiStyle.MANA);
         line += 11;
-        graphics.drawString(font, Component.translatable("screen.magicboom.book.cooldown", BookText.seconds(entry.cooldownTicks())), x, line, TEXT);
+        graphics.drawString(font, Component.translatable("screen.magicboom.book.cooldown", BookText.seconds(entry.cooldownTicks())), x, line, GuiStyle.TEXT);
         line += 11;
         graphics.drawString(font, Component.translatable("screen.magicboom.book.cast_level",
                 Component.translatable("screen.magicboom.book.level." + entry.castLevel().getSerializedName().toLowerCase(java.util.Locale.ROOT)),
-                BookText.multiplier(book.power(entry.castLevel()))), x, line, TEXT);
-        line += 11;
-        if (ClientBookData.hasLearned(entry.spell())) {
-            graphics.drawString(font, Component.translatable("screen.magicboom.book.learned"), x, line, LEARNED);
+                BookText.multiplier(book.power(entry.castLevel()))), x, line, GuiStyle.TEXT);
+        line += 13;
+        graphics.fill(x, line, x + detailWidth, line + 1, GuiStyle.LINE);
+        graphics.drawWordWrap(font, Component.translatable(BookText.descriptionKey(entry.spell())), x, line + 5, detailWidth, GuiStyle.DIM);
+    }
+
+    /** Up and down move through the spells without the mouse. */
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        List<BookDataSyncPayload.Entry> entries = entries();
+        int step = keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN ? 1 : keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_UP ? -1 : 0;
+        if (step != 0 && !entries.isEmpty()) {
+            int index = shown().map(entries::indexOf).orElse(0);
+            int next = Math.max(0, Math.min(entries.size() - 1, index + step));
+            selected = entries.get(next).spell();
+            NetworkManager.sendToServer(new SelectBookSpellPayload(hand, selected));
+            scroll = BookListLayout.clampScroll(Math.max(next - visibleRows() + 1, Math.min(scroll, next)), entries.size(), visibleRows());
+            return true;
         }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override

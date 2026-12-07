@@ -81,6 +81,10 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.KEEPER, KeeperRenderer::new);
         EntityRendererRegistry.register(ModEntities.ISLAND_GUARDIAN, KeeperRenderer.Guardian::new);
         EntityRendererRegistry.register(ModEntities.WIZARD_VILLAGER, KeeperRenderer.Wizard::new);
+        EntityRendererRegistry.register(ModEntities.MAGIC_GOLEM, com.magicboom.client.MagicCreatureRenderers.Golem::new);
+        EntityRendererRegistry.register(ModEntities.MOONCALF, com.magicboom.client.MagicCreatureRenderers.Mooncalf::new);
+        EntityRendererRegistry.register(ModEntities.EMBER_BOAR, com.magicboom.client.MagicCreatureRenderers.EmberBoar::new);
+        EntityRendererRegistry.register(ModEntities.GLIMMERFOWL, com.magicboom.client.MagicCreatureRenderers.Glimmerfowl::new);
         // The Arcanum spells' entities: Pullus' chicken, Porta's ends (particles only), and Vigil.
         EntityRendererRegistry.register(ModEntities.POLYMORPH_CHICKEN, PolymorphChickenRenderer::new);
         EntityRendererRegistry.register(ModEntities.SPELL_PORTAL, net.minecraft.client.renderer.entity.NoopRenderer::new);
@@ -131,11 +135,13 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.HOLLOW_KNIGHT, SchoolRenderers.KnightRenderer::new);
         EntityRendererRegistry.register(ModEntities.TENEBRIS, SchoolRenderers.TenebrisRenderer::new);
         EntityRendererRegistry.register(ModEntities.MASTER_UMBRA, SchoolRenderers.Master::new);
+        // Fluids have no block model to carry a render type, so both loaders need this.
+        com.magicboom.block.ModFluids.SOURCE.values().forEach(fluid -> RenderTypeRegistry.register(RenderType.translucent(), fluid.get()));
+        com.magicboom.block.ModFluids.FLOWING.values().forEach(fluid -> RenderTypeRegistry.register(RenderType.translucent(), fluid.get()));
         // The portal surface is see-through. NeoForge reads this from the block model's
         // render_type; Fabric needs it registered here.
         if (Platform.isFabric()) {
             RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.REGNUM_PORTAL.get());
-            RenderTypeRegistry.register(RenderType.translucent(), ModBlocks.MANA_POOL.get());
             ModPlants.LEAVES.values().forEach(leaves -> RenderTypeRegistry.register(RenderType.cutoutMipped(), leaves.get()));
             ModPlants.SAPLINGS.values().forEach(sapling -> RenderTypeRegistry.register(RenderType.cutout(), sapling.get()));
             RenderTypeRegistry.register(RenderType.cutout(), ModPlants.ECHINACEA.get());

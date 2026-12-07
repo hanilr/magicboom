@@ -160,6 +160,7 @@ CREATURES = {
     'keeper': 'arcanum', 'island_guardian': 'arcanum', 'wizard_villager': 'terra', 'sentry': 'arcanum', 'polymorph_chicken': 'aer',
     'master_arcanum': 'arcanum', 'master_ignis': 'ignis', 'master_terra': 'terra', 'master_aer': 'aer',
     'master_lumen': 'lumen', 'master_umbra': 'umbra',
+    'mooncalf': 'lumen', 'ember_boar': 'ignis', 'glimmerfowl': 'aer', 'magic_golem': 'arcanum',
     'marauder': 'ignis', 'hexer': 'umbra', 'warlord': 'ignis',
     'lurker': 'umbra', 'reaver': 'ignis', 'phantom': 'aer', 'ruin_warden': 'terra',
 }

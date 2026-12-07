@@ -47,7 +47,19 @@
         }
       }
     },
-    "continents": 0,
+    "continents": {
+      "type": "minecraft:mul",
+      "argument1": 1.5,
+      "argument2": {
+        "type": "minecraft:flat_cache",
+        "argument": {
+          "type": "minecraft:noise",
+          "noise": "minecraft:continentalness",
+          "xz_scale": 1.0,
+          "y_scale": 0.0
+        }
+      }
+    },
     "erosion": 0,
     "depth": {
       "type": "minecraft:y_clamped_gradient",
@@ -207,6 +219,21 @@
                 "type": "minecraft:block",
                 "result_state": {
                   "Name": "magicboom:ghost_sand"
+                }
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": [
+                  "magicboom:barren_wastes"
+                ]
+              },
+              "then_run": {
+                "type": "minecraft:block",
+                "result_state": {
+                  "Name": "minecraft:coarse_dirt"
                 }
               }
             },

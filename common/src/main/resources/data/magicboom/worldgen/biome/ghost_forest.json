@@ -58,6 +58,26 @@
         "minCount": 1,
         "maxCount": 1
       }
+    ],
+    "creature": [
+      {
+        "type": "magicboom:mooncalf",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "magicboom:ember_boar",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "magicboom:glimmerfowl",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      }
     ]
   },
   "spawn_costs": {
@@ -81,13 +101,16 @@
   "carvers": {
     "air": [
       "minecraft:cave",
-      "minecraft:cave_extra_underground"
+      "minecraft:cave_extra_underground",
+      "magicboom:canyon",
+      "magicboom:fissure"
     ]
   },
   "features": [
     [],
     [
-      "magicboom:mana_lake"
+      "magicboom:mana_lake",
+      "magicboom:tide_pool_lake"
     ],
     [
       "magicboom:rock_ghost_forest"
@@ -116,5 +139,6 @@
       "magicboom:ghost_forest_bones"
     ],
     []
-  ]
+  ],
+  "creature_spawn_probability": 0.07
 }

@@ -92,8 +92,8 @@ public final class MarauderCampPiece extends StructurePiece {
         tent(level, chunkBox, new BlockPos(7, 0, 8), WOOL[rolls.nextInt(WOOL.length)], false);
         tower(level, chunkBox);
         banner(level, chunkBox);
-        // The guards: four marauders at the fire, a hexer on the tower, the warlord in his tent.
-        for (int i = 0; i < 4; i++) {
+        // The guards: two marauders at the fire, a hexer on the tower, the warlord in his tent.
+        for (int i = 0; i < 2; i++) {
             double angle = i * Math.PI / 2.0 + 0.6;
             guard(level, chunkBox, ground.offset((int) Math.round(Math.cos(angle) * 3), 1, (int) Math.round(Math.sin(angle) * 3)), ModEntities.MARAUDER.get());
         }

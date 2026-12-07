@@ -1,0 +1,125 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 656912,
+    "fog_color": 1182232,
+    "water_color": 2759226,
+    "water_fog_color": 1182232,
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.01
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.soul_sand_valley.mood",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "minecraft:ambient.soul_sand_valley.additions",
+      "tick_chance": 0.0111
+    },
+    "music": {
+      "sound": "minecraft:music.nether.soul_sand_valley",
+      "min_delay": 6000,
+      "max_delay": 24000,
+      "replace_current_music": true
+    },
+    "grass_color": 6183544,
+    "foliage_color": 5130856
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "magicboom:shade",
+        "weight": 100,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "magicboom:cinder_hound",
+        "weight": 60,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "magicboom:root_crawler",
+        "weight": 80,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "creature": [
+      {
+        "type": "magicboom:mooncalf",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "magicboom:ember_boar",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "magicboom:glimmerfowl",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ]
+  },
+  "spawn_costs": {
+    "magicboom:shade": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:cinder_hound": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    },
+    "magicboom:root_crawler": {
+      "energy_budget": 0.1,
+      "charge": 0.7
+    }
+  },
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "magicboom:canyon",
+      "magicboom:fissure"
+    ]
+  },
+  "features": [
+    [],
+    [],
+    [
+      "magicboom:rock_dread_depths"
+    ],
+    [
+      "minecraft:fossil_lower"
+    ],
+    [],
+    [],
+    [
+      "magicboom:ore_redstone",
+      "magicboom:ore_lapis",
+      "magicboom:ore_gold",
+      "magicboom:ore_emerald",
+      "magicboom:ore_obsidian"
+    ],
+    [
+      "magicboom:deep_amethyst_geode"
+    ],
+    [],
+    [],
+    []
+  ],
+  "creature_spawn_probability": 0.07
+}

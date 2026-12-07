@@ -24,16 +24,9 @@ import java.util.Optional;
  * them. The game keeps running behind it.
  */
 public final class WandRadialScreen extends Screen {
-    private static final int RADIUS = 56;
-    private static final int LABEL_HALF_WIDTH = 46;
-    private static final int LABEL_HALF_HEIGHT = 8;
-
-    private static final int CENTRE_COLOUR = 0xC0101018;
-    private static final int LABEL_COLOUR = 0xC0101018;
-    private static final int LABEL_HOVER = 0xE0403050;
-    private static final int LABEL_ACTIVE = 0xE07B3FA0;
-    private static final int TEXT = 0xFFFFFF;
-    private static final int TEXT_DIM = 0x808080;
+    private static final int RADIUS = 72;
+    private static final int CARD_HALF_WIDTH = 56;
+    private static final int CARD_HALF_HEIGHT = 15;
 
     private final InteractionHand hand;
 
@@ -68,21 +61,34 @@ public final class WandRadialScreen extends Screen {
         int centreY = height / 2;
         int hovered = RadialLayout.segment(mouseX - centreX, mouseY - centreY);
 
-        graphics.fill(centreX - 3, centreY - 3, centreX + 3, centreY + 3, CENTRE_COLOUR);
-        graphics.drawCenteredString(font, getTitle(), centreX, centreY - RADIUS - 30, TEXT);
+        graphics.fill(0, 0, width, height, 0x50000000);
+        graphics.drawCenteredString(font, getTitle(), centreX, centreY - RADIUS - 36, GuiStyle.GOLD);
+        GuiStyle.panel(graphics, centreX - 4, centreY - 4, 8, 8, GuiStyle.SELECTED, GuiStyle.GOLD);
 
         List<Optional<WandDataSyncPayload.Part>> parts = parts(wand);
         for (int slot = 0; slot < WandState.SLOTS; slot++) {
             int x = centreX + RadialLayout.labelX(slot, RADIUS);
             int y = centreY + RadialLayout.labelY(slot, RADIUS);
-            int background = slot == active ? LABEL_ACTIVE : slot == hovered ? LABEL_HOVER : LABEL_COLOUR;
-            graphics.fill(x - LABEL_HALF_WIDTH, y - LABEL_HALF_HEIGHT, x + LABEL_HALF_WIDTH, y + LABEL_HALF_HEIGHT, background);
+            int fill = slot == hovered ? GuiStyle.HOVER : slot == active ? GuiStyle.SELECTED : GuiStyle.CARD;
+            int border = slot == hovered ? GuiStyle.TEXT : slot == active ? GuiStyle.GOLD : GuiStyle.BORDER;
+            GuiStyle.panel(graphics, x - CARD_HALF_WIDTH, y - CARD_HALF_HEIGHT, 2 * CARD_HALF_WIDTH, 2 * CARD_HALF_HEIGHT, fill, border);
             Optional<WandDataSyncPayload.Part> part = parts.get(slot);
             Component name = part.<Component>map(WandItem::spellName).orElse(Component.literal("?"));
             // A variant counts as learned with its parent spell.
             boolean learned = part.map(found -> ClientBookData.hasLearned(found.baseSpell())).orElse(false);
-            graphics.drawCenteredString(font, Component.literal((slot + 1) + " ").append(name), x, y - 4, learned ? TEXT : TEXT_DIM);
+            graphics.drawString(font, String.valueOf(slot + 1), x - CARD_HALF_WIDTH + 5, y - CARD_HALF_HEIGHT + 4, GuiStyle.GOLD);
+            graphics.drawCenteredString(font, name, x, y - 4, learned ? GuiStyle.TEXT : GuiStyle.DIM);
         }
+        // What the spell under the pointer (or the chosen one) does, below the wheel.
+        int told = hovered >= 0 ? hovered : active;
+        parts.get(told).ifPresent(part -> {
+            int boxWidth = 220;
+            Component description = Component.translatable(BookText.descriptionKey(part.baseSpell()));
+            int boxHeight = font.wordWrapHeight(description, boxWidth - 12) + 10;
+            int top = Math.min(height - boxHeight - 6, centreY + RADIUS / 2 + CARD_HALF_HEIGHT + 12);
+            GuiStyle.panel(graphics, centreX - boxWidth / 2, top, boxWidth, boxHeight, GuiStyle.PANEL, GuiStyle.BORDER);
+            graphics.drawWordWrap(font, description, centreX - boxWidth / 2 + 6, top + 6, boxWidth - 12, GuiStyle.DIM);
+        });
     }
 
     @Override

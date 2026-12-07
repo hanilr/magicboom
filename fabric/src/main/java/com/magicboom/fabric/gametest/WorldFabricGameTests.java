@@ -237,6 +237,26 @@ public final class WorldFabricGameTests {
     public void marauderCampStructureLoads(GameTestHelper helper) {
         WorldGameTests.marauderCampStructureLoads(helper);
     }
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public void poolsAreSwimmableAndBucketed(GameTestHelper helper) {
+        WorldGameTests.poolsAreSwimmableAndBucketed(helper);
+    }
+    @GameTest(template = TEMPLATE)
+    public void cryingObsidianWakesAGolem(GameTestHelper helper) {
+        WorldGameTests.cryingObsidianWakesAGolem(helper);
+    }
+    @GameTest(template = TEMPLATE)
+    public void wizardsRunFromRaiders(GameTestHelper helper) {
+        WorldGameTests.wizardsRunFromRaiders(helper);
+    }
+    @GameTest(template = TEMPLATE)
+    public void raidersHuntWizards(GameTestHelper helper) {
+        WorldGameTests.raidersHuntWizards(helper);
+    }
+    @GameTest(template = TEMPLATE, batch = "raiders")
+    public void raidEndsWhenPlayersFall(GameTestHelper helper) {
+        WorldGameTests.raidEndsWhenPlayersFall(helper);
+    }
     @GameTest(template = TEMPLATE)
     public void regnumLifeTakesRoot(GameTestHelper helper) {
         WorldGameTests.regnumLifeTakesRoot(helper);

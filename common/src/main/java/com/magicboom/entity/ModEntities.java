@@ -289,6 +289,14 @@ public final class ModEntities {
     public static final RegistrySupplier<EntityType<DreadRaider.Marauder>> MARAUDER = stalker("marauder", DreadRaider.Marauder::new, 0.6F, 1.95F);
     public static final RegistrySupplier<EntityType<DreadRaider.Hexer>> HEXER = stalker("hexer", DreadRaider.Hexer::new, 0.6F, 1.95F);
     public static final RegistrySupplier<EntityType<DreadRaider.Warlord>> WARLORD = stalker("warlord", DreadRaider.Warlord::new, 0.7F, 2.1F);
+    public static final RegistrySupplier<EntityType<MagicAnimals.Mooncalf>> MOONCALF = ENTITIES.register("mooncalf",
+            () -> EntityType.Builder.<MagicAnimals.Mooncalf>of(MagicAnimals.Mooncalf::new, MobCategory.CREATURE).sized(0.9F, 1.4F).clientTrackingRange(10).build("mooncalf"));
+    public static final RegistrySupplier<EntityType<MagicAnimals.EmberBoar>> EMBER_BOAR = ENTITIES.register("ember_boar",
+            () -> EntityType.Builder.<MagicAnimals.EmberBoar>of(MagicAnimals.EmberBoar::new, MobCategory.CREATURE).sized(0.9F, 0.9F).clientTrackingRange(10).build("ember_boar"));
+    public static final RegistrySupplier<EntityType<MagicAnimals.Glimmerfowl>> GLIMMERFOWL = ENTITIES.register("glimmerfowl",
+            () -> EntityType.Builder.<MagicAnimals.Glimmerfowl>of(MagicAnimals.Glimmerfowl::new, MobCategory.CREATURE).sized(0.4F, 0.7F).clientTrackingRange(10).build("glimmerfowl"));
+    public static final RegistrySupplier<EntityType<MagicGolem>> MAGIC_GOLEM = ENTITIES.register("magic_golem",
+            () -> EntityType.Builder.<MagicGolem>of(MagicGolem::new, MobCategory.MISC).sized(1.4F, 2.7F).clientTrackingRange(10).build("magic_golem"));
     // One stalker for each ground forest, and the guardian of the cave ruins.
     public static final RegistrySupplier<EntityType<ForestStalker.Lurker>> LURKER = stalker("lurker", ForestStalker.Lurker::new, 0.6F, 1.95F);
     public static final RegistrySupplier<EntityType<ForestStalker.Reaver>> REAVER = stalker("reaver", ForestStalker.Reaver::new, 0.7F, 2.1F);
@@ -432,7 +440,7 @@ public final class ModEntities {
         ENTITIES.register();
         EntityAttributeRegistry.register(KEEPER, StillNpc::createAttributes);
         EntityAttributeRegistry.register(ISLAND_GUARDIAN, StillNpc::createAttributes);
-        EntityAttributeRegistry.register(WIZARD_VILLAGER, StillNpc::createAttributes);
+        EntityAttributeRegistry.register(WIZARD_VILLAGER, com.magicboom.npc.WizardVillagerEntity::createAttributes);
         EntityAttributeRegistry.register(POLYMORPH_CHICKEN, net.minecraft.world.entity.animal.Chicken::createAttributes);
         EntityAttributeRegistry.register(SENTRY, Sentry::createAttributes);
         EntityAttributeRegistry.register(FAMILIAR, Familiar::createAttributes);
@@ -465,6 +473,22 @@ public final class ModEntities {
         EntityAttributeRegistry.register(MARAUDER, DreadRaider.Marauder::createAttributes);
         EntityAttributeRegistry.register(HEXER, DreadRaider.Hexer::createAttributes);
         EntityAttributeRegistry.register(WARLORD, DreadRaider.Warlord::createAttributes);
+        EntityAttributeRegistry.register(MOONCALF, net.minecraft.world.entity.animal.Cow::createAttributes);
+        EntityAttributeRegistry.register(EMBER_BOAR, net.minecraft.world.entity.animal.Pig::createAttributes);
+        EntityAttributeRegistry.register(GLIMMERFOWL, net.minecraft.world.entity.animal.Chicken::createAttributes);
+        EntityAttributeRegistry.register(MAGIC_GOLEM, net.minecraft.world.entity.animal.IronGolem::createAttributes);
+        dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(MOONCALF,
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP));
+        dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(EMBER_BOAR,
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP));
+        dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(GLIMMERFOWL,
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP));
         EntityAttributeRegistry.register(LURKER, ForestStalker.Lurker::createAttributes);
         EntityAttributeRegistry.register(REAVER, ForestStalker.Reaver::createAttributes);
         EntityAttributeRegistry.register(PHANTOM, ForestStalker.Phantom::createAttributes);

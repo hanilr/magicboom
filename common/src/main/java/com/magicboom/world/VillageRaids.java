@@ -4,6 +4,11 @@ import com.magicboom.MagicBoom;
 import com.magicboom.entity.DreadRaider;
 import com.magicboom.entity.ModEntities;
 import com.magicboom.item.ModItems;
+import com.magicboom.npc.WizardVillagerEntity;
+import com.magicboom.wand.WandColor;
+import com.magicboom.wand.WandItem;
+import com.magicboom.wand.WandSize;
+import com.magicboom.wand.WandTexture;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
@@ -60,8 +65,9 @@ public final class VillageRaids {
     private static final int PATROL_MIN_WAIT = 8 * 60 * 20;
     private static final int PATROL_MAX_WAIT = 14 * 60 * 20;
     private static final int CALM_TICKS = 30 * 60 * 20;
-    private static final int EMPTY_TICKS = 30 * 20;
-    private static final double SIEGE_RANGE = 28.0;
+    // How long a raid goes on with no player alive near it: the players' fall ends it.
+    private static final int EMPTY_TICKS = 2 * 20;
+    private static final double SIEGE_MARGIN = 10.0;
     private static final ResourceKey<Structure> VILLAGE = ResourceKey.create(Registries.STRUCTURE, MagicBoom.id("wizard_village"));
 
     private static final Map<UUID, Long> OMENS = new HashMap<>();
@@ -81,15 +87,23 @@ public final class VillageRaids {
                 BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
         final List<UUID> raiders = new ArrayList<>();
         final long started;
+        final int radius;
+        final List<UUID> wizards = new ArrayList<>();
+        boolean onlyYou;
         int wave;
         int spawned;
         long clearedAt = -1;
         long emptySince = -1;
 
-        Raid(BlockPos center, long started) {
+        Raid(BlockPos center, int radius, long started) {
             this.center = center;
+            this.radius = radius;
             this.started = started;
         }
+    }
+
+    /** A village found at a spot: its middle and how far its ground reaches. */
+    public record Village(BlockPos center, int radius) {
     }
 
     /** How many {marauders, hexers, warlords} a wave has for this many players (more players, more marauders, up to four more). */
@@ -126,8 +140,9 @@ public final class VillageRaids {
 
     /** Whether a raid is on within sight of this spot: the wizards there will not trade. */
     public static boolean underSiege(BlockPos pos) {
-        for (BlockPos center : RAIDS.keySet()) {
-            if (center.distSqr(pos) <= SIEGE_RANGE * SIEGE_RANGE) {
+        for (Raid raid : RAIDS.values()) {
+            double range = raid.radius + SIEGE_MARGIN;
+            if (raid.center.distSqr(pos) <= range * range) {
                 return true;
             }
         }
@@ -154,7 +169,7 @@ public final class VillageRaids {
     }
 
     /** The middle of the village this spot is in, if any. */
-    public static Optional<BlockPos> villageAt(ServerLevel level, BlockPos pos) {
+    public static Optional<Village> villageAt(ServerLevel level, BlockPos pos) {
         Structure village = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(VILLAGE);
         if (village == null) {
             return Optional.empty();
@@ -164,7 +179,7 @@ public final class VillageRaids {
             return Optional.empty();
         }
         return start.getPieces().stream().filter(WizardVillagePiece.class::isInstance)
-                .map(piece -> ((WizardVillagePiece) piece).ground()).findFirst();
+                .map(piece -> new Village(((WizardVillagePiece) piece).ground(), ((WizardVillagePiece) piece).radius())).findFirst();
     }
 
     // --- The tick ---
@@ -182,18 +197,19 @@ public final class VillageRaids {
             if (!player.isAlive() || player.isSpectator() || player.getY() >= GroundEvents.GROUND_Y) {
                 continue;
             }
-            Optional<BlockPos> village = villageAt(regnum, player.blockPosition());
+            Optional<Village> village = villageAt(regnum, player.blockPosition());
             if (village.isEmpty()) {
                 continue;
             }
-            BlockPos center = village.get();
+            BlockPos center = village.get().center();
+            int radius = village.get().radius();
             if (RAIDS.containsKey(center)) {
                 continue;
             }
             if (raidForced || hasOmen(player)) {
                 OMENS.remove(player.getUUID());
                 raidForced = false;
-                start(regnum, center, now);
+                start(regnum, center, radius, now);
                 continue;
             }
             long due = NEXT_PATROL.computeIfAbsent(center, c -> now + PATROL_MIN_WAIT + random.nextInt(PATROL_MAX_WAIT - PATROL_MIN_WAIT));
@@ -201,7 +217,7 @@ public final class VillageRaids {
             if (patrolForced || (now >= due && !calm)) {
                 patrolForced = false;
                 NEXT_PATROL.put(center, now + PATROL_MIN_WAIT + random.nextInt(PATROL_MAX_WAIT - PATROL_MIN_WAIT));
-                patrol(regnum, center, player, random);
+                patrol(regnum, center, radius, player, random);
             }
         }
         forceRaid = false;
@@ -216,19 +232,23 @@ public final class VillageRaids {
     // --- Patrols ---
 
     /** Two or three marauders, and a hexer now and then, walk in from the edge of the village. */
-    static void patrol(ServerLevel level, BlockPos center, ServerPlayer target, RandomSource random) {
+    static void patrol(ServerLevel level, BlockPos center, int radius, ServerPlayer target, RandomSource random) {
         int marauders = 2 + random.nextInt(2);
         int hexers = random.nextInt(2);
-        spawnRing(level, center, marauders, hexers, 0, false);
+        spawnRing(level, center, radius, marauders, hexers, 0, false);
         target.displayClientMessage(Component.translatable("event.magicboom.dread_patrol"), true);
     }
 
     // --- Raids ---
 
     /** Starts a raid at a village; returns the raid's first wave size. For tests too. */
-    public static int start(ServerLevel level, BlockPos center, long now) {
-        Raid raid = new Raid(center, now);
+    public static int start(ServerLevel level, BlockPos center, int radius, long now) {
+        Raid raid = new Raid(center, radius, now);
         RAIDS.put(center, raid);
+        for (WizardVillagerEntity wizard : level.getEntitiesOfClass(WizardVillagerEntity.class,
+                new net.minecraft.world.phys.AABB(center).inflate(radius + 2.0, 14.0, radius + 2.0))) {
+            raid.wizards.add(wizard.getUUID());
+        }
         level.players().stream().filter(p -> p.distanceToSqr(vec(center)) < 100.0 * 100.0).forEach(p -> {
             raid.bar.addPlayer(p);
             p.displayClientMessage(Component.translatable("event.magicboom.dread_raid.begins"), false);
@@ -248,7 +268,7 @@ public final class VillageRaids {
         raid.wave++;
         raid.clearedAt = -1;
         int[] comp = composition(raid.wave, Math.max(1, near(level, raid.center, 40.0).size()));
-        List<DreadRaider> spawned = spawnRing(level, raid.center, comp[0], comp[1], comp[2], true);
+        List<DreadRaider> spawned = spawnRing(level, raid.center, raid.radius, comp[0], comp[1], comp[2], true);
         spawned.forEach(raider -> raid.raiders.add(raider.getUUID()));
         raid.spawned = spawned.size();
         raid.bar.setName(Component.translatable("event.magicboom.dread_raid.wave", raid.wave, WAVES));
@@ -260,7 +280,7 @@ public final class VillageRaids {
     }
 
     /** Spawns raiders 26 to 34 blocks from the center, each rallying to it. */
-    private static List<DreadRaider> spawnRing(ServerLevel level, BlockPos center, int marauders, int hexers, int warlords, boolean persistent) {
+    private static List<DreadRaider> spawnRing(ServerLevel level, BlockPos center, int radius, int marauders, int hexers, int warlords, boolean persistent) {
         List<DreadRaider> out = new ArrayList<>();
         RandomSource random = level.getRandom();
         double start = random.nextDouble() * Math.PI * 2.0;
@@ -270,7 +290,7 @@ public final class VillageRaids {
                     : i < warlords + hexers ? ModEntities.HEXER.get() : ModEntities.MARAUDER.get();
             // Spread over about a quarter of the ring, so they arrive as a band.
             double angle = start + i * 0.18 + random.nextDouble() * 0.1;
-            double distance = 26 + random.nextInt(9);
+            double distance = radius + 8 + random.nextInt(9);
             BlockPos spot = GroundEvents.findFloor(level, BlockPos.containing(center.getX() + Math.cos(angle) * distance, center.getY() + 1,
                     center.getZ() + Math.sin(angle) * distance));
             if (spot == null) {
@@ -305,11 +325,23 @@ public final class VillageRaids {
         if (raid.spawned > 0) {
             raid.bar.setProgress(Math.min(1.0F, raid.raiders.size() / (float) raid.spawned));
         }
-        boolean anyone = !near(level, raid.center, 80.0).isEmpty();
+        boolean anyone = !near(level, raid.center, raid.radius + 50.0).isEmpty();
         raid.emptySince = anyone ? -1 : (raid.emptySince < 0 ? now : raid.emptySince);
-        if (now - raid.started > RAID_LIMIT_TICKS || (raid.emptySince >= 0 && now - raid.emptySince > EMPTY_TICKS)) {
-            lose(level, raid);
+        if (raid.emptySince >= 0 && now - raid.emptySince >= EMPTY_TICKS) {
+            lose(level, raid, "event.magicboom.dread_raid.fallen");
             return true;
+        }
+        if (now - raid.started > RAID_LIMIT_TICKS) {
+            lose(level, raid, "event.magicboom.dread_raid.lost");
+            return true;
+        }
+        // When the last wizard falls the raid turns on the players alone.
+        if (!raid.onlyYou && !raid.wizards.isEmpty() && raid.wizards.stream().noneMatch(id -> alive(level, id))) {
+            raid.onlyYou = true;
+            raid.bar.setColor(BossEvent.BossBarColor.PURPLE);
+            for (ServerPlayer player : near(level, raid.center, raid.radius + 60.0)) {
+                player.displayClientMessage(Component.translatable("event.magicboom.dread_raid.only_you"), false);
+            }
         }
         if (raid.raiders.isEmpty()) {
             if (raid.clearedAt < 0) {
@@ -326,21 +358,38 @@ public final class VillageRaids {
         return false;
     }
 
+    private static boolean alive(ServerLevel level, UUID id) {
+        Entity entity = level.getEntity(id);
+        return entity != null && entity.isAlive();
+    }
+
+    /** A random wand: any size, texture and color there is. */
+    public static ItemStack randomWand(RandomSource random) {
+        WandSize[] sizes = WandSize.values();
+        WandTexture[] textures = WandTexture.values();
+        WandColor[] colors = WandColor.values();
+        return WandItem.of(sizes[random.nextInt(sizes.length)], textures[random.nextInt(textures.length)], colors[random.nextInt(colors.length)])
+                .map(ItemStack::new).orElse(ItemStack.EMPTY);
+    }
+
     private static void win(ServerLevel level, Raid raid, long now) {
-        for (ServerPlayer player : near(level, raid.center, 64.0)) {
+        for (ServerPlayer player : near(level, raid.center, raid.radius + 46.0)) {
             player.displayClientMessage(Component.translatable("event.magicboom.dread_raid.won"), false);
             giveOrDrop(player, new ItemStack(ModItems.DREAD_ESSENCE.get(), 4 + level.getRandom().nextInt(3)));
             giveOrDrop(player, new ItemStack(Items.EMERALD, 3 + level.getRandom().nextInt(3)));
+            // The bonus, a random wand, and last of all the totem that undoes a death.
+            giveOrDrop(player, randomWand(level.getRandom()));
+            giveOrDrop(player, new ItemStack(Items.TOTEM_OF_UNDYING));
             level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
         CALM_UNTIL.put(raid.center, now + CALM_TICKS);
         raid.bar.removeAllPlayers();
     }
 
-    private static void lose(ServerLevel level, Raid raid) {
+    private static void lose(ServerLevel level, Raid raid, String message) {
         for (ServerPlayer player : level.players()) {
             if (raid.bar.getPlayers().contains(player)) {
-                player.displayClientMessage(Component.translatable("event.magicboom.dread_raid.lost"), false);
+                player.displayClientMessage(Component.translatable(message), false);
             }
         }
         for (UUID id : raid.raiders) {
@@ -370,6 +419,25 @@ public final class VillageRaids {
             RAIDS.remove(center);
         }
         return over;
+    }
+
+    /** For tests: runs one second of the raid at this village as of the game time given; true when it is over (and forgotten). */
+    public static boolean tickRaidAt(ServerLevel level, BlockPos center, long now) {
+        Raid raid = RAIDS.get(center);
+        if (raid == null) {
+            return true;
+        }
+        boolean over = tickRaid(level, raid, now);
+        if (over) {
+            RAIDS.remove(center);
+        }
+        return over;
+    }
+
+    /** For tests: how many raiders the current wave of this village's raid brought. */
+    public static int spawnedAt(BlockPos center) {
+        Raid raid = RAIDS.get(center);
+        return raid == null ? 0 : raid.spawned;
     }
 
     /** For tests: the current wave of the raid at this village, 0 when there is none. */

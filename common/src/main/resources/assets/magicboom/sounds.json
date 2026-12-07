@@ -1559,6 +1559,102 @@
     ],
     "subtitle": "subtitles.magicboom.entity.master_umbra.death"
   },
+  "entity.mooncalf.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/mooncalf/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.mooncalf.ambient"
+  },
+  "entity.mooncalf.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/mooncalf/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.mooncalf.hurt"
+  },
+  "entity.mooncalf.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/mooncalf/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.mooncalf.death"
+  },
+  "entity.ember_boar.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ember_boar/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ember_boar.ambient"
+  },
+  "entity.ember_boar.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ember_boar/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ember_boar.hurt"
+  },
+  "entity.ember_boar.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/ember_boar/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.ember_boar.death"
+  },
+  "entity.glimmerfowl.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/glimmerfowl/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.glimmerfowl.ambient"
+  },
+  "entity.glimmerfowl.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/glimmerfowl/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.glimmerfowl.hurt"
+  },
+  "entity.glimmerfowl.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/glimmerfowl/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.glimmerfowl.death"
+  },
+  "entity.magic_golem.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/magic_golem/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.magic_golem.ambient"
+  },
+  "entity.magic_golem.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/magic_golem/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.magic_golem.hurt"
+  },
+  "entity.magic_golem.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/magic_golem/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.magic_golem.death"
+  },
   "entity.marauder.ambient": {
     "sounds": [
       {

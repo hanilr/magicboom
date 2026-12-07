@@ -5,12 +5,14 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AnvilMenuMixin",
+    "CarvedPumpkinMixin",
     "EnchantmentMenuMixin",
     "GrindstoneMenuMixin",
     "LivingEntityMixin"
   ],
   "client": [
-    "client.KeyboardInputMixin"
+    "client.KeyboardInputMixin",
+    "client.PurpleSunMixin"
   ],
   "injectors": {
     "defaultRequire": 1
