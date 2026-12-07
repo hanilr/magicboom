@@ -24,6 +24,11 @@ public final class FamiliarRenderer extends MobRenderer<Familiar, WolfModel<Fami
     }
 
     @Override
+    protected void scale(Familiar entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+        CreatureMotion.body(entity, pose, partialTick);
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(Familiar entity) {
         return TEXTURE;
     }

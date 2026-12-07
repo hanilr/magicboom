@@ -18,6 +18,11 @@ public final class PolymorphChickenRenderer extends MobRenderer<PolymorphChicken
     }
 
     @Override
+    protected void scale(PolymorphChicken entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+        CreatureMotion.body(entity, pose, partialTick);
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(PolymorphChicken entity) {
         return TEXTURE;
     }

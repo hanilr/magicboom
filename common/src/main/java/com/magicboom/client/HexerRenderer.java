@@ -28,6 +28,11 @@ public class HexerRenderer extends MobRenderer<DreadRaider.Hexer, HexerRenderer.
     }
 
     @Override
+    protected void scale(DreadRaider.Hexer entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+        CreatureMotion.body(entity, pose, partialTick);
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(DreadRaider.Hexer hexer) {
         return TEXTURE;
     }
@@ -72,6 +77,9 @@ public class HexerRenderer extends MobRenderer<DreadRaider.Hexer, HexerRenderer.
             leftArm.xRot = weave;
             rightArm.zRot = 2.356F;
             leftArm.zRot = -2.356F;
+            rightArm.yRot = Mth.sin(age * 0.5F) * 0.5F;
+            leftArm.yRot = -rightArm.yRot;
+            head.zRot = Mth.sin(age * 0.05F) * 0.12F;
         }
     }
 }

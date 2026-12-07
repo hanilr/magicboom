@@ -34,7 +34,9 @@ public final class SentryRenderer extends EntityRenderer<Sentry> {
         float time = entity.tickCount + partialTick;
         pose.translate(0.0, 0.45 + Math.sin(time / 10.0) * 0.05, 0.0);
         pose.mulPose(Axis.YP.rotationDegrees(time * 4.0F));
-        pose.scale(1.2F, 1.2F, 1.2F);
+        pose.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(time / 7.0) * 18.0F));
+        float pulse = 1.2F + (float) Math.sin(time / 4.0) * 0.12F;
+        pose.scale(pulse, pulse, pulse);
         items.renderStatic(LOOK, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers, entity.level(), entity.getId());
         pose.popPose();
         super.render(entity, yaw, partialTick, pose, buffers, light);

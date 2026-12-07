@@ -51,5 +51,8 @@ public final class StalkerModel<T extends LivingEntity> extends HumanoidModel<T>
         float sway = (float) Math.sin(ageInTicks * 0.08F) * 0.04F;
         rightArm.xRot += 0.15F + sway;
         leftArm.xRot += 0.15F - sway;
+        head.zRot = 0;
+        CreatureMotion.arms(this, entity, limbSwing, limbSwingAmount, ageInTicks);
+        hat.copyFrom(head);
     }
 }

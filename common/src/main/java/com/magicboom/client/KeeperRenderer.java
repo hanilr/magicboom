@@ -17,7 +17,7 @@ public final class KeeperRenderer extends MobRenderer<KeeperEntity, VillagerMode
     private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/keeper.png");
 
     public KeeperRenderer(EntityRendererProvider.Context context) {
-        super(context, new VillagerModel<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.5F);
+        super(context, new CreatureMotion.Sage<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.5F);
     }
 
     @Override
@@ -30,7 +30,7 @@ public final class KeeperRenderer extends MobRenderer<KeeperEntity, VillagerMode
      */
     public static final class Wizard extends MobRenderer<com.magicboom.npc.WizardVillagerEntity, VillagerModel<com.magicboom.npc.WizardVillagerEntity>> {
         public Wizard(EntityRendererProvider.Context context) {
-            super(context, new VillagerModel<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.5F);
+            super(context, new CreatureMotion.Sage<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.5F);
         }
 
         @Override
@@ -44,11 +44,12 @@ public final class KeeperRenderer extends MobRenderer<KeeperEntity, VillagerMode
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/wizard_villager.png");
 
         public Servant(EntityRendererProvider.Context context) {
-            super(context, new VillagerModel<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.25F);
+            super(context, new CreatureMotion.Sage<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.25F);
         }
 
         @Override
         protected void scale(com.magicboom.entity.Helper entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(0.5F, 0.5F, 0.5F);
         }
 
@@ -65,7 +66,7 @@ public final class KeeperRenderer extends MobRenderer<KeeperEntity, VillagerMode
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/island_guardian.png");
 
         public Guardian(EntityRendererProvider.Context context) {
-            super(context, new VillagerModel<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.5F);
+            super(context, new CreatureMotion.Sage<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.5F);
         }
 
         @Override

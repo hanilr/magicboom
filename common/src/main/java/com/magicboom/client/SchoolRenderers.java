@@ -37,11 +37,12 @@ public final class SchoolRenderers {
         private static final float SCALE = 1.15F;
 
         public Construct(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
         }
 
         @Override
         protected void scale(RuneConstruct entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
 
@@ -57,11 +58,12 @@ public final class SchoolRenderers {
         private static final float SCALE = 1.1F;
 
         public Weaver(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
         }
 
         @Override
         protected void scale(com.magicboom.entity.ThreadWeaver entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
 
@@ -77,11 +79,12 @@ public final class SchoolRenderers {
         private static final float SCALE = 1.5F;
 
         public AetheronRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.8F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.8F);
         }
 
         @Override
         protected void scale(com.magicboom.entity.Aetheron entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
 
@@ -98,11 +101,12 @@ public final class SchoolRenderers {
         private static final float SCALE = 0.9F;
 
         public Wisp(EntityRendererProvider.Context context) {
-            super(context, new GhastModel<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
+            super(context, new CreatureMotion.Wisp<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
         }
 
         @Override
         protected void scale(MirrorWisp entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
 
@@ -119,11 +123,12 @@ public final class SchoolRenderers {
         private static final float SCALE = 0.7F;
 
         public EmberImpRenderer(EntityRendererProvider.Context context) {
-            super(context, new GhastModel<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
+            super(context, new CreatureMotion.Wisp<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
         }
 
         @Override
         protected void scale(EmberImp entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
 
@@ -139,6 +144,11 @@ public final class SchoolRenderers {
 
         public Hound(EntityRendererProvider.Context context) {
             super(context, new HoundModel(context.bakeLayer(ModelLayers.WOLF)), 0.5F);
+        }
+
+        @Override
+        protected void scale(CinderHound entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
         }
 
         @Override
@@ -173,11 +183,12 @@ public final class SchoolRenderers {
         private static final float SCALE = 1.1F;
 
         public FlameWardenRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
         }
 
         @Override
         protected void scale(FlameWarden entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
 
@@ -198,6 +209,7 @@ public final class SchoolRenderers {
 
         @Override
         protected void scale(Pyraxis entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
 
@@ -211,7 +223,12 @@ public final class SchoolRenderers {
     public static final class CrawlerRenderer extends MobRenderer<com.magicboom.entity.RootCrawler, net.minecraft.client.model.SpiderModel<com.magicboom.entity.RootCrawler>> {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/root_crawler.png");
         public CrawlerRenderer(EntityRendererProvider.Context context) {
-            super(context, new net.minecraft.client.model.SpiderModel<>(context.bakeLayer(ModelLayers.SPIDER)), 0.6F);
+            super(context, new CreatureMotion.Crawler<>(context.bakeLayer(ModelLayers.SPIDER)), 0.6F);
+        }
+
+        @Override
+        protected void scale(com.magicboom.entity.RootCrawler entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
         }
         @Override
         public ResourceLocation getTextureLocation(com.magicboom.entity.RootCrawler entity) {
@@ -224,10 +241,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/thorn_beast.png");
         private static final float SCALE = 1.2F;
         public BeastRenderer(EntityRendererProvider.Context context) {
-            super(context, new net.minecraft.client.model.PigModel<>(context.bakeLayer(ModelLayers.PIG)), 0.5F);
+            super(context, new CreatureMotion.Boar<>(context.bakeLayer(ModelLayers.PIG)), 0.5F);
         }
         @Override
         protected void scale(com.magicboom.entity.ThornBeast entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -241,10 +259,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/stone_sentinel.png");
         private static final float SCALE = 1.2F;
         public SentinelRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.7F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.7F);
         }
         @Override
         protected void scale(com.magicboom.entity.StoneSentinel entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -258,10 +277,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/terramach.png");
         private static final float SCALE = 1.9F;
         public TerramachRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 1.0F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 1.0F);
         }
         @Override
         protected void scale(com.magicboom.entity.Terramach entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -275,10 +295,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/gale_wisp.png");
         private static final float SCALE = 0.7F;
         public WispRenderer(EntityRendererProvider.Context context) {
-            super(context, new GhastModel<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
+            super(context, new CreatureMotion.Wisp<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
         }
         @Override
         protected void scale(com.magicboom.entity.GaleWisp entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -295,7 +316,12 @@ public final class SchoolRenderers {
             super(context, new net.minecraft.client.model.ChickenModel<>(context.bakeLayer(ModelLayers.CHICKEN)), 0.3F);
         }
         @Override
+        protected float getBob(com.magicboom.entity.StormFalcon falcon, float partialTick) {
+            return (net.minecraft.util.Mth.sin((falcon.tickCount + partialTick) * 0.9F) + 1.0F) * 0.9F;
+        }
+        @Override
         protected void scale(com.magicboom.entity.StormFalcon entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -309,10 +335,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/tempest_herald.png");
         private static final float SCALE = 1.15F;
         public HeraldRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
         }
         @Override
         protected void scale(com.magicboom.entity.TempestHerald entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -326,10 +353,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/zephyros.png");
         private static final float SCALE = 1.7F;
         public ZephyrosRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.9F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.9F);
         }
         @Override
         protected void scale(com.magicboom.entity.Zephyros entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -343,10 +371,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/radiant_moth.png");
         private static final float SCALE = 0.7F;
         public MothRenderer(EntityRendererProvider.Context context) {
-            super(context, new GhastModel<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
+            super(context, new CreatureMotion.Wisp<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
         }
         @Override
         protected void scale(com.magicboom.entity.RadiantMoth entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -360,10 +389,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/dawn_sentinel.png");
         private static final float SCALE = 1.0F;
         public DawnRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
         }
         @Override
         protected void scale(com.magicboom.entity.DawnSentinel entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -377,10 +407,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/light_warden.png");
         private static final float SCALE = 1.15F;
         public LightWardenRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
         }
         @Override
         protected void scale(com.magicboom.entity.LightWarden entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -394,10 +425,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/solara.png");
         private static final float SCALE = 1.7F;
         public SolaraRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.9F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.9F);
         }
         @Override
         protected void scale(com.magicboom.entity.Solara entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -411,10 +443,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/grave_wisp.png");
         private static final float SCALE = 0.7F;
         public GraveWispRenderer(EntityRendererProvider.Context context) {
-            super(context, new GhastModel<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
+            super(context, new CreatureMotion.Wisp<>(context.bakeLayer(ModelLayers.GHAST)), 0.25F);
         }
         @Override
         protected void scale(com.magicboom.entity.GraveWisp entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -434,6 +467,7 @@ public final class SchoolRenderers {
         }
         @Override
         protected void scale(T entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(scale, scale, scale);
         }
         @Override
@@ -446,12 +480,13 @@ public final class SchoolRenderers {
         private final ResourceLocation texture;
         private final float scale;
         public RaiderRenderer(EntityRendererProvider.Context context, String name, float scale) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F * scale);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F * scale);
             this.texture = MagicBoom.id("textures/entity/" + name + ".png");
             this.scale = scale;
         }
         @Override
         protected void scale(T entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(scale, scale, scale);
         }
         @Override
@@ -464,10 +499,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/shade.png");
         private static final float SCALE = 1.0F;
         public ShadeRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
         }
         @Override
         protected void scale(com.magicboom.entity.Shade entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -481,10 +517,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/hollow_knight.png");
         private static final float SCALE = 1.15F;
         public KnightRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
         }
         @Override
         protected void scale(com.magicboom.entity.HollowKnight entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -498,10 +535,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/tenebris.png");
         private static final float SCALE = 1.7F;
         public TenebrisRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.9F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.9F);
         }
         @Override
         protected void scale(com.magicboom.entity.Tenebris entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -515,10 +553,11 @@ public final class SchoolRenderers {
         private static final ResourceLocation TEXTURE = MagicBoom.id("textures/entity/dread_enemy.png");
         private static final float SCALE = 1.1F;
         public DreadRenderer(EntityRendererProvider.Context context) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
+            super(context, new CreatureMotion.Biped<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.6F);
         }
         @Override
         protected void scale(com.magicboom.entity.DreadEnemy entity, PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
             pose.scale(SCALE, SCALE, SCALE);
         }
         @Override
@@ -530,7 +569,7 @@ public final class SchoolRenderers {
     /** A school master: the villager model in the school's robe. */
     public static final class Master extends MobRenderer<SchoolMasterEntity, VillagerModel<SchoolMasterEntity>> {
         public Master(EntityRendererProvider.Context context) {
-            super(context, new VillagerModel<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.5F);
+            super(context, new CreatureMotion.Sage<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.5F);
         }
 
         @Override

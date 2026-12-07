@@ -24,6 +24,12 @@ public final class MagicCreatureRenderers {
     public static final class Golem extends IronGolemRenderer {
         public Golem(EntityRendererProvider.Context context) {
             super(context);
+            this.model = new CreatureMotion.Guard<>(context.bakeLayer(net.minecraft.client.model.geom.ModelLayers.IRON_GOLEM));
+        }
+
+        @Override
+        protected void scale(IronGolem entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
         }
 
         @Override
@@ -38,6 +44,11 @@ public final class MagicCreatureRenderers {
         }
 
         @Override
+        protected void scale(Cow entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
+        }
+
+        @Override
         public ResourceLocation getTextureLocation(Cow entity) {
             return skin("mooncalf");
         }
@@ -46,6 +57,12 @@ public final class MagicCreatureRenderers {
     public static final class EmberBoar extends PigRenderer {
         public EmberBoar(EntityRendererProvider.Context context) {
             super(context);
+            this.model = new CreatureMotion.Boar<>(context.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PIG));
+        }
+
+        @Override
+        protected void scale(Pig entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
         }
 
         @Override
@@ -57,6 +74,11 @@ public final class MagicCreatureRenderers {
     public static final class Glimmerfowl extends ChickenRenderer {
         public Glimmerfowl(EntityRendererProvider.Context context) {
             super(context);
+        }
+
+        @Override
+        protected void scale(Chicken entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+            CreatureMotion.body(entity, pose, partialTick);
         }
 
         @Override
