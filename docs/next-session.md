@@ -20,9 +20,8 @@ about 40 minutes before writing this list.
 
 ## State (2026-12-07, evening)
 
-`m9-*` and `m10` are merged into `master` (task 11). Tasks 1-10 are done on branch `m11`, not merged, awaiting
-the owner's in-game check. Task 12 remains: the teacher is the Keeper's dark side (owner choice); the story
-outline must be approved before it is written.
+`m9-*` and `m10` are merged into `master` (task 11). Tasks 1-10 and 12 are done on branch `m11`, not merged, awaiting
+the owner's in-game check.
 
 ## Tasks
 
