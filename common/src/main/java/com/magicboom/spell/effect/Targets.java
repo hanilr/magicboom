@@ -58,6 +58,10 @@ public final class Targets {
      * (PvP on, not on the same team); the caster is never refused for themselves.
      */
     public static boolean mayAffect(ServerPlayer caster, Entity target) {
+        // Never what the caster rides, or what rides along with them.
+        if (target != caster && target.getRootVehicle() == caster.getRootVehicle()) {
+            return false;
+        }
         if (target instanceof Player player && player != caster) {
             return !player.isSpectator() && caster.canHarmPlayer(player);
         }
@@ -68,6 +72,11 @@ public final class Targets {
      * The living entity the caster looks at within range, stopping at the first block in the way.
      */
     public static Optional<LivingEntity> entityInSight(ServerPlayer caster, double range) {
+        return entityInSight(caster, range, entity -> mayAffect(caster, entity));
+    }
+
+    /** As above, but with the caller's own idea of what stops the look line. */
+    public static Optional<LivingEntity> entityInSight(ServerPlayer caster, double range, Predicate<LivingEntity> stops) {
         Vec3 eye = caster.getEyePosition();
         Vec3 look = caster.getLookAngle();
         Vec3 end = eye.add(look.scale(range));
@@ -77,7 +86,8 @@ public final class Targets {
         }
         AABB search = caster.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(caster.level(), caster, eye, end, search,
-                entity -> entity instanceof LivingEntity living && living.isAlive() && !entity.isSpectator() && entity != caster,
+                entity -> entity instanceof LivingEntity living && living.isAlive() && !entity.isSpectator() && entity != caster
+                        && stops.test((LivingEntity) entity),
                 AIM_MARGIN);
         return hit == null ? Optional.empty() : Optional.of((LivingEntity) hit.getEntity());
     }

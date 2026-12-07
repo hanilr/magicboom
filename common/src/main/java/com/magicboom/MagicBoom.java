@@ -73,6 +73,7 @@ public final class MagicBoom {
         com.magicboom.world.VillageRaids.init();
         // Spell books and the component that stores their selected spell.
         ModDataComponents.init();
+        com.magicboom.book.BookUpgradeRecipe.init();
         ModItems.init();
         // School materials, uniforms, the quest board's item, and the school creatures' spawn eggs.
         SchoolItems.init();

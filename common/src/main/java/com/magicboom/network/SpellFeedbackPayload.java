@@ -17,12 +17,15 @@ public record SpellFeedbackPayload(CastResult result, String spellName, int cool
         implements CustomPacketPayload {
     public static final Type<SpellFeedbackPayload> TYPE = new Type<>(MagicBoom.id("spell_feedback"));
 
+    // Longer than typed text: a lang key such as item.magicboom.netherite_spell_book must fit.
+    public static final int MAX_NAME_LENGTH = 64;
+
     private static final StreamCodec<ByteBuf, CastResult> RESULT_CODEC =
             ByteBufCodecs.VAR_INT.map(index -> CastResult.values()[index], CastResult::ordinal);
 
     public static final StreamCodec<ByteBuf, SpellFeedbackPayload> STREAM_CODEC = StreamCodec.composite(
             RESULT_CODEC, SpellFeedbackPayload::result,
-            ByteBufCodecs.stringUtf8(CastSpellPayload.MAX_LENGTH), SpellFeedbackPayload::spellName,
+            ByteBufCodecs.stringUtf8(MAX_NAME_LENGTH), SpellFeedbackPayload::spellName,
             ByteBufCodecs.VAR_INT, SpellFeedbackPayload::cooldownSeconds,
             SpellFeedbackPayload::new);
 

@@ -27,6 +27,10 @@ public final class TeleportEffect implements SpellEffect {
     public boolean apply(SpellContext context) {
         ServerPlayer caster = context.caster();
         ServerLevel level = context.level();
+        // A rider is snapped straight back to the mount.
+        if (caster.isPassenger()) {
+            return false;
+        }
         Vec3 look = caster.getLookAngle();
         double range = context.scaled(context.spell().range());
 

@@ -44,11 +44,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   `spectral_wolf` calls the same wolf as `familiar` (one per caster) for 30 s.
 - The Umbra tower is not hidden: the island, bridge and tower stand from the start, and only the
   master refuses to speak until the player knows a spell of every other school.
-- The forbidden-spell artifact and uniform effects (−1 mana, −1 point at the daily check, power on
-  Umbra spells) exist, but no forbidden spell does yet, so only the daily point and the power bonus
-  show in play; the −1 mana is covered by GameTests with a spell marked forbidden.
-- `arena_shadow` has no block item; creative players place it with `/setblock`. Textures are
-  placeholders from `tools/umbra_assets.py`; Shade, Hollow Knight and Tenebris use the zombie model,
+- `arena_shadow` has no block item; creative players place it with `/setblock`.  Shade, Hollow Knight and Tenebris use the zombie model,
   the Grave Wisp the ghast model.
 
 ## Lumen (M8)
@@ -63,8 +59,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   joined has none for their first ten seconds.
 - Lumen healing bonuses (uniform 2% per piece, artifact 20%) apply to the `mend` heal only; Lumen
   spells that do not heal are unaffected by the artifact.
-- `arena_flash` has no block item; creative players place it with `/setblock`. Textures are
-  placeholders from `tools/lumen_assets.py`; the Dawn Sentinel, Light Warden and Solara use the
+- `arena_flash` has no block item; creative players place it with `/setblock`. The Dawn Sentinel, Light Warden and Solara use the
   zombie model, the Radiant Moth the ghast model.
 
 ## Aer (M8)
@@ -74,8 +69,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - `whirlwind` hits once for 8 (design said two ticks of 5); `water_walk` is applied server-side, so
   the client may rubber-band slightly while walking on water.
 - Zephyros walks the floor on a scaled zombie model instead of hovering; the Gale Wisp, Storm Falcon
-  and Tempest Herald reuse the ghast, chicken and zombie models. Textures are placeholders from
-  `tools/aer_assets.py`.
+  and Tempest Herald reuse the ghast, chicken and zombie models.
 - `arena_gust` has no block item; creative players place it with `/setblock`.
 - The full Aer uniform keeps slow falling on its wearer, so the wearer never takes fall damage.
 
@@ -88,8 +82,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   data.
 - `arena_quicksand` and `force_wall` have no block item; creative players place them with
   `/setblock`.
-- Terra textures, models, uniform armor layers, and creature skins are placeholders from
-  `tools/terra_assets.py`; the Root Crawler and Thorn Beast reuse the spider and pig models, and
+- Terra: the Root Crawler and Thorn Beast reuse the spider and pig models, and
   Terramach the zombie model scaled up. The uniform cannot be dyed.
 - `barrier` skips cells that hold an entity, so a wall raised around a creature has a gap there.
 
@@ -100,8 +93,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - The Ignis creature, boss, vent, uniform, and item numbers (Pyraxis's abilities, lava vent
   schedule/damage/range, Flame Warden wave, Ember Imp bolt) are Java constants, not config or data.
 - `arena_vent` has no block item; creative players place it with `/setblock`.
-- Ignis textures, models, uniform armor layers, and creature skins are placeholders from
-  `tools/ignis_assets.py`; the uniform cannot be dyed.
+- Ignis: the uniform cannot be dyed.
 
 ## Arcanum arena (M7c)
 
@@ -151,7 +143,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   stats, and the quest numbers (10 kills, 4 and 8 fragments, 25 casts) are Java constants, not
   config or data.
 - The quest board lists only the school whose tower it stands in (Arcanum anywhere else).
-- Uniform armor layers are flat purple placeholders; the uniform cannot be dyed.
+- The uniform cannot be dyed.
 - The Mirror Wisp's bolt is a spell projectile named `bolt`; it does not count for anyone's Trial of
   Knowledge (only player casts do) and Reddo does not copy it (only player spells).
 
@@ -231,9 +223,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 - The world-save mana write lands one save behind: `SERVER_LEVEL_SAVE` fires after the level data is
   written. Mana regenerates, so a crash loses little. Fix: copy live mana in `PlayerDataFile.save()`.
-- `blink` while riding: the caster is snapped back to the mount but mana and cooldown are paid. Fix:
-  dismount first or fail when `isPassenger()`.
-- `mend` at full health still costs mana. Fix: return false from `HealEffect` at full health.
 - `ProjectileDamageEffect.DEFAULT_FLIGHT` repeats the `ProjectileSpec` codec defaults, and a spell
   projectile has no lifetime cap in ticks.
 - Projectile gravity is not synced to the client (latent: `bolt` has gravity 0).
@@ -244,20 +233,18 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 - The book screen shows the clicked spell before the server confirms it; if the server refuses
   (a reload in between), the screen shows the wrong spell. Fix: read the stack component every frame.
-- The feedback name is empty when a book item's JSON is missing. Fix: fall back to the item name.
 - The client swings the arm even for a cast the server will refuse.
 - Changing the selection changes the held stack, so the item visibly re-equips behind the screen.
 - `BookDataSyncPayload` stores `CastLevel` as a boolean and has no size cap; a huge datapack could
   exceed the custom payload limit.
 - A player who joins right after a reload receives the book data twice (harmless).
-- Upgrading a book through its recipe drops the selected spell.
 
 ## Progression (M5)
 
 - The daily forbidden fight sends one `dread_enemy` (tier 1-4: 30/60/100/160 HP, 4/6/8/11 damage)
   14-20 blocks away; the escape rule (more than 64 blocks) changes nothing and the enemy never
   leaves by itself, so several can pile up for a player who keeps fleeing. One entity serves all
-  four tiers instead of four entity ids, and uses the Shade's placeholder texture.
+  four tiers instead of four entity ids, and uses the Shade's texture.
 - Hitting a player with a forbidden spell counts double: effects report each target through
   `SpellContext.landed`, which adds the spell's points once more for a player target.
 - The first-hit penalty mark is an entity tag per caster (`magicboom.harmed.<uuid>`); a creature
@@ -279,15 +266,8 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Wands (M4)
 
-- Feedback for a wand-only variant names it by its id (`bolt_fire`), since the feedback payload
-  carries a plain name. Fix: send the lang key for spells without an incantation.
 - The menu screens for NeoForge are listed twice (`MagicBoomClient.registerMenuScreens` for
   Fabric, `MagicBoomNeoForgeClient` for NeoForge); a new table must be added to both.
-- Table screens are flat placeholder fills, with no GUI texture yet.
-- A `magicboom:wand` component missing `durability` or `max_durability` fails to load. Fix:
-  optional fields with defaults.
-- A spell projectile's fire and status effects land even when the hit itself is blocked (shield,
-  creative). Fix: apply them only when `hurt` returns true.
 - The `disarm` pickup delay (40 ticks) is a Java constant.
 - A wand from `/give` or the creative menu shows no durability line until its first failure.
 - `wand_durability` only sets new wands; repair caps at the wand's own maximum, so lowering the
@@ -299,9 +279,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   them. Suggested: an optional `cone_angle` spell field.
 - `bind`, `levitate`, `reveal`, and `veil` store the duration both in `duration_ticks` and in
   `status_effects[].duration_ticks`; only the second is used.
-- Spells can hit the caster's own mount. Fix: skip entities with the caster's root vehicle.
-- A PvP-protected player standing in the line blocks `thunder`, `shatter`, and `bind` at a mob
-  behind them. Fix: apply `Targets.mayAffect` inside the hit search.
 - `unlock` on trapdoors and fence gates skips the vanilla open/close sound, the water tick of a
   waterlogged trapdoor, and the gate turning to face away from the caster.
 - The visual-only lightning of `thunder` may still scrape copper or power a lightning rod under the

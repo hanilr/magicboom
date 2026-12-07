@@ -144,6 +144,7 @@ public class SpellProjectile extends Projectile {
     protected boolean canHitEntity(Entity target) {
         // A Vigil sentry fires from inside its own body, so spell projectiles pass through sentries.
         return super.canHitEntity(target) && target != getOwner() && !(target instanceof Sentry)
+                && (getOwner() == null || target.getRootVehicle() != getOwner().getRootVehicle())
                 && !alreadyHit.contains(target.getUUID())
                 // A creature's bolt (a Mirror Wisp's) passes through other hostile creatures.
                 && !(getOwner() instanceof net.minecraft.world.entity.Mob && target instanceof net.minecraft.world.entity.monster.Enemy);
@@ -244,19 +245,20 @@ public class SpellProjectile extends Projectile {
 
     private void hitNow(Entity target, Entity owner) {
         ServerLevel level = (ServerLevel) level();
+        boolean landed = true;
         if (damage > 0.0) {
             DamageSource source = SpellDamage.spell(level, this, owner);
             if (armorPierce > 0.0 && target instanceof LivingEntity living) {
                 float reduced = SpellDamage.damageAfterPartialArmor(living, (float) damage, armorPierce, source);
-                SpellDamage.deal(target, SpellDamage.armorPiercing(level, this, owner), reduced);
+                landed = SpellDamage.deal(target, SpellDamage.armorPiercing(level, this, owner), reduced);
             } else {
-                SpellDamage.deal(target, source, (float) damage);
+                landed = SpellDamage.deal(target, source, (float) damage);
             }
         }
-        if (igniteTicks > 0) {
+        if (landed && igniteTicks > 0) {
             target.igniteForTicks(igniteTicks);
         }
-        if (target instanceof LivingEntity living && living.isAlive()) {
+        if (landed && target instanceof LivingEntity living && living.isAlive()) {
             StatusEffects.applyAll(effects, living, owner);
         }
         if (target instanceof LivingEntity living) {

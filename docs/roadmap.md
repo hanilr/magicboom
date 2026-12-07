@@ -61,14 +61,9 @@ Scope, milestones, and the placeholder asset plan.
 
 ## 3. Placeholder Assets
 
-Real art comes later from the project owner. Until then, every asset is a simple placeholder.
-
-### Rules
-
-- All textures are **16×16 PNG**.
-- Flat fill color, 1px darker border, one simple glyph or stripe.
-- No anti-aliasing; hard pixels only.
-- Names follow the registry IDs exactly.
+The first assets were 16×16 flat placeholders. Since 2026-12-07 the block and item textures are
+64×64 and the creature skins and armor layers use 4x the vanilla layout (owner approved). Names
+follow the registry IDs exactly. The palettes below still give each school its color.
 
 ### Palettes
 

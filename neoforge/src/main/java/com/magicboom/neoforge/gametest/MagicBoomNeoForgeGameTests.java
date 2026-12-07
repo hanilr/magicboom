@@ -40,6 +40,31 @@ public final class MagicBoomNeoForgeGameTests {
         MagicBoomGameTests.mendHealsALearnedCaster(helper);
     }
 
+    @GameTest(template = TEMPLATE)
+    public static void mendAtFullHealthIsFree(GameTestHelper helper) {
+        MagicBoomGameTests.mendAtFullHealthIsFree(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void blinkWhileRidingIsRefused(GameTestHelper helper) {
+        MagicBoomGameTests.blinkWhileRidingIsRefused(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void sightSkipsTheMountAndProtectedPlayers(GameTestHelper helper) {
+        MagicBoomGameTests.sightSkipsTheMountAndProtectedPlayers(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void blockedBoltLeavesNoFire(GameTestHelper helper) {
+        MagicBoomGameTests.blockedBoltLeavesNoFire(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void upgradingABookKeepsTheSelection(GameTestHelper helper) {
+        MagicBoomGameTests.upgradingABookKeepsTheSelection(helper);
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void mistypeHurtsAndCostsNothing(GameTestHelper helper) {
         MagicBoomGameTests.mistypeHurtsAndCostsNothing(helper);

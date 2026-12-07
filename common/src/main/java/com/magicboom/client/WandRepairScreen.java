@@ -28,4 +28,10 @@ public final class WandRepairScreen extends AbstractContainerScreen<WandRepairMe
         graphics.drawString(font, "+", leftPos + menu.slots.get(0).x + 23, textY, TableBackground.SYMBOL, false);
         graphics.drawString(font, "=>", leftPos + menu.slots.get(1).x + 28, textY, TableBackground.SYMBOL, false);
     }
+
+    @Override
+    protected void renderLabels(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY) {
+        graphics.drawString(font, title, titleLabelX, titleLabelY, GuiStyle.GOLD, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GuiStyle.DIM, false);
+    }
 }

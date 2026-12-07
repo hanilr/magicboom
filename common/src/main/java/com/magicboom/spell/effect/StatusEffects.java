@@ -115,7 +115,8 @@ public final class StatusEffects {
         @Override
         public boolean apply(SpellContext context) {
             ServerPlayer caster = context.caster();
-            Optional<LivingEntity> aimed = Targets.entityInSight(caster, context.scaled(context.spell().range()));
+            Optional<LivingEntity> aimed = Targets.entityInSight(caster, context.scaled(context.spell().range()),
+                    entity -> entity.getRootVehicle() != caster.getRootVehicle());
             if (aimed.isPresent() && !Targets.mayAffect(caster, aimed.get())) {
                 return false;
             }

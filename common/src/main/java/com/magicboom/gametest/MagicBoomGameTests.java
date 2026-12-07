@@ -447,6 +447,7 @@ public final class MagicBoomGameTests {
 
     public static void learnAllThenCast(GameTestHelper helper) {
         ServerPlayer player = caster(helper);
+        player.setHealth(10.0F);
 
         command(player, "magicboom learn @s all");
         CastResult result = SpellCaster.castVerbal(player, "Emenda");
@@ -1997,6 +1998,7 @@ public final class MagicBoomGameTests {
                 """).getAsJsonObject();
         Spell spell = Spell.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
         ServerPlayer player = caster(helper);
+        player.setHealth(10.0F);
 
         CastResult result = SpellCaster.applySpell(player, spell, now(helper), 1.0, 1.0);
 
@@ -2088,6 +2090,82 @@ public final class MagicBoomGameTests {
                         id + " must not appear in " + book.id());
             }
         }
+        helper.succeed();
+    }
+
+    public static void mendAtFullHealthIsFree(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "mend");
+        double mana = ManaService.get(player).current();
+
+        CastResult result = SpellCaster.castVerbal(player, "Emenda");
+
+        expect(helper, result != CastResult.SUCCESS, "mend at full health should be refused");
+        expect(helper, ManaService.get(player).current() == mana, "a refused mend must not cost mana");
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void blinkWhileRidingIsRefused(GameTestHelper helper) {
+        ServerPlayer player = caster(helper, "blink");
+        var mount = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PIG, new net.minecraft.core.BlockPos(1, 2, 6));
+        player.startRiding(mount, true);
+
+        CastResult result = SpellCaster.castVerbal(player, "Nictare");
+
+        expect(helper, result != CastResult.SUCCESS, "blink while riding should be refused");
+        player.stopRiding();
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void sightSkipsTheMountAndProtectedPlayers(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        ServerPlayer friend = targetPlayer(helper);
+        var team = player.getScoreboard().addPlayerTeam("mb_sight");
+        team.setAllowFriendlyFire(false);
+        player.getScoreboard().addPlayerToTeam(player.getScoreboardName(), team);
+        player.getScoreboard().addPlayerToTeam(friend.getScoreboardName(), team);
+        var husk = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.HUSK, new net.minecraft.core.BlockPos(9, 2, 6));
+
+        var seen = com.magicboom.spell.effect.Targets.entityInSight(player, 16.0);
+
+        expect(helper, seen.orElse(null) == husk, "the look should pass the teammate and find the husk, got " + seen);
+        player.startRiding(husk, true);
+        expect(helper, !com.magicboom.spell.effect.Targets.mayAffect(player, husk), "the caster's mount must be spared");
+        player.stopRiding();
+        player.getScoreboard().removePlayerTeam(team);
+        leave(friend);
+        leave(player);
+        helper.succeed();
+    }
+
+    public static void blockedBoltLeavesNoFire(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        var husk = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.HUSK, new net.minecraft.core.BlockPos(5, 2, 6));
+        husk.setInvulnerable(true);
+        castSpellDirect(helper, player, "bolt_fire", 1.0);
+
+        helper.runAfterDelay(20, () -> {
+            expect(helper, husk.getRemainingFireTicks() <= 0, "a blocked bolt must not set fire");
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    public static void upgradingABookKeepsTheSelection(GameTestHelper helper) {
+        ItemStack coal = new ItemStack(BuiltInRegistries.ITEM.get(MagicBoom.id("coal_spell_book")));
+        coal.set(com.magicboom.item.ModDataComponents.SELECTED_SPELL.get(), MagicBoom.id("light"));
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(2, 1,
+                java.util.List.of(coal, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT)));
+        var level = helper.getLevel();
+
+        var recipe = level.getRecipeManager()
+                .getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
+
+        expect(helper, recipe.isPresent(), "the iron book upgrade should match");
+        ItemStack result = recipe.orElseThrow().value().assemble(input, level.registryAccess());
+        expect(helper, MagicBoom.id("light").equals(result.get(com.magicboom.item.ModDataComponents.SELECTED_SPELL.get())),
+                "the upgraded book should keep light selected");
         helper.succeed();
     }
 }

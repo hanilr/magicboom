@@ -19,8 +19,8 @@ public record WandState(int durability, int maxDurability, int failedCasts, int 
     public static final int SLOTS = 3;
 
     public static final Codec<WandState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.INT.fieldOf("durability").forGetter(WandState::durability),
-            Codec.INT.fieldOf("max_durability").forGetter(WandState::maxDurability),
+            Codec.INT.optionalFieldOf("durability", Integer.MAX_VALUE).forGetter(WandState::durability),
+            Codec.INT.optionalFieldOf("max_durability", com.magicboom.config.ServerConfig.DEFAULTS.wandDurability()).forGetter(WandState::maxDurability),
             Codec.INT.optionalFieldOf("failed_casts", 0).forGetter(WandState::failedCasts),
             Codec.INT.optionalFieldOf("fail_threshold", 0).forGetter(WandState::failThreshold),
             Codec.INT.optionalFieldOf("selected", 0).forGetter(WandState::selected)

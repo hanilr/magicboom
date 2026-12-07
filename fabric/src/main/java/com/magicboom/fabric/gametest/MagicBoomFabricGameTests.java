@@ -24,6 +24,31 @@ public final class MagicBoomFabricGameTests {
         MagicBoomGameTests.mendHealsALearnedCaster(helper);
     }
 
+    @GameTest(template = TEMPLATE)
+    public void mendAtFullHealthIsFree(GameTestHelper helper) {
+        MagicBoomGameTests.mendAtFullHealthIsFree(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void blinkWhileRidingIsRefused(GameTestHelper helper) {
+        MagicBoomGameTests.blinkWhileRidingIsRefused(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void sightSkipsTheMountAndProtectedPlayers(GameTestHelper helper) {
+        MagicBoomGameTests.sightSkipsTheMountAndProtectedPlayers(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void blockedBoltLeavesNoFire(GameTestHelper helper) {
+        MagicBoomGameTests.blockedBoltLeavesNoFire(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public void upgradingABookKeepsTheSelection(GameTestHelper helper) {
+        MagicBoomGameTests.upgradingABookKeepsTheSelection(helper);
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public void mistypeHurtsAndCostsNothing(GameTestHelper helper) {
         MagicBoomGameTests.mistypeHurtsAndCostsNothing(helper);

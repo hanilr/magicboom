@@ -17,6 +17,11 @@ public final class CastFeedback {
     private CastFeedback() {
     }
 
+    private static Object name(String sent) {
+        boolean key = sent.startsWith("spell.magicboom.") || sent.startsWith("item.magicboom.");
+        return key ? Component.translatable(sent) : sent;
+    }
+
     public static void show(SpellFeedbackPayload payload) {
         if (payload.result() == CastResult.SUCCESS) {
             ClientManaState.markSpent(Util.getMillis());
@@ -24,7 +29,7 @@ public final class CastFeedback {
         }
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.gui.setOverlayMessage(Component.translatable(payload.result().translationKey(),
-                payload.spellName(), payload.cooldownSeconds()), false);
+                name(payload.spellName()), payload.cooldownSeconds()), false);
         // A mistype already plays the hurt sound through the damage it deals.
         if (payload.result() != CastResult.MISTYPE) {
             SpellSounds.resolve(SpellSounds.FAIL)

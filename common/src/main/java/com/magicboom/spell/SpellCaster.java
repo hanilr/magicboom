@@ -132,9 +132,9 @@ public final class SpellCaster {
         }
 
         // A book may hold a spell without an incantation; its id names it in the feedback then.
-        String name = spell.map(found -> found.displayName().orElse(found.id().getPath()))
-                .or(() -> entry.map(found -> found.spell().getPath()))
-                .orElse("");
+        String name = spell.map(found -> found.displayName().orElse(found.id().toLanguageKey("spell")))
+                .or(() -> entry.map(found -> found.spell().toLanguageKey("spell")))
+                .orElse(stack.getDescriptionId());
         sendFeedback(player, new SpellFeedbackPayload(result, shorten(name), outcome.cooldownSeconds()));
         return result;
     }
@@ -162,8 +162,8 @@ public final class SpellCaster {
         List<Optional<WandPart>> parts = WandParts.INSTANCE.parts(wand);
         Optional<WandPart> part = parts.get(state.selected());
         Optional<Spell> spell = part.flatMap(found -> SpellRegistry.INSTANCE.get(found.spell()));
-        String name = spell.map(found -> found.displayName().orElse(found.id().getPath()))
-                .or(() -> part.map(found -> found.spell().getPath()))
+        String name = spell.map(found -> found.displayName().orElse(found.id().toLanguageKey("spell")))
+                .or(() -> part.map(found -> found.spell().toLanguageKey("spell")))
                 .orElse("");
 
         if (state.broken()) {
@@ -277,6 +277,6 @@ public final class SpellCaster {
 
     // The feedback payload carries at most as many characters as the cast box accepts.
     private static String shorten(String name) {
-        return name.length() <= CastSpellPayload.MAX_LENGTH ? name : name.substring(0, CastSpellPayload.MAX_LENGTH);
+        return name.length() <= SpellFeedbackPayload.MAX_NAME_LENGTH ? name : name.substring(0, SpellFeedbackPayload.MAX_NAME_LENGTH);
     }
 }

@@ -32,4 +32,10 @@ public final class WandCraftingScreen extends AbstractContainerScreen<WandCrafti
         }
         graphics.drawString(font, "=>", leftPos + menu.slots.get(2).x + 26, textY, TableBackground.SYMBOL, false);
     }
+
+    @Override
+    protected void renderLabels(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY) {
+        graphics.drawString(font, title, titleLabelX, titleLabelY, GuiStyle.GOLD, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GuiStyle.DIM, false);
+    }
 }
