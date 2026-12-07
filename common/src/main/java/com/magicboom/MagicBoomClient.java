@@ -136,8 +136,11 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.TENEBRIS, SchoolRenderers.TenebrisRenderer::new);
         EntityRendererRegistry.register(ModEntities.MASTER_UMBRA, SchoolRenderers.Master::new);
         // Fluids have no block model to carry a render type, so both loaders need this.
-        com.magicboom.block.ModFluids.SOURCE.values().forEach(fluid -> RenderTypeRegistry.register(RenderType.translucent(), fluid.get()));
-        com.magicboom.block.ModFluids.FLOWING.values().forEach(fluid -> RenderTypeRegistry.register(RenderType.translucent(), fluid.get()));
+        // At setup: NeoForge has not registered the fluids yet while this runs.
+        dev.architectury.event.events.client.ClientLifecycleEvent.CLIENT_SETUP.register(minecraft -> {
+            com.magicboom.block.ModFluids.SOURCE.values().forEach(fluid -> RenderTypeRegistry.register(RenderType.translucent(), fluid.get()));
+            com.magicboom.block.ModFluids.FLOWING.values().forEach(fluid -> RenderTypeRegistry.register(RenderType.translucent(), fluid.get()));
+        });
         // The portal surface is see-through. NeoForge reads this from the block model's
         // render_type; Fabric needs it registered here.
         if (Platform.isFabric()) {
