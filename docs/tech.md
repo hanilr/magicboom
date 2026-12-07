@@ -33,7 +33,6 @@ The spell JSON is the **only** source of per-spell numbers; the server config ho
   "knockback": 0.0,
   "status_effects": [],
   "sound": "arcane_cast",
-  "particle": "magicboom:arcane",
   "projectile": {
     "speed": 1.2,
     "gravity": 0.0,
@@ -275,7 +274,7 @@ com.magicboom
 ├── dialogue/                   dialogue stages and choices
 ├── command/                    /magicboom admin and debug commands
 ├── client/                     client only: cast key and screen, feedback, mana HUD, client config
-├── particle/                   cast particle types
+├── particle/                   cast particle types (spell visuals: client/fx, one recipe per spell id)
 ├── gametest/                   GameTest bodies shared by both loaders
 ├── item/                       item registration, SpellBookItem, data components
 ├── block/                      block registration

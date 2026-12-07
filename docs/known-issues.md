@@ -269,7 +269,5 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   `status_effects[].duration_ticks`; only the second is used.
 - `unlock` on trapdoors and fence gates skips the vanilla open/close sound, the water tick of a
   waterlogged trapdoor, and the gate turning to face away from the caster.
-- The visual-only lightning of `thunder` may still scrape copper or power a lightning rod under the
-  target.
 - The block permission check fires the loader's real "use block" event, so any mod listening to it
   sees a synthetic right-click, not only claim mods.
