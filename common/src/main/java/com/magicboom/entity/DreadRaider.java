@@ -185,6 +185,10 @@ public abstract class DreadRaider extends Monster {
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
             playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0F, 1.0F);
             if (level() instanceof ServerLevel server) {
+                com.magicboom.spell.SpellFx.impact(server, com.magicboom.MagicBoom.id("bolt_shadow"),
+                        target.position().add(0.0, target.getBbHeight() * 0.5, 0.0), target);
+            }
+            if (level() instanceof ServerLevel server) {
                 var from = getEyePosition();
                 var to = target.getEyePosition();
                 for (int i = 0; i <= 12; i++) {
@@ -224,6 +228,17 @@ public abstract class DreadRaider extends Monster {
             public boolean canUse() {
                 LivingEntity target = hexer.getTarget();
                 return target != null && target.isAlive();
+            }
+
+            // The synced aggressive flag raises the arms on the client.
+            @Override
+            public void start() {
+                hexer.setAggressive(true);
+            }
+
+            @Override
+            public void stop() {
+                hexer.setAggressive(false);
             }
 
             @Override
