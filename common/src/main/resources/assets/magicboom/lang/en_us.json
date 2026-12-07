@@ -981,5 +981,7 @@
   "subtitles.magicboom.entity.demon_servant.hurt": "Demon Servant hurts",
   "subtitles.magicboom.entity.demon_servant.death": "Demon Servant dies",
   "subtitles.magicboom.music.regnum": "Music of the Regnum",
-  "subtitles.magicboom.music.regnum_dark": "Dark music of the Regnum"
+  "subtitles.magicboom.music.regnum_dark": "Dark music of the Regnum",
+  "tag.item.magicboom.enchantable.casting": "Casting Tools",
+  "tag.item.curios.charm": "Charms"
 }
