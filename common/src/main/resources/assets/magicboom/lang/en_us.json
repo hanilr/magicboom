@@ -944,5 +944,11 @@
   "block.magicboom.rune_lamp": "Rune Lamp",
   "item.magicboom.ember_talisman": "Ember Talisman",
   "item.magicboom.root_talisman": "Root Talisman",
-  "item.magicboom.light_talisman": "Light Talisman"
+  "item.magicboom.light_talisman": "Light Talisman",
+  "entity.magicboom.elder_golem": "Elder Golem",
+  "entity.magicboom.wild_dragon": "Wild Dragon",
+  "entity.magicboom.ancient_beast": "Ancient Beast",
+  "subtitles.magicboom.entity.wild_dragon.ambient": "Wild Dragon murmurs",
+  "subtitles.magicboom.entity.wild_dragon.hurt": "Wild Dragon hurts",
+  "subtitles.magicboom.entity.wild_dragon.death": "Wild Dragon dies"
 }

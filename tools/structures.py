@@ -51,6 +51,14 @@ class Int(int):
     pass
 
 
+class Float(float):
+    pass
+
+
+class Double(float):
+    pass
+
+
 def _name(out, name):
     data = name.encode('utf-8')
     out.write(struct.pack('>H', len(data)) + data)
@@ -59,6 +67,10 @@ def _name(out, name):
 def _tag_id(value):
     if isinstance(value, bool):
         return 1
+    if isinstance(value, Float):
+        return 5
+    if isinstance(value, Double):
+        return 6
     if isinstance(value, int):
         return 3
     if isinstance(value, str):
@@ -74,6 +86,10 @@ def _payload(out, value):
     kind = _tag_id(value)
     if kind == 1:
         out.write(struct.pack('>b', 1 if value else 0))
+    elif kind == 5:
+        out.write(struct.pack('>f', value))
+    elif kind == 6:
+        out.write(struct.pack('>d', value))
     elif kind == 3:
         out.write(struct.pack('>i', value))
     elif kind == 8:
@@ -148,7 +164,7 @@ class Template:
             'size': [Int(c) for c in self.size],
             'palette': palette,
             'blocks': blocks,
-            'entities': [],
+            'entities': getattr(self, 'entities', []),
         }
 
 

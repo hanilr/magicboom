@@ -867,6 +867,16 @@ public final class WorldGameTests {
                 .getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
         expect(helper, plains.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.MONSTER).unwrap().stream()
                 .anyMatch(spawn -> spawn.type == com.magicboom.entity.ModEntities.HEXER.get()), "hexers walk the overworld");
+        // Each lair's template loads its boss, with the size, health and loot written into it.
+        for (String lair : new String[] {"golem_ruin", "dragon_roost", "beast_den"}) {
+            var template = helper.getLevel().getStructureManager().get(com.magicboom.MagicBoom.id(lair)).orElseThrow();
+            var saved = template.save(new net.minecraft.nbt.CompoundTag()).getList("entities", 10).getCompound(0).getCompound("nbt");
+            var made = net.minecraft.world.entity.EntityType.create(saved, helper.getLevel()).orElseThrow();
+            expect(helper, made instanceof net.minecraft.world.entity.Mob mob && mob.getMaxHealth() >= 250.0F && mob.getHealth() >= 250.0F,
+                    lair + " holds its boss");
+            expect(helper, helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                    .containsKey(com.magicboom.MagicBoom.id(lair)), lair + " is a structure");
+        }
         helper.succeed();
     }
 

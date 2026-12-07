@@ -295,6 +295,9 @@ public final class ModEntities {
                     .build("shade"));
     // The marauders: the cult that haunts the wizard villages (docs/world.md section 4.4).
     public static final RegistrySupplier<EntityType<DreadRaider.Marauder>> MARAUDER = stalker("marauder", DreadRaider.Marauder::new, 0.6F, 1.95F);
+    public static final RegistrySupplier<EntityType<WildDragon>> WILD_DRAGON = ENTITIES.register("wild_dragon",
+            () -> EntityType.Builder.<WildDragon>of(WildDragon::new, MobCategory.MONSTER).sized(4.0F, 2.5F).eyeHeight(1.6F)
+                    .fireImmune().clientTrackingRange(10).build("wild_dragon"));
     public static final RegistrySupplier<EntityType<DreadRaider.Hexer>> HEXER = stalker("hexer", DreadRaider.Hexer::new, 0.6F, 1.95F);
     public static final RegistrySupplier<EntityType<DreadRaider.Warlord>> WARLORD = stalker("warlord", DreadRaider.Warlord::new, 0.7F, 2.1F);
     public static final RegistrySupplier<EntityType<MagicAnimals.Mooncalf>> MOONCALF = ENTITIES.register("mooncalf",
@@ -495,6 +498,7 @@ public final class ModEntities {
         EntityAttributeRegistry.register(MARAUDER, DreadRaider.Marauder::createAttributes);
         EntityAttributeRegistry.register(HEXER, DreadRaider.Hexer::createAttributes);
         wildCasters();
+        EntityAttributeRegistry.register(WILD_DRAGON, net.minecraft.world.entity.monster.Ghast::createAttributes);
         EntityAttributeRegistry.register(WARLORD, DreadRaider.Warlord::createAttributes);
         EntityAttributeRegistry.register(MOONCALF, net.minecraft.world.entity.animal.Cow::createAttributes);
         EntityAttributeRegistry.register(EMBER_BOAR, net.minecraft.world.entity.animal.Pig::createAttributes);

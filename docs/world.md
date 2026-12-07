@@ -659,3 +659,10 @@ timing (`docs/combat.md`), quest numbers and materials (section 5.3), uniform re
 - **Strength along the chain:** uniforms (defense, durability, toughness) and artifacts grow from Arcanum to Umbra.
 - **Creative menu:** a "Magic Boom" page lists every item.
 - **Not done yet:** higher-resolution block textures and school-styled item and armor pixel art.
+
+## Overworld boss lairs (owner request, 2026-12-07; `tools/lairs.py`)
+
+Three very rare ruins on the overworld surface (one per 90-chunk region each), with a boss saved in the template:
+the **Elder Golem** (300 health), the **Wild Dragon** (250 health, flies and spits fire) and the **Ancient Beast**
+(280 health). Each drops a diamond spell book, diamonds, netherite scrap, a totem and a school material.
+Only newly generated chunks hold them.

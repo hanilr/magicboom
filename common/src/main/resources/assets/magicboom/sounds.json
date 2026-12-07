@@ -767,6 +767,30 @@
     ],
     "subtitle": "subtitles.magicboom.entity.aetheron.death"
   },
+  "entity.wild_dragon.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/wild_dragon/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.wild_dragon.ambient"
+  },
+  "entity.wild_dragon.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/wild_dragon/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.wild_dragon.hurt"
+  },
+  "entity.wild_dragon.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/wild_dragon/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.wild_dragon.death"
+  },
   "entity.ember_imp.ambient": {
     "sounds": [
       {
@@ -982,6 +1006,30 @@
       }
     ],
     "subtitle": "subtitles.magicboom.entity.familiar.death"
+  },
+  "entity.helper.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/helper/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.helper.ambient"
+  },
+  "entity.helper.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/helper/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.helper.hurt"
+  },
+  "entity.helper.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/helper/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.helper.death"
   },
   "entity.gale_wisp.ambient": {
     "sounds": [
@@ -1950,29 +1998,5 @@
       }
     ],
     "subtitle": "subtitles.magicboom.interact.pad"
-  },
-  "entity.helper.ambient": {
-    "sounds": [
-      {
-        "name": "magicboom:entity/helper/ambient"
-      }
-    ],
-    "subtitle": "subtitles.magicboom.entity.helper.ambient"
-  },
-  "entity.helper.hurt": {
-    "sounds": [
-      {
-        "name": "magicboom:entity/helper/hurt"
-      }
-    ],
-    "subtitle": "subtitles.magicboom.entity.helper.hurt"
-  },
-  "entity.helper.death": {
-    "sounds": [
-      {
-        "name": "magicboom:entity/helper/death"
-      }
-    ],
-    "subtitle": "subtitles.magicboom.entity.helper.death"
   }
 }
