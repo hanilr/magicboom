@@ -65,6 +65,7 @@ public final class VillageRaids {
     private static final int PATROL_MIN_WAIT = 8 * 60 * 20;
     private static final int PATROL_MAX_WAIT = 14 * 60 * 20;
     private static final int CALM_TICKS = 30 * 60 * 20;
+    private static final int HERO_TICKS = 48000;
     // How long a raid goes on with no player alive near it: the players' fall ends it.
     private static final int EMPTY_TICKS = 2 * 20;
     private static final double SIEGE_MARGIN = 10.0;
@@ -380,6 +381,9 @@ public final class VillageRaids {
             // The bonus, a random wand, and last of all the totem that undoes a death.
             giveOrDrop(player, randomWand(level.getRandom()));
             giveOrDrop(player, new ItemStack(Items.TOTEM_OF_UNDYING));
+            // The village's thanks: the wizards sell cheaper while this lasts.
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.HERO_OF_THE_VILLAGE, HERO_TICKS, 0, false, false, true));
             level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
         CALM_UNTIL.put(raid.center, now + CALM_TICKS);

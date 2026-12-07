@@ -323,7 +323,7 @@ public final class WorldGameTests {
         expect(helper, data(player).refusedShrines().contains(shrine.record().id()), "the refusal was not stored");
         expect(helper, !data(player).joinedKeeper(), "a refusing player joined");
         List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, AABB.of(shrine.record().bounds()).inflate(1));
-        expect(helper, drops.stream().anyMatch(item -> item.getItem().is(Items.AMETHYST_SHARD)), "the chest's loot did not drop");
+        expect(helper, drops.stream().noneMatch(item -> item.getItem().is(Items.AMETHYST_SHARD)), "the chest's loot must vanish with the shrine");
         drops.forEach(ItemEntity::discard);
         leave(player);
         helper.succeed();
@@ -985,6 +985,11 @@ public final class WorldGameTests {
                     "the dead stay dead");
             expect(helper, hero.getInventory().items.stream().anyMatch(i -> i.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)), "the raid's reward is a totem of undying");
             expect(helper, hero.getInventory().items.stream().anyMatch(i -> i.getItem() instanceof com.magicboom.wand.WandItem), "and a random wand");
+            var seller = com.magicboom.entity.ModEntities.WIZARD_VILLAGER.get().create(level);
+            seller.setRole(com.magicboom.npc.WizardRole.ALCHEMIST);
+            var offer = seller.getOffers().get(0);
+            seller.discountFor(hero);
+            expect(helper, offer.getCostA().getCount() < Math.max(2, offer.getBaseCostA().getCount()) && offer.getSpecialPriceDiff() < 0, "a rescuer pays less");
             com.magicboom.world.VillageRaids.clear();
             level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box).forEach(net.minecraft.world.entity.Entity::discard);
             forceChunks(level, center, 60, false);

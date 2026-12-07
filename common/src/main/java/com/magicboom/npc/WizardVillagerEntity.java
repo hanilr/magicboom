@@ -128,6 +128,7 @@ public final class WizardVillagerEntity extends StillNpc implements Merchant, Np
         int line = 1 + random.nextInt(LINES);
         player.displayClientMessage(Component.translatable("dialogue.magicboom.wizard_villager." + line), false);
         if (tradingPlayer == null && !getOffers().isEmpty()) {
+            discountFor(player);
             setTradingPlayer(player);
             openTradingScreen(player, Component.translatable("entity.magicboom.wizard_" + role().id()), 1);
         }
@@ -136,6 +137,16 @@ public final class WizardVillagerEntity extends StillNpc implements Merchant, Np
     @Override
     public Component getName() {
         return Component.translatable("entity.magicboom.wizard_" + role().id());
+    }
+
+    /** A raid rescuer pays 30% less (vanilla's Hero of the Village rate); everyone else pays full price. */
+    public void discountFor(Player player) {
+        for (MerchantOffer offer : getOffers()) {
+            offer.resetSpecialPriceDiff();
+            if (player.hasEffect(net.minecraft.world.effect.MobEffects.HERO_OF_THE_VILLAGE)) {
+                offer.addToSpecialPriceDiff(-Math.max(1, (int) (0.3 * offer.getBaseCostA().getCount())));
+            }
+        }
     }
 
     // --- Merchant ---
