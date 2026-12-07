@@ -23,6 +23,6 @@
   "sound": "arcane_cast",
   "particle": "magicboom:arcane",
   "allowed_sources": [
-    "verbal"
+    "verbal", "book"
   ]
 }

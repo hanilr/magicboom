@@ -28,6 +28,6 @@
     "homing": true
   },
   "allowed_sources": [
-    "verbal"
+    "verbal", "book"
   ]
 }

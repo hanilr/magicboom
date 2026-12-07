@@ -32,15 +32,66 @@ Power ranges: coal 0.6–1.0 · iron 1.0–1.25 · gold 1.25–1.6 · diamond 1.
 | `ward` | — | MAX | MAX | MAX | MAX |
 | `mend` | — | MAX | MAX | MAX | MAX |
 | `unlock` | — | LOWEST | LOWEST | LOWEST | LOWEST |
+| `mark` | — | MAX | LOWEST | LOWEST | LOWEST |
+| `repair` | — | LOWEST | LOWEST | LOWEST | LOWEST |
+| `disarm` | — | MAX | LOWEST | LOWEST | LOWEST |
 | `bind` | — | — | MAX | LOWEST | LOWEST |
 | `levitate` | — | — | MAX | LOWEST | LOWEST |
 | `blink` | — | — | MAX | LOWEST | LOWEST |
+| `seeker` | — | — | MAX | LOWEST | LOWEST |
+| `swap` | — | — | MAX | LOWEST | LOWEST |
+| `dash` | — | — | MAX | LOWEST | LOWEST |
+| `feather` | — | — | MAX | LOWEST | LOWEST |
+| `glide` | — | — | MAX | LOWEST | LOWEST |
+| `frost` | — | — | MAX | LOWEST | LOWEST |
+| `venom` | — | — | MAX | LOWEST | LOWEST |
+| `night_eye` | — | — | MAX | LOWEST | LOWEST |
+| `dispel` | — | — | MAX | LOWEST | LOWEST |
+| `blind` | — | — | MAX | LOWEST | LOWEST |
 | `fire_burst` | — | — | — | MAX | LOWEST |
 | `shatter` | — | — | — | MAX | LOWEST |
 | `reveal` | — | — | — | MAX | LOWEST |
+| `ricochet` | — | — | — | MAX | LOWEST |
+| `beam` | — | — | — | MAX | LOWEST |
+| `swarm` | — | — | — | MAX | LOWEST |
+| `confuse` | — | — | — | MAX | LOWEST |
+| `polymorph` | — | — | — | MAX | LOWEST |
+| `enchant` | — | — | — | MAX | LOWEST |
+| `pocket` | — | — | — | LOWEST | LOWEST |
+| `chain` | — | — | — | MAX | LOWEST |
+| `nova` | — | — | — | LOWEST | LOWEST |
+| `quake` | — | — | — | LOWEST | LOWEST |
+| `lance` | — | — | — | MAX | LOWEST |
+| `thorns` | — | — | — | MAX | LOWEST |
+| `barrier` | — | — | — | MAX | LOWEST |
+| `whirlwind` | — | — | — | LOWEST | LOWEST |
+| `telekinesis` | — | — | — | MAX | LOWEST |
+| `water_walk` | — | — | — | MAX | LOWEST |
+| `reflect` | — | — | — | MAX | LOWEST |
+| `aegis` | — | — | — | MAX | LOWEST |
+| `silence` | — | — | — | MAX | LOWEST |
+| `fear` | — | — | — | LOWEST | LOWEST |
+| `sleep` | — | — | — | MAX | LOWEST |
+| `siphon` | — | — | — | MAX | LOWEST |
 | `thunder` | — | — | — | — | MAX |
 | `veil` | — | — | — | — | MAX |
 | `cleanse` | — | — | — | — | MAX |
+| `mirror_ward` | — | — | — | — | MAX |
+| `portal` | — | — | — | — | MAX |
+| `recall` | — | — | — | — | MAX |
+| `sentry` | — | — | — | — | LOWEST |
+| `meteor` | — | — | — | — | LOWEST |
+| `crush` | — | — | — | — | MAX |
+| `petrify` | — | — | — | — | MAX |
+| `familiar` | — | — | — | — | MAX |
+| `sanctuary` | — | — | — | — | LOWEST |
+| `last_stand` | — | — | — | — | MAX |
+| `spectral_wolf` | — | — | — | — | MAX |
+
+Every spell that is not forbidden is in a book (owner decision, 2026-12-07). School spells start at the gold
+book; a book casts without learning, so a gold book or better is a way around the schools. The wide
+spells (`nova`, `quake`, `meteor`, `whirlwind`, `sanctuary`, `fear`, `sentry`) are always LOWEST,
+because book power also stretches radius and range.
 
 ### Example values
 

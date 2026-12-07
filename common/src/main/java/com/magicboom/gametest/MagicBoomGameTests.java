@@ -1038,8 +1038,8 @@ public final class MagicBoomGameTests {
     }
 
     public static void everyBookShowsItsFullContents(GameTestHelper helper) {
-        // All 15 book spells now exist, so nothing in a bundled book is hidden any more.
-        int[] sizes = {3, 6, 9, 12, 15};
+        // Every listed spell has the book casting path, so nothing in a bundled book is hidden.
+        int[] sizes = {3, 9, 22, 47, 61};
         String[] tiers = {"coal", "iron", "gold", "diamond", "netherite"};
         for (int i = 0; i < tiers.length; i++) {
             SpellBook book = SpellBookRegistry.INSTANCE.get(MagicBoom.id(tiers[i] + "_spell_book")).orElseThrow();

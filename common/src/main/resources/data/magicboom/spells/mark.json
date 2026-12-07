@@ -30,6 +30,6 @@
   "particle": "magicboom:arcane",
   "amount": 0.3,
   "allowed_sources": [
-    "verbal"
+    "verbal", "book"
   ]
 }

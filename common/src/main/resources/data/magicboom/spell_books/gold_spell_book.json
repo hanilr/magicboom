@@ -1,7 +1,10 @@
 {
   "id": "magicboom:gold_spell_book",
   "tier": 3,
-  "power_range": [1.25, 1.6],
+  "power_range": [
+    1.25,
+    1.6
+  ],
   "entries": [
     { "spell": "magicboom:bolt", "cast_level": "MAX" },
     { "spell": "magicboom:light", "cast_level": "LOWEST" },
@@ -9,8 +12,21 @@
     { "spell": "magicboom:ward", "cast_level": "MAX" },
     { "spell": "magicboom:mend", "cast_level": "MAX" },
     { "spell": "magicboom:unlock", "cast_level": "LOWEST" },
+    { "spell": "magicboom:mark", "cast_level": "LOWEST" },
+    { "spell": "magicboom:repair", "cast_level": "LOWEST" },
+    { "spell": "magicboom:disarm", "cast_level": "LOWEST" },
     { "spell": "magicboom:bind", "cast_level": "MAX" },
     { "spell": "magicboom:levitate", "cast_level": "MAX" },
-    { "spell": "magicboom:blink", "cast_level": "MAX" }
+    { "spell": "magicboom:blink", "cast_level": "MAX" },
+    { "spell": "magicboom:seeker", "cast_level": "MAX" },
+    { "spell": "magicboom:swap", "cast_level": "MAX" },
+    { "spell": "magicboom:dash", "cast_level": "MAX" },
+    { "spell": "magicboom:feather", "cast_level": "MAX" },
+    { "spell": "magicboom:glide", "cast_level": "MAX" },
+    { "spell": "magicboom:frost", "cast_level": "MAX" },
+    { "spell": "magicboom:venom", "cast_level": "MAX" },
+    { "spell": "magicboom:night_eye", "cast_level": "MAX" },
+    { "spell": "magicboom:dispel", "cast_level": "MAX" },
+    { "spell": "magicboom:blind", "cast_level": "MAX" }
   ]
 }

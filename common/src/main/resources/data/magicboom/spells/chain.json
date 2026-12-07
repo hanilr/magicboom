@@ -23,6 +23,6 @@
   "sound": "lightning_cast",
   "particle": "minecraft:electric_spark",
   "allowed_sources": [
-    "verbal"
+    "verbal", "book"
   ]
 }

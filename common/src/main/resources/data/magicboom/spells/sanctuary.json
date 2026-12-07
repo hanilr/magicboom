@@ -23,6 +23,6 @@
   "sound": "light_cast",
   "particle": "minecraft:end_rod",
   "allowed_sources": [
-    "verbal"
+    "verbal", "book"
   ]
 }

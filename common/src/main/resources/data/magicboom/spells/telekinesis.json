@@ -23,6 +23,6 @@
   "sound": "wind_cast",
   "particle": "minecraft:cloud",
   "allowed_sources": [
-    "verbal"
+    "verbal", "book"
   ]
 }

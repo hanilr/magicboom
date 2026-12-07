@@ -35,6 +35,6 @@
     "ignite_ticks": 0
   },
   "allowed_sources": [
-    "verbal"
+    "verbal", "book"
   ]
 }

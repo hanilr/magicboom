@@ -12,8 +12,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   wither rose + amethyst shard) and one Forbidden Tome (`forbidden_spell_book`: all twelve forbidden
   spells; netherite book + echo shard + wither rose). The tome is the only book allowed to list
   forbidden spells. Say if the owner wants other sets, more wands, or a different recipe.
-- The other new school spells (about 40) are still verbal only; no book or wand lists them. Adding
-  them changes every book's contents, so it waits for the owner's book layout.
 - **NeoForge manual playtest of books and the ten book spells.** Both are covered by GameTests on
   NeoForge, and the owner played them on Fabric, but the book screen and the new spells have not
   been tried by hand on NeoForge yet.
@@ -25,8 +23,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Umbra (M8)
 
-- The six Umbra spells (`silence`, `fear`, `sleep`, `blind`, `siphon`, `spectral_wolf`) and the
-  twelve forbidden spells are verbal only; no book or wand lists them yet.
 - Forbidden spells (builder calls, all numbers in the spell JSON): `raise_dead` and `demon` call
   wolf-bodied servants (`Familiar` with more health and damage, no own model); `dominate` points a
   mob at its nearest enemy once, it does not control it for the whole time; `curse` and `plague` are
@@ -50,8 +46,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Lumen (M8)
 
-- The six Lumen spells (`reflect`, `night_eye`, `dispel`, `aegis`, `sanctuary`, `last_stand`) are
-  verbal only; no book or wand lists them yet. `reflect` reuses the Arcanum mirror ward (4 s).
+- `reflect` reuses the Arcanum mirror ward (4 s).
 - `aegis` costs 8 mana and `last_stand` 10 (designed 10 and 12) so a caster at base max mana can
   cast them; `last_stand` stays armed for 60 s and ends with the first lethal blow.
 - `sanctuary` pushes non-boss hostile mobs out every 0.25 s instead of blocking their path, so a
@@ -65,8 +60,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Aer (M8)
 
-- The six Aer spells (`feather`, `frost`, `telekinesis`, `dash`, `water_walk`, `whirlwind`) are
-  verbal only; no book or wand lists them yet.
 - `whirlwind` hits once for 8 (design said two ticks of 5); `water_walk` is applied server-side, so
   the client may rubber-band slightly while walking on water.
 - Zephyros walks the floor on a scaled zombie model instead of hovering; the Gale Wisp, Storm Falcon
@@ -76,8 +69,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Terra (M8)
 
-- The eight Terra spells (`venom`, `quake`, `barrier`, `thorns`, `lance`, `crush`, `petrify`,
-  `familiar`) are verbal only; no book or wand lists them yet.
 - The Terra creature, boss, quicksand, uniform, and item numbers (Terramach's abilities, the
   quicksand range, the Sentinel's slam, the Thorn Beast's thorn) are Java constants, not config or
   data.
@@ -89,8 +80,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Ignis (M8)
 
-- The three new Ignis spells (`nova`, `chain`, `meteor`) are verbal only; no book or wand lists
-  them yet.
 - The Ignis creature, boss, vent, uniform, and item numbers (Pyraxis's abilities, lava vent
   schedule/damage/range, Flame Warden wave, Ember Imp bolt) are Java constants, not config or data.
 - `arena_vent` has no block item; creative players place it with `/setblock`.
@@ -150,8 +139,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Arcanum spells (M7a)
 
-- The new spells are verbal only: no book or wand lists them. Until the M7b quests teach them, they
-  are learned with `/magicboom learn`.
 - The homing turn rate (0.25 per tick), the homing cone (60°), the homing and ricochet search radius
   (8 blocks), the Vigil fire interval (1s) and health (10), the Porta travel wait (2s), and the
   Perturbo stumble range are Java constants, not spell JSON.

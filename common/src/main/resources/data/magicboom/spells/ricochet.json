@@ -28,6 +28,6 @@
     "bounces": 3
   },
   "allowed_sources": [
-    "verbal"
+    "verbal", "book"
   ]
 }

@@ -23,6 +23,6 @@
   "sound": "summon_cast",
   "particle": "minecraft:crit",
   "allowed_sources": [
-    "verbal"
+    "verbal", "book"
   ]
 }

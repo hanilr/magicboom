@@ -22,6 +22,6 @@
   "sound": "arcane_cast",
   "particle": "minecraft:smoke",
   "allowed_sources": [
-    "verbal"
+    "verbal", "book"
   ]
 }

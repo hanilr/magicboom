@@ -1,13 +1,19 @@
 {
   "id": "magicboom:iron_spell_book",
   "tier": 2,
-  "power_range": [1.0, 1.25],
+  "power_range": [
+    1.0,
+    1.25
+  ],
   "entries": [
     { "spell": "magicboom:bolt", "cast_level": "MAX" },
     { "spell": "magicboom:light", "cast_level": "LOWEST" },
     { "spell": "magicboom:force_push", "cast_level": "LOWEST" },
     { "spell": "magicboom:ward", "cast_level": "MAX" },
     { "spell": "magicboom:mend", "cast_level": "MAX" },
-    { "spell": "magicboom:unlock", "cast_level": "LOWEST" }
+    { "spell": "magicboom:unlock", "cast_level": "LOWEST" },
+    { "spell": "magicboom:mark", "cast_level": "MAX" },
+    { "spell": "magicboom:repair", "cast_level": "LOWEST" },
+    { "spell": "magicboom:disarm", "cast_level": "MAX" }
   ]
 }

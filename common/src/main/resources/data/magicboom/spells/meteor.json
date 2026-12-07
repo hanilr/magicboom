@@ -24,6 +24,6 @@
   "sound": "fire_cast",
   "particle": "minecraft:flame",
   "allowed_sources": [
-    "verbal"
+    "verbal", "book"
   ]
 }
