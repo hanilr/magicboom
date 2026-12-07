@@ -36,6 +36,10 @@ public final class ModBlocks {
 
     public static final RegistrySupplier<Block> RITUAL_STONE = BLOCKS.register("ritual_stone",
             () -> new RitualStoneBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_BLACKSTONE)));
+    // The mega boss's egg: blast-proof, so the ritual's own crystals cannot destroy it.
+    public static final RegistrySupplier<Block> CHIMERA_EGG = BLOCKS.register("chimera_egg",
+            () -> new ChimeraEggBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OBSIDIAN).strength(3.0F, 1200.0F)
+                    .noOcclusion().lightLevel(state -> 11)));
     public static final RegistrySupplier<Block> SPELL_PYLON = BLOCKS.register("spell_pylon",
             () -> new SpellPylonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_BLACKSTONE).lightLevel(state -> 7)));
 

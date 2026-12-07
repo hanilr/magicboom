@@ -968,5 +968,7 @@
   "message.magicboom.lair_chest_locked": "The chest will not open while its guardian lives.",
   "subtitles.magicboom.entity.primordial_chimera.ambient": "Primordial Chimera murmurs",
   "subtitles.magicboom.entity.primordial_chimera.hurt": "Primordial Chimera hurts",
-  "subtitles.magicboom.entity.primordial_chimera.death": "Primordial Chimera dies"
+  "subtitles.magicboom.entity.primordial_chimera.death": "Primordial Chimera dies",
+  "block.magicboom.chimera_egg": "Primordial Chimera Egg",
+  "block.magicboom.chimera_egg.tooltip": "Set an end crystal three blocks to each side to wake it."
 }

@@ -169,8 +169,35 @@ FAMILIES = {'dread_sand': 'umbra', 'dread_wood': 'umbra'}
 MACHINES = {'altar': 'ignis', 'vault': 'arcanum', 'board': 'terra', 'pool': 'lumen', 'table': 'terra', 'pad': 'aer'}
 
 
+# the lair bosses roar instead of speaking in a school's voice: name to the growl's pitch
+LAIR_BOSSES = {'wild_dragon': 95, 'elder_golem': 55, 'ancient_beast': 75, 'primordial_chimera': 48}
+
+
+def roar(pitch, seconds, falling=0.5):
+    """A rasping, distorted growl over a sub-bass, with an echo behind it."""
+    n = int(RATE * seconds)
+    x = t(seconds)
+    bend = sweep(pitch * 1.35, pitch * falling, seconds) * (1 + 0.06 * np.sin(2 * np.pi * 7 * x))
+    throat = tone(bend, seconds, 'saw') + tone(bend * 1.51, seconds, 'saw') * 0.6 + tone(bend * 0.5, seconds) * 1.2
+    rasp = 0.55 + 0.45 * np.sin(2 * np.pi * 31 * x + 3 * np.sin(2 * np.pi * 5 * x))
+    breath = lowpass(noise(seconds), 12) * 3
+    swell = np.minimum(1.0, np.arange(n) / (RATE * 0.12)) * np.minimum(1.0, (n - np.arange(n)) / (n * 0.5))
+    voice = np.tanh((throat + breath) * rasp * 2.2) * swell
+    out = np.concatenate([voice, np.zeros(int(RATE * 0.6))])
+    for delay, gain in ((0.13, 0.4), (0.29, 0.25), (0.47, 0.15)):
+        shift = int(RATE * delay)
+        out[shift:shift + n] += lowpass(voice, 20) * gain
+    return out
+
+
 def creature_sounds():
     for name, school in CREATURES.items():
+        if name in LAIR_BOSSES:
+            pitch = LAIR_BOSSES[name]
+            yield 'entity.%s.ambient' % name, roar(pitch, 2.4, 0.6)
+            yield 'entity.%s.hurt' % name, roar(pitch * 1.6, 0.7, 0.8)
+            yield 'entity.%s.death' % name, roar(pitch * 1.2, 4.5, 0.25)
+            continue
         big = name in BOSSES
         scale = 0.6 if big else 1.0   # bosses sound lower and longer
         yield 'entity.%s.ambient' % name, school_voice(school, name + 'amb', (1.4 if big else 0.9)) * 0.5

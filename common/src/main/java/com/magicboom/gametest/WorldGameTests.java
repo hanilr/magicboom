@@ -909,6 +909,21 @@ public final class WorldGameTests {
         helper.getLevel().setBlockAndUpdate(top, Blocks.AIR.defaultBlockState());
         helper.getLevel().setBlockAndUpdate(top.below(), Blocks.AIR.defaultBlockState());
         // Each lair's template loads its boss, with the size, health and loot written into it.
+        // The chimera's egg between four end crystals brings the beast back.
+        var eggAt = helper.absolutePos(new net.minecraft.core.BlockPos(4, 2, 4));
+        helper.getLevel().setBlockAndUpdate(eggAt, com.magicboom.block.ModBlocks.CHIMERA_EGG.get().defaultBlockState());
+        for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var at = eggAt.relative(side, 3);
+            helper.getLevel().addFreshEntity(new net.minecraft.world.entity.boss.enderdragon.EndCrystal(
+                    helper.getLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5));
+        }
+        for (int step = 0; step < 21; step++) {
+            helper.getLevel().getBlockState(eggAt).tick(helper.getLevel(), eggAt, helper.getLevel().getRandom());
+        }
+        var woken = helper.getLevel().getEntitiesOfClass(com.magicboom.entity.PrimordialChimera.class,
+                new net.minecraft.world.phys.AABB(eggAt).inflate(2));
+        expect(helper, helper.getLevel().getBlockState(eggAt).isAir() && woken.size() == 1, "the egg hatches the chimera");
+        woken.forEach(net.minecraft.world.entity.Entity::discard);
         for (String lair : new String[] {"golem_ruin", "dragon_roost", "beast_den", "chimera_citadel"}) {
             var template = helper.getLevel().getStructureManager().get(com.magicboom.MagicBoom.id(lair)).orElseThrow();
             var saved = template.save(new net.minecraft.nbt.CompoundTag()).getList("entities", 10).getCompound(0).getCompound("nbt");

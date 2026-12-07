@@ -250,7 +250,9 @@ known = json.loads(text + '}')
 for key, value in (('entity.magicboom.elder_golem', 'Elder Golem'), ('entity.magicboom.wild_dragon', 'Wild Dragon'),
                    ('entity.magicboom.ancient_beast', 'Ancient Beast'),
                    ('entity.magicboom.primordial_chimera', 'Primordial Chimera'),
-                   ('message.magicboom.lair_chest_locked', 'The chest will not open while its guardian lives.')):
+                   ('message.magicboom.lair_chest_locked', 'The chest will not open while its guardian lives.'),
+                   ('block.magicboom.chimera_egg', 'Primordial Chimera Egg'),
+                   ('block.magicboom.chimera_egg.tooltip', 'Set an end crystal three blocks to each side to wake it.')):
     if key not in known:
         text += ',\n  "%s": "%s"' % (key, value)
 open(lang, 'w', encoding='utf-8', newline='\n').write(text + '\n}\n')
@@ -315,7 +317,7 @@ write(os.path.join(DATA, 'loot_table', 'chests', 'mega_lair.json'), {'type': 'mi
                              enchanted('minecraft:netherite_helmet'), enchanted('minecraft:bow'),
                              {'type': 'minecraft:item', 'name': 'minecraft:elytra'}]}]})
 write(os.path.join(DATA, 'loot_table', 'entities', 'primordial_chimera.json'), {'type': 'minecraft:entity', 'pools': [
-    pool(1, [('minecraft:nether_star', 1)]), pool(1, [('magicboom:netherite_spell_book', 1)]),
+    pool(1, [('minecraft:nether_star', 1)]), pool(1, [('magicboom:chimera_egg', 1)]), pool(1, [('magicboom:netherite_spell_book', 1)]),
     pool(1, [('minecraft:netherite_ingot', 4)]), pool(1, [('magicboom:living_root', 12)]),
     pool(1, [('magicboom:ember', 12)]), pool(1, [('magicboom:rune_fragment', 12)])]})
 
@@ -333,10 +335,10 @@ def chunk(kind, data):
 
 
 def png(path, pixels):
-    size = len(pixels)
+    width, height = len(pixels[0]), len(pixels)
     rows = b''.join(bytes(1) + bytes(c for p in row for c in p) for row in pixels)
     with open(path, 'wb') as f:
-        f.write(bytes((137, 80, 78, 71, 13, 10, 26, 10)) + chunk(b'IHDR', struct.pack('>IIBBBBB', size, size, 8, 6, 0, 0, 0))
+        f.write(bytes((137, 80, 78, 71, 13, 10, 26, 10)) + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0))
                 + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
 
 
@@ -382,3 +384,58 @@ skin('primordial_chimera', (52, 40, 44), (84, 36, 92), (255, 60, 30),
      ((128, 0, 40, 28, (220, 206, 170)), (96, 72, 60, 40, (110, 112, 108)), (160, 32, 48, 48, (104, 106, 100)),
       (210, 0, 20, 10, (255, 170, 40)), (210, 12, 16, 14, (70, 230, 210)), (0, 144, 96, 24, (150, 30, 40))),
      (14, 12), rng, size=256, glowing=((210, 0, 20, 10), (210, 12, 16, 14)))
+
+
+# The egg: a layered ovoid held by four golden claws, its veins pulsing through eight frames.
+def egg_frames(rng):
+    shade = [[rng.randint(-9, 9) for _ in range(32)] for _ in range(32)]
+    veins = {}
+    for _ in range(11):
+        x, y = rng.randrange(32), rng.randrange(32)
+        colour = rng.choice(((255, 120, 30), (190, 70, 255), (60, 235, 210)))
+        for _ in range(26):
+            veins[(x % 32, y % 32)] = colour
+            x, y = x + rng.choice((-1, 0, 1)), y + 1
+    flecks = {(rng.randrange(32), rng.randrange(32)) for _ in range(30)}
+    rows = []
+    for frame in range(8):
+        glow = 0.6 + 0.4 * math.sin(frame * math.pi / 4)
+        for y in range(32):
+            row = []
+            for x in range(32):
+                if (x, y) in veins:
+                    row.append(tuple(int(c * glow) for c in veins[(x, y)]) + (255,))
+                elif (x, y) in flecks:
+                    row.append((236, 196, 90, 255))
+                else:
+                    near = any((x + a, y + b) in veins for a in (-1, 1) for b in (-1, 0, 1))
+                    base = (34, 20, 46) if not near else (int(34 + 50 * glow), 24, 62)
+                    row.append(tuple(max(0, min(255, c + shade[y][x])) for c in base) + (255,))
+            rows.append(row)
+    return rows
+
+
+png(os.path.join(ASSETS, 'textures', 'block', 'chimera_egg.png'), egg_frames(random.Random('egg')))
+write(os.path.join(ASSETS, 'textures', 'block', 'chimera_egg.png.mcmeta'), {'animation': {'frametime': 4, 'interpolate': True}})
+
+
+def element(x0, y0, z0, x1, y1, z1, texture):
+    return {'from': [x0, y0, z0], 'to': [x1, y1, z1], 'faces': {side: {'texture': texture} for side in
+            ('north', 'south', 'east', 'west', 'up', 'down')}}
+
+
+shell = [element(a, y0, a, 16 - a, y1, 16 - a, '#shell') for a, y0, y1 in
+         ((5, 0, 1), (3.5, 1, 3), (2.5, 3, 5), (2, 5, 8), (2.5, 8, 10), (3.5, 10, 12), (4.5, 12, 13.5), (5.5, 13.5, 15), (6.5, 15, 16))]
+claws = []
+for x0, z0, x1, z1 in ((7, 0.5, 9, 3.5), (7, 12.5, 9, 15.5), (0.5, 7, 3.5, 9), (12.5, 7, 15.5, 9)):
+    claws.append(element(x0, 0, z0, x1, 2, z1, '#claw'))
+for x0, z0 in ((7, 0.5), (7, 13.5), (0.5, 7), (13.5, 7)):
+    claws.append(element(x0, 2, z0, x0 + 2, 6, z0 + 2, '#claw'))
+write(os.path.join(ASSETS, 'models', 'block', 'chimera_egg.json'), {
+    'parent': 'minecraft:block/block', 'ambientocclusion': False,
+    'textures': {'shell': 'magicboom:block/chimera_egg', 'claw': 'minecraft:block/gold_block', 'particle': 'magicboom:block/chimera_egg'},
+    'elements': shell + claws})
+write(os.path.join(ASSETS, 'models', 'item', 'chimera_egg.json'), {'parent': 'magicboom:block/chimera_egg'})
+write(os.path.join(ASSETS, 'blockstates', 'chimera_egg.json'), {'variants': {'': {'model': 'magicboom:block/chimera_egg'}}})
+write(os.path.join(DATA, 'loot_table', 'blocks', 'chimera_egg.json'), {'type': 'minecraft:block', 'pools': [
+    {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'magicboom:chimera_egg'}]}]})

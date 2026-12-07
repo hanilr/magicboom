@@ -87,6 +87,8 @@ public final class ModItems {
 
     public static final RegistrySupplier<Item> RITUAL_STONE =
             ITEMS.register("ritual_stone", () -> new BlockItem(ModBlocks.RITUAL_STONE.get(), new Item.Properties()));
+    public static final RegistrySupplier<Item> CHIMERA_EGG = ITEMS.register("chimera_egg", () -> new BlockItem(
+            ModBlocks.CHIMERA_EGG.get(), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant()));
     public static final RegistrySupplier<Item> SPELL_PYLON =
             ITEMS.register("spell_pylon", () -> new BlockItem(ModBlocks.SPELL_PYLON.get(), new Item.Properties()));
     public static final RegistrySupplier<Item> HELPER_CHARM =

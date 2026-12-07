@@ -123,6 +123,7 @@ public abstract class LairBoss extends Monster {
             int skill = next++ % skillCount();
             // Tells the clients which skill to act out.
             level().broadcastEntityEvent(this, (byte) (CAST_EVENT + skill));
+            playSound(getAmbientSound(), getSoundVolume(), 0.9F);
             useSkill(skill, victims);
         }
     }
@@ -209,6 +210,16 @@ public abstract class LairBoss extends Monster {
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
         return false;
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 4.0F;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 140;
     }
 
     @Override

@@ -682,3 +682,6 @@ Their two chests hold rich treasure (`chests/boss_lair`). Only new chunks hold t
 skills including sweeping cataclysm rings, faster below two thirds and one third health. Its 83-block citadel holds
 two vault chests with netherite, enchanted gear or an elytra (`chests/mega_lair`).
 Lair chests cannot be opened or broken while a lair boss lives within 64 blocks (`world/LairChests`).
+
+The Chimera drops its **egg** (`block/ChimeraEggBlock`). Place it, set an end crystal (on obsidian) three blocks to
+each of its four sides, and after ten seconds of beams and lightning the Chimera returns, as the Ender Dragon does.
