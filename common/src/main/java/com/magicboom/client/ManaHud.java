@@ -48,7 +48,7 @@ public final class ManaHud {
         int width = bar.width();
         int height = bar.height();
 
-        int filled = (int) Math.round(ClientManaState.fill() * width);
+        int filled = (int) Math.round(ClientManaState.fill(Util.getMillis()) * width);
         int overcharge = (int) Math.round(ClientManaState.overchargeFill() * width);
         graphics.fill(x - 1, y - 1, x + width + 1, y + height + 1, argb(BACKGROUND, BACKGROUND_ALPHA * alpha));
         graphics.fill(x, y, x + filled, y + height, argb(FILL, 255 * alpha));

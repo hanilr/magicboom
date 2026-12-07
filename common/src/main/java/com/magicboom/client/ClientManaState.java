@@ -18,7 +18,33 @@ public final class ClientManaState {
     // No spend yet: the bar stays hidden.
     private static long lastSpentMillis = Long.MIN_VALUE;
 
+    // A jump larger than any regeneration step (2 a second under a surge) is a refill, such as a potion.
+    // shortcut: a potion that restores less than this shows no bar, send a flag from the server if that matters.
+    private static final double REFILL_JUMP = 2.5;
+    private static final long REFILL_MILLIS = 800L;
+
+    private static double refillFrom;
+    private static long refillMillis = Long.MIN_VALUE;
+
     private ClientManaState() {
+    }
+
+    /** A server sync: a refill shows the bar and lets it fill up from where it was. */
+    public static void receive(double newCurrent, double newMax, long nowMillis) {
+        if (max > 0.0 && newCurrent - current > REFILL_JUMP) {
+            refillFrom = fill();
+            refillMillis = nowMillis;
+            lastSpentMillis = nowMillis;
+        }
+        update(newCurrent, newMax);
+    }
+
+    /** {@link #fill()} as drawn: still rising for a moment after a refill. */
+    public static double fill(long nowMillis) {
+        if (refillMillis == Long.MIN_VALUE || nowMillis - refillMillis >= REFILL_MILLIS) {
+            return fill();
+        }
+        return refillFrom + (fill() - refillFrom) * (nowMillis - refillMillis) / REFILL_MILLIS;
     }
 
     public static void update(double newCurrent, double newMax) {
@@ -40,6 +66,7 @@ public final class ClientManaState {
         current = 0.0;
         max = 0.0;
         lastSpentMillis = Long.MIN_VALUE;
+        refillMillis = Long.MIN_VALUE;
     }
 
     public static double current() {

@@ -42,4 +42,17 @@ class ClientManaStateTest {
         assertEquals(fill, ClientManaState.fill(), 1e-9);
         assertEquals(overcharge, ClientManaState.overchargeFill(), 1e-9);
     }
+
+    @Test
+    void aRefillShowsTheBarAndFillsItUp() {
+        ClientManaState.reset();
+        ClientManaState.receive(2.0, 10.0, 0L);
+        ClientManaState.receive(3.0, 10.0, 1000L);
+        assertEquals(0.0F, ClientManaState.alpha(1000L), "regeneration alone keeps the bar hidden");
+        ClientManaState.receive(8.0, 10.0, 2000L);
+        assertEquals(1.0F, ClientManaState.alpha(2000L));
+        assertEquals(0.3, ClientManaState.fill(2000L), 1e-9);
+        assertEquals(0.55, ClientManaState.fill(2400L), 1e-9);
+        assertEquals(0.8, ClientManaState.fill(2800L), 1e-9);
+    }
 }

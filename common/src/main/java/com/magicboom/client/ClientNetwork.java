@@ -19,7 +19,7 @@ public final class ClientNetwork {
 
     public static void init() {
         NetworkManager.registerReceiver(NetworkManager.s2c(), ManaSyncPayload.TYPE, ManaSyncPayload.STREAM_CODEC,
-                (payload, context) -> context.queue(() -> ClientManaState.update(payload.current(), payload.max())));
+                (payload, context) -> context.queue(() -> ClientManaState.receive(payload.current(), payload.max(), net.minecraft.Util.getMillis())));
         NetworkManager.registerReceiver(NetworkManager.s2c(), SpellFeedbackPayload.TYPE, SpellFeedbackPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> CastFeedback.show(payload)));
         NetworkManager.registerReceiver(NetworkManager.s2c(), BookDataSyncPayload.TYPE, BookDataSyncPayload.STREAM_CODEC,
