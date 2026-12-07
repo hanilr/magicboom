@@ -980,6 +980,6 @@
   "subtitles.magicboom.entity.demon_servant.ambient": "Demon Servant murmurs",
   "subtitles.magicboom.entity.demon_servant.hurt": "Demon Servant hurts",
   "subtitles.magicboom.entity.demon_servant.death": "Demon Servant dies",
-  "subtitles.magicboom.music.regnum": "Regnum used",
-  "subtitles.magicboom.music.regnum_dark": "Regnum dark used"
+  "subtitles.magicboom.music.regnum": "Music of the Regnum",
+  "subtitles.magicboom.music.regnum_dark": "Dark music of the Regnum"
 }

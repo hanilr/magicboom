@@ -8,16 +8,13 @@ have original Latin names and are defined as JSON data, so datapacks can tune or
 - **Loaders:** Fabric and NeoForge (requires [Architectury API](https://modrinth.com/mod/architectury-api);
   Fabric also requires Fabric API)
 - **Java:** 21
-- **Version:** 0.1.0 (in development)
+- **Version:** 1.0.0
 
-## Status
+## Playing
 
-Verbal casting works: press `~`, type an incantation, and the server casts it. The five v0.1
-spells (`bolt`, `light`, `mend`, `ward`, `blink`) and the ten more the books need are in, with mana, cooldowns, a mana bar, and
-`/magicboom` operator commands. Until the learning system lands, teach spells with
-`/magicboom learn <players> <spell|all>`. The five spell books are in too, with all 15 spells they list: craft a book with coal,
-right-click to cast, sneak + right-click to choose the spell. Wands are next; see
-[`docs/roadmap.md`](docs/roadmap.md) for the full plan.
+Press `~` and type an incantation, or craft a spell book (right-click casts, sneak + right-click chooses) or a
+wand. Find the black shrine and its Keeper to open the way to the Regnum, where the six schools, the villages and
+the boss lairs are. The guide book lists every spell with its numbers. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Building
 
@@ -78,6 +75,7 @@ Start a development client or server:
 | [`docs/dialogue.md`](docs/dialogue.md) | NPC dialogue script |
 | [`docs/tech.md`](docs/tech.md) | Data formats, saved data, architecture, networking, testing |
 | [`docs/roadmap.md`](docs/roadmap.md) | Versions, milestones, placeholder assets |
+| [`docs/modpacks.md`](docs/modpacks.md) | Config and datapack guide for modpack authors |
 
 ## License
 
