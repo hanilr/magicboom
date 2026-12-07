@@ -48,6 +48,14 @@ public final class ModDataComponents {
                     .networkSynchronized(TemporaryEnchantment.STREAM_CODEC)
                     .build());
 
+    /** The school crystal set into the item ({@code item/Crystal}). */
+    public static final RegistrySupplier<DataComponentType<Crystal>> CRYSTAL = COMPONENTS.register(
+            "crystal",
+            () -> DataComponentType.<Crystal>builder()
+                    .persistent(Crystal.CODEC)
+                    .networkSynchronized(Crystal.STREAM_CODEC)
+                    .build());
+
     private ModDataComponents() {
     }
 

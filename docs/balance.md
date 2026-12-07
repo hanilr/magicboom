@@ -238,6 +238,8 @@ Rules that keep spells from losing items, breaking worlds, or being exploited.
 
 ### Blocks
 
+- School crystals: +5% power for that school's spells per level (3 per item, +50% in all), from held and
+  worn items. Bosses drop 2, elites 1 at 35%.
 - Area spells and the beams are cast even with nobody to hit. Blocks `meteor` breaks drop nothing.
 - `unmake` and `meteor` break blocks only when the server config `spell_block_damage` is true
   (default true).

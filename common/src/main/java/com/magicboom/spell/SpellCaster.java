@@ -221,7 +221,7 @@ public final class SpellCaster {
             LOGGER.error("Spell {} names unknown effect {}", spell.id(), spell.effect());
             return CastResult.NO_TARGET;
         }
-        double cast = power * SchoolUniform.powerMultiplier(player, spell);
+        double cast = power * SchoolUniform.powerMultiplier(player, spell) * com.magicboom.item.Crystal.power(player, spell.school());
         // Blink asks first: the first cast only shows where it leads and costs nothing.
         if (effect.get() instanceof com.magicboom.spell.effect.TeleportEffect blink
                 && !blink.confirm(new SpellContext(player, spell, cast))) {

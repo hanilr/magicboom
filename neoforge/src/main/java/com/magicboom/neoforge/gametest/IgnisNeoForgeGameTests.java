@@ -51,4 +51,9 @@ public final class IgnisNeoForgeGameTests {
     public static void artifactMakesSpellsBurnLonger(GameTestHelper helper) {
         IgnisGameTests.artifactMakesSpellsBurnLonger(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void crystalsStrengthenTheirSchool(GameTestHelper helper) {
+        IgnisGameTests.crystalsStrengthenTheirSchool(helper);
+    }
 }

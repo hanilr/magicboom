@@ -46,4 +46,9 @@ public final class IgnisFabricGameTests {
     public void artifactMakesSpellsBurnLonger(GameTestHelper helper) {
         IgnisGameTests.artifactMakesSpellsBurnLonger(helper);
     }
+
+    @GameTest(template = TEMPLATE)
+    public void crystalsStrengthenTheirSchool(GameTestHelper helper) {
+        IgnisGameTests.crystalsStrengthenTheirSchool(helper);
+    }
 }

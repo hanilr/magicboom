@@ -126,6 +126,24 @@ public final class IgnisGameTests {
         helper.succeed();
     }
 
+    public static void crystalsStrengthenTheirSchool(GameTestHelper helper) {
+        ServerPlayer player = caster(helper);
+        net.minecraft.world.item.ItemStack wand = new net.minecraft.world.item.ItemStack(com.magicboom.item.ModItems.WANDS.get(0).get());
+        var crystal = new net.minecraft.world.item.ItemStack(com.magicboom.item.ModItems.CRYSTALS.get(0).get());
+        var recipe = new com.magicboom.item.CrystalRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.EQUIPMENT);
+        var first = recipe.assemble(net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(wand, crystal)),
+                helper.getLevel().registryAccess());
+        var second = recipe.assemble(net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(first, crystal)),
+                helper.getLevel().registryAccess());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, second);
+        double ignis = com.magicboom.item.Crystal.power(player, com.magicboom.spell.SpellSchool.IGNIS);
+        double terra = com.magicboom.item.Crystal.power(player, com.magicboom.spell.SpellSchool.TERRA);
+        expect(helper, Math.abs(ignis - 1.1) < 1.0E-6, "two Ignis crystals give +10%, got " + ignis);
+        expect(helper, terra == 1.0, "another school gains nothing, got " + terra);
+        leave(player);
+        helper.succeed();
+    }
+
     public static void meteorNeedsGroundInRange(GameTestHelper helper) {
         ServerPlayer player = caster(helper, "meteor");
         // A two-block reach ends long before the test floor or the area's wall, so the cast misses

@@ -75,6 +75,7 @@ public final class MagicBoom {
         ModDataComponents.init();
         com.magicboom.item.WaterBottleRecipe.init();
         com.magicboom.book.BookUpgradeRecipe.init();
+        com.magicboom.item.CrystalRecipe.init();
         ModItems.init();
         // School materials, uniforms, the quest board's item, and the school creatures' spawn eggs.
         SchoolItems.init();

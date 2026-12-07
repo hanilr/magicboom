@@ -64,6 +64,20 @@ public final class ModItems {
     public static final RegistrySupplier<Item> GUIDE_BOOK =
             ITEMS.register("guide_book", () -> new GuideBookItem(new Item.Properties().stacksTo(1)));
 
+    /** The six school crystals, in the order of the schools. */
+    public static final List<RegistrySupplier<Item>> CRYSTALS = java.util.Arrays.stream(com.magicboom.spell.SpellSchool.values())
+            .map(school -> ITEMS.register(school.getSerializedName() + "_crystal", () -> new Item(new Item.Properties())))
+            .toList();
+
+    public static java.util.Optional<com.magicboom.spell.SpellSchool> crystalSchool(Item item) {
+        for (int i = 0; i < CRYSTALS.size(); i++) {
+            if (CRYSTALS.get(i).get() == item) {
+                return java.util.Optional.of(com.magicboom.spell.SpellSchool.values()[i]);
+            }
+        }
+        return java.util.Optional.empty();
+    }
+
     public static final RegistrySupplier<Item> DREAD_ESSENCE = ITEMS.register("dread_essence", () -> new Item(new Item.Properties()));
 
     private ModItems() {

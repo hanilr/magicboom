@@ -1,4 +1,13 @@
 {
+  "item.magicboom.ignis_crystal": "Ignis Crystal",
+  "item.magicboom.terra_crystal": "Terra Crystal",
+  "item.magicboom.aer_crystal": "Aer Crystal",
+  "item.magicboom.lumen_crystal": "Lumen Crystal",
+  "item.magicboom.arcanum_crystal": "Arcanum Crystal",
+  "item.magicboom.umbra_crystal": "Umbra Crystal",
+  "tooltip.magicboom.crystal": "%s crystal %s",
+  "guide.magicboom.crystals.title": "School crystals",
+  "guide.magicboom.crystals.text": "Bosses and elite creatures of a school drop its crystal.\n\nPut one crystal and a wand, spell book or armor piece on a crafting table. While held or worn, that school's spells are 5% stronger for each level, up to level 3 on one item and +50% in all.\n\nAnother school's crystal replaces the old one.",
   "jei.magicboom.repair": "Place a wand and planks of a wand plant. Each plank restores 1 durability; a wand holds 3.",
   "screen.magicboom.config": "Magic Boom settings",
   "screen.magicboom.config.hud": "Mana bar",

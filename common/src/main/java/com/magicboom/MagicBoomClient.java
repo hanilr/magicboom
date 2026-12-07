@@ -135,6 +135,14 @@ public final class MagicBoomClient {
         EntityRendererRegistry.register(ModEntities.HOLLOW_KNIGHT, SchoolRenderers.KnightRenderer::new);
         EntityRendererRegistry.register(ModEntities.TENEBRIS, SchoolRenderers.TenebrisRenderer::new);
         EntityRendererRegistry.register(ModEntities.MASTER_UMBRA, SchoolRenderers.Master::new);
+        dev.architectury.event.events.client.ClientTooltipEvent.ITEM.register((stack, lines, context, flag) -> {
+            com.magicboom.item.Crystal crystal = stack.get(com.magicboom.item.ModDataComponents.CRYSTAL.get());
+            if (crystal != null) {
+                lines.add(net.minecraft.network.chat.Component.translatable("tooltip.magicboom.crystal",
+                        net.minecraft.network.chat.Component.translatable("school.magicboom." + crystal.school().getSerializedName()),
+                        crystal.level()).withStyle(net.minecraft.ChatFormatting.AQUA));
+            }
+        });
         // Fluids have no block model to carry a render type, so both loaders need this.
         // At setup: NeoForge has not registered the fluids yet while this runs.
         dev.architectury.event.events.client.ClientLifecycleEvent.CLIENT_SETUP.register(minecraft -> {
