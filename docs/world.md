@@ -237,6 +237,9 @@ the Regnum.
 
 
 ### 4.4 Marauders: camps, patrols and raids (owner decision, 2026-12-07)
+
+A lone hexer also appears rarely in the overworld, on the dark surface, and hunts the player.
+
 The wizard villages have an enemy: the **marauders**, a cult that lives in camps on the ground and haunts the villages.
 - **Creatures** (`DreadRaider`, all hostile to players, voices from `tools/sounds.py`): the **Marauder** (24 health, 5 damage; the foot soldier), the **Hexer**
   (18 health; stays back and hexes a target in sight every 2.5 s for 4 magic damage, weakness 5 s and slowness 3 s; 14 blocks) and the **Warlord** (70 health, 6 armor,

@@ -863,6 +863,10 @@ public final class WorldGameTests {
         var ally = helper.spawnWithNoFreeWill(com.magicboom.entity.ModEntities.MARAUDER.get(), 7.5F, 2.0F, 2.5F);
         warlord.warCry();
         expect(helper, ally.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST), "the war cry strengthens raiders near the warlord");
+        var plains = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                .getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
+        expect(helper, plains.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.MONSTER).unwrap().stream()
+                .anyMatch(spawn -> spawn.type == com.magicboom.entity.ModEntities.HEXER.get()), "hexers walk the overworld");
         helper.succeed();
     }
 

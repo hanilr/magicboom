@@ -430,6 +430,19 @@ public final class ModEntities {
         return random.nextInt(4) == 0 && net.minecraft.world.entity.monster.Monster.checkAnyLightMonsterSpawnRules(type, level, reason, pos, random);
     }
 
+    /** A lone hexer now and then walks the overworld's dark surface, hunting players. */
+    private static void wildCasters() {
+        dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(HEXER,
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> (reason != net.minecraft.world.entity.MobSpawnType.NATURAL || level.canSeeSky(pos))
+                        && net.minecraft.world.entity.monster.Monster.checkMonsterSpawnRules(type, level, reason, pos, random));
+        dev.architectury.registry.level.biome.BiomeModifications.addProperties(
+                biome -> biome.hasTag(net.minecraft.tags.BiomeTags.IS_OVERWORLD),
+                (biome, properties) -> properties.getSpawnProperties().addSpawn(net.minecraft.world.entity.MobCategory.MONSTER,
+                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(HEXER.get(), 3, 1, 1)));
+    }
+
     private static <T extends net.minecraft.world.entity.monster.Monster> void walker(RegistrySupplier<EntityType<T>> type) {
         dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(type,
                 net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
@@ -481,6 +494,7 @@ public final class ModEntities {
         EntityAttributeRegistry.register(SHADE, Shade::createAttributes);
         EntityAttributeRegistry.register(MARAUDER, DreadRaider.Marauder::createAttributes);
         EntityAttributeRegistry.register(HEXER, DreadRaider.Hexer::createAttributes);
+        wildCasters();
         EntityAttributeRegistry.register(WARLORD, DreadRaider.Warlord::createAttributes);
         EntityAttributeRegistry.register(MOONCALF, net.minecraft.world.entity.animal.Cow::createAttributes);
         EntityAttributeRegistry.register(EMBER_BOAR, net.minecraft.world.entity.animal.Pig::createAttributes);
