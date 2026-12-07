@@ -9,9 +9,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -42,7 +39,7 @@ import java.util.function.Predicate;
 
 /**
  * Every projectile spell ({@code docs/registry.md} section 3). The spell's numbers are copied in
- * when it is fired; only the particle id is synced, because the client only draws the trail.
+ * when it is fired; only the name of its look is synced, because the client only draws the trail.
  *
  * <p>The projectile disappears when it hits a block or an entity, or once it has flown its range.
  * It never hits its owner, and it only hurts another player when that player may be harmed (PvP
@@ -96,7 +93,23 @@ public class SpellProjectile extends Projectile {
         this.effects = List.copyOf(effects);
         this.igniteTicks = igniteTicks;
         this.armorPierce = armorPierce;
-        this.entityData.set(PARTICLE, particle.toString());
+        this.entityData.set(PARTICLE, look(spell, particle));
+    }
+
+    /** Which effect the client draws: the spell's own, or for creatures' bolts the one their particle names. */
+    private static String look(ResourceLocation spell, ResourceLocation particle) {
+        if (!spell.getPath().equals("bolt")) {
+            return spell.getPath();
+        }
+        return switch (particle.getPath()) {
+            case "flame" -> "bolt_fire";
+            case "snowflake" -> "bolt_frost";
+            case "smoke", "soul" -> "bolt_shadow";
+            case "end_rod" -> "bolt_light";
+            case "electric_spark", "cloud" -> "bolt_lightning";
+            case "composter" -> "bolt_venom";
+            default -> "bolt";
+        };
     }
 
     /**
@@ -202,6 +215,8 @@ public class SpellProjectile extends Projectile {
         boolean blockedByPvp = target instanceof Player player && !mayHarm(owner, player);
         if (!blockedByPvp) {
             hit(target, owner);
+            com.magicboom.spell.SpellFx.impact((ServerLevel) level(), com.magicboom.MagicBoom.id(entityData.get(PARTICLE)),
+                    result.getLocation(), target);
             alreadyHit.add(target.getUUID());
             if (bounces > 0 && bounceFrom(target)) {
                 return;
@@ -285,15 +300,14 @@ public class SpellProjectile extends Projectile {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
+        if (level() instanceof ServerLevel server) {
+            com.magicboom.spell.SpellFx.impact(server, com.magicboom.MagicBoom.id(entityData.get(PARTICLE)), result.getLocation(), null);
+        }
         discard();
     }
 
     private void trail() {
-        ResourceLocation id = ResourceLocation.tryParse(entityData.get(PARTICLE));
-        if (id != null && BuiltInRegistries.PARTICLE_TYPE.get(id) instanceof SimpleParticleType particle) {
-            ParticleOptions options = particle;
-            level().addParticle(options, getX(), getY(), getZ(), 0.0, 0.0, 0.0);
-        }
+        com.magicboom.spell.FxHooks.projectile.accept(this, entityData.get(PARTICLE));
     }
 
     @Override

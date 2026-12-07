@@ -18,6 +18,5 @@
   "knockback": 0.0,
   "status_effects": [],
   "sound": "shield_cast",
-  "particle": "magicboom:shield",
   "allowed_sources": ["verbal", "book", "wand"]
 }

@@ -21,7 +21,6 @@
   "knockback": 5.0,
   "status_effects": [],
   "sound": "fire_cast",
-  "particle": "minecraft:flame",
   "allowed_sources": [
     "verbal", "book"
   ]

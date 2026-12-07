@@ -20,7 +20,6 @@
   "knockback": 0.0,
   "status_effects": [],
   "sound": "shield_cast",
-  "particle": "minecraft:crit",
   "allowed_sources": [
     "verbal", "book"
   ]

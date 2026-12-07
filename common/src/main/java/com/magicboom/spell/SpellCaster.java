@@ -26,7 +26,6 @@ import com.magicboom.spell.cast.CastResult;
 import com.magicboom.spell.effect.SpellContext;
 import com.magicboom.spell.effect.SpellEffect;
 import com.magicboom.spell.effect.SpellEffects;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -222,7 +221,9 @@ public final class SpellCaster {
             LOGGER.error("Spell {} names unknown effect {}", spell.id(), spell.effect());
             return CastResult.NO_TARGET;
         }
-        if (!com.magicboom.spell.effect.SpellDamage.during(spell.school(), () -> effect.get().apply(new SpellContext(player, spell, power * SchoolUniform.powerMultiplier(player, spell))))) {
+        double cast = power * SchoolUniform.powerMultiplier(player, spell);
+        SpellFx.begin();
+        if (!com.magicboom.spell.effect.SpellDamage.during(spell.school(), () -> effect.get().apply(new SpellContext(player, spell, cast)))) {
             return CastResult.NO_TARGET;
         }
 
@@ -235,6 +236,7 @@ public final class SpellCaster {
             PlayerDataStore.setCooldownEnd(player.serverLevel(), player.getUUID(), spell.baseId(), now + cooldown);
         }
         playCastEffects(player, spell);
+        SpellFx.cast(player, spell, cast);
         WizardXp.castSucceeded(player);
         // The school's basic spell counts for its Trial of Knowledge, from any casting path.
         com.magicboom.quest.MasterService.spellCast(player, spell);
@@ -246,7 +248,7 @@ public final class SpellCaster {
     }
 
     /**
-     * Plays the spell's sound for everyone nearby and puts its particles around the caster.
+     * Plays the spell's sound for everyone nearby; its look is drawn by {@link SpellFx}.
      */
     public static void playCastEffects(ServerPlayer player, Spell spell) {
         ServerLevel level = player.serverLevel();
@@ -259,12 +261,6 @@ public final class SpellCaster {
                     .map(BuiltInRegistries.SOUND_EVENT::get)
                     .ifPresent(sound -> playSound(level, player, sound));
         }
-        spell.particle()
-                .map(BuiltInRegistries.PARTICLE_TYPE::get)
-                .filter(SimpleParticleType.class::isInstance)
-                .map(SimpleParticleType.class::cast)
-                .ifPresent(particle -> level.sendParticles(particle, player.getX(), player.getY() + 1.0, player.getZ(),
-                        16, 0.4, 0.6, 0.4, 0.02));
     }
 
     private static void playSound(ServerLevel level, ServerPlayer player, SoundEvent sound) {

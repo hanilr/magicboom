@@ -1,8 +1,5 @@
 package com.magicboom.spell.effect;
 
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,8 +20,7 @@ import java.util.List;
 public final class BeamEffect implements SpellEffect {
     // How far around the line a creature's box may be and still be hit.
     private static final double LINE_MARGIN = 0.3;
-    // Distance between the particles drawn along the beam.
-    private static final double PARTICLE_STEP = 0.5;
+    // The light along the beam is drawn by the client (SpellRecipes), not here.
 
     @Override
     public boolean apply(SpellContext context) {
@@ -43,7 +39,6 @@ public final class BeamEffect implements SpellEffect {
                 .stream()
                 .sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(eye)))
                 .toList();
-        drawLine(context, eye, lineEnd);
         if (targets.isEmpty()) {
             return false;
         }
@@ -53,24 +48,5 @@ public final class BeamEffect implements SpellEffect {
             context.landed(target);
         }
         return true;
-    }
-
-    private static void drawLine(SpellContext context, Vec3 from, Vec3 to) {
-        context.spell().particle()
-                .map(BuiltInRegistries.PARTICLE_TYPE::get)
-                .filter(SimpleParticleType.class::isInstance)
-                .map(type -> (ParticleOptions) type)
-                .ifPresent(particle -> {
-                    Vec3 step = to.subtract(from);
-                    double length = step.length();
-                    if (length == 0.0) {
-                        return;
-                    }
-                    Vec3 unit = step.scale(1.0 / length);
-                    for (double distance = 0.0; distance <= length; distance += PARTICLE_STEP) {
-                        Vec3 at = from.add(unit.scale(distance));
-                        context.level().sendParticles(particle, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-                    }
-                });
     }
 }

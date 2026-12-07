@@ -2,7 +2,6 @@ package com.magicboom.spell.effect;
 
 import com.magicboom.entity.ModEntities;
 import com.magicboom.entity.PolymorphChicken;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,7 +42,6 @@ public final class PolymorphEffect implements SpellEffect {
         context.landed(mob);
         mob.discard();
         context.level().addFreshEntity(chicken);
-        context.level().sendParticles(ParticleTypes.POOF, chicken.getX(), chicken.getY() + 0.4, chicken.getZ(), 12, 0.3, 0.3, 0.3, 0.02);
         return true;
     }
 

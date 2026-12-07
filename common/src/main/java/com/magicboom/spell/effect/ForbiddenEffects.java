@@ -6,7 +6,6 @@ import com.magicboom.entity.ModEntities;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -95,7 +94,6 @@ public final class ForbiddenEffects {
                 DamageSource source = SpellDamage.spell(context.level(), context.caster(), context.caster());
                 SpellDamage.deal(entity, source, (float) context.scaled(context.spell().damage()));
                 context.caster().heal(Math.max(0.0F, before - Math.max(0.0F, entity.getHealth())));
-                context.level().sendParticles(ParticleTypes.SOUL, entity.getX(), entity.getY() + 1.0, entity.getZ(), 12, 0.3, 0.6, 0.3, 0.05);
                 context.landed(entity);
             });
             return target.isPresent();
@@ -126,7 +124,6 @@ public final class ForbiddenEffects {
                 setBase(servant, Attributes.ATTACK_DAMAGE, context.spell().damage());
                 servant.addEffect(new MobEffectInstance(MobEffects.GLOWING, context.spell().durationTicks(), 0, false, false));
                 context.level().addFreshEntity(servant);
-                context.level().sendParticles(ParticleTypes.SOUL, spot.x, spot.y + 0.5, spot.z, 16, 0.3, 0.5, 0.3, 0.04);
             }
             return true;
         }
@@ -173,7 +170,6 @@ public final class ForbiddenEffects {
             caster.setHealth(caster.getHealth() - COST);
             com.magicboom.mana.ManaService.set(caster, com.magicboom.mana.ManaService.get(caster).current() + context.spell().absorb());
             caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, context.spell().durationTicks(), 0));
-            context.level().sendParticles(ParticleTypes.DAMAGE_INDICATOR, caster.getX(), caster.getY() + 1.0, caster.getZ(), 8, 0.3, 0.5, 0.3, 0.1);
             return true;
         }
     }
@@ -189,7 +185,6 @@ public final class ForbiddenEffects {
                 DamageSource source = SpellDamage.spell(context.level(), context.caster(), context.caster());
                 boolean doomed = !Targets.isBoss(entity) && entity.getHealth() <= entity.getMaxHealth() * THRESHOLD;
                 SpellDamage.deal(entity, source, doomed ? entity.getMaxHealth() * 100.0F : (float) context.scaled(context.spell().damage()));
-                context.level().sendParticles(ParticleTypes.SQUID_INK, entity.getX(), entity.getY() + 1.0, entity.getZ(), 20, 0.3, 0.6, 0.3, 0.05);
                 context.landed(entity);
             });
             return target.isPresent();
@@ -211,7 +206,6 @@ public final class ForbiddenEffects {
                     changeMaxHealth(context.level(), context.caster(), Math.min(taken, context.spell().heal()), context.spell().durationTicks());
                 }
                 StatusEffects.apply(context, entity);
-                context.level().sendParticles(ParticleTypes.SOUL, entity.getX(), entity.getY() + 1.0, entity.getZ(), 16, 0.3, 0.6, 0.3, 0.05);
                 context.landed(entity);
             });
             return target.isPresent();
@@ -240,10 +234,6 @@ public final class ForbiddenEffects {
                     context.level().removeBlock(pos, false);
                     erased++;
                 }
-            }
-            if (erased > 0) {
-                Vec3 center = Vec3.atCenterOf(hit.getBlockPos());
-                context.level().sendParticles(ParticleTypes.SQUID_INK, center.x, center.y, center.z, 40, 1.0, 1.0, 1.0, 0.05);
             }
             return erased > 0;
         }

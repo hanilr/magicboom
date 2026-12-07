@@ -2,7 +2,6 @@ package com.magicboom.spell.effect;
 
 import com.magicboom.item.SchoolArtifacts;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -61,8 +60,6 @@ public final class MeteorEffect implements SpellEffect {
     }
 
     private static void playImpact(ServerLevel level, Vec3 center) {
-        level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y + 1.0, center.z, 1, 0.0, 0.0, 0.0, 0.0);
-        level.sendParticles(ParticleTypes.FLAME, center.x, center.y + 1.0, center.z, 40, 1.2, 0.6, 1.2, 0.06);
         level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 }

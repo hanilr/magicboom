@@ -18,6 +18,5 @@
   "knockback": 0.0,
   "status_effects": [],
   "sound": "teleport_cast",
-  "particle": "magicboom:teleport",
   "allowed_sources": ["verbal", "book", "wand"]
 }

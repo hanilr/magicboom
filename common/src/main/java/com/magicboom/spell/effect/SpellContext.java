@@ -33,6 +33,7 @@ public record SpellContext(ServerPlayer caster, Spell spell, double power) {
                 com.magicboom.progression.ForbiddenPoints.add(caster, spell.forbiddenPoints());
             }
             MirrorWard.landed(target, caster, spell.id());
+            com.magicboom.spell.SpellFx.landed(target);
         }
     }
 }

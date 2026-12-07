@@ -21,7 +21,6 @@
   "knockback": 0.0,
   "status_effects": [],
   "sound": "arcane_cast",
-  "particle": "magicboom:arcane",
   "projectile": {
     "speed": 0.9,
     "gravity": 0.0,

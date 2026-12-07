@@ -28,7 +28,6 @@
     }
   ],
   "sound": "light_cast",
-  "particle": "minecraft:end_rod",
   "projectile": {
     "speed": 1.2,
     "gravity": 0.0,

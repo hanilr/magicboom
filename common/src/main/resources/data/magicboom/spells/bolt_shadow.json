@@ -28,7 +28,6 @@
     }
   ],
   "sound": "dark_cast",
-  "particle": "minecraft:smoke",
   "projectile": {
     "speed": 1.2,
     "gravity": 0.0,

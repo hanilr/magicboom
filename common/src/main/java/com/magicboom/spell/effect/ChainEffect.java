@@ -1,6 +1,5 @@
 package com.magicboom.spell.effect;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,8 +38,6 @@ public final class ChainEffect implements SpellEffect {
         DamageSource source = SpellDamage.spell(context.level(), caster, caster);
         for (int index : jumpOrder(positions, first, MAX_TARGETS, JUMP_RANGE)) {
             LivingEntity target = candidates.get(index);
-            context.level().sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                    target.getX(), target.getY() + 1.0, target.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
             if (context.spell().damage() > 0.0) {
                 SpellDamage.deal(target, source, (float) context.scaled(context.spell().damage()));
             }

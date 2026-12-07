@@ -18,6 +18,5 @@
   "knockback": 0.0,
   "status_effects": [],
   "sound": "heal_cast",
-  "particle": "magicboom:heal",
   "allowed_sources": ["verbal", "book", "wand"]
 }

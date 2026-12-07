@@ -1,6 +1,5 @@
 package com.magicboom.block;
 
-import com.magicboom.particle.ModParticles;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -50,9 +49,6 @@ public final class MagicLightBlock extends Block {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(4) == 0) {
-            level.addParticle(ModParticles.LIGHT.get(), pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble(),
-                    pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
-        }
+        com.magicboom.spell.FxHooks.light.accept(pos);
     }
 }

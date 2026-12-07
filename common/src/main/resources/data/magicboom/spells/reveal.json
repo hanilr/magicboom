@@ -24,6 +24,5 @@
     }
   ],
   "sound": "light_cast",
-  "particle": "magicboom:light",
   "allowed_sources": ["verbal", "book", "wand"]
 }

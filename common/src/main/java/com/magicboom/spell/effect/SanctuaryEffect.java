@@ -3,7 +3,6 @@ package com.magicboom.spell.effect;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.phys.Vec3;
@@ -61,6 +60,5 @@ public final class SanctuaryEffect implements SpellEffect {
             mob.hurtMarked = true;
             mob.setTarget(null);
         });
-        zone.level().sendParticles(ParticleTypes.END_ROD, zone.center().x, zone.center().y + 0.2, zone.center().z, 12, zone.radius() / 2, 0.1, zone.radius() / 2, 0.01);
     }
 }

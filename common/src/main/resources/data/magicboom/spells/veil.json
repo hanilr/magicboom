@@ -24,6 +24,5 @@
     }
   ],
   "sound": "dark_cast",
-  "particle": "minecraft:smoke",
   "allowed_sources": ["verbal", "book", "wand"]
 }

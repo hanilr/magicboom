@@ -30,6 +30,9 @@ public final class ClientNetwork {
                 (payload, context) -> context.queue(() -> ClientWandData.update(payload)));
         NetworkManager.registerReceiver(NetworkManager.s2c(), WizardLevelSyncPayload.TYPE, WizardLevelSyncPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> ClientWizardState.update(payload.level(), payload.xp(), payload.xpToNext())));
+        NetworkManager.registerReceiver(NetworkManager.s2c(), com.magicboom.network.SpellFxPayload.TYPE, com.magicboom.network.SpellFxPayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> com.magicboom.client.fx.SpellRecipes.play(payload)));
+        com.magicboom.client.fx.WorldFx.init();
         NetworkManager.registerReceiver(NetworkManager.s2c(), OpenDialoguePayload.TYPE, OpenDialoguePayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> Minecraft.getInstance().setScreen(new DialogueScreen(payload))));
     }

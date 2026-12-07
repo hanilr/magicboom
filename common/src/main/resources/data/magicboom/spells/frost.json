@@ -27,7 +27,6 @@
     }
   ],
   "sound": "wind_cast",
-  "particle": "minecraft:snowflake",
   "projectile": {
     "speed": 1.4,
     "gravity": 0.0,

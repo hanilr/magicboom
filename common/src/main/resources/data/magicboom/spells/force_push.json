@@ -18,6 +18,5 @@
   "knockback": 6.0,
   "status_effects": [],
   "sound": "wind_cast",
-  "particle": "minecraft:cloud",
   "allowed_sources": ["verbal", "book", "wand"]
 }

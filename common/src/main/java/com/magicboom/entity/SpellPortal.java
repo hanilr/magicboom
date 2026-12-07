@@ -1,7 +1,6 @@
 package com.magicboom.entity;
 
 import com.magicboom.spell.effect.Targets;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -56,10 +55,7 @@ public class SpellPortal extends Entity {
     public void tick() {
         super.tick();
         if (level().isClientSide()) {
-            if (random.nextInt(2) == 0) {
-                level().addParticle(ParticleTypes.PORTAL, getRandomX(0.5), getRandomY(), getRandomZ(0.5),
-                        (random.nextDouble() - 0.5) * 0.5, -random.nextDouble(), (random.nextDouble() - 0.5) * 0.5);
-            }
+            com.magicboom.spell.FxHooks.portal.accept(this);
             return;
         }
         ServerLevel level = (ServerLevel) level();

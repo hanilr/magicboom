@@ -32,7 +32,7 @@ public final class StatusEffects {
     static void apply(SpellContext context, LivingEntity target) {
         for (StatusEffectSpec spec : context.spell().statusEffects()) {
             lookup(spec).ifPresent(effect ->
-                    target.addEffect(new MobEffectInstance(effect, spec.durationTicks(), spec.amplifier()), context.caster()));
+                    target.addEffect(new MobEffectInstance(effect, spec.durationTicks(), spec.amplifier(), false, false, true), context.caster()));
         }
         context.landed(target);
     }
@@ -44,7 +44,7 @@ public final class StatusEffects {
     public static void applyAll(List<StatusEffectSpec> specs, LivingEntity target, net.minecraft.world.entity.Entity source) {
         for (StatusEffectSpec spec : specs) {
             lookup(spec).ifPresent(effect ->
-                    target.addEffect(new MobEffectInstance(effect, spec.durationTicks(), spec.amplifier()), source));
+                    target.addEffect(new MobEffectInstance(effect, spec.durationTicks(), spec.amplifier(), false, false, true), source));
         }
     }
 

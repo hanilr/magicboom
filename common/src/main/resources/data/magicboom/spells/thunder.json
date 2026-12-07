@@ -18,6 +18,5 @@
   "knockback": 0.0,
   "status_effects": [],
   "sound": "lightning_cast",
-  "particle": "minecraft:electric_spark",
   "allowed_sources": ["verbal", "book", "wand"]
 }

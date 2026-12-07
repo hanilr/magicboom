@@ -28,7 +28,6 @@
     }
   ],
   "sound": "arcane_cast",
-  "particle": "minecraft:composter",
   "projectile": {
     "speed": 1.2,
     "gravity": 0.0,

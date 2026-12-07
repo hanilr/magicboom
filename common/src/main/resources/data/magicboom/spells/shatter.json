@@ -19,6 +19,5 @@
   "armor_pierce": 0.5,
   "status_effects": [],
   "sound": "earth_cast",
-  "particle": "minecraft:crit",
   "allowed_sources": ["verbal", "book", "wand"]
 }

@@ -21,7 +21,6 @@
   "knockback": 0.0,
   "status_effects": [],
   "sound": "dark_cast",
-  "particle": "minecraft:soul",
   "allowed_sources": [
     "verbal",
     "book",

@@ -21,7 +21,6 @@
   "knockback": 0.0,
   "status_effects": [],
   "sound": "arcane_cast",
-  "particle": "magicboom:arcane",
   "amount": 0.25,
   "allowed_sources": [
     "verbal", "book"

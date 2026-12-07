@@ -22,7 +22,6 @@
   "armor_pierce": 0.0,
   "status_effects": [],
   "sound": "fire_cast",
-  "particle": "minecraft:flame",
   "projectile": {
     "speed": 1.2,
     "gravity": 0.0,
