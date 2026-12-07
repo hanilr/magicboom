@@ -126,13 +126,15 @@ class Grounds:
         x, z = h['at'](u, v)
         self.t.set((x, self.fy + h['height'], z), self.s['lamp'], {'hanging': 'true', 'waterlogged': 'false'})
 
-    def chest(self, h, u, v):
+    def chest(self, h, u, v, up=0):
         x, z = h['at'](u, v)
-        self.t.set((x, self.fy + 1, z), 'chest', {'facing': h['facing'], 'type': 'single', 'waterlogged': 'false'})
+        self.t.set((x, self.fy + 1 + up, z), 'chest', {'facing': h['facing'], 'type': 'single', 'waterlogged': 'false'},
+                   {'id': 'minecraft:chest', 'LootTable': 'magicboom:chests/school_storage'})
 
     def barrel(self, h, u, v, up=0):
         x, z = h['at'](u, v)
-        self.t.set((x, self.fy + 1 + up, z), 'barrel', {'facing': 'up', 'open': 'false'})
+        self.t.set((x, self.fy + 1 + up, z), 'barrel', {'facing': 'up', 'open': 'false'},
+                   {'id': 'minecraft:barrel', 'LootTable': 'magicboom:chests/school_storage'})
 
     def bunk(self, h, u, v):
         """A bunk of two blocks along v: wool, then a white pillow, with a carpet on the wool."""
@@ -216,8 +218,9 @@ class Grounds:
             for u in range(2, w - 2):
                 if u % 4 == 0:
                     continue
-                self.chest(h, u, v)
-                self.barrel(h, u, v, up=1)
+                # A chest under a barrel cannot be opened: the barrel carries the chest.
+                self.barrel(h, u, v)
+                self.chest(h, u, v, up=1)
         for u in range(1, w - 1):
             self.barrel(h, u, d - 2)
             self.barrel(h, u, d - 2, up=1)
