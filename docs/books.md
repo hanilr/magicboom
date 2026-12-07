@@ -89,9 +89,10 @@ Power ranges: coal 0.6–1.0 · iron 1.0–1.25 · gold 1.25–1.6 · diamond 1.
 | `spectral_wolf` | — | — | — | — | MAX |
 
 Every spell that is not forbidden is in a book (owner decision, 2026-12-07). School spells start at the gold
-book; a book casts without learning, so a gold book or better is a way around the schools. The wide
-spells (`nova`, `quake`, `meteor`, `whirlwind`, `sanctuary`, `fear`, `sentry`) are always LOWEST,
-because book power also stretches radius and range.
+book; a book casts without learning, so a gold book or better is a way around the schools. `repair`, `pocket` and the wide
+spells (`nova`, `quake`, `meteor`, `whirlwind`, `sanctuary`, `fear`, `sentry`) are always LOWEST.
+LOWEST is still 1.6x in a diamond and 2.0x in a netherite book, and power stretches damage, radius
+and range: a netherite `meteor` does 24 damage in a 6-block radius.
 
 ### Example values
 

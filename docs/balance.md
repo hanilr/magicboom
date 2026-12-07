@@ -103,12 +103,13 @@ Numbers on paper, not yet felt in play.
 
 | What | Old | New | Why |
 |---|---|---|---|
-| `chain` damage / cooldown | 6 / 10 s | 7 / 8 s | Weakest damage per mana of the attacks |
+| `chain` damage / cooldown | 6 / 10 s | 7 / 8 s | Least damage on one target per mana of the aimed attacks, though it hits three |
 | `crush` cooldown | 12 s | 8 s | A single-target 6 damage on the longest attack cooldown |
 | Wanderer buys 1 dread essence | 4 emeralds | 2 emeralds | Essence to diamond cost a quarter of the elder's price |
 | Scribe buys 1 dread essence | 3 emeralds | 2 emeralds | Same |
 | Wanderer sells a diamond | 4 emeralds | 6 emeralds | Same |
 | Wanderer sells netherite scrap | 8 emeralds | 12 emeralds | Netherite should not be the cheap road |
+| Wanderer sells an echo shard / wither rose | 6 / 2 emeralds | 12 / 6 emeralds | Match the elder's essence price for the pact items |
 
 ## 2. Wizard Level
 
