@@ -43,6 +43,8 @@ dependencies {
     modApi "dev.architectury:architectury-fabric:${rootProject.architectury_api_version}"
     // Optional: only its API is needed, for the settings button.
     modCompileOnly "com.terraformersmc:modmenu:${rootProject.modmenu_version}"
+    // Optional: artifacts can be worn in Trinkets slots.
+    modCompileOnly "dev.emi:trinkets:${rootProject.trinkets_version}"
     // Optional: JEI shows the wand tables when it is installed.
     compileOnly "mezz.jei:jei-${rootProject.minecraft_version}-common-api:${rootProject.jei_version}"
 

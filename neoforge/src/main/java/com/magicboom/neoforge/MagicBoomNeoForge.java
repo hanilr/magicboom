@@ -17,6 +17,9 @@ public final class MagicBoomNeoForge {
         MagicBoom.init();
         // Spells that touch blocks ask NeoForge's block events, where claim mods listen.
         BlockPermissions.install(new NeoForgeBlockPermissions());
+        if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            CuriosSlots.install();
+        }
         // Client-only setup must never load on a dedicated server.
         if (FMLEnvironment.dist == Dist.CLIENT) {
             MagicBoomClient.init();

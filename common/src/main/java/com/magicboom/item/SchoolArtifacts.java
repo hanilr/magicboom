@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Block;
 
 /**
  * What the school artifacts do ({@code docs/combat.md}, school artifacts). An artifact works while
- * it is in the offhand or the hotbar. The Arcanum artifact (M7c) shortens cooldowns; the Ignis one
+ * it is in the offhand or the hotbar, or worn in a Curios or Trinkets slot. The Arcanum artifact (M7c) shortens cooldowns; the Ignis one
  * (M8) makes spells burn their targets longer. "One artifact active at a time" is not enforced yet.
  */
 public final class SchoolArtifacts {
@@ -37,6 +37,12 @@ public final class SchoolArtifacts {
     private static final ResourceLocation TERRA_MODIFIER = MagicBoom.id("artifact_terra");
     // How often the Terra artifact's armor is checked, in ticks.
     private static final int CHECK_INTERVAL = 5;
+
+    /**
+     * Whether the player wears the item in an accessory slot. The loader entry point replaces this
+     * when Curios or Trinkets is installed.
+     */
+    public static java.util.function.BiPredicate<ServerPlayer, net.minecraft.world.item.Item> accessorySlots = (player, item) -> false;
 
     private SchoolArtifacts() {
     }
@@ -111,7 +117,7 @@ public final class SchoolArtifacts {
     }
 
     private static boolean carries(ServerPlayer player, net.minecraft.world.item.Item artifact) {
-        if (player.getOffhandItem().is(artifact)) {
+        if (player.getOffhandItem().is(artifact) || accessorySlots.test(player, artifact)) {
             return true;
         }
         for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
