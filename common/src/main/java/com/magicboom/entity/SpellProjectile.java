@@ -250,9 +250,8 @@ public class SpellProjectile extends Projectile {
      * part of it, in which case the reduction is worked out here (as {@code shatter} does).
      */
     private void hit(Entity target, Entity owner) {
-        com.magicboom.spell.SpellSchool school = spell.flatMap(com.magicboom.spell.SpellRegistry.INSTANCE::get)
-                .map(com.magicboom.spell.Spell::school).orElse(null);
-        SpellDamage.during(school, () -> {
+        com.magicboom.spell.Spell cast = spell.flatMap(com.magicboom.spell.SpellRegistry.INSTANCE::get).orElse(null);
+        SpellDamage.during(cast, () -> {
             hitNow(target, owner);
             return null;
         });

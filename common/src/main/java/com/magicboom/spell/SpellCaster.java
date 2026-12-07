@@ -231,7 +231,7 @@ public final class SpellCaster {
             return CastResult.AIMING;
         }
         SpellFx.begin();
-        if (!com.magicboom.spell.effect.SpellDamage.during(spell.school(), () -> effect.get().apply(new SpellContext(player, spell, cast)))) {
+        if (!com.magicboom.spell.effect.SpellDamage.during(spell, () -> effect.get().apply(new SpellContext(player, spell, cast)))) {
             return CastResult.NO_TARGET;
         }
 

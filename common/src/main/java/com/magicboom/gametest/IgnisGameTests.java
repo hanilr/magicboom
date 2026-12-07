@@ -194,6 +194,15 @@ public final class IgnisGameTests {
         expect(helper, !without && with, "a rune is needed to set a rune");
         expect(helper, Math.abs(cost - spell.manaCost() * 0.7) < 1.0E-6, "thrift takes 30% off, got " + cost);
         expect(helper, spell.withReach(2.0).radius() == spell.radius() * 2.0, "reach widens the area");
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(com.magicboom.item.ModItems.RUNES.get(com.magicboom.rune.Rune.CHAIN.ordinal()).get()));
+        com.magicboom.rune.RuneService.apply(player, helper.absolutePos(table), nova, com.magicboom.rune.Rune.CHAIN.ordinal());
+        var first = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.ZOMBIE, 2, 2, 2);
+        var second = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.ZOMBIE, 4, 2, 2);
+        var cow = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.COW, 2, 2, 3);
+        com.magicboom.spell.effect.SpellDamage.during(spell, () -> com.magicboom.spell.effect.SpellDamage.deal(first,
+                com.magicboom.spell.effect.SpellDamage.spell(helper.getLevel(), player, player), 8.0F));
+        expect(helper, second.getHealth() < second.getMaxHealth(), "the chain rune jumps to the next monster");
+        expect(helper, cow.getHealth() == cow.getMaxHealth(), "and never to a peaceful creature");
         leave(player);
         helper.succeed();
     }

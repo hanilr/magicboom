@@ -26,6 +26,7 @@ public final class SpellDamage {
     // The school of the spell whose effect is running on this thread (null outside a spell); the arena
     // only lets a creature be hurt by its own school's spells.
     private static com.magicboom.spell.SpellSchool current;
+    private static net.minecraft.resources.ResourceLocation currentSpell;
 
     private SpellDamage() {
     }
@@ -43,6 +44,42 @@ public final class SpellDamage {
         } finally {
             current = before;
         }
+    }
+
+    /** The same, with the spell noted too, for its rune. */
+    public static <T> T during(com.magicboom.spell.Spell spell, java.util.function.Supplier<T> run) {
+        com.magicboom.spell.SpellSchool before = current;
+        net.minecraft.resources.ResourceLocation spellBefore = currentSpell;
+        current = spell == null ? null : spell.school();
+        currentSpell = spell == null ? null : spell.baseId();
+        try {
+            return run.get();
+        } finally {
+            current = before;
+            currentSpell = spellBefore;
+        }
+    }
+
+    /** The chain rune: a share of the hit jumps to the nearest other monsters. Never to players or peaceful mobs. */
+    private static void chain(Entity first, DamageSource source, float amount) {
+        if (currentSpell == null || !(source.getEntity() instanceof net.minecraft.server.level.ServerPlayer caster)
+                || com.magicboom.rune.RuneStore.get(caster, currentSpell) != com.magicboom.rune.Rune.CHAIN) {
+            return;
+        }
+        first.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                        first.getBoundingBox().inflate(com.magicboom.rune.Rune.CHAIN_RANGE),
+                        mob -> mob != first && mob.isAlive() && mob instanceof net.minecraft.world.entity.monster.Enemy
+                                && Targets.mayAffect(caster, mob))
+                .stream()
+                .sorted(java.util.Comparator.comparingDouble(first::distanceToSqr))
+                .limit(com.magicboom.rune.Rune.CHAIN_JUMPS)
+                .forEach(mob -> {
+                    if (mob.hurt(source, (float) (amount * com.magicboom.rune.Rune.CHAIN_SHARE))) {
+                        SpellKills.spellHitLanded(mob, source);
+                        ((ServerLevel) mob.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                                mob.getX(), mob.getY(0.5), mob.getZ(), 12, 0.3, 0.4, 0.3, 0.1);
+                    }
+                });
     }
 
     /**
@@ -71,6 +108,7 @@ public final class SpellDamage {
         boolean landed = target.hurt(source, amount);
         if (landed) {
             SpellKills.spellHitLanded(target, source);
+            chain(target, source, amount);
         }
         return landed;
     }

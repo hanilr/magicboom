@@ -48,6 +48,7 @@ public final class RuneStore extends SavedData {
             case REACH -> Rune.REACH_MULTIPLIER;
             case THRIFT -> Rune.THRIFT_MULTIPLIER;
             case HASTE -> Rune.HASTE_MULTIPLIER;
+            case CHAIN -> 1.0;
         };
     }
 

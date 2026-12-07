@@ -25,6 +25,7 @@
   "item.magicboom.rune_reach": "Rune of Reach",
   "item.magicboom.rune_thrift": "Rune of Thrift",
   "item.magicboom.rune_haste": "Rune of Haste",
+  "item.magicboom.rune_chain": "Rune of Chaining",
   "guide.magicboom.runes.title": "Runes",
   "guide.magicboom.runes.text": "Craft a rune table and runes. At the table pick a spell you have learned and click a rune you carry.\n\nPower: 25% stronger. Reach: range and area 35% larger, for spells that have them. Thrift: 30% less mana. Haste: 30% shorter cooldown.\n\nA spell holds one rune; the old one comes back. Runes work however you cast.",
   "item.magicboom.ignis_crystal": "Ignis Crystal",
