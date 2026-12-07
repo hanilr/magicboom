@@ -77,18 +77,6 @@ follow the registry IDs exactly. The palettes below still give each school its c
 | Umbra | `#1C1C1C` |
 | Neutral | `#8A8A8A` |
 
-### Placeholder shapes
-
-| Asset | Placeholder |
-|---|---|
-| Spell book | Colored cover, lighter page edge |
-| Wand | Diagonal stick, colored tip for the color attribute |
-| Potion | Bottle outline, colored liquid |
-| Uniform | Simple robe, hood, leggings, boot silhouettes in the school color |
-| Blocks | 16×16 tile with a border and a center rune |
-| Mobs | Vanilla model (zombie, villager, vex) with a flat colored texture |
-| Bosses | Vanilla model scaled up, with a distinct colored texture |
-
 ### File locations
 
 ```
@@ -100,10 +88,6 @@ assets/magicboom/models/block/<id>.json
 assets/magicboom/lang/en_us.json
 data/magicboom/structure/<id>.nbt
 ```
-
-### Sound placeholders
-
-Vanilla sounds from the palette in `docs/systems.md`. No custom `.ogg` files until later.
 
 ## 4. Definition of Done
 

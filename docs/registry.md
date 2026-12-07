@@ -207,6 +207,7 @@ The shrine, towers, and arenas are built from vanilla blocks.
 | `marked` | Mob effect | `mark`: the bearer takes more damage |
 | `confused` | Mob effect | `confuse`: a player's movement keys are reversed, a mob stumbles |
 | `mirror_ward` | Mob effect | `mirror_ward`: the next spell that lands is cast back |
+| `book_upgrade` | Recipe serializer | Shapeless recipe that keeps the old spell book's components |
 | `selected_spell` | Item component | A spell book's selected spell |
 | `wand` | Item component | A wand's durability, failed casts, and active slot |
 | `temporary_enchantment` | Item component | The enchantment `enchant` lent the item and when it ends |

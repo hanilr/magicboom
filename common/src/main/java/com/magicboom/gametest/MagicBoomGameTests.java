@@ -2143,10 +2143,17 @@ public final class MagicBoomGameTests {
         ServerPlayer player = caster(helper);
         var husk = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.HUSK, new net.minecraft.core.BlockPos(5, 2, 6));
         husk.setInvulnerable(true);
-        castSpellDirect(helper, player, "bolt_fire", 1.0);
+        // The control: the same shot two lanes over, at a husk that can be hurt.
+        ServerPlayer other = casterAt(helper, 1.5, 2.5, -90.0F);
+        var burning = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.HUSK, new net.minecraft.core.BlockPos(5, 2, 2));
+        CastResult blocked = castSpellDirect(helper, player, "bolt_fire", 1.0);
+        CastResult landed = castSpellDirect(helper, other, "bolt_fire", 1.0);
+        expect(helper, blocked == CastResult.SUCCESS && landed == CastResult.SUCCESS, "both casts should fire: " + blocked + ", " + landed);
 
         helper.runAfterDelay(20, () -> {
+            expect(helper, burning.getRemainingFireTicks() > 0, "the control husk should be burning");
             expect(helper, husk.getRemainingFireTicks() <= 0, "a blocked bolt must not set fire");
+            leave(other);
             leave(player);
             helper.succeed();
         });

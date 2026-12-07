@@ -44,7 +44,8 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   `spectral_wolf` calls the same wolf as `familiar` (one per caster) for 30 s.
 - The Umbra tower is not hidden: the island, bridge and tower stand from the start, and only the
   master refuses to speak until the player knows a spell of every other school.
-- `arena_shadow` has no block item; creative players place it with `/setblock`.  Shade, Hollow Knight and Tenebris use the zombie model,
+- `arena_shadow` has no block item; creative players place it with `/setblock`.
+  Shade, Hollow Knight and Tenebris use the zombie model,
   the Grave Wisp the ghast model.
 
 ## Lumen (M8)
