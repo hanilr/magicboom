@@ -54,3 +54,21 @@ CLAUDE.md
 agents.md
 claude.md
 tools/__pycache__/
+
+# AI tools and their notes (local only)
+.claude/
+graphify-out/
+
+# Secrets
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*token*.txt
+secrets.*
+
+# Python caches
+__pycache__/
+*.pyc
