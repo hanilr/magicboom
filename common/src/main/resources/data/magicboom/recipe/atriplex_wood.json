@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:atriplex_log"
+    }
+  },
+  "result": {
+    "id": "magicboom:atriplex_wood",
+    "count": 3
+  }
+}

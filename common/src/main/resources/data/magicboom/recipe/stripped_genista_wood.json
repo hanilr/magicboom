@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:stripped_genista_log"
+    }
+  },
+  "result": {
+    "id": "magicboom:stripped_genista_wood",
+    "count": 3
+  }
+}

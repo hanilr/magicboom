@@ -1,5 +1,4 @@
 {
-  "replace": false,
   "values": [
     "magicboom:stevia_log",
     "magicboom:genista_log",
@@ -10,6 +9,27 @@
     "magicboom:vitex_log",
     "magicboom:blackwood_log",
     "magicboom:bloodwood_log",
-    "magicboom:ghostwood_log"
+    "magicboom:ghostwood_log",
+    "magicboom:stevia_wood",
+    "magicboom:stripped_stevia_log",
+    "magicboom:stripped_stevia_wood",
+    "magicboom:genista_wood",
+    "magicboom:stripped_genista_log",
+    "magicboom:stripped_genista_wood",
+    "magicboom:atriplex_wood",
+    "magicboom:stripped_atriplex_log",
+    "magicboom:stripped_atriplex_wood",
+    "magicboom:celtis_wood",
+    "magicboom:stripped_celtis_log",
+    "magicboom:stripped_celtis_wood",
+    "magicboom:fraxinus_wood",
+    "magicboom:stripped_fraxinus_log",
+    "magicboom:stripped_fraxinus_wood",
+    "magicboom:photinia_wood",
+    "magicboom:stripped_photinia_log",
+    "magicboom:stripped_photinia_wood",
+    "magicboom:vitex_wood",
+    "magicboom:stripped_vitex_log",
+    "magicboom:stripped_vitex_wood"
   ]
 }

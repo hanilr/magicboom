@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "magicboom:block/stevia_planks",
+    "top": "magicboom:block/stevia_planks",
+    "side": "magicboom:block/stevia_planks"
+  }
+}

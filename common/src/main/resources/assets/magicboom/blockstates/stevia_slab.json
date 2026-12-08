@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "magicboom:block/stevia_slab"
+    },
+    "type=double": {
+      "model": "magicboom:block/stevia_planks"
+    },
+    "type=top": {
+      "model": "magicboom:block/stevia_slab_top"
+    }
+  }
+}

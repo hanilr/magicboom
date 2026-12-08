@@ -3,9 +3,20 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "item": "magicboom:genista_log"
-    }
+    [
+      {
+        "item": "magicboom:genista_log"
+      },
+      {
+        "item": "magicboom:genista_wood"
+      },
+      {
+        "item": "magicboom:stripped_genista_log"
+      },
+      {
+        "item": "magicboom:stripped_genista_wood"
+      }
+    ]
   ],
   "result": {
     "id": "magicboom:genista_planks",

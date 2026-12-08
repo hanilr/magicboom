@@ -3,9 +3,20 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "item": "magicboom:vitex_log"
-    }
+    [
+      {
+        "item": "magicboom:vitex_log"
+      },
+      {
+        "item": "magicboom:vitex_wood"
+      },
+      {
+        "item": "magicboom:stripped_vitex_log"
+      },
+      {
+        "item": "magicboom:stripped_vitex_wood"
+      }
+    ]
   ],
   "result": {
     "id": "magicboom:vitex_planks",

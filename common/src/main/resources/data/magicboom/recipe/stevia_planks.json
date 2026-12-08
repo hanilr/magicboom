@@ -3,9 +3,20 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "item": "magicboom:stevia_log"
-    }
+    [
+      {
+        "item": "magicboom:stevia_log"
+      },
+      {
+        "item": "magicboom:stevia_wood"
+      },
+      {
+        "item": "magicboom:stripped_stevia_log"
+      },
+      {
+        "item": "magicboom:stripped_stevia_wood"
+      }
+    ]
   ],
   "result": {
     "id": "magicboom:stevia_planks",

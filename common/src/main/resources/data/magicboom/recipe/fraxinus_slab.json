@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:fraxinus_planks"
+    }
+  },
+  "result": {
+    "id": "magicboom:fraxinus_slab",
+    "count": 6
+  }
+}

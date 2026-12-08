@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "magicboom:block/atriplex_wood"
+    },
+    "axis=z": {
+      "model": "magicboom:block/atriplex_wood",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "magicboom:block/atriplex_wood",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

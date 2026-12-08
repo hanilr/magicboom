@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "magicboom:block/vitex_slab"
+    },
+    "type=double": {
+      "model": "magicboom:block/vitex_planks"
+    },
+    "type=top": {
+      "model": "magicboom:block/vitex_slab_top"
+    }
+  }
+}

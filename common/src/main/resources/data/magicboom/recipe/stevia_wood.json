@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:stevia_log"
+    }
+  },
+  "result": {
+    "id": "magicboom:stevia_wood",
+    "count": 3
+  }
+}

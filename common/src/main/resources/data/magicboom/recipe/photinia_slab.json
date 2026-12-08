@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:photinia_planks"
+    }
+  },
+  "result": {
+    "id": "magicboom:photinia_slab",
+    "count": 6
+  }
+}

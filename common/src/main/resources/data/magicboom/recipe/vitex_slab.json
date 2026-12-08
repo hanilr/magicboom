@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:vitex_planks"
+    }
+  },
+  "result": {
+    "id": "magicboom:vitex_slab",
+    "count": 6
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "magicboom:block/stripped_celtis_log",
+    "side": "magicboom:block/stripped_celtis_log"
+  }
+}

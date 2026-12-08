@@ -3,9 +3,20 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "item": "magicboom:photinia_log"
-    }
+    [
+      {
+        "item": "magicboom:photinia_log"
+      },
+      {
+        "item": "magicboom:photinia_wood"
+      },
+      {
+        "item": "magicboom:stripped_photinia_log"
+      },
+      {
+        "item": "magicboom:stripped_photinia_wood"
+      }
+    ]
   ],
   "result": {
     "id": "magicboom:photinia_planks",

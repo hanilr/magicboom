@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "magicboom:block/echinacea_slab"
+    },
+    "type=double": {
+      "model": "magicboom:block/echinacea_planks"
+    },
+    "type=top": {
+      "model": "magicboom:block/echinacea_slab_top"
+    }
+  }
+}

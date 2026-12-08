@@ -3,9 +3,20 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "item": "magicboom:celtis_log"
-    }
+    [
+      {
+        "item": "magicboom:celtis_log"
+      },
+      {
+        "item": "magicboom:celtis_wood"
+      },
+      {
+        "item": "magicboom:stripped_celtis_log"
+      },
+      {
+        "item": "magicboom:stripped_celtis_wood"
+      }
+    ]
   ],
   "result": {
     "id": "magicboom:celtis_planks",

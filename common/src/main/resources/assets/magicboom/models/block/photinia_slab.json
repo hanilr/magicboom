@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "magicboom:block/photinia_planks",
+    "top": "magicboom:block/photinia_planks",
+    "side": "magicboom:block/photinia_planks"
+  }
+}

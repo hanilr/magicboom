@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:stevia_planks"
+    }
+  },
+  "result": {
+    "id": "magicboom:stevia_slab",
+    "count": 6
+  }
+}

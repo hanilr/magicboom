@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "magicboom:block/photinia_log",
+    "side": "magicboom:block/photinia_log"
+  }
+}

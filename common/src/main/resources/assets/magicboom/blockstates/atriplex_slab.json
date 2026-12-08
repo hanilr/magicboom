@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "magicboom:block/atriplex_slab"
+    },
+    "type=double": {
+      "model": "magicboom:block/atriplex_planks"
+    },
+    "type=top": {
+      "model": "magicboom:block/atriplex_slab_top"
+    }
+  }
+}

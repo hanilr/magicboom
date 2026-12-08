@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "magicboom:block/fraxinus_slab"
+    },
+    "type=double": {
+      "model": "magicboom:block/fraxinus_planks"
+    },
+    "type=top": {
+      "model": "magicboom:block/fraxinus_slab_top"
+    }
+  }
+}

@@ -3,9 +3,20 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "item": "magicboom:atriplex_log"
-    }
+    [
+      {
+        "item": "magicboom:atriplex_log"
+      },
+      {
+        "item": "magicboom:atriplex_wood"
+      },
+      {
+        "item": "magicboom:stripped_atriplex_log"
+      },
+      {
+        "item": "magicboom:stripped_atriplex_wood"
+      }
+    ]
   ],
   "result": {
     "id": "magicboom:atriplex_planks",

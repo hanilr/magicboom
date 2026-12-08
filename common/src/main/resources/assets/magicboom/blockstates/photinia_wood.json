@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "magicboom:block/photinia_wood"
+    },
+    "axis=z": {
+      "model": "magicboom:block/photinia_wood",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "magicboom:block/photinia_wood",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

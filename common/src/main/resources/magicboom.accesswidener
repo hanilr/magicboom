@@ -2,3 +2,5 @@ accessWidener v2 named
 # SpellProjectile extends Projectile directly so it controls its own flight; the constructor is
 # package-private in vanilla.
 accessible method net/minecraft/world/entity/projectile/Projectile <init> (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+# Lets the wand plants burn.
+accessible method net/minecraft/world/level/block/FireBlock setFlammable (Lnet/minecraft/world/level/block/Block;II)V

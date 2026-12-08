@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "magicboom:block/celtis_planks",
+    "top": "magicboom:block/celtis_planks",
+    "side": "magicboom:block/celtis_planks"
+  }
+}

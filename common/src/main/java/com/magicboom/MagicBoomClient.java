@@ -165,6 +165,7 @@ public final class MagicBoomClient {
             ModPlants.LEAVES.values().forEach(leaves -> RenderTypeRegistry.register(RenderType.cutoutMipped(), leaves.get()));
             ModPlants.SAPLINGS.values().forEach(sapling -> RenderTypeRegistry.register(RenderType.cutout(), sapling.get()));
             RenderTypeRegistry.register(RenderType.cutout(), ModPlants.ECHINACEA.get());
+            RenderTypeRegistry.register(RenderType.cutout(), ModPlants.POTTED_ECHINACEA.get());
             for (String wood : com.magicboom.plant.ModDreadwood.WOODS) {
                 RenderTypeRegistry.register(RenderType.cutoutMipped(), com.magicboom.plant.ModDreadwood.leaves(wood));
                 RenderTypeRegistry.register(RenderType.cutout(), com.magicboom.plant.ModDreadwood.sapling(wood));

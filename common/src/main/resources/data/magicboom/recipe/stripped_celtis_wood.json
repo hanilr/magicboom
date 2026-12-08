@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:stripped_celtis_log"
+    }
+  },
+  "result": {
+    "id": "magicboom:stripped_celtis_wood",
+    "count": 3
+  }
+}

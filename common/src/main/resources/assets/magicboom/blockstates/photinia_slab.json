@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "magicboom:block/photinia_slab"
+    },
+    "type=double": {
+      "model": "magicboom:block/photinia_planks"
+    },
+    "type=top": {
+      "model": "magicboom:block/photinia_slab_top"
+    }
+  }
+}

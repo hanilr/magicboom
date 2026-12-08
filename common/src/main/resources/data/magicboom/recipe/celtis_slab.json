@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:celtis_planks"
+    }
+  },
+  "result": {
+    "id": "magicboom:celtis_slab",
+    "count": 6
+  }
+}

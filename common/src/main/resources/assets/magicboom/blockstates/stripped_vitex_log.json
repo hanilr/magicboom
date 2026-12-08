@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "magicboom:block/stripped_vitex_log"
+    },
+    "axis=z": {
+      "model": "magicboom:block/stripped_vitex_log",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "magicboom:block/stripped_vitex_log",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

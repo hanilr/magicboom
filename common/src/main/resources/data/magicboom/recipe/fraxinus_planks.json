@@ -3,9 +3,20 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "item": "magicboom:fraxinus_log"
-    }
+    [
+      {
+        "item": "magicboom:fraxinus_log"
+      },
+      {
+        "item": "magicboom:fraxinus_wood"
+      },
+      {
+        "item": "magicboom:stripped_fraxinus_log"
+      },
+      {
+        "item": "magicboom:stripped_fraxinus_wood"
+      }
+    ]
   ],
   "result": {
     "id": "magicboom:fraxinus_planks",

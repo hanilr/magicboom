@@ -1,6 +1,7 @@
 package com.magicboom.item;
 
 import com.magicboom.MagicBoom;
+import com.magicboom.block.ModBlocks;
 import dev.architectury.registry.CreativeTabRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
@@ -262,6 +263,27 @@ public final class SchoolItems {
                 .durability(type.getDurability(37)).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
     }
 
+    /** Arena and effect blocks as items, for builders ({@code /give}); on no creative tab. */
+    static {
+        for (var entry : Map.of("arena_altar", ModBlocks.ARENA_ALTAR, "arena_rift", ModBlocks.ARENA_RIFT, "arena_vent", ModBlocks.ARENA_VENT,
+                "arena_quicksand", ModBlocks.ARENA_QUICKSAND, "arena_gust", ModBlocks.ARENA_GUST, "arena_flash", ModBlocks.ARENA_FLASH,
+                "arena_shadow", ModBlocks.ARENA_SHADOW, "force_wall", ModBlocks.FORCE_WALL, "school_vault", ModBlocks.SCHOOL_VAULT).entrySet()) {
+            ITEMS.register(entry.getKey(), () -> new net.minecraft.world.item.BlockItem(entry.getValue().get(), new Item.Properties()));
+        }
+    }
+
+    private static final List<RegistrySupplier<Item>> EXTRA_EGGS = List.of(
+            egg("keeper", com.magicboom.entity.ModEntities.KEEPER, 0x1B1030, 0xB070E0),
+            egg("island_guardian", com.magicboom.entity.ModEntities.ISLAND_GUARDIAN, 0x3A6A4A, 0xE0D080),
+            egg("sentry", com.magicboom.entity.ModEntities.SENTRY, 0x5A3080, 0xD0A0FF),
+            egg("polymorph_chicken", com.magicboom.entity.ModEntities.POLYMORPH_CHICKEN, 0xE8E8E8, 0x9040C0));
+
+    private static RegistrySupplier<Item> egg(String name,
+            RegistrySupplier<? extends net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> type, int back, int spots) {
+        return ITEMS.register(name + "_spawn_egg", () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(type, back, spots,
+                new Item.Properties()));
+    }
+
     private SchoolItems() {
     }
 
@@ -308,6 +330,7 @@ public final class SchoolItems {
     public static void init() {
         MATERIALS.register();
         ITEMS.register();
+        EXTRA_EGGS.forEach(egg -> CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, egg));
         FORBIDDEN_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, RUNE_FRAGMENT);
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, EMBER);

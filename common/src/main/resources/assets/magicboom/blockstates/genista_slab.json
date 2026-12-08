@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "magicboom:block/genista_slab"
+    },
+    "type=double": {
+      "model": "magicboom:block/genista_planks"
+    },
+    "type=top": {
+      "model": "magicboom:block/genista_slab_top"
+    }
+  }
+}

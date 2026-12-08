@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:vitex_log"
+    }
+  },
+  "result": {
+    "id": "magicboom:vitex_wood",
+    "count": 3
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "magicboom:block/vitex_log",
+    "side": "magicboom:block/vitex_log"
+  }
+}

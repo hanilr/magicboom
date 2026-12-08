@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:genista_planks"
+    }
+  },
+  "result": {
+    "id": "magicboom:genista_stairs",
+    "count": 4
+  }
+}

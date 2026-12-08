@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:echinacea_planks"
+    }
+  },
+  "result": {
+    "id": "magicboom:echinacea_stairs",
+    "count": 4
+  }
+}

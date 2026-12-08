@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:atriplex_planks"
+    }
+  },
+  "result": {
+    "id": "magicboom:atriplex_slab",
+    "count": 6
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "magicboom:stripped_photinia_log"
+    }
+  },
+  "result": {
+    "id": "magicboom:stripped_photinia_wood",
+    "count": 3
+  }
+}

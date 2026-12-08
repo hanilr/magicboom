@@ -42,6 +42,9 @@ public final class ModPlants {
     private static final Map<String, RegistrySupplier<Item>> BLOCK_ITEMS = new java.util.LinkedHashMap<>();
 
     public static final RegistrySupplier<Block> ECHINACEA;
+    /** What an axe turns each log and wood into. */
+    private static final Map<RegistrySupplier<Block>, RegistrySupplier<Block>> STRIPS = new java.util.LinkedHashMap<>();
+    public static RegistrySupplier<Block> POTTED_ECHINACEA;
 
     static {
         RegistrySupplier<Block> echinacea = null;
@@ -57,6 +60,18 @@ public final class ModPlants {
                 echinacea = block(id, () -> new EchinaceaBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CORNFLOWER)));
             }
             PLANKS.put(plant, block(id + "_planks", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS))));
+            RegistrySupplier<Block> planks = PLANKS.get(plant);
+            block(id + "_stairs", () -> new net.minecraft.world.level.block.StairBlock(planks.get().defaultBlockState(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_STAIRS)) {
+            });
+            block(id + "_slab", () -> new net.minecraft.world.level.block.SlabBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SLAB)));
+            if (plant.hasWood()) {
+                STRIPS.put(LOGS.get(plant), block("stripped_" + id + "_log",
+                        () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG))));
+                STRIPS.put(block(id + "_wood", () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD))),
+                        block("stripped_" + id + "_wood",
+                                () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD))));
+            }
             BRANCHES.put(plant, ITEMS.register(id + "_branch", () -> new Item(new Item.Properties())));
         }
         ECHINACEA = echinacea;
@@ -80,11 +95,55 @@ public final class ModPlants {
         return BLOCK_ITEMS.get(name).get();
     }
 
+    private static final Runnable POTTED_ECHINACEA_INIT = () -> {
+        DeferredRegister<Block> pots = DeferredRegister.create(MagicBoom.MOD_ID, Registries.BLOCK);
+        POTTED_ECHINACEA = pots.register("potted_echinacea", () -> new net.minecraft.world.level.block.FlowerPotBlock(ECHINACEA.get(),
+                BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_CORNFLOWER)));
+        pots.register();
+    };
+
+    private static dev.architectury.event.EventResult strip(net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.InteractionHand hand, net.minecraft.core.BlockPos pos) {
+        net.minecraft.world.item.ItemStack axe = player.getItemInHand(hand);
+        if (!(axe.getItem() instanceof net.minecraft.world.item.AxeItem)) {
+            return dev.architectury.event.EventResult.pass();
+        }
+        net.minecraft.world.level.Level level = player.level();
+        var state = level.getBlockState(pos);
+        for (var entry : STRIPS.entrySet()) {
+            if (state.is(entry.getKey().get()) && player.mayBuild()) {
+                level.playSound(player, pos, net.minecraft.sounds.SoundEvents.AXE_STRIP, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
+                if (!level.isClientSide()) {
+                    level.setBlock(pos, entry.getValue().get().defaultBlockState()
+                            .setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS)), 11);
+                    axe.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
+                }
+                return dev.architectury.event.EventResult.interruptTrue();
+            }
+        }
+        return dev.architectury.event.EventResult.pass();
+    }
+
+    /** Fire spreads to the Regnum's wood as to oak. */
+    private static void burnable() {
+        net.minecraft.world.level.block.FireBlock fire = (net.minecraft.world.level.block.FireBlock) Blocks.FIRE;
+        LOGS.values().forEach(log -> fire.setFlammable(log.get(), 5, 5));
+        STRIPS.forEach((from, to) -> {
+            fire.setFlammable(from.get(), 5, 5);
+            fire.setFlammable(to.get(), 5, 5);
+        });
+        LEAVES.values().forEach(leaves -> fire.setFlammable(leaves.get(), 30, 60));
+        PLANKS.values().forEach(planks -> fire.setFlammable(planks.get(), 5, 20));
+    }
+
     public static void init() {
         BLOCKS.register();
         ITEMS.register();
         BLOCK_ITEMS.values().forEach(item -> CreativeTabRegistry.append(CreativeModeTabs.NATURAL_BLOCKS, item));
         BRANCHES.values().forEach(item -> CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, item));
+        POTTED_ECHINACEA_INIT.run();
+        dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_BLOCK.register((player, hand, pos, face) -> strip(player, hand, pos));
+        LifecycleEvent.SETUP.register(ModPlants::burnable);
         // Burn times as for the vanilla wood they stand in for, once the items exist.
         LifecycleEvent.SETUP.register(() -> {
             LOGS.values().forEach(log -> FuelRegistry.register(300, log.get()));
