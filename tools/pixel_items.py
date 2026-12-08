@@ -618,6 +618,48 @@ def icons():
         advancement(name)
 
 
+# --- The open book drawn in the hand, in the enchanting table book's 64x32 layout ----------------------
+
+def held_book(name, cover, metal):
+    c, m, p = ramp(cover), ramp(metal), ramp('e8dcbc')
+    rng = random.Random(name)
+    px = {}
+
+    def rect(x, y, w, h, col):
+        for j in range(y, y + h):
+            for i in range(x, x + w):
+                px[(i, j)] = col
+
+    rect(0, 0, 28, 10, c[2])                               # the two lids (both sides) and the spine
+    for x in (0, 6, 16, 22):
+        for j in range(10):
+            for i in range(x, x + 6):
+                if rng.random() < 0.12:
+                    px[(i, j)] = c[1]
+        rect(x, 0, 6, 1, c[3])
+        rect(x, 9, 6, 1, c[1])
+        for cx, cy in ((x, 0), (x + 5, 0), (x, 9), (x + 5, 9)):
+            px[(cx, cy)] = m[3]
+        rect(x + 2, 4, 2, 2, m[2])
+        px[(x + 2, 4)] = m[4]
+    rect(12, 0, 4, 10, c[1])
+    for y in (2, 7):
+        rect(12, y, 4, 1, m[2])
+    rect(0, 10, 34, 9, p[3])                               # pages, with lines of runes
+    for y in range(12, 18, 2):
+        for x in range(1, 33):
+            if x % 6 not in (0, 5) and rng.random() < 0.7:
+                px[(x, y)] = p[0] if rng.random() < 0.25 else p[1]
+    for x, y in ((3, 13), (15, 15), (27, 13)):             # an illuminated letter on each spread
+        rect(x, y, 2, 2, ramp(metal)[2])
+    png(f'entity/book/{name}.png', 64, 32, px)
+
+
+HELD_BOOKS = (('coal_spell_book', '4a4a50', '9a9aa4'), ('iron_spell_book', 'a8aeb8', 'e8eef8'), ('gold_spell_book', 'e0a820', 'e04838'),
+              ('diamond_spell_book', '34b8c0', 'c8fcff'), ('netherite_spell_book', '4c3c40', 'e86030'),
+              ('forbidden_spell_book', '3a1850', 'e02850'), ('guide_book', '7a5230', 'e0b840'))
+
+
 # --- Wands: the shaft is layer0, the white tip (tinted by the client with the wand's colour) layer1 ----
 
 LENGTHS = {'mini': 16, 'small': 20, 'medium': 24, 'large': 28}
@@ -740,6 +782,9 @@ def armor(school, cloth, trim, gem):
 if __name__ == '__main__':
     icons()
     wands()
+    os.makedirs(os.path.join(ROOT, 'entity', 'book'), exist_ok=True)
+    for colors in HELD_BOOKS:
+        held_book(*colors)
     for name, colors in SCHOOLS.items():
         armor(name, *colors)
     print('drew item icons and armor layers')

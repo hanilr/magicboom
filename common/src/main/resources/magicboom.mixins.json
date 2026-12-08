@@ -11,6 +11,7 @@
     "LivingEntityMixin"
   ],
   "client": [
+    "client.ItemInHandRendererMixin",
     "client.KeyboardInputMixin",
     "client.PurpleSunMixin"
   ],
