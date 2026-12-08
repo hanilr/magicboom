@@ -102,6 +102,7 @@ public final class MagicBoomNetwork {
             NetworkManager.registerS2CPayloadType(RuneTablePayload.TYPE, RuneTablePayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(ArmorDrainPayload.TYPE, ArmorDrainPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(ArmorCostsPayload.TYPE, ArmorCostsPayload.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(AccessoriesSyncPayload.TYPE, AccessoriesSyncPayload.STREAM_CODEC);
         }
     }
 

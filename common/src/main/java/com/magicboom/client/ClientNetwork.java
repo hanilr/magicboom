@@ -34,6 +34,12 @@ public final class ClientNetwork {
         NetworkManager.registerReceiver(NetworkManager.s2c(), com.magicboom.network.ArmorCostsPayload.TYPE,
                 com.magicboom.network.ArmorCostsPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> ArmorAbilities.costs(payload)));
+        NetworkManager.registerReceiver(NetworkManager.s2c(), com.magicboom.network.AccessoriesSyncPayload.TYPE,
+                com.magicboom.network.AccessoriesSyncPayload.STREAM_CODEC, (payload, context) -> context.queue(() -> {
+                    for (int slot = 0; slot < payload.items().size() && slot < com.magicboom.item.Accessories.SIZE; slot++) {
+                        com.magicboom.item.Accessories.of(context.getPlayer()).setItem(slot, payload.items().get(slot));
+                    }
+                }));
         NetworkManager.registerReceiver(NetworkManager.s2c(), WizardLevelSyncPayload.TYPE, WizardLevelSyncPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> ClientWizardState.update(payload.level(), payload.xp(), payload.xpToNext())));
         NetworkManager.registerReceiver(NetworkManager.s2c(), com.magicboom.network.SpellFxPayload.TYPE, com.magicboom.network.SpellFxPayload.STREAM_CODEC,

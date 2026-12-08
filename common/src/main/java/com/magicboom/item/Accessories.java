@@ -22,6 +22,10 @@ public final class Accessories {
     /** Implemented by the player through a mixin. */
     public interface Holder {
         SimpleContainer magicboom$accessories();
+
+        net.minecraft.nbt.ListTag magicboom$pocket();
+
+        void magicboom$pocket(net.minecraft.nbt.ListTag items);
     }
 
     private Accessories() {
@@ -35,13 +39,56 @@ public final class Accessories {
         return of(player).hasAnyMatching(stack -> stack.is(item));
     }
 
+    private static final String SLOT = "Slot";
+    private static final String POCKET = "magicboom:pocket";
+
     public static void save(Player player, CompoundTag tag) {
-        tag.put(KEY, of(player).createTag(player.registryAccess()));
+        net.minecraft.nbt.ListTag items = new net.minecraft.nbt.ListTag();
+        for (int slot = 0; slot < SIZE; slot++) {
+            ItemStack stack = of(player).getItem(slot);
+            if (!stack.isEmpty()) {
+                CompoundTag entry = (CompoundTag) stack.save(player.registryAccess(), new CompoundTag());
+                entry.putByte(SLOT, (byte) slot);
+                items.add(entry);
+            }
+        }
+        tag.put(KEY, items);
+        // The Sinus pocket's items live here too (spell/effect/PocketEffect).
+        tag.put(POCKET, ((Holder) player).magicboom$pocket().copy());
     }
 
     public static void load(Player player, CompoundTag tag) {
-        // fromTag clears first, and fills from the front: which of the four slots an item sits in is not kept.
-        of(player).fromTag(tag.getList(KEY, net.minecraft.nbt.Tag.TAG_COMPOUND), player.registryAccess());
+        SimpleContainer slots = of(player);
+        slots.clearContent();
+        net.minecraft.nbt.ListTag items = tag.getList(KEY, net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int i = 0; i < items.size(); i++) {
+            CompoundTag entry = items.getCompound(i);
+            // Saves from before the slot was written fill from the front.
+            int slot = entry.contains(SLOT) ? entry.getByte(SLOT) & 0xFF : i;
+            if (slot < SIZE) {
+                slots.setItem(slot, ItemStack.parseOptional(player.registryAccess(), entry));
+            }
+        }
+        ((Holder) player).magicboom$pocket(tag.getList(POCKET, net.minecraft.nbt.Tag.TAG_COMPOUND).copy());
+    }
+
+    // What each client was last told, so only changes are sent.
+    private static final java.util.Map<net.minecraft.server.level.ServerPlayer, java.util.List<ItemStack>> SENT =
+            new java.util.WeakHashMap<>();
+
+    public static void init() {
+        dev.architectury.event.events.common.TickEvent.PLAYER_POST.register(player -> {
+            if (player instanceof net.minecraft.server.level.ServerPlayer server && server.tickCount % 10 == 0) {
+                java.util.List<ItemStack> now = java.util.stream.IntStream.range(0, SIZE)
+                        .mapToObj(slot -> of(server).getItem(slot).copy()).toList();
+                java.util.List<ItemStack> before = SENT.get(server);
+                if (before == null || !ItemStack.listMatches(before, now)) {
+                    SENT.put(server, now);
+                    com.magicboom.network.MagicBoomNetwork.sendToPlayer(server,
+                            new com.magicboom.network.AccessoriesSyncPayload(now));
+                }
+            }
+        });
     }
 
     /** On death: everything falls like the inventory does. */
@@ -54,6 +101,11 @@ public final class Accessories {
                 player.drop(stack, true, false);
             }
         }
+    }
+
+    /** The pocket is not part of the inventory: it follows the player through any death. */
+    public static void copyPocket(Player from, Player to) {
+        ((Holder) to).magicboom$pocket(((Holder) from).magicboom$pocket().copy());
     }
 
     public static void copy(Player from, Player to) {

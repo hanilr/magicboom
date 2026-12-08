@@ -1,6 +1,7 @@
 package com.magicboom.spell.effect;
 
 import com.magicboom.data.PlayerDataStore;
+import com.magicboom.item.Accessories;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.HolderLookup;
@@ -66,7 +67,8 @@ public final class PocketEffect implements SpellEffect {
     public static SimpleContainer load(ServerPlayer player, ServerLevel level) {
         SimpleContainer pocket = new SimpleContainer(SIZE);
         HolderLookup.Provider registries = level.registryAccess();
-        ListTag saved = PlayerDataStore.get(level, player.getUUID()).pocket();
+        moveOldPocket(player, level);
+        ListTag saved = ((Accessories.Holder) player).magicboom$pocket();
         for (int i = 0; i < saved.size(); i++) {
             CompoundTag entry = saved.getCompound(i);
             int slot = entry.getByte(SLOT) & 0xFF;
@@ -88,7 +90,16 @@ public final class PocketEffect implements SpellEffect {
                 items.add(entry);
             }
         }
-        PlayerDataStore.setPocket(level, player.getUUID(), items);
+        ((Accessories.Holder) player).magicboom$pocket(items);
+    }
+
+    /** Pockets from older worlds sat in the world's player data; they move into the player once. */
+    private static void moveOldPocket(ServerPlayer player, ServerLevel level) {
+        ListTag old = PlayerDataStore.get(level, player.getUUID()).pocket();
+        if (!old.isEmpty() && ((Accessories.Holder) player).magicboom$pocket().isEmpty()) {
+            ((Accessories.Holder) player).magicboom$pocket(old);
+            PlayerDataStore.setPocket(level, player.getUUID(), new ListTag());
+        }
     }
 
     private static void closeExpired(MinecraftServer server) {

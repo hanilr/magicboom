@@ -14,6 +14,7 @@ public abstract class ServerPlayerAccessoriesMixin {
     @Inject(method = "restoreFrom", at = @At("TAIL"))
     private void magicboom$keep(ServerPlayer old, boolean alive, CallbackInfo callback) {
         ServerPlayer player = (ServerPlayer) (Object) this;
+        Accessories.copyPocket(old, player);
         if (alive || old.isSpectator() || player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
             Accessories.copy(old, player);
         }

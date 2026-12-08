@@ -17,6 +17,19 @@ public abstract class PlayerAccessoriesMixin implements Accessories.Holder {
     @Unique
     private final SimpleContainer magicboom$slots = new SimpleContainer(Accessories.SIZE);
 
+    @Unique
+    private net.minecraft.nbt.ListTag magicboom$pocketItems = new net.minecraft.nbt.ListTag();
+
+    @Override
+    public net.minecraft.nbt.ListTag magicboom$pocket() {
+        return magicboom$pocketItems;
+    }
+
+    @Override
+    public void magicboom$pocket(net.minecraft.nbt.ListTag items) {
+        magicboom$pocketItems = items;
+    }
+
     @Override
     public SimpleContainer magicboom$accessories() {
         return magicboom$slots;

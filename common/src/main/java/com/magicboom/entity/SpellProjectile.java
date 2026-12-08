@@ -72,7 +72,7 @@ public class SpellProjectile extends Projectile {
     private boolean homing;
     private int bounces;
     // Creatures this projectile has already hit; a bouncing projectile never hits one twice.
-    // Not saved: after a reload the projectile may hit an earlier target again.
+    // Saved with the projectile, so a reload does not let it hit one again.
     private final Set<UUID> alreadyHit = new HashSet<>();
 
     private static final Codec<List<StatusEffectSpec>> EFFECTS_CODEC = StatusEffectSpec.CODEC.listOf();
@@ -322,6 +322,9 @@ public class SpellProjectile extends Projectile {
         spell.ifPresent(id -> tag.putString("spell", id.toString()));
         tag.putBoolean("homing", homing);
         tag.putInt("bounces", bounces);
+        net.minecraft.nbt.ListTag hits = new net.minecraft.nbt.ListTag();
+        alreadyHit.forEach(id -> hits.add(net.minecraft.nbt.NbtUtils.createUUID(id)));
+        tag.put("already_hit", hits);
         EFFECTS_CODEC.encodeStart(NbtOps.INSTANCE, effects).result().ifPresent(effectsTag -> tag.put("effects", effectsTag));
     }
 
@@ -340,6 +343,8 @@ public class SpellProjectile extends Projectile {
         spell = tag.contains("spell", Tag.TAG_STRING) ? Optional.ofNullable(ResourceLocation.tryParse(tag.getString("spell"))) : Optional.empty();
         homing = tag.getBoolean("homing");
         bounces = tag.getInt("bounces");
+        alreadyHit.clear();
+        tag.getList("already_hit", Tag.TAG_INT_ARRAY).forEach(id -> alreadyHit.add(net.minecraft.nbt.NbtUtils.loadUUID(id)));
         effects = tag.contains("effects", Tag.TAG_LIST)
                 ? EFFECTS_CODEC.parse(NbtOps.INSTANCE, tag.get("effects")).result().orElse(List.of())
                 : List.of();

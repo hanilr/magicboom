@@ -136,6 +136,10 @@ public final class ManaService {
             if (tracker.needsSync(tick)) {
                 sync(player, tracker, tick);
             }
+            // The world writes its data before it says it is saving, so the file is kept at most a second behind.
+            if (tick % ManaRegen.TICKS_PER_SECOND == 0) {
+                save(player, tracker);
+            }
         }
     }
 
