@@ -292,6 +292,11 @@ public final class WorldFabricGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public void trainingDummyStands(GameTestHelper helper) {
+        WorldGameTests.trainingDummyStands(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public void everythingHasItsOwnSound(GameTestHelper helper) {
         WorldGameTests.everythingHasItsOwnSound(helper);
     }

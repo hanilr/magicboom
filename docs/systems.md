@@ -217,9 +217,11 @@ Arcanum towers use it.
 
 ## Balance file
 
-Creature, arena, spell, item and quest numbers are read from `config/magicboom-balance.json`. The
+Most creature, arena, spell, item and quest numbers are read from `config/magicboom-balance.json`. The
 file is written when a server stops. The portal material counts are also spelled out in the
-dialogue lines, which do not follow the file.
+dialogue lines, which do not follow the file. Still constants in the code: launch pad and glide
+numbers, island numbers, the number and size of arena and village raid waves, the first clear's +1 max
+mana, the knockback conversion, and the default flight of a projectile (which repeats the codec's).
 
 ## Creature models
 
@@ -229,7 +231,7 @@ the other legless bodies are drawn hovering but still move along the ground.
 
 ## Accepted behaviour
 
-Deliberate choices and small limits that are not planned to change.
+Left as is on 2026-12-08, by choice or as small limits; ask to have any of them fixed.
 
 **Spells**
 - `silence` and `sleep` hold a non-boss mob by switching its AI off, so it cannot move either;
@@ -239,6 +241,9 @@ Deliberate choices and small limits that are not planned to change.
 - `barrier` skips cells that hold an entity. `reflect` reuses the mirror ward, which sends back a
   spell's damage but not its fire or knockback.
 - `whirlwind` hits once for 8. `aegis` costs 8 mana and `last_stand` 10 (owner kept these).
+- `last_stand` stays armed for 60 s and ends with the first lethal blow.
+- `nightmare` is darkness, nausea and decay, not tied to sleep. `soul_steal` and `withering` change max
+  health with a timed modifier that is not saved.
 - `water_walk` is applied by the server, so the client may rubber-band a little.
 - `unmake` does nothing when `spell_block_damage` is off.
 - Lumen healing bonuses apply to the `mend` heal only. The Lumen uniform's regeneration starts ten
@@ -254,7 +259,12 @@ Deliberate choices and small limits that are not planned to change.
 **Fights and the Regnum**
 - A running arena fight is not saved. A boss removed by command counts as killed; Aetheron summoned
   outside an arena gives no credit. A creature thrown more than six blocks past the walls in one tick
-  escapes the count. Thread bind aims at the Weaver's target.
+  escapes the count. Thread bind aims at the Weaver's target and does not skip creative
+  players when called directly.
+- A broken gate frame still closes the gate. The shrine lore book is a vanilla written book with a
+  Latin title and author. The mage hut of the design does not exist; the wandering wizard sells the
+  potions.
+- One `dread_enemy` serves all four tiers, and running from it changes nothing: it leaves at dawn.
 - School sites, the shrine and the forbidden district cannot be broken in survival, including blocks
   a player placed there; pistons are not stopped. Worlds with islands where a school now stands get
   the school placed over them.

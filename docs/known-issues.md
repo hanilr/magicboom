@@ -19,6 +19,8 @@ Remove a line when it is fixed.
 
 ## Needs the owner
 
+- The "turned in" lines of the Ignis, Terra, Aer, Lumen and Umbra masters are still drafts
+  (`dialogue.md` section 2).
 - Forbidden wands and books (built as builder calls in M8): one `forbidden_wand` (`soul_drain`,
   `curse`, `oblivion`) and one `forbidden_spell_book` with all twelve forbidden spells. Say if other
   sets, more wands or other recipes are wanted.

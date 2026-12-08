@@ -1303,6 +1303,17 @@ public final class WorldGameTests {
         helper.succeed();
     }
 
+    /** The training dummy outlives any hit, and a picked up one is the item that placed it. */
+    public static void trainingDummyStands(GameTestHelper helper) {
+        var dummy = helper.spawn(com.magicboom.entity.ModEntities.TRAINING_DUMMY.get(), new net.minecraft.core.BlockPos(1, 2, 1));
+        dummy.hurt(helper.getLevel().damageSources().magic(), 1000.0F);
+        expect(helper, dummy.getHealth() == dummy.getMaxHealth(), "the dummy lost health");
+        var item = dummy.getPickResult();
+        expect(helper, item != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.getItem()).getPath()
+                .equals("training_dummy"), "the dummy does not give its item back");
+        helper.succeed();
+    }
+
     /** Every spell, creature and dread block has a sound of its own, with its file, and the guide book names no command. */
     public static void everythingHasItsOwnSound(GameTestHelper helper) {
         java.util.function.Predicate<String> hasFile = key -> ModSoundsProbe.hasFile(key);

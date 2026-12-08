@@ -297,6 +297,11 @@ public final class WorldNeoForgeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void trainingDummyStands(GameTestHelper helper) {
+        WorldGameTests.trainingDummyStands(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void everythingHasItsOwnSound(GameTestHelper helper) {
         WorldGameTests.everythingHasItsOwnSound(helper);
     }
