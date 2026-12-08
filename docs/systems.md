@@ -169,3 +169,22 @@ mana the ability switches off, and a flyer falls.
 Held spell and guide books are drawn with the enchanting table's book model (`client/BookInHand`).
 Advancements use the hidden `advancement_icon` item, one custom model data each. All art is from
 `tools/pixel_items.py`.
+
+While an ability is awake the HUD shows the mana left, the net change per second and the seconds
+until it runs out. Sight adds burning eyes and a ring of six gems over the hood, swiftness a shimmer
+over the boots, and a jump in the leggings lets out a ring of energy. The held Forbidden Wand pulses.
+
+## Accessory slots
+
+A button above the survival inventory opens four slots of the mod's own for talismans and school
+artifacts (item tag `magicboom:accessories`). They are saved in the player's file, drop on death
+unless keepInventory is on, and work beside Trinkets and Curios.
+
+## Chimera egg
+
+It falls like the dragon egg and cannot be mined; touching it burns. Letting it fall onto a torch
+turns it into an item.
+
+## Logo
+
+`icon.png` (mod list) and `logo.png` (NeoForge banner, README) are drawn by `tools/pixel_items.py`.

@@ -1,3 +1,5 @@
+![Magic Boom](common/src/main/resources/assets/magicboom/logo.png)
+
 # Magic Boom
 
 A Minecraft mod that adds magic and spellcasting: type an incantation to cast a spell, read from

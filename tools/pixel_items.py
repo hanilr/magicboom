@@ -672,6 +672,85 @@ def glow_sheet():
     png('entity/forbidden_glow.png', 64, 32, px)
 
 
+# --- The mod's logo: a dark spell circle bursting around a violet star ------------------------------
+
+LETTERS = {'M': ('X...X', 'XX.XX', 'X.X.X', 'X.X.X', 'X...X', 'X...X', 'X...X'),
+           'A': ('.XXX.', 'X...X', 'X...X', 'XXXXX', 'X...X', 'X...X', 'X...X'),
+           'G': ('.XXXX', 'X....', 'X....', 'X.XXX', 'X...X', 'X...X', '.XXX.'),
+           'I': ('XXXXX', '..X..', '..X..', '..X..', '..X..', '..X..', 'XXXXX'),
+           'C': ('.XXXX', 'X....', 'X....', 'X....', 'X....', 'X....', '.XXXX'),
+           'B': ('XXXX.', 'X...X', 'X...X', 'XXXX.', 'X...X', 'X...X', 'XXXX.'),
+           'O': ('.XXX.', 'X...X', 'X...X', 'X...X', 'X...X', 'X...X', '.XXX.')}
+
+
+def emblem_art():
+    """64x64, opaque but for the cut corners."""
+    px = {}
+    for y in range(64):
+        for x in range(64):
+            if min(x, 63 - x) + min(y, 63 - y) < 5:
+                continue
+            d = math.hypot(x - 31.5, y - 31.5)
+            glow = max(0.0, 1 - d / 36) ** 1.6
+            px[(x, y)] = (int(10 + 70 * glow), int(6 + 18 * glow), int(18 + 108 * glow), 255)
+            if min(x, y, 63 - x, 63 - y) == 0 or min(x, 63 - x) + min(y, 63 - y) == 5:
+                px[(x, y)] = (88, 42, 120, 255)
+            angle = math.atan2(y - 31.5, x - 31.5)
+            if abs(d - 27) < 0.7 or abs(d - 21) < 0.55:
+                px[(x, y)] = (170, 110, 220, 255)
+            elif 22.5 < d < 25.5 and int((angle + math.pi) * 15) % 3 == 0 and (x + y) % 2 == 0:
+                px[(x, y)] = (225, 180, 255, 255)      # runes between the two rings
+    # The burst: eight rays and the star over them.
+    star = []
+    for i in range(16):
+        a = i * math.pi / 8 - math.pi / 2
+        r = (19 if i % 4 == 0 else 13) if i % 2 == 0 else 5.5
+        star.append((31.5 + r * math.cos(a), 31.5 + r * math.sin(a)))
+    for y in range(64):
+        for x in range(64):
+            inside = False
+            for (x1, y1), (x2, y2) in zip(star, star[1:] + star[:1]):
+                if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                    inside = not inside
+            if inside:
+                d = math.hypot(x - 31.5, y - 31.5)
+                px[(x, y)] = ((255, 248, 255, 255) if d < 5 else (240, 150, 255, 255) if d < 9
+                              else (190, 70, 240, 255) if d < 14 else (130, 40, 190, 255))
+    for n, color in enumerate(SIX):                    # one gem per school on the outer ring
+        a = n * math.pi / 3 - math.pi / 2
+        cx, cy = round(31.5 + 27 * math.cos(a)), round(31.5 + 27 * math.sin(a))
+        c = ramp(color)
+        for dx in range(-3, 4):
+            for dy in range(-3, 4):
+                if abs(dx) + abs(dy) <= 3:
+                    px[(cx + dx, cy + dy)] = (12, 6, 20, 255) if abs(dx) + abs(dy) == 3 else c[4] if dx + dy < -1 else c[3] if dx + dy < 1 else c[2]
+    return px
+
+
+def scaled(path, w, h, px, k):
+    png(path, w * k, h * k, {(x * k + i, y * k + j): c for (x, y), c in px.items() for i in range(k) for j in range(k)})
+
+
+def logo():
+    art = emblem_art()
+    scaled('../icon.png', 64, 64, art, 4)
+    banner = {(x, y): (14, 8, 24, 255) for y in range(64) for x in range(212) if min(x, 211 - x) + min(y, 63 - y) >= 5}
+    banner.update(art)
+    for word, top, colors in (('MAGIC', 9, ((250, 240, 255, 255), (200, 160, 240, 255))),
+                              ('BOOM', 37, ((255, 140, 230, 255), (170, 50, 220, 255)))):
+        left = 138 - (len(word) * 24 - 4) // 2
+        for n, letter in enumerate(word):
+            for row, line_ in enumerate(LETTERS[letter]):
+                for col, mark in enumerate(line_):
+                    if mark == 'X':
+                        for i in range(4):
+                            for j in range(3):
+                                x, y = left + n * 24 + col * 4 + i, top + row * 3 + j
+                                banner[(x + 2, y + 2)] = (60, 16, 90, 255)
+                                banner[(x, y)] = colors[0] if row < 4 else colors[1]
+    scaled('../logo.png', 212, 64, banner, 3)
+
+
 def wings():
     """A 24x20 membrane on a dark arm, its rim burning from one school colour into the next."""
     px = {}
@@ -862,4 +941,5 @@ if __name__ == '__main__':
     forbidden_armor()
     wings()
     glow_sheet()
+    logo()
     print('drew item icons and armor layers')
