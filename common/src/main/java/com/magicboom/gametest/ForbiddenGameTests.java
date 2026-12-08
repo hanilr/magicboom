@@ -387,12 +387,22 @@ public final class ForbiddenGameTests {
         var costs = com.magicboom.config.ForbiddenArmorConfig.DEFAULTS;
         double drain = costs.sightMana() + costs.flightMana() + costs.leapMana() + costs.swiftMana()
                 - com.magicboom.config.ServerConfig.DEFAULTS.manaRegenPerSecond();
-        expect(helper, drain > 0 && drain * 60 <= com.magicboom.config.ServerConfig.DEFAULTS.baseMaxMana(), "limited, yet over a minute");
+        expect(helper, Math.abs(drain - 1.0) < 1.0E-9 && costs.flightMana() > costs.swiftMana() && costs.swiftMana() > costs.leapMana()
+                && costs.leapMana() > costs.sightMana(), "2 a second in all, flight dearest and sight cheapest");
+        var flight = com.magicboom.item.ForbiddenArmor.Knob.FLIGHT;
+        expect(helper, Math.abs(flight.factor(400) - 3.0) < 1.0E-9 && Math.abs(flight.factor(200) - 2.0) < 1.0E-9, "flight cost is logarithmic");
+        double jump = com.magicboom.item.ForbiddenArmor.jumpSpeed(10.0);
+        double reached = 0.0;
+        for (double step = jump; step > 0; step = (step - 0.08) * 0.98) {
+            reached += step;
+        }
+        expect(helper, Math.abs(reached - 10.0) < 0.01 && Math.abs(com.magicboom.item.ForbiddenArmor.jumpSpeed(1.25) - 0.42) < 0.02,
+                "the jump reaches the set height, and vanilla's jump comes out as vanilla's");
         double fast = speed.getValue();
         com.magicboom.item.ForbiddenArmor.tune(taught, feet, false, 999);
-        expect(helper, com.magicboom.item.ForbiddenArmor.percent(taught, feet, false) == 200
+        expect(helper, com.magicboom.item.ForbiddenArmor.value(taught, com.magicboom.item.ForbiddenArmor.Knob.RUN) == 50
                 && taught.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getValue() > fast
-                && com.magicboom.item.ForbiddenArmor.cost(costs.swiftMana(), 200) == costs.swiftMana() * 2, "stronger, clamped and dearer");
+                && com.magicboom.item.ForbiddenArmor.cost(costs.swiftMana(), 2.0) == costs.swiftMana() * 2, "stronger, clamped and dearer");
         expect(helper, com.magicboom.item.ForbiddenArmor.grantsFlight(true, false, false)
                 && !com.magicboom.item.ForbiddenArmor.grantsFlight(true, true, false), "flight only for survival wearers");
         leave(taught);

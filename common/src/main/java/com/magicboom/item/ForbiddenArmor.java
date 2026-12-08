@@ -38,16 +38,12 @@ public final class ForbiddenArmor {
     private static final net.minecraft.resources.ResourceLocation SPEED = MagicBoom.id("forbidden_swiftness");
     // An entity tag is saved with the player, so flight we gave is still taken back after a restart.
     private static final String FLIGHT_TAG = "magicboom.wing_flight";
-    private static final double GLOW_RANGE = 24.0;
 
     // Each wearer's mana a second ago, for the drain shown on the HUD.
     private static final java.util.Map<ServerPlayer, Double> LAST_MANA = new java.util.WeakHashMap<>();
 
     private static final int GRACE_PAYMENTS = 3;
-    public static final int MIN_PERCENT = 50;
-    public static final int MAX_PERCENT = 200;
     private static final float FLY_SPEED = 0.05F;
-    private static final double LEAP_STRENGTH = 0.3;
     private static final net.minecraft.resources.ResourceLocation LEAP = MagicBoom.id("forbidden_leap");
     private static final java.util.Map<ServerPlayer, int[]> SHORTFALLS = new java.util.WeakHashMap<>();
 
@@ -91,25 +87,79 @@ public final class ForbiddenArmor {
         return true;
     }
 
-    /** The strength set on the worn piece, 100 when never set; {@code climb} reads the robe's second one. */
-    public static int percent(LivingEntity wearer, EquipmentSlot slot, boolean climb) {
-        return Math.clamp(wearer.getItemBySlot(slot).getOrDefault(
-                (climb ? ModDataComponents.ABILITY_CLIMB : ModDataComponents.ABILITY_POWER).get(), 100), MIN_PERCENT, MAX_PERCENT);
+    /** The five settings. Jump is in tenths of a block, run in tenths of the sprint speed. */
+    public enum Knob {
+        SIGHT(EquipmentSlot.HEAD, 12, 128, 24, 4),
+        FLIGHT(EquipmentSlot.CHEST, 50, 400, 100, 10),
+        CLIMB(EquipmentSlot.CHEST, 50, 200, 100, 10),
+        JUMP(EquipmentSlot.LEGS, 15, 100, 30, 5),
+        RUN(EquipmentSlot.FEET, 15, 50, 20, 5);
+
+        public final EquipmentSlot slot;
+        public final int min;
+        public final int max;
+        public final int normal;
+        public final int step;
+
+        Knob(EquipmentSlot slot, int min, int max, int normal, int step) {
+            this.slot = slot;
+            this.min = min;
+            this.max = max;
+            this.normal = normal;
+            this.step = step;
+        }
+
+        public static Knob of(EquipmentSlot slot, boolean climb) {
+            return climb ? CLIMB : java.util.Arrays.stream(values()).filter(knob -> knob.slot == slot).findFirst().orElseThrow();
+        }
+
+        /** What a setting multiplies the cost by; flight speed rises logarithmically past normal. */
+        public double factor(int value) {
+            double ratio = value / (double) normal;
+            return this == FLIGHT && ratio > 1.0 ? 1.0 + Math.log(ratio) / Math.log(2.0) : ratio;
+        }
     }
 
-    /** Mana per second of an ability at a strength; flight averages its two. */
-    public static double cost(double base, int... percents) {
-        return base * java.util.Arrays.stream(percents).average().orElse(100) / 100.0;
+    /** The setting on the worn piece, its normal one when never set. */
+    public static int value(LivingEntity wearer, Knob knob) {
+        return Math.clamp(wearer.getItemBySlot(knob.slot).getOrDefault(
+                (knob == Knob.CLIMB ? ModDataComponents.ABILITY_CLIMB : ModDataComponents.ABILITY_POWER).get(), knob.normal),
+                knob.min, knob.max);
     }
 
-    /** Sets a worn piece's strength, as the player asked. */
-    public static void tune(ServerPlayer player, EquipmentSlot slot, boolean climb, int percent) {
+    /** Mana per second of an ability whose settings multiply its cost by these; flight averages its two. */
+    public static double cost(double base, double... factors) {
+        return base * java.util.Arrays.stream(factors).average().orElse(1.0);
+    }
+
+    /** Sets a worn piece's setting, as the player asked. */
+    public static void tune(ServerPlayer player, EquipmentSlot slot, boolean climb, int value) {
         if (!isPiece(player.getItemBySlot(slot), slot) || climb && slot != EquipmentSlot.CHEST) {
             return;
         }
+        Knob knob = Knob.of(slot, climb);
         player.getItemBySlot(slot).set((climb ? ModDataComponents.ABILITY_CLIMB : ModDataComponents.ABILITY_POWER).get(),
-                Math.clamp(percent, MIN_PERCENT, MAX_PERCENT));
+                Math.clamp(value, knob.min, knob.max));
         tick(player, false);
+    }
+
+    /** The upward speed a jump needs to reach this height, under vanilla's gravity and drag. */
+    public static double jumpSpeed(double height) {
+        double low = 0.0;
+        double high = 4.0;
+        for (int i = 0; i < 40; i++) {
+            double middle = (low + high) / 2;
+            double reached = 0.0;
+            for (double speed = middle; speed > 0; speed = (speed - 0.08) * 0.98) {
+                reached += speed;
+            }
+            if (reached < height) {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        return high;
     }
 
     /** Whether the armor may hand out or take back flight: creative and spectator keep their own. */
@@ -125,28 +175,28 @@ public final class ForbiddenArmor {
             SLOTS.forEach(slot -> player.getItemBySlot(slot).remove(ModDataComponents.ABILITY_RESTING.get()));
         }
 
-        int range = percent(player, EquipmentSlot.HEAD, false);
-        int forward = percent(player, EquipmentSlot.CHEST, false);
-        int climb = percent(player, EquipmentSlot.CHEST, true);
-        int height = percent(player, EquipmentSlot.LEGS, false);
-        int sprint = percent(player, EquipmentSlot.FEET, false);
-        double sightCost = cost(config.sightMana(), range);
-        double flightCost = cost(config.flightMana(), forward, climb);
-        double leapCost = cost(config.leapMana(), height);
-        double swiftCost = cost(config.swiftMana(), sprint);
+        int range = value(player, Knob.SIGHT);
+        int forward = value(player, Knob.FLIGHT);
+        int climb = value(player, Knob.CLIMB);
+        int height = value(player, Knob.JUMP);
+        int sprint = value(player, Knob.RUN);
+        double sightCost = cost(config.sightMana(), Knob.SIGHT.factor(range));
+        double flightCost = cost(config.flightMana(), Knob.FLIGHT.factor(forward), Knob.CLIMB.factor(climb));
+        double leapCost = cost(config.leapMana(), Knob.JUMP.factor(height));
+        double swiftCost = cost(config.swiftMana(), Knob.RUN.factor(sprint));
 
         boolean sight = isOn(player, EquipmentSlot.HEAD) && paid(player, EquipmentSlot.HEAD, pay ? sightCost : 0);
         if (sight && (pay || !player.hasEffect(MobEffects.NIGHT_VISION))) {
             // Longer than vanilla's 10 s blink warning.
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 240, 0, false, false));
-            player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(GLOW_RANGE * range / 100.0), other -> other != player)
+            player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range), other -> other != player)
                     .forEach(other -> other.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0, false, false)));
         }
 
         boolean leap = isOn(player, EquipmentSlot.LEGS) && paid(player, EquipmentSlot.LEGS, pay ? leapCost : 0);
         AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
         if (leap) {
-            jump.addOrUpdateTransientModifier(new AttributeModifier(LEAP, LEAP_STRENGTH * height / 100.0, AttributeModifier.Operation.ADD_VALUE));
+            jump.addOrUpdateTransientModifier(new AttributeModifier(LEAP, jumpSpeed(height / 10.0) - jump.getBaseValue(), AttributeModifier.Operation.ADD_VALUE));
             player.fallDistance = 0.0F;
         } else {
             jump.removeModifier(LEAP);
@@ -156,7 +206,7 @@ public final class ForbiddenArmor {
                 && paid(player, EquipmentSlot.FEET, pay ? swiftCost : 0);
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (swift) {
-            speed.addOrUpdateTransientModifier(new AttributeModifier(SPEED, config.swiftSpeed() * sprint / 100.0,
+            speed.addOrUpdateTransientModifier(new AttributeModifier(SPEED, sprint / 10.0 - 1.0,
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         } else {
             speed.removeModifier(SPEED);

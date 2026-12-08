@@ -6,7 +6,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Client to server: set a forbidden piece's strength (slot 0 hood to 3 boots; climb is the robe's second). */
+/** Client to server: set one of a forbidden piece's settings (slot 0 hood to 3 boots; climb is the robe's second). */
 public record TuneArmorPayload(int slot, boolean climb, int percent) implements CustomPacketPayload {
     public static final Type<TuneArmorPayload> TYPE = new Type<>(MagicBoom.id("tune_armor"));
 

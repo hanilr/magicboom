@@ -75,8 +75,9 @@ public final class ArmorAbilities {
         }
         int direction = (player.input.jumping ? 1 : 0) - (player.input.shiftKeyDown ? 1 : 0);
         if (direction != 0) {
-            double extra = (ForbiddenArmor.percent(player, EquipmentSlot.CHEST, true) / 100.0 - 1.0)
-                    * direction * player.getAbilities().getFlyingSpeed() * 3.0 * 0.6;
+            // Climbing keeps its own speed, whatever the forward speed is.
+            double extra = (0.05 * ForbiddenArmor.value(player, ForbiddenArmor.Knob.CLIMB) / 100.0
+                    - player.getAbilities().getFlyingSpeed()) * 3.0 * direction;
             player.setDeltaMovement(player.getDeltaMovement().add(0, extra, 0));
         }
     }
@@ -114,6 +115,7 @@ public final class ArmorAbilities {
         private static final int ROW = 24;
         // One row per slider: the piece, whether it is the climb slider, and its name.
         private static final int[] PIECE = {0, 1, 1, 2, 3};
+        // In the order of ForbiddenArmor.Knob.
         private static final String[] SLIDER = {"range", "forward", "climb", "height", "speed"};
         private final Button[] toggles = new Button[4];
         private final Strength[] sliders = new Strength[SLIDER.length];
@@ -140,7 +142,7 @@ public final class ArmorAbilities {
                                     button -> NetworkManager.sendToServer(new ToggleArmorPayload(slot)))
                             .bounds(left(), top() + row * ROW, 130, 20).build());
                 }
-                sliders[row] = addRenderableWidget(new Strength(left() + 134, top() + row * ROW, slot, climb, SLIDER[row]));
+                sliders[row] = addRenderableWidget(new Strength(left() + 134, top() + row * ROW, slot, ForbiddenArmor.Knob.values()[row], SLIDER[row]));
             }
         }
 
@@ -160,10 +162,10 @@ public final class ArmorAbilities {
                 return 0;
             }
             return switch (slot) {
-                case 0 -> ForbiddenArmor.cost(costs.sight(), sliders[0].percent());
-                case 1 -> ForbiddenArmor.cost(costs.flight(), sliders[1].percent(), sliders[2].percent());
-                case 2 -> ForbiddenArmor.cost(costs.leap(), sliders[3].percent());
-                default -> ForbiddenArmor.cost(costs.swift(), sliders[4].percent());
+                case 0 -> ForbiddenArmor.cost(costs.sight(), sliders[0].factor());
+                case 1 -> ForbiddenArmor.cost(costs.flight(), sliders[1].factor(), sliders[2].factor());
+                case 2 -> ForbiddenArmor.cost(costs.leap(), sliders[3].factor());
+                default -> ForbiddenArmor.cost(costs.swift(), sliders[4].factor());
             };
         }
 
@@ -221,30 +223,35 @@ public final class ArmorAbilities {
         }
     }
 
-    /** A strength from 50% to 200% in steps of 10, sent when let go. */
+    /** One setting over its range, in its steps, sent when let go. */
     private static final class Strength extends net.minecraft.client.gui.components.AbstractSliderButton {
-        private static final int SPAN = ForbiddenArmor.MAX_PERCENT - ForbiddenArmor.MIN_PERCENT;
         private final int slot;
-        private final boolean climb;
+        private final ForbiddenArmor.Knob knob;
         private final String name;
 
-        Strength(int x, int y, int slot, boolean climb, String name) {
+        Strength(int x, int y, int slot, ForbiddenArmor.Knob knob, String name) {
             super(x, y, 130, 20, Component.empty(),
-                    (ForbiddenArmor.percent(Minecraft.getInstance().player, ForbiddenArmor.SLOTS.get(slot), climb)
-                            - ForbiddenArmor.MIN_PERCENT) / (double) SPAN);
+                    (ForbiddenArmor.value(Minecraft.getInstance().player, knob) - knob.min) / (double) (knob.max - knob.min));
             this.slot = slot;
-            this.climb = climb;
+            this.knob = knob;
             this.name = name;
             updateMessage();
         }
 
-        int percent() {
-            return ForbiddenArmor.MIN_PERCENT + (int) Math.round(value * SPAN / 10.0) * 10;
+        int setting() {
+            int steps = (int) Math.round(value * (knob.max - knob.min) / knob.step);
+            return Math.min(knob.max, knob.min + steps * knob.step);
+        }
+
+        double factor() {
+            return knob.factor(setting());
         }
 
         @Override
         protected void updateMessage() {
-            setMessage(Component.translatable("screen.magicboom.armor.slider." + name, percent()));
+            boolean tenths = knob == ForbiddenArmor.Knob.JUMP || knob == ForbiddenArmor.Knob.RUN;
+            setMessage(Component.translatable("screen.magicboom.armor.slider." + name,
+                    tenths ? String.format(Locale.ROOT, "%.1f", setting() / 10.0) : String.valueOf(setting())));
         }
 
         @Override
@@ -252,7 +259,7 @@ public final class ArmorAbilities {
         }
 
         private void send() {
-            NetworkManager.sendToServer(new com.magicboom.network.TuneArmorPayload(slot, climb, percent()));
+            NetworkManager.sendToServer(new com.magicboom.network.TuneArmorPayload(slot, knob == ForbiddenArmor.Knob.CLIMB, setting()));
         }
 
         @Override
