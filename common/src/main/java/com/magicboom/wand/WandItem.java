@@ -226,8 +226,9 @@ public class WandItem extends Item {
                     ? Component.translatable("tooltip.magicboom.wand.active", name).withStyle(ChatFormatting.GOLD)
                     : Component.translatable("tooltip.magicboom.wand.spell", name).withStyle(ChatFormatting.GRAY));
         }
-        savedState(stack).ifPresent(state -> lines.add(Component.translatable("tooltip.magicboom.wand.durability",
-                state.durability(), state.maxDurability()).withStyle(state.broken() ? ChatFormatting.RED : ChatFormatting.DARK_GRAY)));
+        WandState state = state(stack, ServerConfigLoader.get());
+        lines.add(Component.translatable("tooltip.magicboom.wand.durability", state.durability(), state.maxDurability())
+                .withStyle(state.broken() ? ChatFormatting.RED : ChatFormatting.DARK_GRAY));
     }
 
     /**

@@ -66,7 +66,7 @@ public class DreadEnemy extends Monster {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (getServer().overworld().getDayTime() / 24000L > day) {
+        if (com.magicboom.progression.GameDay.of(getServer()) > day) {
             discard();
         }
     }

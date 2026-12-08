@@ -31,7 +31,7 @@ public final class PlayerDataFile extends SavedData {
     public PlayerData get(UUID playerId, ServerConfig config) {
         PlayerData data = players.get(playerId);
         if (data == null) {
-            data = PlayerData.newPlayer(config.baseMaxMana(), config.maxManaCap());
+            data = PlayerData.newPlayer(config.baseMaxMana() + config.levelRow(1).maxManaBonus(), config.maxManaCap());
             players.put(playerId, data);
             setDirty();
         }
@@ -43,7 +43,7 @@ public final class PlayerDataFile extends SavedData {
      * dirty.
      */
     PlayerData reset(UUID playerId, ServerConfig config) {
-        PlayerData data = PlayerData.newPlayer(config.baseMaxMana(), config.maxManaCap());
+        PlayerData data = PlayerData.newPlayer(config.baseMaxMana() + config.levelRow(1).maxManaBonus(), config.maxManaCap());
         players.put(playerId, data);
         return data;
     }

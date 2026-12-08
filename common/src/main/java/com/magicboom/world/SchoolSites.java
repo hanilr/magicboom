@@ -121,6 +121,8 @@ public final class SchoolSites {
 
     public static void init() {
         TickEvent.SERVER_POST.register(SchoolSites::tick);
+        dev.architectury.event.events.common.ExplosionEvent.DETONATE.register((level, explosion, entities) ->
+                explosion.getToBlow().removeIf(pos -> guarded(level, pos)));
         BlockEvent.BREAK.register((level, pos, state, player, xp) ->
                 isProtected(level, pos, player) ? EventResult.interruptFalse() : EventResult.pass());
         // No pouring on a school or its arena: a bucket of lava would win the fight by itself.
@@ -153,12 +155,14 @@ public final class SchoolSites {
     }
 
     public static boolean isProtected(net.minecraft.world.level.Level level, BlockPos pos, ServerPlayer player) {
-        if (player.isCreative()) {
-            return false;
-        }
+        return !player.isCreative() && guarded(level, pos);
+    }
+
+    /** Whether this spot belongs to a place the mod keeps whole. */
+    private static boolean guarded(net.minecraft.world.level.Level level, BlockPos pos) {
         // A standing black shrine and its gate stay whole.
-        if (level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD) && player.server != null) {
-            return inShrine(player.server, pos);
+        if (level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD) && level.getServer() != null) {
+            return inShrine(level.getServer(), pos);
         }
         if (!level.dimension().equals(RegnumHub.REGNUM)) {
             return false;

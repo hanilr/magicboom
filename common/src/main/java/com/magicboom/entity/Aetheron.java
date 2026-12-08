@@ -197,7 +197,7 @@ public class Aetheron extends SchoolBoss {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (changingPhase() || isInvulnerableTo(source)) {
+        if (changingPhase() && !source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL) || isInvulnerableTo(source)) {
             return false;
         }
         if (mirroring() && SpellDamage.isSpell(source) && source.getEntity() instanceof ServerPlayer caster

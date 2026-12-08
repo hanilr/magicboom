@@ -43,7 +43,7 @@ public final class ForbiddenPoints {
     }
 
     private static void onServerTick(MinecraftServer server) {
-        long day = server.overworld().getDayTime() / 24000L;
+        long day = GameDay.of(server);
         if (day == checkedDay) {
             return;
         }

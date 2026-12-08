@@ -100,7 +100,7 @@ public final class WizardXp {
      * The current in-game day number on overworld time.
      */
     public static long currentDay(ServerPlayer player) {
-        return player.server.overworld().getDayTime() / TICKS_PER_DAY;
+        return GameDay.of(player.server);
     }
 
     /**

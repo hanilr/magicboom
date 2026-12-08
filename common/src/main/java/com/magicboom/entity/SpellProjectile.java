@@ -159,6 +159,8 @@ public class SpellProjectile extends Projectile {
         return super.canHitEntity(target) && target != getOwner() && !(target instanceof Sentry)
                 && (getOwner() == null || target.getRootVehicle() != getOwner().getRootVehicle())
                 && !alreadyHit.contains(target.getUUID())
+                // A turret's stray shot never costs its owner a villager.
+                && !(target instanceof net.minecraft.world.entity.npc.AbstractVillager && spell.filter(id -> id.getPath().equals("sentry")).isPresent())
                 // A creature's bolt (a Mirror Wisp's) passes through other hostile creatures.
                 && !(getOwner() instanceof net.minecraft.world.entity.Mob && target instanceof net.minecraft.world.entity.monster.Enemy);
     }

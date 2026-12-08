@@ -126,6 +126,7 @@
   "hud.magicboom.armor.left": "Runs out in %s s",
   "hud.magicboom.armor.holding": "Mana is holding",
   "hud.magicboom.armor.mana": "Mana %s / %s  (%s/s)",
+  "commands.magicboom.level": "%s is wizard level %s",
   "container.magicboom.accessories": "Accessories",
   "screen.magicboom.armor.cost": "%s/s",
   "screen.magicboom.armor.total": "Switched on, all in use: %s mana/s (nothing comes back meanwhile)",

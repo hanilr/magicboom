@@ -80,6 +80,15 @@ public final class MagicBoomCommand {
                 })));
         dispatcher.register(Commands.literal("magicboom")
                 .requires(source -> source.hasPermission(PERMISSION_LEVEL))
+                // The wizard level is otherwise only seen while the mana bar shows.
+                .then(Commands.literal("level").then(Commands.argument("players", EntityArgument.players()).executes(context -> {
+                    for (var player : EntityArgument.getPlayers(context, "players")) {
+                        int level = com.magicboom.data.PlayerDataStore.get(player.serverLevel(), player.getUUID()).wizardLevel();
+                        context.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable(
+                                "commands.magicboom.level", player.getDisplayName(), level), false);
+                    }
+                    return 1;
+                })))
                 .then(Commands.literal("learn").then(Commands.argument("players", EntityArgument.players())
                         .then(Commands.literal("all").executes(context -> learn(context, allSpells())))
                         .then(Commands.argument("spell", ResourceLocationArgument.id()).suggests(SPELLS)

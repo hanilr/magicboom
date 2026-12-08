@@ -45,6 +45,8 @@ public final class GlideEffect implements SpellEffect {
 
     // Player id to the server tick count at which the grace ends. Server thread only.
     private static final Map<UUID, Integer> GRACE_ENDS = new HashMap<>();
+    // A slow falling potion the glide covered, given back on landing with the time it had left.
+    private static final Map<UUID, MobEffectInstance> COVERED = new HashMap<>();
 
     public static void init() {
         EFFECTS.register();
@@ -74,6 +76,10 @@ public final class GlideEffect implements SpellEffect {
      * Starts (or restarts) a glide.
      */
     public static void start(ServerPlayer player) {
+        MobEffectInstance had = player.getEffect(MobEffects.SLOW_FALLING);
+        if (had != null && !had.isInfiniteDuration()) {
+            COVERED.put(player.getUUID(), new MobEffectInstance(had));
+        }
         player.addEffect(new MobEffectInstance(gliding(), MobEffectInstance.INFINITE_DURATION, 0, false, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, MobEffectInstance.INFINITE_DURATION, 0, false, false, false));
         player.resetFallDistance();
@@ -89,6 +95,10 @@ public final class GlideEffect implements SpellEffect {
         MobEffectInstance slowFalling = player.getEffect(MobEffects.SLOW_FALLING);
         if (slowFalling != null && slowFalling.isInfiniteDuration()) {
             player.removeEffect(MobEffects.SLOW_FALLING);
+        }
+        MobEffectInstance covered = COVERED.remove(player.getUUID());
+        if (covered != null) {
+            player.addEffect(covered);
         }
         GRACE_ENDS.remove(player.getUUID());
     }

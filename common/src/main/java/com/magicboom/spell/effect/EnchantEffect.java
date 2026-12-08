@@ -39,6 +39,13 @@ public final class EnchantEffect implements SpellEffect {
     public static void init() {
         TickEvent.PLAYER_POST.register(EnchantEffect::checkInventory);
         PlayerEvent.DROP_ITEM.register(EnchantEffect::onDrop);
+        // A death drop is not a toss on every loader.
+        dev.architectury.event.events.common.EntityEvent.LIVING_DEATH.register((entity, source) -> {
+            if (entity instanceof ServerPlayer player) {
+                stripAll(player, Long.MAX_VALUE);
+            }
+            return dev.architectury.event.EventResult.pass();
+        });
         PlayerEvent.PLAYER_JOIN.register(player -> stripAll(player, Long.MAX_VALUE));
     }
 
