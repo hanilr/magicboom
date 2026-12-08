@@ -65,6 +65,16 @@ public final class ModDataComponents {
                             ResourceLocation.STREAM_CODEC, com.magicboom.book.Tuning.STREAM_CODEC))
                     .build());
 
+    /** Whether a forbidden armor piece's ability is switched on ({@code item/ForbiddenArmor}). */
+    public static final RegistrySupplier<DataComponentType<Boolean>> ABILITY_ON = COMPONENTS.register("ability_on",
+            () -> DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
+
+    /** Set on the forbidden robe while its wearer flies, so every client sees the wings. */
+    public static final RegistrySupplier<DataComponentType<Boolean>> WINGS_OPEN = COMPONENTS.register("wings_open",
+            () -> DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
+
     private ModDataComponents() {
     }
 

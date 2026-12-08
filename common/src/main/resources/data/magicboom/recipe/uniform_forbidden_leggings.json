@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "magicboom:uniform_arcanum_leggings"
+    },
+    {
+      "item": "magicboom:uniform_ignis_leggings"
+    },
+    {
+      "item": "magicboom:uniform_terra_leggings"
+    },
+    {
+      "item": "magicboom:uniform_aer_leggings"
+    },
+    {
+      "item": "magicboom:uniform_lumen_leggings"
+    },
+    {
+      "item": "magicboom:uniform_umbra_leggings"
+    },
+    {
+      "item": "magicboom:dread_essence"
+    }
+  ],
+  "result": {
+    "id": "magicboom:uniform_forbidden_leggings",
+    "count": 1
+  }
+}

@@ -135,6 +135,7 @@ public final class MagicBoom {
         SchoolUniform.init();
         com.magicboom.item.SchoolArtifacts.init();
         com.magicboom.item.Talismans.init();
+        com.magicboom.item.ForbiddenArmor.init();
         SchoolSites.init();
         com.magicboom.world.LairChests.init();
         com.magicboom.arena.ArenaService.init();

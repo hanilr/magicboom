@@ -318,6 +318,7 @@ public final class ForbiddenGameTests {
 
     public static void dreadEnemiesScaleWithTheTier(GameTestHelper helper) {
         ServerPlayer player = caster(helper);
+        forbiddenArmorAbilities(helper, player);
         int[] health = {30, 60, 100, 160};
         int[] damage = {4, 6, 8, 11};
         for (int tier = 1; tier <= 4; tier++) {
@@ -331,6 +332,29 @@ public final class ForbiddenGameTests {
         }
         leave(player);
         helper.succeed();
+    }
+
+    /** Asleep for the untaught; for the taught, sprinting boots run faster, cost mana, and stop when it is gone. */
+    private static void forbiddenArmorAbilities(GameTestHelper helper, ServerPlayer player) {
+        var feet = net.minecraft.world.entity.EquipmentSlot.FEET;
+        var speed = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        player.setItemSlot(feet, new net.minecraft.world.item.ItemStack(com.magicboom.item.SchoolItems.FORBIDDEN_PIECES.get(3).get()));
+        expect(helper, !com.magicboom.item.ForbiddenArmor.toggle(player, feet), "the untaught cannot wake the boots");
+        ServerPlayer taught = caster(helper, "soul_drain");
+        taught.setItemSlot(feet, new net.minecraft.world.item.ItemStack(com.magicboom.item.SchoolItems.FORBIDDEN_PIECES.get(3).get()));
+        expect(helper, com.magicboom.item.ForbiddenArmor.toggle(taught, feet), "the taught can");
+        taught.setSprinting(true);
+        double before = com.magicboom.mana.ManaService.get(taught).current();
+        double walking = speed.getValue();
+        com.magicboom.item.ForbiddenArmor.tick(taught, true);
+        double running = taught.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getValue();
+        expect(helper, running > walking * 1.5 && com.magicboom.mana.ManaService.get(taught).current() < before, "faster and paid for");
+        com.magicboom.mana.ManaService.set(taught, 0.0);
+        com.magicboom.item.ForbiddenArmor.tick(taught, true);
+        expect(helper, !com.magicboom.item.ForbiddenArmor.isOn(taught, feet), "no mana switches the boots off");
+        expect(helper, com.magicboom.item.ForbiddenArmor.grantsFlight(true, false, false)
+                && !com.magicboom.item.ForbiddenArmor.grantsFlight(true, true, false), "flight only for survival wearers");
+        leave(taught);
     }
 
     public static void dawnCheckSendsTheFightAndWinningLowersPoints(GameTestHelper helper) {

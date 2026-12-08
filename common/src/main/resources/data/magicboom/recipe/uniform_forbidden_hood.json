@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "magicboom:uniform_arcanum_hood"
+    },
+    {
+      "item": "magicboom:uniform_ignis_hood"
+    },
+    {
+      "item": "magicboom:uniform_terra_hood"
+    },
+    {
+      "item": "magicboom:uniform_aer_hood"
+    },
+    {
+      "item": "magicboom:uniform_lumen_hood"
+    },
+    {
+      "item": "magicboom:uniform_umbra_hood"
+    },
+    {
+      "item": "magicboom:dread_essence"
+    }
+  ],
+  "result": {
+    "id": "magicboom:uniform_forbidden_hood",
+    "count": 1
+  }
+}

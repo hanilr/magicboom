@@ -49,6 +49,14 @@ public final class MagicBoomNetwork {
                     }
                 }));
 
+        // Switching a forbidden armor ability: the server re-checks the piece and the lesson.
+        NetworkManager.registerReceiver(NetworkManager.c2s(), ToggleArmorPayload.TYPE, ToggleArmorPayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> {
+                    if (context.getPlayer() instanceof ServerPlayer player && payload.slot() >= 0 && payload.slot() < 4) {
+                        com.magicboom.item.ForbiddenArmor.toggle(player, com.magicboom.item.ForbiddenArmor.SLOTS.get(payload.slot()));
+                    }
+                }));
+
         // Picking a spell in the wand's radial menu: the server re-checks the hand and the slot.
         NetworkManager.registerReceiver(NetworkManager.c2s(), SelectWandSpellPayload.TYPE, SelectWandSpellPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> {

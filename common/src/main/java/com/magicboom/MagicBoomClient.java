@@ -56,6 +56,7 @@ public final class MagicBoomClient {
         // Pervenire keeps the glider's speed; players move on their own client.
         GlideMotion.init();
         CastKeys.init();
+        com.magicboom.client.ArmorAbilities.init();
         ManaHud.init();
         // Sneak + right-click with a spell book opens its selection screen, from the raw click
         // (works while the book is on cooldown) and from item use (a keyboard-bound use key).

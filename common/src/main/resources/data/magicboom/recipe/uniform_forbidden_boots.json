@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "magicboom:uniform_arcanum_boots"
+    },
+    {
+      "item": "magicboom:uniform_ignis_boots"
+    },
+    {
+      "item": "magicboom:uniform_terra_boots"
+    },
+    {
+      "item": "magicboom:uniform_aer_boots"
+    },
+    {
+      "item": "magicboom:uniform_lumen_boots"
+    },
+    {
+      "item": "magicboom:uniform_umbra_boots"
+    },
+    {
+      "item": "magicboom:dread_essence"
+    }
+  ],
+  "result": {
+    "id": "magicboom:uniform_forbidden_boots",
+    "count": 1
+  }
+}

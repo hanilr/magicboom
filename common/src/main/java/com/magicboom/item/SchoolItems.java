@@ -246,6 +246,22 @@ public final class SchoolItems {
     /** The four Umbra uniform pieces, hood to boots. */
     public static final List<RegistrySupplier<Item>> UMBRA_UNIFORM_PIECES = List.of(UMBRA_HOOD, UMBRA_ROBE, UMBRA_LEGGINGS, UMBRA_BOOTS);
 
+    /** The forbidden armor, the six uniforms made one: netherite's numbers (see {@link ForbiddenArmor}). */
+    public static final RegistrySupplier<ArmorMaterial> FORBIDDEN_UNIFORM = MATERIALS.register("uniform_forbidden",
+            () -> new ArmorMaterial(Map.of(ArmorItem.Type.HELMET, 3, ArmorItem.Type.CHESTPLATE, 8, ArmorItem.Type.LEGGINGS, 6,
+                    ArmorItem.Type.BOOTS, 3, ArmorItem.Type.BODY, 11), 20, SoundEvents.ARMOR_EQUIP_NETHERITE,
+                    () -> Ingredient.of(com.magicboom.item.ModItems.DREAD_ESSENCE.get()),
+                    List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_forbidden"))), 3.0F, 0.1F));
+    /** Hood to boots. */
+    public static final List<RegistrySupplier<Item>> FORBIDDEN_PIECES = List.of(
+            forbidden("uniform_forbidden_hood", ArmorItem.Type.HELMET), forbidden("uniform_forbidden_robe", ArmorItem.Type.CHESTPLATE),
+            forbidden("uniform_forbidden_leggings", ArmorItem.Type.LEGGINGS), forbidden("uniform_forbidden_boots", ArmorItem.Type.BOOTS));
+
+    private static RegistrySupplier<Item> forbidden(String name, ArmorItem.Type type) {
+        return ITEMS.register(name, () -> new ArmorItem(FORBIDDEN_UNIFORM, type, new Item.Properties()
+                .durability(type.getDurability(37)).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    }
+
     private SchoolItems() {
     }
 
@@ -292,6 +308,7 @@ public final class SchoolItems {
     public static void init() {
         MATERIALS.register();
         ITEMS.register();
+        FORBIDDEN_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, RUNE_FRAGMENT);
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, EMBER);
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, LIVING_ROOT);

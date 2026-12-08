@@ -149,3 +149,23 @@ See `docs/tech.md` for the full list.
 - Pool buckets: mana + 3 bottles = 3 Potio Minor; life + 4 seeds = 8 bone meal; blood + 4 rotten flesh = 4 leather; tide + 4 flint = 4 prismarine shards.
 - Bricks of the four dread sands (2×2) and the rune lamp (rune fragment + glowstone).
 - Talismans (2 boss materials + rune fragment + gold ingot), carried like artifacts: ember = fire resistance, root = slow regeneration, light = night vision.
+
+## Forbidden armor
+
+Each piece is crafted from the six school uniform pieces of its slot and a dread essence, and has
+netherite's protection. Its ability is switched with V and costs mana per second
+(`forbidden_armor` in the server config); only someone the Keeper has taught can wake it. With no
+mana the ability switches off, and a flyer falls.
+
+| Piece | Ability | Mana/s |
+|---|---|---|
+| Hood | night sight; creatures within 24 blocks glow (everyone sees the glow) | 1.5 |
+| Robe | flight, paid while in the air; wings unfold | 3 |
+| Leggings | high jump, no fall damage | 2 |
+| Boots | faster sprint, paid while sprinting | 2 |
+
+## Held books and advancement icons
+
+Held spell and guide books are drawn with the enchanting table's book model (`client/BookInHand`).
+Advancements use the hidden `advancement_icon` item, one custom model data each. All art is from
+`tools/pixel_items.py`.

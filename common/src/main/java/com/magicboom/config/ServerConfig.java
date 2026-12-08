@@ -41,8 +41,17 @@ public record ServerConfig(
         int wandFailedCastsMax,
         Map<ResourceLocation, Double> offhandBookBonuses,
         ProgressionConfig progression,
-        boolean spellBlockDamage
+        boolean spellBlockDamage,
+        ForbiddenArmorConfig forbiddenArmor
 ) {
+    /** The shape before the forbidden armor group, with its defaults. */
+    public ServerConfig(double baseMaxMana, double manaRegenPerSecond, double overchargeDrainPerSecond, double maxManaCap,
+                        List<ResourceLocation> disabledSpells, int wandDurability, int wandFailedCastsMin, int wandFailedCastsMax,
+                        Map<ResourceLocation, Double> offhandBookBonuses, ProgressionConfig progression, boolean spellBlockDamage) {
+        this(baseMaxMana, manaRegenPerSecond, overchargeDrainPerSecond, maxManaCap, disabledSpells, wandDurability, wandFailedCastsMin,
+                wandFailedCastsMax, offhandBookBonuses, progression, spellBlockDamage, ForbiddenArmorConfig.DEFAULTS);
+    }
+
     /**
      * Offhand book bonuses from {@code docs/design.md} section 3.
      */
@@ -59,7 +68,7 @@ public record ServerConfig(
      * {@code docs/tech.md} section 5.
      */
     public static final ServerConfig DEFAULTS = new ServerConfig(10.0, 1.0, 0.2, 45.0, List.of(),
-            3, 4, 6, DEFAULT_BOOK_BONUSES, ProgressionConfig.DEFAULTS, true);
+            3, 4, 6, DEFAULT_BOOK_BONUSES, ProgressionConfig.DEFAULTS, true, ForbiddenArmorConfig.DEFAULTS);
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/config");
 
@@ -89,7 +98,9 @@ public record ServerConfig(
                     .forGetter(ServerConfig::offhandBookBonuses),
             ProgressionConfig.MAP_CODEC.forGetter(ServerConfig::progression),
             Codec.BOOL.fieldOf("spell_block_damage").orElse(ServerConfig::logInvalidField, DEFAULTS.spellBlockDamage())
-                    .forGetter(ServerConfig::spellBlockDamage)
+                    .forGetter(ServerConfig::spellBlockDamage),
+            ForbiddenArmorConfig.CODEC.fieldOf("forbidden_armor").orElse(ServerConfig::logInvalidField, ForbiddenArmorConfig.DEFAULTS)
+                    .forGetter(ServerConfig::forbiddenArmor)
     ).apply(instance, ServerConfig::new));
 
     /**
@@ -98,7 +109,7 @@ public record ServerConfig(
     public ServerConfig(double baseMaxMana, double manaRegenPerSecond, double overchargeDrainPerSecond,
                         double maxManaCap, List<ResourceLocation> disabledSpells) {
         this(baseMaxMana, manaRegenPerSecond, overchargeDrainPerSecond, maxManaCap, disabledSpells,
-                3, 4, 6, DEFAULT_BOOK_BONUSES, ProgressionConfig.DEFAULTS, true);
+                3, 4, 6, DEFAULT_BOOK_BONUSES, ProgressionConfig.DEFAULTS, true, ForbiddenArmorConfig.DEFAULTS);
     }
 
     public ServerConfig {

@@ -19,6 +19,15 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'common', 
 N = 32
 
 
+def read_back(name, w=32, h=32):
+    """The pixels of a texture this tool just wrote."""
+    data = open(os.path.join(ROOT, name + '.png'), 'rb').read()
+    length = struct.unpack('>I', data[33:37])[0]
+    raw = zlib.decompress(data[41:41 + length])
+    return {(x, y): tuple(raw[y * (w * 4 + 1) + 1 + x * 4:y * (w * 4 + 1) + 5 + x * 4])
+            for y in range(h) for x in range(w) if raw[y * (w * 4 + 1) + 4 + x * 4]}
+
+
 def png(path, w, h, px):
     rows = b''.join(b'\x00' + b''.join(bytes(px.get((x, y), (0, 0, 0, 0))) for x in range(w)) for y in range(h))
 
@@ -618,6 +627,55 @@ def icons():
         advancement(name)
 
 
+# --- The forbidden armor: the six uniforms made one, near black with a stripe of every school ---------
+
+SIX = ('9b4fd0', 'e8602a', '5cc840', 'e8c040', 'fff4b0', '40d8c8')
+
+
+def forbidden_armor():
+    uniform('forbidden', '2a1c34', '6a2a52', 'e02870')     # icons: the uniform shapes in black and blood
+    for piece, spots in (('hood', ((12, 9), (16, 7), (20, 7), (8, 21), (24, 20), (16, 11))),
+                         ('robe', ((4, 13), (10, 24), (13, 26), (19, 26), (22, 24), (28, 13))),
+                         ('leggings', ((9, 13), (10, 18), (10, 22), (22, 13), (22, 18), (22, 22))),
+                         ('boots', ((5, 16), (8, 19), (11, 22), (20, 16), (23, 19), (26, 22)))):
+        i = Icon('f' + piece)
+        i.px = read_back(f'item/uniform_forbidden_{piece}')
+        for (x, y), color in zip(spots, SIX):
+            i.gem(x, y, 1.8, color)
+        i.save(f'uniform_forbidden_{piece}')
+
+    armor('forbidden', '2a1c34', '6a2a52', 'e02870')
+    for layer, runes in ((1, tuple((x, y) for x in (17, 21, 26, 30, 34, 38) for y in (22,))
+                          + ((41, 24), (45, 26), (49, 24), (53, 26), (2, 29), (10, 29), (1, 11), (18, 11), (29, 12), (11, 1))),
+                         (2, ((1, 22), (2, 25), (5, 21), (6, 24), (9, 22), (10, 25), (13, 23), (14, 26)))):
+        name = f'models/armor/uniform_forbidden_layer_{layer}'
+        px = read_back(name, 64, 32)
+        for n, (x, y) in enumerate(runes):
+            c = ramp(SIX[n % 6])
+            for dx, dy, shade in ((0, 0, 4), (0, 1, 3), (0, 2, 2)):
+                if (x + dx, y + dy) in px:
+                    px[(x + dx, y + dy)] = c[shade]
+        png(name + '.png', 64, 32, px)
+
+
+def wings():
+    """A 24x20 membrane on a dark arm, its rim burning from one school colour into the next."""
+    px = {}
+    outline = [(23, 2), (14, 0), (6, 2), (0, 8), (4, 9), (1, 15), (7, 13), (7, 19), (12, 14), (16, 18), (18, 12), (23, 14)]
+    mask = {(x, y) for y in range(20) for x in range(24) if (x, y) in poly(*outline)}
+    for x, y in mask:
+        edge = any((x + dx, y + dy) not in mask for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) and x < 23
+        school = ramp(SIX[min(5, x // 4)])
+        px[(x, y)] = school[3] if edge else (34, 18, 44, 215) if (x + y) % 5 else (58, 28, 70, 215)
+    for bone in (((23, 3), (14, 1)), ((14, 1), (1, 8)), ((14, 1), (3, 14)), ((14, 1), (8, 17)), ((14, 1), (16, 17))):
+        for q in line(*bone, 1.0) & mask:
+            px[q] = (150, 130, 160, 255)
+    # The box UV of a flat sheet: front at (0, 0), back at (24, 0).
+    sheet = dict(px)
+    sheet.update({(47 - x, y): c for (x, y), c in px.items()})
+    png('entity/forbidden_wings.png', 64, 32, sheet)
+
+
 # --- The open book drawn in the hand, in the enchanting table book's 64x32 layout ----------------------
 
 def held_book(name, cover, metal):
@@ -710,7 +768,7 @@ def wands():
 def armor(school, cloth, trim, gem):
     """One calm robe: every side the same shade (the game lights the faces), thin trim, wide face opening."""
     c, t, g = ramp(cloth), ramp(trim), ramp(gem)
-    boot = ramp({'arcanum': '3a2450', 'ignis': '3a2018', 'terra': '4a3420', 'aer': '5a6a84', 'lumen': '9a8650', 'umbra': '241e30'}[school])
+    boot = ramp({'forbidden': '1a1020', 'arcanum': '3a2450', 'ignis': '3a2018', 'terra': '4a3420', 'aer': '5a6a84', 'lumen': '9a8650', 'umbra': '241e30'}[school])
     px = {}
 
     def rect(x, y, w, h, col):
@@ -787,4 +845,6 @@ if __name__ == '__main__':
         held_book(*colors)
     for name, colors in SCHOOLS.items():
         armor(name, *colors)
+    forbidden_armor()
+    wings()
     print('drew item icons and armor layers')

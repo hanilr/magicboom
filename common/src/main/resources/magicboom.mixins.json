@@ -13,6 +13,7 @@
   "client": [
     "client.ItemInHandRendererMixin",
     "client.KeyboardInputMixin",
+    "client.PlayerRendererMixin",
     "client.PurpleSunMixin"
   ],
   "injectors": {
