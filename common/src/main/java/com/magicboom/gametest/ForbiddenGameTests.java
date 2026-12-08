@@ -390,10 +390,9 @@ public final class ForbiddenGameTests {
         double running = taught.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getValue();
         expect(helper, running > walking * 1.5 && com.magicboom.mana.ManaService.get(taught).current() < before, "faster and paid for");
         com.magicboom.mana.ManaService.set(taught, 0.0);
-        for (int second = 0; second < 3; second++) {
-            com.magicboom.mana.ManaService.set(taught, 0.0);
-            com.magicboom.item.ForbiddenArmor.tick(taught, true);
-        }
+        // One payment short is enough: no free seconds.
+        com.magicboom.mana.ManaService.set(taught, 0.0);
+        com.magicboom.item.ForbiddenArmor.tick(taught, true);
         expect(helper, !com.magicboom.item.ForbiddenArmor.isOn(taught, feet)
                 && com.magicboom.item.ForbiddenArmor.isSwitchedOn(taught, feet), "no mana rests the boots, still switched on");
         com.magicboom.mana.ManaService.set(taught, com.magicboom.mana.ManaService.get(taught).max());

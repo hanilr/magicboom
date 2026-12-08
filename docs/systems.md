@@ -155,7 +155,7 @@ See `docs/tech.md` for the full list.
 Each piece is crafted from the six school uniform pieces of its slot and a dread essence, and has
 netherite's protection. Its ability is switched with V and costs mana per second
 (`forbidden_armor` in the server config); only someone the Keeper has taught can wake it. With no
-mana (three seconds in a row) the ability rests, still switched on, until the mana is full again; a
+mana for a payment the ability rests at once, still switched on, until the mana is full again; a
 flyer falls.
 
 | Piece | Ability | Mana/s |

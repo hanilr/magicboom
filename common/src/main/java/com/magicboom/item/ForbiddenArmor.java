@@ -45,10 +45,8 @@ public final class ForbiddenArmor {
     // Each wearer's mana a second ago, for the drain shown on the HUD.
     private static final java.util.Map<ServerPlayer, Double> LAST_MANA = new java.util.WeakHashMap<>();
 
-    private static final int GRACE_PAYMENTS = 3;
     private static final float FLY_SPEED = 0.05F;
     private static final net.minecraft.resources.ResourceLocation LEAP = MagicBoom.id("forbidden_leap");
-    private static final java.util.Map<ServerPlayer, int[]> SHORTFALLS = new java.util.WeakHashMap<>();
 
     private ForbiddenArmor() {
     }
@@ -306,24 +304,11 @@ public final class ForbiddenArmor {
         level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BREEZE_JUMP, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.8F);
     }
 
-    /**
-     * Takes the mana. A spell that just emptied the pool is forgiven for a couple of seconds; when
-     * there is still not enough after that, the ability rests until the mana is full again.
-     */
+    /** Takes the mana; without enough of it the ability ends at once and rests until the mana is full. */
     private static boolean paid(ServerPlayer player, EquipmentSlot slot, double cost) {
-        if (cost <= 0) {
+        if (cost <= 0 || ManaService.spend(player, cost)) {
             return true;
         }
-        int[] shortfalls = SHORTFALLS.computeIfAbsent(player, key -> new int[SLOTS.size()]);
-        int index = SLOTS.indexOf(slot);
-        if (ManaService.spend(player, cost)) {
-            shortfalls[index] = 0;
-            return true;
-        }
-        if (++shortfalls[index] < GRACE_PAYMENTS) {
-            return true;
-        }
-        shortfalls[index] = 0;
         player.getItemBySlot(slot).set(ModDataComponents.ABILITY_RESTING.get(), true);
         player.displayClientMessage(Component.translatable("message.magicboom.armor.no_mana"), true);
         return false;
