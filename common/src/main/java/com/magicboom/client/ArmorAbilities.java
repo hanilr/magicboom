@@ -102,7 +102,8 @@ public final class ArmorAbilities {
             Component name = Component.translatable("screen.magicboom.armor." + equipment.getName().toLowerCase(Locale.ROOT));
             Player player = Minecraft.getInstance().player;
             String state = !ForbiddenArmor.isPiece(player.getItemBySlot(equipment), equipment) ? "missing"
-                    : ForbiddenArmor.isOn(player, equipment) ? "on" : "off";
+                    : ForbiddenArmor.isOn(player, equipment) ? "on"
+                    : ForbiddenArmor.isSwitchedOn(player, equipment) ? "resting" : "off";
             return Component.translatable("screen.magicboom.armor." + state, name);
         }
 

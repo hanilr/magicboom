@@ -155,14 +155,15 @@ See `docs/tech.md` for the full list.
 Each piece is crafted from the six school uniform pieces of its slot and a dread essence, and has
 netherite's protection. Its ability is switched with V and costs mana per second
 (`forbidden_armor` in the server config); only someone the Keeper has taught can wake it. With no
-mana the ability switches off, and a flyer falls.
+mana (three seconds in a row) the ability rests, still switched on, until the mana is full again; a
+flyer falls.
 
 | Piece | Ability | Mana/s |
 |---|---|---|
-| Hood | night sight; creatures within 24 blocks glow (everyone sees the glow) | 1.5 |
-| Robe | flight, paid while in the air; wings unfold | 3 |
-| Leggings | high jump, no fall damage | 2 |
-| Boots | faster sprint, paid while sprinting | 2 |
+| Hood | night sight; creatures within 24 blocks glow (everyone sees the glow) | 0.05 |
+| Robe | flight, paid while in the air; wings unfold | 0.2 |
+| Leggings | high jump, no fall damage | 0.05 |
+| Boots | faster sprint, paid while sprinting | 0.1 |
 
 ## Held books and advancement icons
 

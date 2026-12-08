@@ -46,7 +46,9 @@ public final class ManaHud {
         // The bar stays up while any armor ability is awake.
         java.util.List<net.minecraft.world.entity.EquipmentSlot> awake = com.magicboom.item.ForbiddenArmor.SLOTS.stream()
                 .filter(slot -> com.magicboom.item.ForbiddenArmor.isOn(minecraft.player, slot)).toList();
-        float alpha = awake.isEmpty() ? ClientManaState.alpha(Util.getMillis()) : 1.0F;
+        boolean switched = com.magicboom.item.ForbiddenArmor.SLOTS.stream()
+                .anyMatch(slot -> com.magicboom.item.ForbiddenArmor.isSwitchedOn(minecraft.player, slot));
+        float alpha = !switched ? ClientManaState.alpha(Util.getMillis()) : 1.0F;
         if (alpha <= 0.0F) {
             return;
         }
@@ -68,6 +70,8 @@ public final class ManaHud {
         renderLevel(graphics, minecraft, bar, alpha);
         if (!awake.isEmpty()) {
             renderArmor(graphics, minecraft, awake);
+        } else if (switched) {
+            graphics.drawString(minecraft.font, Component.translatable("hud.magicboom.armor.resting"), 4, 4, 0xFFFF9050, true);
         }
     }
 

@@ -375,8 +375,18 @@ public final class ForbiddenGameTests {
         double running = taught.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getValue();
         expect(helper, running > walking * 1.5 && com.magicboom.mana.ManaService.get(taught).current() < before, "faster and paid for");
         com.magicboom.mana.ManaService.set(taught, 0.0);
-        com.magicboom.item.ForbiddenArmor.tick(taught, true);
-        expect(helper, !com.magicboom.item.ForbiddenArmor.isOn(taught, feet), "no mana switches the boots off");
+        for (int second = 0; second < 3; second++) {
+            com.magicboom.mana.ManaService.set(taught, 0.0);
+            com.magicboom.item.ForbiddenArmor.tick(taught, true);
+        }
+        expect(helper, !com.magicboom.item.ForbiddenArmor.isOn(taught, feet)
+                && com.magicboom.item.ForbiddenArmor.isSwitchedOn(taught, feet), "no mana rests the boots, still switched on");
+        com.magicboom.mana.ManaService.set(taught, com.magicboom.mana.ManaService.get(taught).max());
+        com.magicboom.item.ForbiddenArmor.tick(taught, false);
+        expect(helper, com.magicboom.item.ForbiddenArmor.isOn(taught, feet), "full mana wakes them again");
+        var costs = com.magicboom.config.ForbiddenArmorConfig.DEFAULTS;
+        expect(helper, costs.sightMana() + costs.flightMana() + costs.leapMana() + costs.swiftMana()
+                < com.magicboom.config.ServerConfig.DEFAULTS.manaRegenPerSecond() / 2, "all four leave most of the regeneration");
         expect(helper, com.magicboom.item.ForbiddenArmor.grantsFlight(true, false, false)
                 && !com.magicboom.item.ForbiddenArmor.grantsFlight(true, true, false), "flight only for survival wearers");
         leave(taught);

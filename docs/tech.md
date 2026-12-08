@@ -449,7 +449,7 @@ percents of a gold or better book (`book/Tuning`). The client sends `magicboom:t
 ## Forbidden armor and accessories
 
 - Items `uniform_forbidden_hood|robe|leggings|boots` (material `uniform_forbidden`); components
-  `ability_on` (per piece) and `wings_open` (robe, while flying).
+  `ability_on` (per piece), `ability_resting` (out of mana until full) and `wings_open` (robe, while flying).
 - Payloads: `toggle_armor` (slot), `armor_drain` (mana lost over the last second, for the HUD),
   `open_accessories`.
 - Menu `accessories`, item tag `magicboom:accessories`; the slots are saved under

@@ -75,6 +75,11 @@ public final class ModDataComponents {
             () -> DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL)
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
 
+    /** Set on a switched-on forbidden piece that ran out of mana: it wakes again once the mana is full. */
+    public static final RegistrySupplier<DataComponentType<Boolean>> ABILITY_RESTING = COMPONENTS.register("ability_resting",
+            () -> DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
+
     private ModDataComponents() {
     }
 

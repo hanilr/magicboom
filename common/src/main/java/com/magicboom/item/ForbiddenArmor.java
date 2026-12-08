@@ -43,6 +43,9 @@ public final class ForbiddenArmor {
     // Each wearer's mana a second ago, for the drain shown on the HUD.
     private static final java.util.Map<ServerPlayer, Double> LAST_MANA = new java.util.WeakHashMap<>();
 
+    private static final int GRACE_PAYMENTS = 3;
+    private static final java.util.Map<ServerPlayer, int[]> SHORTFALLS = new java.util.WeakHashMap<>();
+
     private ForbiddenArmor() {
     }
 
@@ -58,7 +61,12 @@ public final class ForbiddenArmor {
         return stack.is(SchoolItems.FORBIDDEN_PIECES.get(SLOTS.indexOf(slot)).get());
     }
 
+    /** Whether the ability is working right now: switched on and not waiting for mana. */
     public static boolean isOn(LivingEntity wearer, EquipmentSlot slot) {
+        return isSwitchedOn(wearer, slot) && !wearer.getItemBySlot(slot).getOrDefault(ModDataComponents.ABILITY_RESTING.get(), false);
+    }
+
+    public static boolean isSwitchedOn(LivingEntity wearer, EquipmentSlot slot) {
         ItemStack stack = wearer.getItemBySlot(slot);
         return isPiece(stack, slot) && stack.getOrDefault(ModDataComponents.ABILITY_ON.get(), false);
     }
@@ -72,7 +80,8 @@ public final class ForbiddenArmor {
             player.displayClientMessage(Component.translatable("message.magicboom.armor.not_taught"), true);
             return false;
         }
-        player.getItemBySlot(slot).set(ModDataComponents.ABILITY_ON.get(), !isOn(player, slot));
+        player.getItemBySlot(slot).set(ModDataComponents.ABILITY_ON.get(), !isSwitchedOn(player, slot));
+        player.getItemBySlot(slot).remove(ModDataComponents.ABILITY_RESTING.get());
         tick(player, false);
         return true;
     }
@@ -85,6 +94,10 @@ public final class ForbiddenArmor {
     /** One tick of the abilities; {@code pay} is true once a second. */
     public static void tick(ServerPlayer player, boolean pay) {
         ForbiddenArmorConfig config = ServerConfigLoader.get().forbiddenArmor();
+        var mana = ManaService.get(player);
+        if (mana.current() >= mana.max()) {
+            SLOTS.forEach(slot -> player.getItemBySlot(slot).remove(ModDataComponents.ABILITY_RESTING.get()));
+        }
 
         boolean sight = isOn(player, EquipmentSlot.HEAD) && paid(player, EquipmentSlot.HEAD, pay ? config.sightMana() : 0);
         if (sight && (pay || !player.hasEffect(MobEffects.NIGHT_VISION))) {
@@ -125,9 +138,9 @@ public final class ForbiddenArmor {
                     + (fly && player.getAbilities().flying ? config.flightMana() : 0);
             if (SLOTS.stream().anyMatch(slot -> isOn(player, slot))) {
                 // Measured, not worked out: surges and overcharge change what comes back.
-                double mana = ManaService.get(player).current();
-                Double before = LAST_MANA.put(player, mana);
-                double net = before != null ? before - mana : paidTotal - ServerConfigLoader.get().manaRegenPerSecond();
+                double left = ManaService.get(player).current();
+                Double before = LAST_MANA.put(player, left);
+                double net = before != null ? before - left : paidTotal - ServerConfigLoader.get().manaRegenPerSecond();
                 MagicBoomNetwork.sendToPlayer(player, new ArmorDrainPayload((float) net));
             } else {
                 LAST_MANA.remove(player);
@@ -157,12 +170,25 @@ public final class ForbiddenArmor {
         level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BREEZE_JUMP, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.8F);
     }
 
-    /** Takes the mana; when there is not enough, the ability switches itself off. */
+    /**
+     * Takes the mana. A spell that just emptied the pool is forgiven for a couple of seconds; when
+     * there is still not enough after that, the ability rests until the mana is full again.
+     */
     private static boolean paid(ServerPlayer player, EquipmentSlot slot, double cost) {
-        if (cost <= 0 || ManaService.spend(player, cost)) {
+        if (cost <= 0) {
             return true;
         }
-        player.getItemBySlot(slot).set(ModDataComponents.ABILITY_ON.get(), false);
+        int[] shortfalls = SHORTFALLS.computeIfAbsent(player, key -> new int[SLOTS.size()]);
+        int index = SLOTS.indexOf(slot);
+        if (ManaService.spend(player, cost)) {
+            shortfalls[index] = 0;
+            return true;
+        }
+        if (++shortfalls[index] < GRACE_PAYMENTS) {
+            return true;
+        }
+        shortfalls[index] = 0;
+        player.getItemBySlot(slot).set(ModDataComponents.ABILITY_RESTING.get(), true);
         player.displayClientMessage(Component.translatable("message.magicboom.armor.no_mana"), true);
         return false;
     }
