@@ -12,6 +12,11 @@ have original Latin names and are defined as JSON data, so datapacks can tune or
 - **Java:** 21
 - **Version:** 1.0.0
 
+| | |
+|---|---|
+| ![The Regnum](docs/media/regnum.jpg) | ![School bosses](docs/media/school-bosses.jpg) |
+| ![Lair bosses](docs/media/lair-bosses.jpg) | ![Forbidden armor](docs/media/forbidden-armor.jpg) |
+
 ## Playing
 
 Press `~` and type an incantation, or craft a spell book (right-click casts, sneak + right-click chooses) or a
