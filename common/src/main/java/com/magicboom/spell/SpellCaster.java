@@ -117,6 +117,10 @@ public final class SpellCaster {
         Optional<SpellBook> book = item.book();
         Optional<BookEntry> entry = book.flatMap(found -> SpellBookItem.selectedEntry(stack, found, SpellRegistry.INSTANCE));
         Optional<Spell> spell = entry.flatMap(found -> SpellRegistry.INSTANCE.get(found.spell()));
+        com.magicboom.book.Tuning tuning = spell.isPresent()
+                ? SpellBookItem.tuning(stack, book.orElseThrow(), entry.orElseThrow(), spell.get())
+                : com.magicboom.book.Tuning.FULL;
+        spell = spell.map(tuning::apply);
         CastCheck.Outcome outcome = CastCheck.book(spell, data, ManaService.get(player), ServerConfigLoader.get(), now,
                 found -> SchoolUniform.manaCost(player, found));
         CastResult result = outcome.result();
@@ -128,7 +132,7 @@ public final class SpellCaster {
         }
         if (result == CastResult.SUCCESS) {
             Spell cast = spell.orElseThrow();
-            result = applySpell(player, cast, now, book.orElseThrow().power(entry.orElseThrow().castLevel()) * CastEnchants.power(player, stack),
+            result = applySpell(player, cast, now, book.orElseThrow().power(entry.orElseThrow().castLevel()) * tuning.power() / 100.0 * CastEnchants.power(player, stack),
                     CastEnchants.cooldown(player, stack));
             if (result == CastResult.SUCCESS) {
                 SpellBookItem.showSelectedCooldown(player, stack);

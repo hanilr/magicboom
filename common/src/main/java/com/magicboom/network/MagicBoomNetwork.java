@@ -41,6 +41,14 @@ public final class MagicBoomNetwork {
                     }
                 }));
 
+        // Tuning a book spell: the server re-checks the book and clamps the numbers.
+        NetworkManager.registerReceiver(NetworkManager.c2s(), TuneBookSpellPayload.TYPE, TuneBookSpellPayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> {
+                    if (context.getPlayer() instanceof ServerPlayer player) {
+                        SpellBookItem.tune(player, payload.hand(), payload.spell(), payload.tuning());
+                    }
+                }));
+
         // Picking a spell in the wand's radial menu: the server re-checks the hand and the slot.
         NetworkManager.registerReceiver(NetworkManager.c2s(), SelectWandSpellPayload.TYPE, SelectWandSpellPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> {

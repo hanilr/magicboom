@@ -26,7 +26,11 @@ public record BookDataSyncPayload(List<Book> books) implements CustomPacketPaylo
     /**
      * One visible book entry and the spell numbers shown next to it.
      */
-    public record Entry(ResourceLocation spell, CastLevel castLevel, String displayName, int manaCost, int cooldownTicks) {
+    public record Entry(ResourceLocation spell, CastLevel castLevel, String displayName, int manaCost, int cooldownTicks, int knobs) {
+        public Entry(ResourceLocation spell, CastLevel castLevel, String displayName, int manaCost, int cooldownTicks) {
+            this(spell, castLevel, displayName, manaCost, cooldownTicks, 0);
+        }
+
         private static final StreamCodec<ByteBuf, CastLevel> LEVEL_CODEC =
                 ByteBufCodecs.BOOL.map(max -> max ? CastLevel.MAX : CastLevel.LOWEST, level -> level == CastLevel.MAX);
 
@@ -36,6 +40,7 @@ public record BookDataSyncPayload(List<Book> books) implements CustomPacketPaylo
                 ByteBufCodecs.stringUtf8(MAX_NAME_LENGTH), Entry::displayName,
                 ByteBufCodecs.VAR_INT, Entry::manaCost,
                 ByteBufCodecs.VAR_INT, Entry::cooldownTicks,
+                ByteBufCodecs.VAR_INT, Entry::knobs,
                 Entry::new);
     }
 

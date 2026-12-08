@@ -188,3 +188,10 @@ Learned only through the dark pact ritual:
 
 `soul_drain`, `raise_dead`, `curse`, `dominate`, `plague`, `blood_pact`, `oblivion`, `soul_steal`,
 `nightmare`, `demon`, `withering`, `unmake`.
+
+## Tuning (gold and up)
+
+In a gold, diamond, netherite or forbidden book the screen has a slider for each setting the spell
+has: power, range and duration. The book's own numbers are the most; power goes down to the coal
+book's lowest (0.6), range and duration to 50%. Mana falls with the average of the settings, the
+cooldown does not change. The settings are saved on the book, per spell.

@@ -1,9 +1,11 @@
 package com.magicboom.client;
 
+import com.magicboom.book.Tuning;
 import com.magicboom.item.ModDataComponents;
 import com.magicboom.item.SpellBookItem;
 import com.magicboom.network.BookDataSyncPayload;
 import com.magicboom.network.SelectBookSpellPayload;
+import com.magicboom.network.TuneBookSpellPayload;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -34,6 +36,9 @@ public final class BookScreen extends Screen {
     private ResourceLocation selected;
     // Index of the first list row on screen; the list scrolls when the book holds more spells than fit.
     private int scroll;
+    // The sliders on screen belong to this spell; they are rebuilt when another one is shown.
+    private ResourceLocation slidersFor;
+    private Tuning tuning = Tuning.FULL;
 
     public BookScreen(InteractionHand hand, Component title) {
         super(title);
@@ -48,9 +53,8 @@ public final class BookScreen extends Screen {
         if (!(stack.getItem() instanceof SpellBookItem item)) {
             return Optional.empty();
         }
-        if (selected == null) {
-            selected = stack.get(ModDataComponents.SELECTED_SPELL.get());
-        }
+        // Read every time, so the screen shows what the server accepted.
+        selected = stack.get(ModDataComponents.SELECTED_SPELL.get());
         return Optional.of(item);
     }
 
@@ -92,8 +96,57 @@ public final class BookScreen extends Screen {
         return BookListLayout.visibleRows(panelHeight());
     }
 
+    private int detailX() {
+        return left() + PADDING * 2 + LIST_WIDTH + 4;
+    }
+
+    private void syncSliders() {
+        Optional<BookDataSyncPayload.Entry> shown = shown();
+        Optional<BookDataSyncPayload.Book> book = book().filter(found -> found.tier() >= Tuning.MIN_TIER);
+        ResourceLocation wanted = book.isPresent() ? shown.map(BookDataSyncPayload.Entry::spell).orElse(null) : null;
+        if (java.util.Objects.equals(wanted, slidersFor)) {
+            return;
+        }
+        slidersFor = wanted;
+        clearWidgets();
+        tuning = Tuning.FULL;
+        if (wanted == null) {
+            return;
+        }
+        BookDataSyncPayload.Entry entry = shown.orElseThrow();
+        double power = book.get().power(entry.castLevel());
+        tuning = Minecraft.getInstance().player.getItemInHand(hand)
+                .getOrDefault(ModDataComponents.BOOK_TUNING.get(), java.util.Map.<ResourceLocation, Tuning>of())
+                .getOrDefault(wanted, Tuning.FULL).limit(entry.knobs(), power);
+        int y = top() + panelHeight() - PADDING - 17 * Integer.bitCount(entry.knobs());
+        for (int knob : new int[] {Tuning.POWER, Tuning.RANGE, Tuning.DURATION}) {
+            if ((entry.knobs() & knob) == 0) {
+                continue;
+            }
+            String name = knob == Tuning.POWER ? "power" : knob == Tuning.RANGE ? "range" : "duration";
+            int value = knob == Tuning.POWER ? tuning.power() : knob == Tuning.RANGE ? tuning.range() : tuning.duration();
+            int min = knob == Tuning.POWER ? Tuning.powerFloor(power) : Tuning.MIN_PERCENT;
+            addRenderableWidget(new TuningSlider(detailX(), y, detailWidth(), "screen.magicboom.book.tune." + name, min, value, percent -> {
+                tuning = new Tuning(knob == Tuning.POWER ? percent : tuning.power(), knob == Tuning.RANGE ? percent : tuning.range(),
+                        knob == Tuning.DURATION ? percent : tuning.duration());
+                NetworkManager.sendToServer(new TuneBookSpellPayload(hand, wanted, tuning));
+            }));
+            y += 17;
+        }
+    }
+
+    private int detailWidth() {
+        return PANEL_WIDTH - LIST_WIDTH - PADDING * 3 - 4;
+    }
+
+    @Override
+    protected void init() {
+        slidersFor = null;
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        syncSliders();
         super.render(graphics, mouseX, mouseY, partialTick);
         // The book left the hand (dropped, swapped): nothing left to show. A book without data
         // stays open and shows the empty message below.
@@ -148,7 +201,13 @@ public final class BookScreen extends Screen {
             graphics.fill(barX, rowTop, barX + 2, rowTop + track, GuiStyle.LINE);
             graphics.fill(barX, at, barX + 2, at + thumb, GuiStyle.BORDER);
         }
-        shown.ifPresent(entry -> renderDetails(graphics, entry, left + PADDING * 2 + LIST_WIDTH + 4, rowTop));
+        shown.ifPresent(entry -> renderDetails(graphics, entry, detailX(), rowTop));
+        // The panel was drawn over the sliders super.render put down.
+        children().forEach(child -> {
+            if (child instanceof TuningSlider slider) {
+                slider.render(graphics, mouseX, mouseY, partialTick);
+            }
+        });
     }
 
     @Override
@@ -158,7 +217,7 @@ public final class BookScreen extends Screen {
     }
 
     private void renderDetails(GuiGraphics graphics, BookDataSyncPayload.Entry entry, int x, int y) {
-        int detailWidth = PANEL_WIDTH - LIST_WIDTH - PADDING * 3 - 4;
+        int detailWidth = detailWidth();
         BookDataSyncPayload.Book book = book().orElseThrow();
         graphics.drawString(font, entry.displayName(), x, y + 2, GuiStyle.GOLD);
         int line = y + 14;
@@ -168,16 +227,21 @@ public final class BookScreen extends Screen {
         }
         graphics.fill(x, line, x + detailWidth, line + 1, GuiStyle.LINE);
         line += 5;
-        graphics.drawString(font, Component.translatable("screen.magicboom.book.mana", entry.manaCost()), x, line, GuiStyle.MANA);
+        graphics.drawString(font, Component.translatable("screen.magicboom.book.mana", tuning.manaCost(entry.manaCost(), entry.knobs())), x, line, GuiStyle.MANA);
         line += 11;
-        graphics.drawString(font, Component.translatable("screen.magicboom.book.cooldown", BookText.seconds(entry.cooldownTicks())), x, line, GuiStyle.TEXT);
+        graphics.drawString(font, Component.translatable("screen.magicboom.book.cooldown", BookText.seconds((int) Math.round(entry.cooldownTicks()
+                * com.magicboom.item.SchoolArtifacts.cooldownMultiplier(Minecraft.getInstance().player)))), x, line, GuiStyle.TEXT);
         line += 11;
         graphics.drawString(font, Component.translatable("screen.magicboom.book.cast_level",
                 Component.translatable("screen.magicboom.book.level." + entry.castLevel().getSerializedName().toLowerCase(java.util.Locale.ROOT)),
-                BookText.multiplier(book.power(entry.castLevel()))), x, line, GuiStyle.TEXT);
+                BookText.multiplier(book.power(entry.castLevel()) * tuning.power() / 100.0)), x, line, GuiStyle.TEXT);
         line += 13;
         graphics.fill(x, line, x + detailWidth, line + 1, GuiStyle.LINE);
+        // Cut where the sliders begin.
+        int bottom = top() + panelHeight() - PADDING - (slidersFor == null ? 0 : 17 * Integer.bitCount(entry.knobs()) + 3);
+        graphics.enableScissor(x, line + 1, x + detailWidth, Math.max(line + 1, bottom));
         graphics.drawWordWrap(font, Component.translatable(BookText.descriptionKey(entry.spell())), x, line + 5, detailWidth, GuiStyle.DIM);
+        graphics.disableScissor();
     }
 
     /** Up and down move through the spells without the mouse. */

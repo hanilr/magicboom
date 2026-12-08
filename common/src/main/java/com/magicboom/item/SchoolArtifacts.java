@@ -95,7 +95,7 @@ public final class SchoolArtifacts {
      * The multiplier the player's artifacts put on a spell's cooldown: {@link #ARCANUM_COOLDOWN}
      * with the Arcanum artifact in the offhand or the hotbar, otherwise 1.
      */
-    public static double cooldownMultiplier(ServerPlayer player) {
+    public static double cooldownMultiplier(net.minecraft.world.entity.player.Player player) {
         return carries(player, SchoolItems.ARTIFACT_ARCANUM.get()) ? ARCANUM_COOLDOWN : 1.0;
     }
 
@@ -116,8 +116,8 @@ public final class SchoolArtifacts {
         return carries(player, SchoolItems.ARTIFACT_IGNIS.get()) ? IGNIS_IGNITE_BONUS : 0;
     }
 
-    static boolean carries(ServerPlayer player, net.minecraft.world.item.Item artifact) {
-        if (player.getOffhandItem().is(artifact) || accessorySlots.test(player, artifact)) {
+    static boolean carries(net.minecraft.world.entity.player.Player player, net.minecraft.world.item.Item artifact) {
+        if (player.getOffhandItem().is(artifact) || player instanceof ServerPlayer server && accessorySlots.test(server, artifact)) { // shortcut: the book screen misses accessory slots
             return true;
         }
         for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {

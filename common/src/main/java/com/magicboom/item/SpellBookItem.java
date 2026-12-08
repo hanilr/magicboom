@@ -115,6 +115,36 @@ public class SpellBookItem extends Item {
         return true;
     }
 
+    /** The settings saved on the stack for a spell, held inside the limits of that entry. */
+    public static com.magicboom.book.Tuning tuning(ItemStack stack, SpellBook book, BookEntry entry, com.magicboom.spell.Spell spell) {
+        if (book.tier() < com.magicboom.book.Tuning.MIN_TIER) {
+            return com.magicboom.book.Tuning.FULL;
+        }
+        return stack.getOrDefault(ModDataComponents.BOOK_TUNING.get(), java.util.Map.<ResourceLocation, com.magicboom.book.Tuning>of())
+                .getOrDefault(entry.spell(), com.magicboom.book.Tuning.FULL)
+                .limit(com.magicboom.book.Tuning.knobs(spell), book.power(entry.castLevel()));
+    }
+
+    /** Saves the player's settings; refused for a low tier book or a spell the book does not show. */
+    public static boolean tune(ServerPlayer player, InteractionHand hand, ResourceLocation spell, com.magicboom.book.Tuning wanted) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!(stack.getItem() instanceof SpellBookItem item)) {
+            return false;
+        }
+        Optional<SpellBook> book = item.book().filter(found -> found.tier() >= com.magicboom.book.Tuning.MIN_TIER);
+        Optional<BookEntry> entry = book.flatMap(found -> found.visibleEntries(SpellRegistry.INSTANCE).stream()
+                .filter(candidate -> candidate.spell().equals(spell)).findFirst());
+        if (entry.isEmpty()) {
+            return false;
+        }
+        java.util.Map<ResourceLocation, com.magicboom.book.Tuning> saved = new java.util.HashMap<>(
+                stack.getOrDefault(ModDataComponents.BOOK_TUNING.get(), java.util.Map.<ResourceLocation, com.magicboom.book.Tuning>of()));
+        saved.put(spell, wanted.limit(com.magicboom.book.Tuning.knobs(SpellRegistry.INSTANCE.get(spell).orElseThrow()),
+                book.get().power(entry.get().castLevel())));
+        stack.set(ModDataComponents.BOOK_TUNING.get(), saved);
+        return true;
+    }
+
     /**
      * Makes the vanilla cooldown overlay on the book show the selected spell's cooldown
      * ({@code docs/systems.md} section 3). Vanilla also refuses to use an item while it is on

@@ -147,9 +147,24 @@ public final class SchoolSites {
      * bridge) or its arena in the Regnum, for anyone but a creative player. The towers hold blocks that must not
      * be taken (the roof's beacon, the quest board) and the bridges are the way there.
      */
+    public static boolean inShrine(net.minecraft.server.MinecraftServer server, BlockPos pos) {
+        return ShrineRegistry.get(server).all().stream()
+                .anyMatch(shrine -> !shrine.collapsed() && shrine.bounds().inflatedBy(3).isInside(pos));
+    }
+
     public static boolean isProtected(net.minecraft.world.level.Level level, BlockPos pos, ServerPlayer player) {
-        if (player.isCreative() || !level.dimension().equals(RegnumHub.REGNUM)) {
+        if (player.isCreative()) {
             return false;
+        }
+        // A standing black shrine and its gate stay whole.
+        if (level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD) && player.server != null) {
+            return inShrine(player.server, pos);
+        }
+        if (!level.dimension().equals(RegnumHub.REGNUM)) {
+            return false;
+        }
+        if (ForbiddenDistrict.protects(pos)) {
+            return true;
         }
         for (SpellSchool school : SpellSchool.values()) {
             Optional<SchoolSite> site = SchoolSite.of(school);

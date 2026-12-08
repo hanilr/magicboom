@@ -69,6 +69,18 @@ public record Spell(
         List<SpellSource> allowedSources,
         Optional<ResourceLocation> variantOf
 ) {
+    /** The same spell with its lifetime and status effects stretched or cut. */
+    public Spell withDuration(double factor) {
+        List<StatusEffectSpec> statuses = statusEffects.stream()
+                .map(status -> new StatusEffectSpec(status.id(), (int) Math.round(status.durationTicks() * factor), status.amplifier()))
+                .toList();
+        return new Spell(id, displayName, effect, school, tags, forbidden, forbiddenPoints, target, manaCost, cooldownTicks, damage, heal, absorb, range, (int) Math.round(durationTicks * factor), radius, knockback, armorPierce, amount, statuses, sound, particle, projectile, allowedSources, variantOf);
+    }
+
+    public Spell withManaCost(int cost) {
+        return new Spell(id, displayName, effect, school, tags, forbidden, forbiddenPoints, target, cost, cooldownTicks, damage, heal, absorb, range, durationTicks, radius, knockback, armorPierce, amount, statusEffects, sound, particle, projectile, allowedSources, variantOf);
+    }
+
     /** The same spell reaching further and wider (the reach rune). */
     public Spell withReach(double factor) {
         return new Spell(id, displayName, effect, school, tags, forbidden, forbiddenPoints, target, manaCost, cooldownTicks, damage, heal, absorb, range * factor, durationTicks, radius * factor, knockback, armorPierce, amount, statusEffects, sound, particle, projectile, allowedSources, variantOf);

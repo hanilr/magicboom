@@ -100,7 +100,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   the floor each tick; one moved more than six blocks past the walls in a single tick would escape
   the count.
 - `/kill` does nothing to Aetheron during his 2 s phase change (every damage is refused then).
-- The spell book's cooldown display does not include the artifact's −10%; the real cooldown does.
+- The spell book's cooldown display misses an artifact worn in an accessory slot.
 - Thread bind aims at the Weaver's target, which is usually but not always the nearest player.
 - The altar, rift pads, and vault have no block items; creative players place them with
   `/setblock`.
@@ -190,9 +190,8 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   without a shrine, who talks but cannot build or collapse anything.
 - The GameTest server does not create datapack dimensions, so the trip into the Regnum (hub
   placement, arrival, `last_portal`) is only checked by hand.
-- The hub and the shrine are not protected: players can break them, and a broken gate frame closes
-  the return gate (Lux cannot reopen it, since only shrine frames open). Suggested: make the
-  frames unbreakable or let the gate rebuild itself.
+- A standing shrine cannot be broken in survival, nor can the forbidden district; explosions and
+  pistons are not stopped, and a broken gate frame still closes the gate.
 - Beds explode in the Regnum (`bed_works` false, as in the Nether); the docs do not say what beds
   should do there.
 - A collapsed shrine leaves its record in the registry for good (marked collapsed); harmless, but
@@ -217,8 +216,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 
 ## Spell books (M3)
 
-- The book screen shows the clicked spell before the server confirms it; if the server refuses
-  (a reload in between), the screen shows the wrong spell. Fix: read the stack component every frame.
 - The client swings the arm even for a cast the server will refuse.
 - Changing the selection changes the held stack, so the item visibly re-equips behind the screen.
 - `BookDataSyncPayload` stores `CastLevel` as a boolean and has no size cap; a huge datapack could
@@ -263,7 +260,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   them. Suggested: an optional `cone_angle` spell field.
 - `bind`, `levitate`, `reveal`, and `veil` store the duration both in `duration_ticks` and in
   `status_effects[].duration_ticks`; only the second is used.
-- `unlock` on trapdoors and fence gates plays the wooden sound for every material and skips the
-  water tick of a waterlogged trapdoor and the gate turning to face away from the caster.
+- `unlock` on trapdoors and fence gates plays the wooden sound for every material.
 - The block permission check fires the loader's real "use block" event, so any mod listening to it
   sees a synthetic right-click, not only claim mods.

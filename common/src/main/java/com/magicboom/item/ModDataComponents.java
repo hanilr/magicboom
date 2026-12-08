@@ -56,6 +56,15 @@ public final class ModDataComponents {
                     .networkSynchronized(Crystal.STREAM_CODEC)
                     .build());
 
+    /** The caster's settings per spell in a high tier book ({@code book/Tuning}). */
+    public static final RegistrySupplier<DataComponentType<java.util.Map<ResourceLocation, com.magicboom.book.Tuning>>> BOOK_TUNING = COMPONENTS.register(
+            "book_tuning",
+            () -> DataComponentType.<java.util.Map<ResourceLocation, com.magicboom.book.Tuning>>builder()
+                    .persistent(com.mojang.serialization.Codec.unboundedMap(ResourceLocation.CODEC, com.magicboom.book.Tuning.CODEC))
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.map(java.util.HashMap::new,
+                            ResourceLocation.STREAM_CODEC, com.magicboom.book.Tuning.STREAM_CODEC))
+                    .build());
+
     private ModDataComponents() {
     }
 

@@ -65,7 +65,7 @@ public final class BookSync {
                     name = name.substring(0, BookDataSyncPayload.MAX_NAME_LENGTH);
                 }
                 entries.add(new BookDataSyncPayload.Entry(entry.spell(), entry.castLevel(), name, spell.manaCost(),
-                        spell.cooldownTicks()));
+                        spell.cooldownTicks(), Tuning.knobs(spell)));
             }
             books.add(new BookDataSyncPayload.Book(book.id(), book.tier(), book.minPower(), book.maxPower(), entries));
         }

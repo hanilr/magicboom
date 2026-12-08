@@ -521,6 +521,26 @@ public final class MagicBoomGameTests {
         expect(helper, selected, "selecting light in a coal book should work");
         expect(helper, MagicBoom.id("light").equals(book.get(ModDataComponents.SELECTED_SPELL.get())),
                 "the book should remember light, has " + book.get(ModDataComponents.SELECTED_SPELL.get()));
+
+        // Tuning: refused on a low tier book, held inside the limits on a high one, and cheaper to cast.
+        com.magicboom.book.Tuning low = new com.magicboom.book.Tuning(1, 1, 1);
+        expect(helper, !SpellBookItem.tune(player, InteractionHand.MAIN_HAND, MagicBoom.id("bolt"), low), "a coal book cannot be tuned");
+        ItemStack gold = holdBook(player, "gold");
+        expect(helper, SpellBookItem.tune(player, InteractionHand.MAIN_HAND, MagicBoom.id("bolt"), low), "a gold book can be tuned");
+        com.magicboom.book.Tuning saved = gold.get(ModDataComponents.BOOK_TUNING.get()).get(MagicBoom.id("bolt"));
+        expect(helper, saved.power() == 38 && saved.range() == 50 && saved.duration() == 100, "limits should hold, got " + saved);
+        SpellBookItem.select(player, InteractionHand.MAIN_HAND, MagicBoom.id("bolt"));
+        double before = com.magicboom.mana.ManaService.get(player).current();
+        com.magicboom.spell.SpellCaster.castBook(player, InteractionHand.MAIN_HAND);
+        double spent = before - com.magicboom.mana.ManaService.get(player).current();
+        int full = com.magicboom.spell.SpellRegistry.INSTANCE.get(MagicBoom.id("bolt")).orElseThrow().manaCost();
+        expect(helper, spent > 0 && spent < full, "a tuned bolt costs less than " + full + ", spent " + spent);
+
+        // A standing shrine is a protected place (the mock player counts as creative, so ask the place).
+        com.magicboom.world.ShrineRegistry.get(player.server).registerIfAbsent(
+                com.magicboom.world.ShrineRecord.fresh(helper.absolutePos(new net.minecraft.core.BlockPos(0, 40, 0)), net.minecraft.world.level.block.Rotation.NONE));
+        expect(helper, com.magicboom.world.SchoolSites.inShrine(player.server, helper.absolutePos(new net.minecraft.core.BlockPos(0, 40, 0)).offset(4, 1, 3)),
+                "the shrine altar is protected");
         leave(player);
         helper.succeed();
     }
