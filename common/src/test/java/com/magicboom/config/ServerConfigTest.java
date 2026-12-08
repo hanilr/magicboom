@@ -42,6 +42,7 @@ class ServerConfigTest {
         assertTrue(json.getAsJsonObject().has("wizard_levels"));
         assertTrue(json.getAsJsonObject().has("xp_cast"));
         assertTrue(json.getAsJsonObject().has("daily_cast_xp_cap"));
+        assertTrue(json.getAsJsonObject().has("daily_kill_xp_cap"));
         assertTrue(json.getAsJsonObject().has("forbidden_fight_tiers"));
     }
 
@@ -98,13 +99,13 @@ class ServerConfigTest {
     @Test
     void negativeMistypeDamageIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
-                List.of(new com.magicboom.progression.WizardLevels.Row(100, 0, -1.0)), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8), 2, 0.02, 1, 0.02));
+                List.of(new com.magicboom.progression.WizardLevels.Row(100, 0, -1.0)), 1, 5, 20, 30, 50, 100, 100, 250, List.of(1, 3, 5, 8), 2, 0.02, 1, 0.02));
     }
 
     @Test
     void emptyLevelTableIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
-                List.of(), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8), 2, 0.02, 1, 0.02));
+                List.of(), 1, 5, 20, 30, 50, 100, 100, 250, List.of(1, 3, 5, 8), 2, 0.02, 1, 0.02));
     }
 
     @Test
@@ -118,21 +119,21 @@ class ServerConfigTest {
     @Test
     void uniformPowerBonusIsBounded() {
         assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
-                com.magicboom.progression.ProgressionConfig.DEFAULTS.wizardLevels(), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8),
+                com.magicboom.progression.ProgressionConfig.DEFAULTS.wizardLevels(), 1, 5, 20, 30, 50, 100, 100, 250, List.of(1, 3, 5, 8),
                 2, 0.02, 1, 0.5));
     }
 
     @Test
     void uniformDiscountIsBounded() {
         assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
-                com.magicboom.progression.ProgressionConfig.DEFAULTS.wizardLevels(), 1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8),
+                com.magicboom.progression.ProgressionConfig.DEFAULTS.wizardLevels(), 1, 5, 20, 30, 50, 100, 100, 250, List.of(1, 3, 5, 8),
                 2, 0.5, 1, 0.02));
     }
 
     @Test
     void fightTiersMustAscend() {
         assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
-                com.magicboom.progression.ProgressionConfig.DEFAULTS.wizardLevels(), 1, 5, 20, 30, 50, 100, 100, List.of(3, 1), 2, 0.02, 1, 0.02));
+                com.magicboom.progression.ProgressionConfig.DEFAULTS.wizardLevels(), 1, 5, 20, 30, 50, 100, 100, 250, List.of(3, 1), 2, 0.02, 1, 0.02));
     }
 
     @Test

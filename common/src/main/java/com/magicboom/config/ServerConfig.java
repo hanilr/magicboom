@@ -172,6 +172,10 @@ public record ServerConfig(
         return progression.dailyCastXpCap();
     }
 
+    public int dailyKillXpCap() {
+        return progression.dailyKillXpCap();
+    }
+
     public List<Integer> forbiddenFightTiers() {
         return progression.forbiddenFightTiers();
     }

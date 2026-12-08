@@ -49,6 +49,10 @@ public final class UnlockEffect implements SpellEffect {
         if (block instanceof TrapDoorBlock || block instanceof FenceGateBlock) {
             boolean open = !state.getValue(BlockStateProperties.OPEN);
             level.setBlock(pos, state.setValue(BlockStateProperties.OPEN, open), Block.UPDATE_CLIENTS);
+            net.minecraft.sounds.SoundEvent sound = block instanceof FenceGateBlock
+                    ? open ? net.minecraft.sounds.SoundEvents.FENCE_GATE_OPEN : net.minecraft.sounds.SoundEvents.FENCE_GATE_CLOSE
+                    : open ? net.minecraft.sounds.SoundEvents.WOODEN_TRAPDOOR_OPEN : net.minecraft.sounds.SoundEvents.WOODEN_TRAPDOOR_CLOSE;
+            level.playSound(null, pos, sound, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(caster, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
             return true;
         }

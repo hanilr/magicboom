@@ -22,6 +22,7 @@ import java.util.List;
  * @param xpQuest            XP for completing a quest
  * @param xpDiscoverSchool   XP for discovering a school of magic
  * @param dailyCastXpCap     most cast XP a player earns in one in-game day
+ * @param dailyKillXpCap     most spell kill XP a player earns in one in-game day
  * @param forbiddenFightTiers forbidden points at which tiers 1, 2, 3, ... start, ascending
  * @param schoolDiscoveryMaxMana max mana a player gains the first time they enter a school's tower
  * @param uniformPieceManaDiscount share of an Arcanum spell's mana cost each worn Arcanum uniform
@@ -38,6 +39,7 @@ public record ProgressionConfig(
         int xpQuest,
         int xpDiscoverSchool,
         int dailyCastXpCap,
+        int dailyKillXpCap,
         List<Integer> forbiddenFightTiers,
         int schoolDiscoveryMaxMana,
         double uniformPieceManaDiscount,
@@ -48,7 +50,7 @@ public record ProgressionConfig(
      * Defaults from {@code docs/balance.md} sections 2, 3, and 5 and {@code docs/world.md} section 5.
      */
     public static final ProgressionConfig DEFAULTS = new ProgressionConfig(WizardLevels.DEFAULT_TABLE,
-            1, 5, 20, 30, 50, 100, 100, List.of(1, 3, 5, 8), 2, 0.02, 1, 0.02);
+            1, 5, 20, 30, 50, 100, 100, 250, List.of(1, 3, 5, 8), 2, 0.02, 1, 0.02);
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/config");
 
@@ -63,6 +65,7 @@ public record ProgressionConfig(
             intField("xp_quest", DEFAULTS.xpQuest()).forGetter(ProgressionConfig::xpQuest),
             intField("xp_discover_school", DEFAULTS.xpDiscoverSchool()).forGetter(ProgressionConfig::xpDiscoverSchool),
             intField("daily_cast_xp_cap", DEFAULTS.dailyCastXpCap()).forGetter(ProgressionConfig::dailyCastXpCap),
+            intField("daily_kill_xp_cap", DEFAULTS.dailyKillXpCap()).forGetter(ProgressionConfig::dailyKillXpCap),
             Codec.INT.listOf().fieldOf("forbidden_fight_tiers").orElse(ProgressionConfig::logInvalidField, DEFAULTS.forbiddenFightTiers())
                     .forGetter(ProgressionConfig::forbiddenFightTiers),
             intField("school_discovery_max_mana", DEFAULTS.schoolDiscoveryMaxMana()).forGetter(ProgressionConfig::schoolDiscoveryMaxMana),
@@ -83,8 +86,8 @@ public record ProgressionConfig(
             }
         }
         if (xpCast < 0 || xpSpellKill < 0 || xpLearn < 0 || xpForbiddenWin < 0 || xpQuest < 0 || xpDiscoverSchool < 0
-                || dailyCastXpCap < 0) {
-            throw new IllegalArgumentException("XP values and daily_cast_xp_cap must not be negative");
+                || dailyCastXpCap < 0 || dailyKillXpCap < 0) {
+            throw new IllegalArgumentException("XP values and daily XP caps must not be negative");
         }
         for (int i = 0; i < forbiddenFightTiers.size(); i++) {
             if (forbiddenFightTiers.get(i) < 1 || i > 0 && forbiddenFightTiers.get(i) <= forbiddenFightTiers.get(i - 1)) {

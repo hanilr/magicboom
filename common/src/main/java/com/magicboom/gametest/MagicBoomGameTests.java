@@ -1909,6 +1909,11 @@ public final class MagicBoomGameTests {
 
         expect(helper, result == CastResult.SUCCESS && husk.isDeadOrDying(), "thunder should kill the husk");
         expect(helper, data(player).wizardXp() == 6, "1 cast XP + 5 kill XP expected, got " + data(player).wizardXp());
+        com.magicboom.data.PlayerDataStore.setDailyKillXp(helper.getLevel(), player.getUUID(),
+                com.magicboom.progression.WizardXp.currentDay(player),
+                com.magicboom.config.ServerConfigLoader.get().dailyKillXpCap());
+        com.magicboom.progression.WizardXp.spellKill(player);
+        expect(helper, data(player).wizardXp() == 6, "no kill XP past the daily cap, got " + data(player).wizardXp());
         leave(player);
         helper.succeed();
     }

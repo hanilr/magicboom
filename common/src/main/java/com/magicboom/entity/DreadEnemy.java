@@ -27,7 +27,8 @@ import java.util.UUID;
  * The enemy of the daily forbidden fight ({@code docs/balance.md} section 3). One entity serves all
  * four tiers: {@link #setTier} sets its health and damage (30/4, 60/6, 100/8, 160/11). It hunts only
  * the player it was sent for. Killing it takes a forbidden point and gives XP; dying to it adds a
- * point. Escaping changes nothing, and it stays in the world.
+ * point. Escaping changes nothing, and it stays in the world until the next dawn, so fights never
+ * pile up behind a player who keeps fleeing.
  */
 public class DreadEnemy extends Monster {
     public static final int[] HEALTH = {0, 30, 60, 100, 160};
@@ -35,6 +36,8 @@ public class DreadEnemy extends Monster {
 
     private UUID owner;
     private int tier = 1;
+    // The in-game day it was sent on; -1 for one that was not sent (spawn egg), which never leaves.
+    private long day = -1;
 
     public DreadEnemy(EntityType<? extends DreadEnemy> type, Level level) {
         super(type, level);
@@ -56,7 +59,16 @@ public class DreadEnemy extends Monster {
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(HEALTH[this.tier]);
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(DAMAGE[this.tier]);
         setHealth(getMaxHealth());
+        day = WizardXp.currentDay(player);
         setTarget(player);
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (day >= 0 && getServer().overworld().getDayTime() / 24000L > day) {
+            discard();
+        }
     }
 
     public int tier() {
@@ -110,6 +122,7 @@ public class DreadEnemy extends Monster {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Tier", tier);
+        tag.putLong("Day", day);
         if (owner != null) {
             tag.putUUID("Owner", owner);
         }
@@ -119,6 +132,7 @@ public class DreadEnemy extends Monster {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         tier = Math.max(1, Math.min(4, tag.getInt("Tier")));
+        day = tag.contains("Day") ? tag.getLong("Day") : -1;
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
     }
 

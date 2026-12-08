@@ -228,8 +228,8 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 ## Progression (M5)
 
 - The daily forbidden fight sends one `dread_enemy` (tier 1-4: 30/60/100/160 HP, 4/6/8/11 damage)
-  14-20 blocks away; the escape rule (more than 64 blocks) changes nothing and the enemy never
-  leaves by itself, so several can pile up for a player who keeps fleeing. One entity serves all
+  14-20 blocks away; the escape rule (more than 64 blocks) changes nothing; the enemy only
+  leaves at the next dawn. One entity serves all
   four tiers instead of four entity ids, and uses the Shade's texture.
 - Hitting a player with a forbidden spell counts double: effects report each target through
   `SpellContext.landed`, which adds the spell's points once more for a player target.
@@ -247,7 +247,6 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - HUD: with `above_hotbar` the XP line touches the selected-slot frame; with `bottom_center` the
   level label can meet a long action-bar message. The level only shows while the mana bar does, and
   there is no command to read it.
-- Kill XP has no cap, so a mob farm hit with area spells gives XP without limit.
 - With `doDaylightCycle` off the day never changes: no dawn checks, and the cast XP cap never resets.
 
 ## Wands (M4)
@@ -265,7 +264,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
   them. Suggested: an optional `cone_angle` spell field.
 - `bind`, `levitate`, `reveal`, and `veil` store the duration both in `duration_ticks` and in
   `status_effects[].duration_ticks`; only the second is used.
-- `unlock` on trapdoors and fence gates skips the vanilla open/close sound, the water tick of a
-  waterlogged trapdoor, and the gate turning to face away from the caster.
+- `unlock` on trapdoors and fence gates plays the wooden sound for every material and skips the
+  water tick of a waterlogged trapdoor and the gate turning to face away from the caster.
 - The block permission check fires the loader's real "use block" event, so any mod listening to it
   sees a synthetic right-click, not only claim mods.

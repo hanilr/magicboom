@@ -117,6 +117,10 @@ public final class PlayerDataStore {
         update(level, playerId, data -> data.setDailyCastXp(day, amount));
     }
 
+    public static void setDailyKillXp(ServerLevel level, UUID playerId, long day, int amount) {
+        update(level, playerId, data -> data.setDailyKillXp(day, amount));
+    }
+
     /**
      * Writes the player's forbidden points (never below 0), and marks the save dirty.
      */

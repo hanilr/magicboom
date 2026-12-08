@@ -1,7 +1,6 @@
 package com.magicboom.progression;
 
 import com.magicboom.MagicBoom;
-import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.spell.effect.SpellDamage;
 import dev.architectury.event.EventResult;
 import com.magicboom.entity.PolymorphChicken;
@@ -61,7 +60,7 @@ public final class SpellKills {
                 || entity instanceof PolymorphChicken) {
             return EventResult.pass();
         }
-        WizardXp.grant(caster, ServerConfigLoader.get().xpSpellKill());
+        WizardXp.spellKill(caster);
         if (entity.getType().is(PEACEFUL)) {
             ForbiddenPoints.add(caster, 1);
         }

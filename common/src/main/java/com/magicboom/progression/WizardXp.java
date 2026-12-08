@@ -82,6 +82,21 @@ public final class WizardXp {
     }
 
     /**
+     * Gives the XP for a spell kill, up to its own daily cap.
+     */
+    public static void spellKill(ServerPlayer player) {
+        ServerConfig config = ServerConfigLoader.get();
+        long day = currentDay(player);
+        int earned = PlayerDataStore.get(player.serverLevel(), player.getUUID()).dailyKillXp(day);
+        int given = Math.min(config.xpSpellKill(), config.dailyKillXpCap() - earned);
+        if (given <= 0) {
+            return;
+        }
+        PlayerDataStore.setDailyKillXp(player.serverLevel(), player.getUUID(), day, earned + given);
+        grant(player, given);
+    }
+
+    /**
      * The current in-game day number on overworld time.
      */
     public static long currentDay(ServerPlayer player) {

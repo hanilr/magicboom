@@ -358,7 +358,8 @@ read once during mod initialization.
   (`{ "xp_to_next", "max_mana_bonus", "mistype_damage" }`, defaults from `docs/balance.md` §2); the
   level cap is the number of rows.
 - XP values: `xp_cast` 1, `xp_spell_kill` 5, `xp_learn` 20, `xp_forbidden_win` 30, `xp_quest` 50,
-  `xp_discover_school` 100; daily cast XP cap `daily_cast_xp_cap` 100.
+  `xp_discover_school` 100; daily cast XP cap `daily_cast_xp_cap` 100; daily spell kill XP cap
+  `daily_kill_xp_cap` 250.
 - Daily fight tiers: `forbidden_fight_tiers`, the points at which tiers 1-4 start (default
   `[1, 3, 5, 8]`).
 - Schools: `school_discovery_max_mana` (default 2), the max mana for entering a school's tower the

@@ -81,6 +81,9 @@ public final class PlayerData {
     // Cast XP earned on dailyCastXpDay, the in-game day the daily cap counts against.
     private int dailyCastXp;
     private long dailyCastXpDay = -1;
+    // Spell kill XP, capped per in-game day like cast XP, so a mob farm is not endless XP.
+    private int dailyKillXp;
+    private long dailyKillXpDay = -1;
     private int forbiddenPoints;
     // The in-game day of the last dawn check; -1 before the first one.
     private long lastForbiddenCheckDay = -1;
@@ -187,6 +190,15 @@ public final class PlayerData {
     void setDailyCastXp(long day, int amount) {
         this.dailyCastXpDay = day;
         this.dailyCastXp = Math.max(0, amount);
+    }
+
+    public int dailyKillXp(long day) {
+        return dailyKillXpDay == day ? dailyKillXp : 0;
+    }
+
+    void setDailyKillXp(long day, int amount) {
+        this.dailyKillXpDay = day;
+        this.dailyKillXp = Math.max(0, amount);
     }
 
     public int forbiddenPoints() {
@@ -379,6 +391,8 @@ public final class PlayerData {
         tag.putInt(WIZARD_XP, wizardXp);
         tag.putInt(DAILY_CAST_XP, dailyCastXp);
         tag.putLong(DAILY_CAST_XP_DAY, dailyCastXpDay);
+        tag.putInt("daily_kill_xp", dailyKillXp);
+        tag.putLong("daily_kill_xp_day", dailyKillXpDay);
         tag.putInt(FORBIDDEN_POINTS, forbiddenPoints);
         tag.putLong(LAST_FORBIDDEN_CHECK_DAY, lastForbiddenCheckDay);
 
@@ -450,6 +464,8 @@ public final class PlayerData {
         data.wizardXp = Math.max(0, tag.getInt(WIZARD_XP));
         data.dailyCastXp = Math.max(0, tag.getInt(DAILY_CAST_XP));
         data.dailyCastXpDay = tag.contains(DAILY_CAST_XP_DAY) ? tag.getLong(DAILY_CAST_XP_DAY) : -1;
+        data.dailyKillXp = Math.max(0, tag.getInt("daily_kill_xp"));
+        data.dailyKillXpDay = tag.contains("daily_kill_xp_day") ? tag.getLong("daily_kill_xp_day") : -1;
         data.forbiddenPoints = Math.max(0, tag.getInt(FORBIDDEN_POINTS));
         data.lastForbiddenCheckDay = tag.contains(LAST_FORBIDDEN_CHECK_DAY) ? tag.getLong(LAST_FORBIDDEN_CHECK_DAY) : -1;
 
