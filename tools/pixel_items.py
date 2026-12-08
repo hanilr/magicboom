@@ -557,9 +557,9 @@ def wands():
 # --- Worn uniforms, in the vanilla 64x32 armor layout ------------------------------------------------
 
 def armor(school, cloth, trim, gem):
+    """One calm robe: every side the same shade (the game lights the faces), thin trim, wide face opening."""
     c, t, g = ramp(cloth), ramp(trim), ramp(gem)
-    boot = ramp({'arcanum': '3a2450', 'ignis': '2e1c18', 'terra': '4a3420', 'aer': '5a6a84', 'lumen': '9a8650', 'umbra': '1e1828'}[school])
-    rng = random.Random(school)
+    boot = ramp({'arcanum': '3a2450', 'ignis': '3a2018', 'terra': '4a3420', 'aer': '5a6a84', 'lumen': '9a8650', 'umbra': '241e30'}[school])
     px = {}
 
     def rect(x, y, w, h, col):
@@ -567,93 +567,64 @@ def armor(school, cloth, trim, gem):
             for i in range(x, x + w):
                 px[(i, j)] = col
 
-    def cloth_face(x, y, w, h, base=2):
-        """Woven cloth with a lit left edge, a shaded right edge and a few folds."""
-        for j in range(y, y + h):
-            for i in range(x, x + w):
-                roll = rng.random()
-                px[(i, j)] = c[base - 1] if roll < 0.1 else c[base + 1] if roll > 0.93 else c[base]
-        rect(x, y, 1, h, c[base + 1])
-        rect(x + w - 1, y, 1, h, c[base - 1])
-        for i in range(2, w - 1, 3):
-            rect(x + i, y + h // 2, 1, h - h // 2, c[base - 1])
+    def mix(a, b):
+        return tuple((p + q) // 2 for p, q in zip(a, b))
 
-    def band(x, y, w, studs=True):
-        """A two pixel trim: lit above, shaded below, with studs."""
-        rect(x, y, w, 1, t[3])
-        rect(x, y + 1, w, 1, t[1])
-        if studs:
-            for i in range(x + 1, x + w, 3):
-                px[(i, y)] = t[4]
+    def cloth_face(x, y, w, h):
+        """Plain cloth, a little lighter at the top and darker at the bottom."""
+        rect(x, y, w, h, c[2])
+        rect(x, y, w, 2, mix(c[2], c[3]))
+        rect(x, y + h - 3, w, 3, mix(c[2], c[1]))
 
     # layer 1: hood, robe, sleeves, boots
-    cloth_face(8, 0, 8, 8, 3)                              # head top
-    rect(11, 0, 2, 8, t[2])
-    for x in (0, 8, 16, 24):
-        cloth_face(x, 8, 8, 8, 2 if x != 24 else 1)
-        band(x, 14, 8)
-    rect(9, 10, 6, 6, t[3])                                # the face opening and its hem
-    rect(9, 11, 1, 5, t[2])
-    rect(14, 11, 1, 5, t[1])
-    for j in range(11, 16):
-        for i in range(10, 14):
+    rect(8, 0, 8, 8, mix(c[2], c[3]))                      # head top
+    for x in (0, 8, 16, 24):                               # head sides and back
+        cloth_face(x, 8, 8, 8)
+        rect(x, 15, 8, 1, c[1])
+    rect(9, 9, 6, 7, t[2])                                 # hem around the face; eyes stay free
+    rect(10, 9, 4, 1, t[3])
+    for j in range(10, 16):
+        for i in range(9 + 1, 15 - 1):
             del px[(i, j)]
-    rect(11, 8, 2, 2, g[2])
-    px[(11, 8)] = g[4]
-    for x, y in ((3, 10), (19, 10)):                       # side clasps
-        rect(x, y, 2, 2, t[2])
-        px[(x, y)] = t[4]
+    for j in range(11, 14):                                # the opening widens at the eyes
+        del px[(9, j)], px[(14, j)]
+    rect(11, 8, 2, 1, g[3])
+    rect(28, 9, 1, 6, c[1])                                # the hood's back seam
 
-    cloth_face(20, 16, 8, 4, 3)                            # shoulders
-    rect(20, 16, 8, 1, t[2])
-    for x, w, base in ((16, 4, 1), (20, 8, 2), (28, 4, 1), (32, 8, 2)):
-        cloth_face(x, 20, w, 12, base)
-        band(x, 28, w)                                     # belt
-        band(x, 30, w, False)                              # hem
-    for i in range(4):                                     # collar
-        px[(20 + i, 20 + i)] = px[(27 - i, 20 + i)] = t[3]
-        px[(21 + i, 20 + i)] = px[(26 - i, 20 + i)] = t[1]
-    for y in (24, 26):                                     # buttons
-        px[(23, y)], px[(24, y)] = t[4], t[1]
-    rect(23, 28, 2, 2, g[2])
-    px[(23, 28)] = g[4]
-    for dx, dy, s in ((0, -2, 3), (0, -1, 3), (-2, 0, 3), (-1, 0, 4), (0, 0, 4), (1, 0, 3), (2, 0, 2), (0, 1, 3), (0, 2, 2),
-                      (-1, -1, 2), (1, 1, 2), (1, -1, 2), (-1, 1, 2)):  # mark on the back
-        px[(36 + dx, 24 + dy)] = g[s]
+    cloth_face(20, 16, 8, 4)                               # shoulders
+    for x, w in ((16, 4), (20, 8), (28, 4), (32, 8)):
+        cloth_face(x, 20, w, 12)
+        rect(x, 29, w, 1, t[2])                            # belt
+    for i in range(3):                                     # collar
+        px[(22 + i // 2, 20 + i)] = px[(25 - i // 2, 20 + i)] = t[2]
+    rect(23, 23, 2, 6, c[1])                               # front opening of the robe
+    rect(23, 29, 2, 1, g[3])
+    for dx, dy, s in ((0, -2, 2), (-1, 0, 3), (0, -1, 3), (0, 0, 4), (1, 0, 3), (0, 1, 3), (-2, 0, 2), (2, 0, 2), (0, 2, 2)):
+        px[(36 + dx, 24 + dy)] = t[s] if s == 2 else g[s]  # mark on the back
 
-    cloth_face(44, 16, 4, 4, 3)                            # sleeves; hands stay bare
-    rect(44, 16, 4, 1, t[3])
-    for x, base in ((40, 1), (44, 2), (48, 1), (52, 1)):
-        cloth_face(x, 20, 4, 10, base)
-        band(x, 20, 4)
-        band(x, 28, 4)
-    rect(45, 23, 2, 2, g[2])
-    px[(45, 23)] = g[4]
+    cloth_face(44, 16, 4, 4)                               # sleeves; hands stay bare
+    for x in (40, 44, 48, 52):
+        cloth_face(x, 20, 4, 10)
+        rect(x, 29, 4, 1, t[2])
 
     for x in (0, 4, 8, 12):                                # boots
-        band(x, 26, 4)
+        rect(x, 27, 4, 1, t[2])
         rect(x, 28, 4, 3, boot[2])
-        rect(x, 28, 1, 3, boot[3])
-        rect(x + 3, 28, 1, 3, boot[1])
-        rect(x, 31, 4, 1, boot[0])
-    rect(8, 16, 4, 4, boot[0])                             # soles
-    for y in (28, 30):                                     # laces
-        px[(5, y)], px[(6, y)] = t[3], t[2]
+        rect(x, 31, 4, 1, boot[1])
+    rect(8, 16, 4, 4, boot[1])                             # soles
     png(f'models/armor/uniform_{school}_layer_1.png', 64, 32, px)
 
     # layer 2: waist and legs
     px = {}
     for x, w in ((16, 4), (20, 8), (28, 4), (32, 8)):
-        cloth_face(x, 29, w, 3, 1)
-        band(x, 27, w)
-    rect(23, 27, 2, 2, g[2])
-    px[(23, 27)] = g[4]
-    cloth_face(4, 16, 4, 4, 2)
-    for x, base in ((0, 1), (4, 2), (8, 1), (12, 1)):
-        cloth_face(x, 20, 4, 12, base)
-        band(x, 29, 4)
-    rect(5, 24, 2, 2, t[2])                                # knee patch
-    px[(5, 24)] = t[4]
+        rect(x, 28, w, 4, mix(c[2], c[1]))
+        rect(x, 28, w, 1, t[2])
+    rect(23, 28, 2, 1, g[3])
+    cloth_face(4, 16, 4, 4)
+    for x in (0, 4, 8, 12):
+        cloth_face(x, 20, 4, 12)
+        rect(x, 29, 4, 1, t[2])
+    rect(5, 22, 1, 7, mix(c[2], c[1]))                     # one fold down the front of each leg
     png(f'models/armor/uniform_{school}_layer_2.png', 64, 32, px)
 
 
