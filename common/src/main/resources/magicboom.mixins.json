@@ -10,14 +10,16 @@
     "GrindstoneMenuMixin",
     "LivingEntityMixin",
     "PlayerAccessoriesMixin",
-    "ServerPlayerAccessoriesMixin"
+    "ServerPlayerAccessoriesMixin",
+    "DyedUniformMixin"
   ],
   "client": [
     "client.ItemInHandRendererMixin",
     "client.KeyboardInputMixin",
     "client.PlayerRendererMixin",
     "client.PurpleSunMixin",
-    "client.ContainerScreenAccessor"
+    "client.ContainerScreenAccessor",
+    "client.RegnumSkyMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -76,6 +76,12 @@ public final class MagicBoomClient {
         // wand's color (layer 1 of the generated item models).
         WandItem.partLookup = ClientWandData::part;
         for (RegistrySupplier<Item> wand : ModItems.WANDS) {
+            // A dyed uniform's icon takes the dye; undyed it keeps its colors (DyedUniformMixin).
+            net.minecraft.core.registries.BuiltInRegistries.ITEM.stream()
+                    .filter(item -> item.getDescriptionId().startsWith("item.magicboom.uniform_")
+                            && !item.getDescriptionId().contains("forbidden"))
+                    .forEach(uniform -> ColorHandlerRegistry.registerItemColors(
+                            (stack, layer) -> net.minecraft.world.item.component.DyedItemColor.getOrDefault(stack, -1), uniform));
             ColorHandlerRegistry.registerItemColors((stack, layer) -> layer == 1 && stack.getItem() instanceof WandItem item
                     ? FastColor.ARGB32.opaque(item.color().tint()) : -1, wand);
         }

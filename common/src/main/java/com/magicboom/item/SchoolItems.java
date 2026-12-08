@@ -36,30 +36,30 @@ public final class SchoolItems {
 
     public static final RegistrySupplier<ArmorMaterial> ARCANUM_UNIFORM = MATERIALS.register("uniform_arcanum",
             () -> new ArmorMaterial(defense(0), 15, SoundEvents.ARMOR_EQUIP_LEATHER,
-                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_arcanum"))),
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_arcanum"), "", true)),
                     0.0F, 0.00F));
 
     public static final RegistrySupplier<ArmorMaterial> IGNIS_UNIFORM = MATERIALS.register("uniform_ignis",
             () -> new ArmorMaterial(defense(4), 23, SoundEvents.ARMOR_EQUIP_LEATHER,
-                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_ignis"))),
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_ignis"), "", true)),
                     1.0F, 0.00F));
 
     public static final RegistrySupplier<ArmorMaterial> TERRA_UNIFORM = MATERIALS.register("uniform_terra",
             () -> new ArmorMaterial(defense(1), 17, SoundEvents.ARMOR_EQUIP_LEATHER,
-                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_terra"))),
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_terra"), "", true)),
                     0.0F, 0.00F));
 
     public static final RegistrySupplier<ArmorMaterial> AER_UNIFORM = MATERIALS.register("uniform_aer",
             () -> new ArmorMaterial(defense(2), 19, SoundEvents.ARMOR_EQUIP_LEATHER,
-                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_aer"))),
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_aer"), "", true)),
                     0.0F, 0.00F));
     public static final RegistrySupplier<ArmorMaterial> LUMEN_UNIFORM = MATERIALS.register("uniform_lumen",
             () -> new ArmorMaterial(defense(3), 21, SoundEvents.ARMOR_EQUIP_LEATHER,
-                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_lumen"))),
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_lumen"), "", true)),
                     0.5F, 0.00F));
     public static final RegistrySupplier<ArmorMaterial> UMBRA_UNIFORM = MATERIALS.register("uniform_umbra",
             () -> new ArmorMaterial(defense(5), 25, SoundEvents.ARMOR_EQUIP_LEATHER,
-                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_umbra"))),
+                    () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(MagicBoom.id("uniform_umbra"), "", true)),
                     2.0F, 0.10F));
     /** The Umbra school material, dropped by its creatures. */
     public static final RegistrySupplier<Item> UMBRAL_ASH = ITEMS.register("umbral_ash", () -> new Item(new Item.Properties()));
