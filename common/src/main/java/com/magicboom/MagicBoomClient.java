@@ -58,6 +58,7 @@ public final class MagicBoomClient {
         CastKeys.init();
         com.magicboom.client.ArmorAbilities.init();
         com.magicboom.client.AccessoryButton.init();
+        com.magicboom.client.DreamOverlay.init();
         ManaHud.init();
         // Sneak + right-click with a spell book opens its selection screen, from the raw click
         // (works while the book is on cooldown) and from item use (a keyboard-bound use key).

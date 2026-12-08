@@ -11,7 +11,9 @@
     "LivingEntityMixin",
     "PlayerAccessoriesMixin",
     "ServerPlayerAccessoriesMixin",
-    "DyedUniformMixin"
+    "DyedUniformMixin",
+    "RegnumSleepMixin",
+    "RegnumWakeMixin"
   ],
   "client": [
     "client.ItemInHandRendererMixin",
