@@ -46,13 +46,13 @@ public class SpellPylonBlock extends Block {
 
     public static final MapCodec<SpellPylonBlock> CODEC = simpleCodec(SpellPylonBlock::new);
     public static final EnumProperty<Mode> MODE = EnumProperty.create("mode", Mode.class);
-    private static final int INTERVAL = 40;
-    private static final double STRIKE_RANGE = 10.0;
-    private static final float STRIKE_DAMAGE = 3.0F;
-    private static final double WARD_RANGE = 6.0;
-    private static final int BLOOM_RANGE = 4;
-    private static final int LIGHT_RANGE = 8;
-    private static final int LIGHT_TICKS = 600;
+    private static final int INTERVAL = com.magicboom.config.Balance.i("SpellPylonBlock.INTERVAL", 40);
+    private static final double STRIKE_RANGE = com.magicboom.config.Balance.d("SpellPylonBlock.STRIKE_RANGE", 10.0);
+    private static final float STRIKE_DAMAGE = com.magicboom.config.Balance.f("SpellPylonBlock.STRIKE_DAMAGE", 3.0F);
+    private static final double WARD_RANGE = com.magicboom.config.Balance.d("SpellPylonBlock.WARD_RANGE", 6.0);
+    private static final int BLOOM_RANGE = com.magicboom.config.Balance.i("SpellPylonBlock.BLOOM_RANGE", 4);
+    private static final int LIGHT_RANGE = com.magicboom.config.Balance.i("SpellPylonBlock.LIGHT_RANGE", 8);
+    private static final int LIGHT_TICKS = com.magicboom.config.Balance.i("SpellPylonBlock.LIGHT_TICKS", 600);
     private static final int DARK = 8;
 
     public SpellPylonBlock(Properties properties) {

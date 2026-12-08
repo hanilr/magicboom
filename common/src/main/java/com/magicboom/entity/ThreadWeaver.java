@@ -31,13 +31,13 @@ import net.minecraft.world.phys.Vec3;
  * they are within {@link #BIND_RANGE} blocks.
  */
 public class ThreadWeaver extends Monster {
-    public static final int BIND_INTERVAL = 160;
-    public static final int BIND_TICKS = 40;
-    public static final int BIND_AMPLIFIER = 9;
-    public static final double BIND_RANGE = 12.0;
-    public static final double PULL_DISTANCE = 3.0;
+    public static final int BIND_INTERVAL = com.magicboom.config.Balance.i("ThreadWeaver.BIND_INTERVAL", 160);
+    public static final int BIND_TICKS = com.magicboom.config.Balance.i("ThreadWeaver.BIND_TICKS", 40);
+    public static final int BIND_AMPLIFIER = com.magicboom.config.Balance.i("ThreadWeaver.BIND_AMPLIFIER", 9);
+    public static final double BIND_RANGE = com.magicboom.config.Balance.d("ThreadWeaver.BIND_RANGE", 12.0);
+    public static final double PULL_DISTANCE = com.magicboom.config.Balance.d("ThreadWeaver.PULL_DISTANCE", 3.0);
     // The pull never brings the player nearer than this.
-    private static final double PULL_CLOSEST = 1.5;
+    private static final double PULL_CLOSEST = com.magicboom.config.Balance.d("ThreadWeaver.PULL_CLOSEST", 1.5);
 
     private int bindTimer = BIND_INTERVAL;
 

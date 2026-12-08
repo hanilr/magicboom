@@ -26,10 +26,10 @@ import net.minecraft.world.level.Level;
  * blocks for {@link #WAVE_DAMAGE} damage and {@link #WAVE_FIRE_TICKS} ticks of fire.
  */
 public class FlameWarden extends Monster {
-    public static final int WAVE_INTERVAL = 160;
-    public static final double WAVE_RANGE = 4.0;
-    public static final float WAVE_DAMAGE = 4.0F;
-    public static final int WAVE_FIRE_TICKS = 60;
+    public static final int WAVE_INTERVAL = com.magicboom.config.Balance.i("FlameWarden.WAVE_INTERVAL", 160);
+    public static final double WAVE_RANGE = com.magicboom.config.Balance.d("FlameWarden.WAVE_RANGE", 4.0);
+    public static final float WAVE_DAMAGE = com.magicboom.config.Balance.f("FlameWarden.WAVE_DAMAGE", 4.0F);
+    public static final int WAVE_FIRE_TICKS = com.magicboom.config.Balance.i("FlameWarden.WAVE_FIRE_TICKS", 60);
 
     private int waveTimer = WAVE_INTERVAL;
 

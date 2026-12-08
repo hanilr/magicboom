@@ -31,7 +31,7 @@ import java.util.UUID;
  */
 public final class AscentPadBlock extends Block {
     /** Three seconds on the pad. */
-    public static final int CHARGE_TICKS = 60;
+    public static final int CHARGE_TICKS = com.magicboom.config.Balance.i("AscentPadBlock.CHARGE_TICKS", 60);
 
     private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
     /** Who is charging: the tick they stood on the pad since and the last tick they were seen on it. */

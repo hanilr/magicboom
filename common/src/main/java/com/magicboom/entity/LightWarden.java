@@ -24,10 +24,10 @@ import net.minecraft.world.level.Level;
  * that hurts (4) and dazzles (3 s of blindness) every player within 5 blocks (docs/world.md section 5.3, M8).
  */
 public class LightWarden extends Monster {
-    public static final int PULSE_INTERVAL = 160;
-    public static final double PULSE_RANGE = 5.0;
-    public static final float PULSE_DAMAGE = 4.0F;
-    public static final int PULSE_BLIND_TICKS = 60;
+    public static final int PULSE_INTERVAL = com.magicboom.config.Balance.i("LightWarden.PULSE_INTERVAL", 160);
+    public static final double PULSE_RANGE = com.magicboom.config.Balance.d("LightWarden.PULSE_RANGE", 5.0);
+    public static final float PULSE_DAMAGE = com.magicboom.config.Balance.f("LightWarden.PULSE_DAMAGE", 4.0F);
+    public static final int PULSE_BLIND_TICKS = com.magicboom.config.Balance.i("LightWarden.PULSE_BLIND_TICKS", 60);
     private int pulseTimer = PULSE_INTERVAL;
 
     public LightWarden(EntityType<? extends LightWarden> type, Level level) {

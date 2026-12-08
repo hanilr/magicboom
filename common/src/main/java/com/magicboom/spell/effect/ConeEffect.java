@@ -17,7 +17,7 @@ public abstract class ConeEffect implements SpellEffect {
     /**
      * Half the cone's width: 30 degrees either side of where the caster looks.
      */
-    public static final double HALF_ANGLE_DEGREES = 30.0;
+    public static final double HALF_ANGLE_DEGREES = com.magicboom.config.Balance.d("ConeEffect.HALF_ANGLE_DEGREES", 30.0);
 
     @Override
     public boolean apply(SpellContext context) {

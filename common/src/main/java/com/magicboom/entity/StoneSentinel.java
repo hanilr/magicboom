@@ -28,10 +28,10 @@ import net.minecraft.world.level.Level;
  * blocks for {@link #SLAM_DAMAGE} damage and slows them for {@link #SLAM_SLOW_TICKS} ticks.
  */
 public class StoneSentinel extends Monster {
-    public static final int SLAM_INTERVAL = 160;
-    public static final double SLAM_RANGE = 4.0;
-    public static final float SLAM_DAMAGE = 4.0F;
-    public static final int SLAM_SLOW_TICKS = 60;
+    public static final int SLAM_INTERVAL = com.magicboom.config.Balance.i("StoneSentinel.SLAM_INTERVAL", 160);
+    public static final double SLAM_RANGE = com.magicboom.config.Balance.d("StoneSentinel.SLAM_RANGE", 4.0);
+    public static final float SLAM_DAMAGE = com.magicboom.config.Balance.f("StoneSentinel.SLAM_DAMAGE", 4.0F);
+    public static final int SLAM_SLOW_TICKS = com.magicboom.config.Balance.i("StoneSentinel.SLAM_SLOW_TICKS", 60);
 
     private int slamTimer = SLAM_INTERVAL;
 

@@ -23,9 +23,9 @@ import net.minecraft.world.level.Level;
  */
 public final class ManaPotionItem extends Item {
     /** Growth potions a player can ever drink, so maximum mana stays bounded. */
-    public static final int GROWTH_LIMIT = 5;
-    private static final int SURGE_TICKS = 200;
-    private static final int DRINK_TICKS = 32;
+    public static final int GROWTH_LIMIT = com.magicboom.config.Balance.i("ManaPotionItem.GROWTH_LIMIT", 5);
+    private static final int SURGE_TICKS = com.magicboom.config.Balance.i("ManaPotionItem.SURGE_TICKS", 200);
+    private static final int DRINK_TICKS = com.magicboom.config.Balance.i("ManaPotionItem.DRINK_TICKS", 32);
 
     // shortcut: the restore ratios are constants, move them to the server config if packs need to tune them.
     public enum Kind {

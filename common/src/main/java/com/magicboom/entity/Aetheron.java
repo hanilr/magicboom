@@ -39,16 +39,16 @@ import java.util.Optional;
  */
 public class Aetheron extends SchoolBoss {
     /** How long the spell mirror holds (4 s). */
-    public static final int MIRROR_TICKS = 80;
-    public static final float BOLT_DAMAGE = 7.0F;
-    public static final float BARRAGE_DAMAGE = 3.0F;
-    public static final int BARRAGE_BOLTS = 5;
-    public static final float BURST_DAMAGE = 7.0F;
-    public static final double BURST_RADIUS = 3.0;
-    private static final double BOLT_SPEED = 1.0;
+    public static final int MIRROR_TICKS = com.magicboom.config.Balance.i("Aetheron.MIRROR_TICKS", 80);
+    public static final float BOLT_DAMAGE = com.magicboom.config.Balance.f("Aetheron.BOLT_DAMAGE", 7.0F);
+    public static final float BARRAGE_DAMAGE = com.magicboom.config.Balance.f("Aetheron.BARRAGE_DAMAGE", 3.0F);
+    public static final int BARRAGE_BOLTS = com.magicboom.config.Balance.i("Aetheron.BARRAGE_BOLTS", 5);
+    public static final float BURST_DAMAGE = com.magicboom.config.Balance.f("Aetheron.BURST_DAMAGE", 7.0F);
+    public static final double BURST_RADIUS = com.magicboom.config.Balance.d("Aetheron.BURST_RADIUS", 3.0);
+    private static final double BOLT_SPEED = com.magicboom.config.Balance.d("Aetheron.BOLT_SPEED", 1.0);
     // The distance he keeps from his target, and how high he hovers over the floor.
-    private static final double KEEP_DISTANCE = 6.0;
-    private static final double HOVER = 1.5;
+    private static final double KEEP_DISTANCE = com.magicboom.config.Balance.d("Aetheron.KEEP_DISTANCE", 6.0);
+    private static final double HOVER = com.magicboom.config.Balance.d("Aetheron.HOVER", 1.5);
 
     private int mirrorTicks;
 

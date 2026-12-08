@@ -13,7 +13,7 @@ import java.util.List;
  * cast. Bosses are not pulled.
  */
 public final class PullEffect implements SpellEffect {
-    public static final double STRENGTH = 0.9;
+    public static final double STRENGTH = com.magicboom.config.Balance.d("PullEffect.STRENGTH", 0.9);
 
     @Override
     public boolean apply(SpellContext context) {

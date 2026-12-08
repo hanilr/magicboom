@@ -64,21 +64,21 @@ import java.util.Optional;
 public final class SchoolSites {
     private static final ResourceKey<LootTable> STORAGE_LOOT =
             ResourceKey.create(Registries.LOOT_TABLE, com.magicboom.MagicBoom.id("chests/school_storage"));
-    public static final int CREATURE_CAP = 6;
-    public static final double COUNT_RADIUS = 32.0;
-    public static final int MIN_SPAWN_DISTANCE = 16;
-    public static final int MAX_SPAWN_DISTANCE = 28;
+    public static final int CREATURE_CAP = com.magicboom.config.Balance.i("SchoolSites.CREATURE_CAP", 6);
+    public static final double COUNT_RADIUS = com.magicboom.config.Balance.d("SchoolSites.COUNT_RADIUS", 32.0);
+    public static final int MIN_SPAWN_DISTANCE = com.magicboom.config.Balance.i("SchoolSites.MIN_SPAWN_DISTANCE", 16);
+    public static final int MAX_SPAWN_DISTANCE = com.magicboom.config.Balance.i("SchoolSites.MAX_SPAWN_DISTANCE", 28);
     // How often the spawner and the discovery check run, in ticks.
-    private static final int SPAWN_INTERVAL = 100;
-    private static final int DISCOVERY_INTERVAL = 20;
+    private static final int SPAWN_INTERVAL = com.magicboom.config.Balance.i("SchoolSites.SPAWN_INTERVAL", 100);
+    private static final int DISCOVERY_INTERVAL = com.magicboom.config.Balance.i("SchoolSites.DISCOVERY_INTERVAL", 20);
     // Spots tried per player each time the spawner runs.
     private static final int SPAWN_TRIES = 8;
     // The first normal creature's share of new creatures (Cinder Hound and Rune Construct); the
     // rest are the other normal (Ember Imp and Mirror Wisp).
-    private static final double FIRST_NORMAL_SHARE = 0.6;
+    private static final double FIRST_NORMAL_SHARE = com.magicboom.config.Balance.d("SchoolSites.FIRST_NORMAL_SHARE", 0.6);
     // The elite's share of new creatures on a site (docs/world.md section 11: elites appear
     // rarely, 5% of spawns), at most one alive on a site; the rest split as above.
-    public static final double ELITE_SHARE = 0.05;
+    public static final double ELITE_SHARE = com.magicboom.config.Balance.d("SchoolSites.ELITE_SHARE", 0.05);
 
     /**
      * One kind of creature the spawner places: its entity type, its share of the normal roll (unused
@@ -112,7 +112,7 @@ public final class SchoolSites {
     // A player this close to a tower (squared) has its master put back when he is missing.
     private static final double MASTER_WATCH_DISTANCE_SQR = 64.0 * 64.0;
     // A flying creature appears this far above the ground (plus one).
-    private static final int FLYING_HEIGHT = 2;
+    private static final int FLYING_HEIGHT = com.magicboom.config.Balance.i("SchoolSites.FLYING_HEIGHT", 2);
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MagicBoom.MOD_ID + "/schools");
 

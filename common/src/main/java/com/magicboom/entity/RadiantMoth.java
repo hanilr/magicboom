@@ -31,10 +31,10 @@ import java.util.List;
  * (docs/world.md section 5.3, M8).
  */
 public class RadiantMoth extends Monster implements RangedAttackMob {
-    public static final float BEAM_DAMAGE = 3.0F;
-    private static final int ATTACK_INTERVAL = 40;
-    private static final float ATTACK_RANGE = 14.0F;
-    private static final double BEAM_SPEED = 1.0;
+    public static final float BEAM_DAMAGE = com.magicboom.config.Balance.f("RadiantMoth.BEAM_DAMAGE", 3.0F);
+    private static final int ATTACK_INTERVAL = com.magicboom.config.Balance.i("RadiantMoth.ATTACK_INTERVAL", 40);
+    private static final float ATTACK_RANGE = com.magicboom.config.Balance.f("RadiantMoth.ATTACK_RANGE", 14.0F);
+    private static final double BEAM_SPEED = com.magicboom.config.Balance.d("RadiantMoth.BEAM_SPEED", 1.0);
     private static final ResourceLocation END_ROD = ResourceLocation.withDefaultNamespace("end_rod");
 
     public RadiantMoth(EntityType<? extends RadiantMoth> type, Level level) {

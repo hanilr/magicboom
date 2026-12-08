@@ -32,10 +32,10 @@ import java.util.function.Consumer;
  * below half health, telegraphed strikes that can be dodged, and a leash to its lair.
  */
 public abstract class LairBoss extends Monster {
-    private static final double SIGHT = 40.0;
-    private static final double LEASH = 34.0;
+    private static final double SIGHT = com.magicboom.config.Balance.d("LairBoss.SIGHT", 40.0);
+    private static final double LEASH = com.magicboom.config.Balance.d("LairBoss.LEASH", 34.0);
     private static final int CAST_EVENT = 90;
-    private static final int CAST_TICKS = 30;
+    private static final int CAST_TICKS = com.magicboom.config.Balance.i("LairBoss.CAST_TICKS", 30);
 
     private record Pending(int due, Runnable action) {
     }

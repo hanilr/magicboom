@@ -29,9 +29,9 @@ import java.util.UUID;
  * {@code /pact <spell>}.
  */
 public final class ForbiddenRitual {
-    public static final float HEALTH_COST = 4.0F;
-    public static final int SHARDS = 8;
-    public static final double REACH = 8.0;
+    public static final float HEALTH_COST = com.magicboom.config.Balance.f("ForbiddenRitual.HEALTH_COST", 4.0F);
+    public static final int SHARDS = com.magicboom.config.Balance.i("ForbiddenRitual.SHARDS", 8);
+    public static final double REACH = com.magicboom.config.Balance.d("ForbiddenRitual.REACH", 8.0);
 
     public enum Result {
         OK, NOT_MASTER, NOT_TAUGHT, NO_ALTAR, BAD_PLATFORM, NOT_CHARGED, NO_ITEMS, TOO_WEAK, UNKNOWN_SPELL, ALREADY_KNOWN

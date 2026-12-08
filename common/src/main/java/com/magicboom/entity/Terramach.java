@@ -30,14 +30,14 @@ import java.util.List;
  * player inside is rooted for 2 s and takes 3 damage). Phase 2 opens the arena's quicksand.
  */
 public class Terramach extends SchoolBoss {
-    public static final float BOULDER_DAMAGE = 7.0F;
-    public static final float SLAM_DAMAGE = 6.0F;
-    public static final double SLAM_RADIUS = 5.0;
-    public static final int ARMOR_TICKS = 80;
-    public static final float ARMOR_REDUCTION = 0.7F;
-    public static final float PRISON_DAMAGE = 3.0F;
-    public static final int PRISON_TICKS = 40;
-    private static final double BOULDER_SPEED = 0.9;
+    public static final float BOULDER_DAMAGE = com.magicboom.config.Balance.f("Terramach.BOULDER_DAMAGE", 7.0F);
+    public static final float SLAM_DAMAGE = com.magicboom.config.Balance.f("Terramach.SLAM_DAMAGE", 6.0F);
+    public static final double SLAM_RADIUS = com.magicboom.config.Balance.d("Terramach.SLAM_RADIUS", 5.0);
+    public static final int ARMOR_TICKS = com.magicboom.config.Balance.i("Terramach.ARMOR_TICKS", 80);
+    public static final float ARMOR_REDUCTION = com.magicboom.config.Balance.f("Terramach.ARMOR_REDUCTION", 0.7F);
+    public static final float PRISON_DAMAGE = com.magicboom.config.Balance.f("Terramach.PRISON_DAMAGE", 3.0F);
+    public static final int PRISON_TICKS = com.magicboom.config.Balance.i("Terramach.PRISON_TICKS", 40);
+    private static final double BOULDER_SPEED = com.magicboom.config.Balance.d("Terramach.BOULDER_SPEED", 0.9);
     private static final ResourceLocation PARTICLE = ResourceLocation.withDefaultNamespace("crit");
 
     private int armorTicks;

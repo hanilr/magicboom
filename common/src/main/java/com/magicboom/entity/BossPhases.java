@@ -7,7 +7,7 @@ package com.magicboom.entity;
  */
 public final class BossPhases {
     /** A phase change takes this long, and the boss cannot be hurt meanwhile (2 s). */
-    public static final int PHASE_CHANGE_TICKS = 40;
+    public static final int PHASE_CHANGE_TICKS = com.magicboom.config.Balance.i("BossPhases.PHASE_CHANGE_TICKS", 40);
 
     /** Aetheron's three abilities, in phase order. */
     public enum Ability { BARRAGE, SWAP, MIRROR }

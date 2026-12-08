@@ -30,9 +30,9 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class SchoolVaultBlock extends Block {
     /** Amethyst shards in the loot: from this many... */
-    public static final int MIN_AMETHYST = 4;
+    public static final int MIN_AMETHYST = com.magicboom.config.Balance.i("SchoolVaultBlock.MIN_AMETHYST", 4);
     /** ...to this many. */
-    public static final int MAX_AMETHYST = 8;
+    public static final int MAX_AMETHYST = com.magicboom.config.Balance.i("SchoolVaultBlock.MAX_AMETHYST", 8);
 
     public SchoolVaultBlock(Properties properties) {
         super(properties);

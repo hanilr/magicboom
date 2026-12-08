@@ -30,11 +30,11 @@ import java.util.List;
  * for 2 s.
  */
 public class ThornBeast extends Monster implements RangedAttackMob {
-    public static final float THORN_DAMAGE = 3.0F;
-    public static final int POISON_TICKS = 40;
-    private static final int ATTACK_INTERVAL = 40;
-    private static final float ATTACK_RANGE = 14.0F;
-    private static final double THORN_SPEED = 1.1;
+    public static final float THORN_DAMAGE = com.magicboom.config.Balance.f("ThornBeast.THORN_DAMAGE", 3.0F);
+    public static final int POISON_TICKS = com.magicboom.config.Balance.i("ThornBeast.POISON_TICKS", 40);
+    private static final int ATTACK_INTERVAL = com.magicboom.config.Balance.i("ThornBeast.ATTACK_INTERVAL", 40);
+    private static final float ATTACK_RANGE = com.magicboom.config.Balance.f("ThornBeast.ATTACK_RANGE", 14.0F);
+    private static final double THORN_SPEED = com.magicboom.config.Balance.d("ThornBeast.THORN_SPEED", 1.1);
     private static final ResourceLocation PARTICLE = ResourceLocation.withDefaultNamespace("composter");
     private static final ResourceLocation POISON = ResourceLocation.withDefaultNamespace("poison");
 

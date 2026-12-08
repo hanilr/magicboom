@@ -44,7 +44,7 @@ import java.util.UUID;
  * {@link #MAX_DISTANCE} blocks.
  */
 public final class KeeperService {
-    public static final double MAX_DISTANCE = 6.0;
+    public static final double MAX_DISTANCE = com.magicboom.config.Balance.d("KeeperService.MAX_DISTANCE", 6.0);
     public static final String NPC = "keeper";
 
     private record OpenScreen(int keeperId, KeeperStage shown) {
@@ -183,7 +183,7 @@ public final class KeeperService {
     }
 
     /** The Dread Essence the Keeper asks for the forbidden lesson. */
-    public static final int LESSON_PRICE = 8;
+    public static final int LESSON_PRICE = com.magicboom.config.Balance.i("KeeperService.LESSON_PRICE", 8);
 
     /** Tells a pupil who has just mastered the last school that the Keeper wants them back. */
     public static void callIfReady(ServerPlayer player) {

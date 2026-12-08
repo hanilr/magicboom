@@ -34,11 +34,11 @@ import java.util.List;
  */
 public class EmberImp extends Monster implements RangedAttackMob {
     // Ticks between bolts, the range it shoots from, and how long the bolt burns.
-    private static final int ATTACK_INTERVAL = 40;
-    private static final float ATTACK_RANGE = 16.0F;
-    private static final double BOLT_SPEED = 1.0;
-    private static final double BOLT_RANGE = 20.0;
-    private static final int BOLT_FIRE_TICKS = 40;
+    private static final int ATTACK_INTERVAL = com.magicboom.config.Balance.i("EmberImp.ATTACK_INTERVAL", 40);
+    private static final float ATTACK_RANGE = com.magicboom.config.Balance.f("EmberImp.ATTACK_RANGE", 16.0F);
+    private static final double BOLT_SPEED = com.magicboom.config.Balance.d("EmberImp.BOLT_SPEED", 1.0);
+    private static final double BOLT_RANGE = com.magicboom.config.Balance.d("EmberImp.BOLT_RANGE", 20.0);
+    private static final int BOLT_FIRE_TICKS = com.magicboom.config.Balance.i("EmberImp.BOLT_FIRE_TICKS", 40);
     private static final ResourceLocation FLAME = ResourceLocation.withDefaultNamespace("flame");
 
     public EmberImp(EntityType<? extends EmberImp> type, Level level) {

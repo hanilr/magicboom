@@ -62,41 +62,41 @@ import java.util.UUID;
  */
 public final class ArenaService {
     /** Ticks a player waits before a rift pad throws them again (2 s). */
-    public static final int RIFT_WAIT = 40;
+    public static final int RIFT_WAIT = com.magicboom.config.Balance.i("ArenaService.RIFT_WAIT", 40);
     /** Max mana a player's first clear of an arena gives ({@code docs/world.md} section 11). */
-    public static final int FIRST_CLEAR_MAX_MANA = 1;
+    public static final int FIRST_CLEAR_MAX_MANA = com.magicboom.config.Balance.i("ArenaService.FIRST_CLEAR_MAX_MANA", 1);
     /** Ticks between Terra quicksand slowdowns (0.5 s). */
-    public static final int QUICKSAND_INTERVAL = 10;
+    public static final int QUICKSAND_INTERVAL = com.magicboom.config.Balance.i("ArenaService.QUICKSAND_INTERVAL", 10);
     /** Ticks between the Aer gust vents' bursts (8 s). */
-    public static final int GUST_INTERVAL = 160;
+    public static final int GUST_INTERVAL = com.magicboom.config.Balance.i("ArenaService.GUST_INTERVAL", 160);
     /** Ticks between the Lumen flash lamps' flashes (8 s). */
-    public static final int FLASH_INTERVAL = 160;
+    public static final int FLASH_INTERVAL = com.magicboom.config.Balance.i("ArenaService.FLASH_INTERVAL", 160);
     /** Reach of a flash lamp, in blocks. */
-    public static final double FLASH_RANGE = 3.0;
+    public static final double FLASH_RANGE = com.magicboom.config.Balance.d("ArenaService.FLASH_RANGE", 3.0);
     /** How long a flash blinds (3 s). */
-    public static final int FLASH_BLIND_TICKS = 60;
+    public static final int FLASH_BLIND_TICKS = com.magicboom.config.Balance.i("ArenaService.FLASH_BLIND_TICKS", 60);
     /** Ticks between the Umbra shadow pools' drains (1 s). */
-    public static final int SHADOW_INTERVAL = 20;
+    public static final int SHADOW_INTERVAL = com.magicboom.config.Balance.i("ArenaService.SHADOW_INTERVAL", 20);
     /** Reach of a shadow pool, in blocks. */
-    public static final double SHADOW_RANGE = 2.0;
+    public static final double SHADOW_RANGE = com.magicboom.config.Balance.d("ArenaService.SHADOW_RANGE", 2.0);
     /** How much mana a shadow pool drains each time. */
-    public static final double SHADOW_DRAIN = 1.0;
+    public static final double SHADOW_DRAIN = com.magicboom.config.Balance.d("ArenaService.SHADOW_DRAIN", 1.0);
     /** Reach of a gust vent, in blocks. */
-    public static final double GUST_RANGE = 3.0;
+    public static final double GUST_RANGE = com.magicboom.config.Balance.d("ArenaService.GUST_RANGE", 3.0);
     /** How hard a gust throws a player away from the arena's center. */
-    public static final double GUST_THROW = 1.3;
+    public static final double GUST_THROW = com.magicboom.config.Balance.d("ArenaService.GUST_THROW", 1.3);
     /** Reach of a quicksand patch, in blocks. */
-    public static final double QUICKSAND_RANGE = 2.0;
+    public static final double QUICKSAND_RANGE = com.magicboom.config.Balance.d("ArenaService.QUICKSAND_RANGE", 2.0);
     /** How long a quicksand slowdown lasts (2 s). */
-    public static final int QUICKSAND_SLOW_TICKS = 40;
+    public static final int QUICKSAND_SLOW_TICKS = com.magicboom.config.Balance.i("ArenaService.QUICKSAND_SLOW_TICKS", 40);
     /** Ticks between Ignis lava vent eruptions (8 s). */
-    public static final int VENT_INTERVAL = 160;
+    public static final int VENT_INTERVAL = com.magicboom.config.Balance.i("ArenaService.VENT_INTERVAL", 160);
     /** Reach of an erupting lava vent, in blocks. */
-    public static final double VENT_RANGE = 2.0;
+    public static final double VENT_RANGE = com.magicboom.config.Balance.d("ArenaService.VENT_RANGE", 2.0);
     /** Damage dealt by an erupting lava vent. */
-    public static final float VENT_DAMAGE = 3.0F;
+    public static final float VENT_DAMAGE = com.magicboom.config.Balance.f("ArenaService.VENT_DAMAGE", 3.0F);
     /** Fire duration from an erupting lava vent (2 s). */
-    public static final int VENT_FIRE_TICKS = 40;
+    public static final int VENT_FIRE_TICKS = com.magicboom.config.Balance.i("ArenaService.VENT_FIRE_TICKS", 40);
     // How far above the walls a fight's creature may fly before it is sent back.
     private static final int LEASH_HEIGHT = 3;
     // How often an idle arena looks for creatures left from a stopped fight.

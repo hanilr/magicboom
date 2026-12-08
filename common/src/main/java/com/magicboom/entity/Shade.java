@@ -24,7 +24,7 @@ import net.minecraft.world.level.Level;
  * {@link #DRAIN_MANA} mana from a player it strikes.
  */
 public class Shade extends Monster {
-    public static final double DRAIN_MANA = 2.0;
+    public static final double DRAIN_MANA = com.magicboom.config.Balance.d("Shade.DRAIN_MANA", 2.0);
 
     public Shade(EntityType<? extends Shade> type, Level level) {
         super(type, level);

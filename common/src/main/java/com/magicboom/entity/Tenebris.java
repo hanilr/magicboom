@@ -28,15 +28,15 @@ import java.util.List;
  * bolt (7) every 2 s (1.5 s in phase 3) and the Umbra abilities (docs/combat.md section 1, M8).
  */
 public class Tenebris extends SchoolBoss {
-    public static final float BOLT_DAMAGE = 7.0F;
-    public static final double STEP_REACH = 24.0;
-    public static final float STEP_DAMAGE = 5.0F;
-    public static final double FEAR_RADIUS = 8.0;
-    public static final float FEAR_DAMAGE = 3.0F;
-    public static final int FEAR_SLOW_TICKS = 60;
-    public static final double DRAIN_RADIUS = 12.0;
-    public static final float DRAIN_DAMAGE = 3.0F;
-    private static final double BOLT_SPEED = 1.0;
+    public static final float BOLT_DAMAGE = com.magicboom.config.Balance.f("Tenebris.BOLT_DAMAGE", 7.0F);
+    public static final double STEP_REACH = com.magicboom.config.Balance.d("Tenebris.STEP_REACH", 24.0);
+    public static final float STEP_DAMAGE = com.magicboom.config.Balance.f("Tenebris.STEP_DAMAGE", 5.0F);
+    public static final double FEAR_RADIUS = com.magicboom.config.Balance.d("Tenebris.FEAR_RADIUS", 8.0);
+    public static final float FEAR_DAMAGE = com.magicboom.config.Balance.f("Tenebris.FEAR_DAMAGE", 3.0F);
+    public static final int FEAR_SLOW_TICKS = com.magicboom.config.Balance.i("Tenebris.FEAR_SLOW_TICKS", 60);
+    public static final double DRAIN_RADIUS = com.magicboom.config.Balance.d("Tenebris.DRAIN_RADIUS", 12.0);
+    public static final float DRAIN_DAMAGE = com.magicboom.config.Balance.f("Tenebris.DRAIN_DAMAGE", 3.0F);
+    private static final double BOLT_SPEED = com.magicboom.config.Balance.d("Tenebris.BOLT_SPEED", 1.0);
     private static final ResourceLocation PARTICLE = ResourceLocation.withDefaultNamespace("soul");
 
     public Tenebris(EntityType<? extends Tenebris> type, Level level) {

@@ -18,13 +18,13 @@ import java.util.Optional;
 public final class SchoolQuest {
     /** Arcanum's numbers; every other school sets its own (kills, casts, materials) in its chain. */
     /** School creatures to kill in the Trial of Entry. */
-    public static final int ENTRY_KILLS = 10;
+    public static final int ENTRY_KILLS = com.magicboom.config.Balance.i("SchoolQuest.ENTRY_KILLS", 10);
     /** Materials to bring for the Trial of Entry. */
-    public static final int ENTRY_MATERIALS = 4;
+    public static final int ENTRY_MATERIALS = com.magicboom.config.Balance.i("SchoolQuest.ENTRY_MATERIALS", 4);
     /** Casts of the basic spell in the Trial of Knowledge. */
-    public static final int KNOWLEDGE_CASTS = 25;
+    public static final int KNOWLEDGE_CASTS = com.magicboom.config.Balance.i("SchoolQuest.KNOWLEDGE_CASTS", 25);
     /** Materials to bring for the Trial of Knowledge. */
-    public static final int KNOWLEDGE_MATERIALS = 8;
+    public static final int KNOWLEDGE_MATERIALS = com.magicboom.config.Balance.i("SchoolQuest.KNOWLEDGE_MATERIALS", 8);
 
     /**
      * What one trial asks for and gives.

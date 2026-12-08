@@ -29,7 +29,7 @@ import java.util.UUID;
  */
 public class SpellPortal extends Entity {
     /** Ticks a creature waits after a trip before it can use a portal again (two seconds). */
-    public static final int TRAVEL_COOLDOWN = 40;
+    public static final int TRAVEL_COOLDOWN = com.magicboom.config.Balance.i("SpellPortal.TRAVEL_COOLDOWN", 40);
 
     private UUID partner;
     private int remainingTicks;

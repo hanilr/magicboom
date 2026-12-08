@@ -21,11 +21,11 @@ import java.util.Optional;
  */
 public record ArenaFight(Stage stage, int wave, long spawnAt, int emptyTicks, long clearedAt) {
     /** Ticks between a stage's last kill and the next stage's spawn (3 s). */
-    public static final int PAUSE_TICKS = 60;
+    public static final int PAUSE_TICKS = com.magicboom.config.Balance.i("ArenaFight.PAUSE_TICKS", 60);
     /** Ticks in a row with nobody inside after which a fight fails (10 s). */
-    public static final int EMPTY_FAIL_TICKS = 200;
+    public static final int EMPTY_FAIL_TICKS = com.magicboom.config.Balance.i("ArenaFight.EMPTY_FAIL_TICKS", 200);
     /** How long a cleared arena stays locked while someone is still inside (10 min). */
-    public static final int REST_TICKS = 12_000;
+    public static final int REST_TICKS = com.magicboom.config.Balance.i("ArenaFight.REST_TICKS", 12_000);
     /** The number of waves before the elite. */
     public static final int WAVES = 3;
 

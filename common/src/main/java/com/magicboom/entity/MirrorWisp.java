@@ -32,10 +32,10 @@ import java.util.List;
  */
 public class MirrorWisp extends Monster implements RangedAttackMob {
     // Ticks between bolts, and the range it shoots from.
-    private static final int ATTACK_INTERVAL = 40;
-    private static final float ATTACK_RANGE = 16.0F;
-    private static final double BOLT_SPEED = 1.0;
-    private static final double BOLT_RANGE = 24.0;
+    private static final int ATTACK_INTERVAL = com.magicboom.config.Balance.i("MirrorWisp.ATTACK_INTERVAL", 40);
+    private static final float ATTACK_RANGE = com.magicboom.config.Balance.f("MirrorWisp.ATTACK_RANGE", 16.0F);
+    private static final double BOLT_SPEED = com.magicboom.config.Balance.d("MirrorWisp.BOLT_SPEED", 1.0);
+    private static final double BOLT_RANGE = com.magicboom.config.Balance.d("MirrorWisp.BOLT_RANGE", 24.0);
 
     public MirrorWisp(EntityType<? extends MirrorWisp> type, Level level) {
         super(type, level);

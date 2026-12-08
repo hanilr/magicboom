@@ -33,8 +33,8 @@ import java.util.UUID;
  */
 public class Sentry extends Mob {
     // Ticks between shots (one second).
-    private static final int FIRE_INTERVAL = 20;
-    private static final double SHOT_SPEED = 1.2;
+    private static final int FIRE_INTERVAL = com.magicboom.config.Balance.i("Sentry.FIRE_INTERVAL", 20);
+    private static final double SHOT_SPEED = com.magicboom.config.Balance.d("Sentry.SHOT_SPEED", 1.2);
     // A shot flies a little past the search radius, so a target at its edge is still reached.
     private static final double SHOT_RANGE_MARGIN = 4.0;
     private static final ResourceLocation SPELL = MagicBoom.id("sentry");

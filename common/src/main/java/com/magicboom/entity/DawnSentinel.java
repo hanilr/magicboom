@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
  * Each hit dazzles the target with {@link #DAZZLE_TICKS} ticks of blindness.
  */
 public class DawnSentinel extends Monster {
-    public static final int DAZZLE_TICKS = 40;
+    public static final int DAZZLE_TICKS = com.magicboom.config.Balance.i("DawnSentinel.DAZZLE_TICKS", 40);
 
     public DawnSentinel(EntityType<? extends DawnSentinel> type, Level level) {
         super(type, level);

@@ -8,7 +8,7 @@ import net.minecraft.world.phys.Vec3;
  * level-ish so it does not become a launch. The fall that follows does no damage.
  */
 public final class DashEffect implements SpellEffect {
-    public static final double SPEED = 1.8;
+    public static final double SPEED = com.magicboom.config.Balance.d("DashEffect.SPEED", 1.8);
 
     @Override
     public boolean apply(SpellContext context) {

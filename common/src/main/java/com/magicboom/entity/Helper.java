@@ -31,10 +31,10 @@ import java.util.List;
  * chunk is loaded. Sneak and right-click sends it back into its charm.
  */
 public class Helper extends PathfinderMob {
-    private static final int WORK_RADIUS = 8;
-    private static final int THINK_INTERVAL = 10;
+    private static final int WORK_RADIUS = com.magicboom.config.Balance.i("Helper.WORK_RADIUS", 8);
+    private static final int THINK_INTERVAL = com.magicboom.config.Balance.i("Helper.THINK_INTERVAL", 10);
     private static final double ARM = 2.0;
-    private static final double SPEED = 1.0;
+    private static final double SPEED = com.magicboom.config.Balance.d("Helper.SPEED", 1.0);
 
     private final SimpleContainer bag = new SimpleContainer(9);
     private BlockPos home = BlockPos.ZERO;

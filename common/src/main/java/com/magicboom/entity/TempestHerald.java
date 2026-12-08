@@ -25,10 +25,10 @@ import net.minecraft.world.phys.Vec3;
  * that hurts (4) and throws back every player within 5 blocks (docs/world.md section 5.3, M8).
  */
 public class TempestHerald extends Monster {
-    public static final int RING_INTERVAL = 160;
-    public static final double RING_RANGE = 5.0;
-    public static final float RING_DAMAGE = 4.0F;
-    public static final double RING_THROW = 1.4;
+    public static final int RING_INTERVAL = com.magicboom.config.Balance.i("TempestHerald.RING_INTERVAL", 160);
+    public static final double RING_RANGE = com.magicboom.config.Balance.d("TempestHerald.RING_RANGE", 5.0);
+    public static final float RING_DAMAGE = com.magicboom.config.Balance.f("TempestHerald.RING_DAMAGE", 4.0F);
+    public static final double RING_THROW = com.magicboom.config.Balance.d("TempestHerald.RING_THROW", 1.4);
     private int ringTimer = RING_INTERVAL;
 
     public TempestHerald(EntityType<? extends TempestHerald> type, Level level) {

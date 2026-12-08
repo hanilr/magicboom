@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
  * walkers). Each hit roots the target in slowness for {@link #SLOW_TICKS} ticks.
  */
 public class RootCrawler extends Monster {
-    public static final int SLOW_TICKS = 40;
+    public static final int SLOW_TICKS = com.magicboom.config.Balance.i("RootCrawler.SLOW_TICKS", 40);
 
     public RootCrawler(EntityType<? extends RootCrawler> type, Level level) {
         super(type, level);

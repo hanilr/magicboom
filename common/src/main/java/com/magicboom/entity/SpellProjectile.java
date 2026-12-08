@@ -54,9 +54,9 @@ public class SpellProjectile extends Projectile {
             SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.STRING);
 
     // How far a homing or bouncing projectile looks for its next creature, in blocks.
-    private static final double SEARCH_RADIUS = 8.0;
+    private static final double SEARCH_RADIUS = com.magicboom.config.Balance.d("SpellProjectile.SEARCH_RADIUS", 8.0);
     // How much of the turn toward its creature a homing projectile makes each tick (0 to 1).
-    private static final double HOMING_TURN = 0.25;
+    private static final double HOMING_TURN = com.magicboom.config.Balance.d("SpellProjectile.HOMING_TURN", 0.25);
     // A homing projectile only turns toward creatures within this cone ahead of it (cosine of 60°).
     private static final double HOMING_MIN_COS = 0.5;
 

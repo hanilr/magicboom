@@ -29,21 +29,21 @@ import java.util.List;
  * vents.
  */
 public class Pyraxis extends SchoolBoss {
-    public static final float BOLT_DAMAGE = 7.0F;
-    public static final int BOLT_FIRE_TICKS = 40;
-    public static final float NOVA_DAMAGE = 6.0F;
-    public static final int NOVA_FIRE_TICKS = 60;
-    public static final double NOVA_RADIUS = 5.0;
-    public static final int TRAIL_TICKS = 60;
-    public static final float TRAIL_DAMAGE = 2.0F;
-    public static final int TRAIL_FIRE_TICKS = 20;
-    public static final double TRAIL_RADIUS = 1.5;
-    public static final int METEOR_COUNT = 4;
-    public static final float METEOR_DAMAGE = 6.0F;
-    public static final int METEOR_FIRE_TICKS = 40;
-    public static final double METEOR_RADIUS = 2.0;
-    private static final double BOLT_SPEED = 1.0;
-    private static final double KEEP_DISTANCE = 6.0;
+    public static final float BOLT_DAMAGE = com.magicboom.config.Balance.f("Pyraxis.BOLT_DAMAGE", 7.0F);
+    public static final int BOLT_FIRE_TICKS = com.magicboom.config.Balance.i("Pyraxis.BOLT_FIRE_TICKS", 40);
+    public static final float NOVA_DAMAGE = com.magicboom.config.Balance.f("Pyraxis.NOVA_DAMAGE", 6.0F);
+    public static final int NOVA_FIRE_TICKS = com.magicboom.config.Balance.i("Pyraxis.NOVA_FIRE_TICKS", 60);
+    public static final double NOVA_RADIUS = com.magicboom.config.Balance.d("Pyraxis.NOVA_RADIUS", 5.0);
+    public static final int TRAIL_TICKS = com.magicboom.config.Balance.i("Pyraxis.TRAIL_TICKS", 60);
+    public static final float TRAIL_DAMAGE = com.magicboom.config.Balance.f("Pyraxis.TRAIL_DAMAGE", 2.0F);
+    public static final int TRAIL_FIRE_TICKS = com.magicboom.config.Balance.i("Pyraxis.TRAIL_FIRE_TICKS", 20);
+    public static final double TRAIL_RADIUS = com.magicboom.config.Balance.d("Pyraxis.TRAIL_RADIUS", 1.5);
+    public static final int METEOR_COUNT = com.magicboom.config.Balance.i("Pyraxis.METEOR_COUNT", 4);
+    public static final float METEOR_DAMAGE = com.magicboom.config.Balance.f("Pyraxis.METEOR_DAMAGE", 6.0F);
+    public static final int METEOR_FIRE_TICKS = com.magicboom.config.Balance.i("Pyraxis.METEOR_FIRE_TICKS", 40);
+    public static final double METEOR_RADIUS = com.magicboom.config.Balance.d("Pyraxis.METEOR_RADIUS", 2.0);
+    private static final double BOLT_SPEED = com.magicboom.config.Balance.d("Pyraxis.BOLT_SPEED", 1.0);
+    private static final double KEEP_DISTANCE = com.magicboom.config.Balance.d("Pyraxis.KEEP_DISTANCE", 6.0);
 
     private int trailTicks;
 

@@ -18,12 +18,12 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class ManaPoolBlock extends dev.architectury.core.block.ArchitecturyLiquidBlock {
     /** Mana added per tick while a player stands in the pool. */
-    public static final double GAIN_PER_TICK = 0.5;
+    public static final double GAIN_PER_TICK = com.magicboom.config.Balance.d("ManaPoolBlock.GAIN_PER_TICK", 0.5);
     /** How far above the maximum the pool can push a player's mana. */
-    public static final double OVERCHARGE = 5.0;
+    public static final double OVERCHARGE = com.magicboom.config.Balance.d("ManaPoolBlock.OVERCHARGE", 5.0);
 
     /** The green, blue and red pools act once a second: a half heart, a food point, or this much mana gone. */
-    public static final double DRAIN_PER_SECOND = 5.0;
+    public static final double DRAIN_PER_SECOND = com.magicboom.config.Balance.d("ManaPoolBlock.DRAIN_PER_SECOND", 5.0);
 
     private final PoolKind kind;
 

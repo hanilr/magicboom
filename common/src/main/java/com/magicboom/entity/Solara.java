@@ -26,14 +26,14 @@ import java.util.List;
  * bolt (7) every 2 s (1.5 s in phase 3) and the Lumen abilities (docs/combat.md section 1, M8).
  */
 public class Solara extends SchoolBoss {
-    public static final float BOLT_DAMAGE = 7.0F;
-    public static final double SPEAR_REACH = 16.0;
-    public static final float SPEAR_DAMAGE = 5.0F;
-    public static final float HEAL_AMOUNT = 10.0F;
-    public static final double FLASH_RADIUS = 10.0;
-    public static final float FLASH_DAMAGE = 2.0F;
-    public static final int FLASH_BLIND_TICKS = 60;
-    private static final double BOLT_SPEED = 1.0;
+    public static final float BOLT_DAMAGE = com.magicboom.config.Balance.f("Solara.BOLT_DAMAGE", 7.0F);
+    public static final double SPEAR_REACH = com.magicboom.config.Balance.d("Solara.SPEAR_REACH", 16.0);
+    public static final float SPEAR_DAMAGE = com.magicboom.config.Balance.f("Solara.SPEAR_DAMAGE", 5.0F);
+    public static final float HEAL_AMOUNT = com.magicboom.config.Balance.f("Solara.HEAL_AMOUNT", 10.0F);
+    public static final double FLASH_RADIUS = com.magicboom.config.Balance.d("Solara.FLASH_RADIUS", 10.0);
+    public static final float FLASH_DAMAGE = com.magicboom.config.Balance.f("Solara.FLASH_DAMAGE", 2.0F);
+    public static final int FLASH_BLIND_TICKS = com.magicboom.config.Balance.i("Solara.FLASH_BLIND_TICKS", 60);
+    private static final double BOLT_SPEED = com.magicboom.config.Balance.d("Solara.BOLT_SPEED", 1.0);
     private static final ResourceLocation PARTICLE = ResourceLocation.withDefaultNamespace("end_rod");
 
     public Solara(EntityType<? extends Solara> type, Level level) {

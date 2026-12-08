@@ -38,7 +38,7 @@ public final class GroundEvents {
     /** Players below this height in the Regnum are on its ground. */
     public static final int GROUND_Y = 66;
     /** Chance that a creature of the ground drops essence. */
-    public static final float ESSENCE_CHANCE = 0.3F;
+    public static final float ESSENCE_CHANCE = com.magicboom.config.Balance.f("GroundEvents.ESSENCE_CHANCE", 0.3F);
     /** A tide lasts 90 seconds; one comes every 20 to 40 minutes. */
     public static final int TIDE_TICKS = 90 * 20;
     private static final int TIDE_MIN_WAIT = 20 * 60 * 20;

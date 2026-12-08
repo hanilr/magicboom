@@ -25,14 +25,14 @@ import java.util.List;
  * bolt (7) every 2 s (1.5 s in phase 3) and the Aer abilities (docs/combat.md section 1, M8).
  */
 public class Zephyros extends SchoolBoss {
-    public static final float BOLT_DAMAGE = 7.0F;
-    public static final double PULL_RADIUS = 6.0;
-    public static final float PULL_DAMAGE = 3.0F;
-    public static final float DASH_DAMAGE = 6.0F;
-    public static final double DASH_REACH = 24.0;
-    public static final float WALL_DAMAGE = 4.0F;
-    public static final double WALL_RADIUS = 9.0;
-    private static final double BOLT_SPEED = 1.0;
+    public static final float BOLT_DAMAGE = com.magicboom.config.Balance.f("Zephyros.BOLT_DAMAGE", 7.0F);
+    public static final double PULL_RADIUS = com.magicboom.config.Balance.d("Zephyros.PULL_RADIUS", 6.0);
+    public static final float PULL_DAMAGE = com.magicboom.config.Balance.f("Zephyros.PULL_DAMAGE", 3.0F);
+    public static final float DASH_DAMAGE = com.magicboom.config.Balance.f("Zephyros.DASH_DAMAGE", 6.0F);
+    public static final double DASH_REACH = com.magicboom.config.Balance.d("Zephyros.DASH_REACH", 24.0);
+    public static final float WALL_DAMAGE = com.magicboom.config.Balance.f("Zephyros.WALL_DAMAGE", 4.0F);
+    public static final double WALL_RADIUS = com.magicboom.config.Balance.d("Zephyros.WALL_RADIUS", 9.0);
+    private static final double BOLT_SPEED = com.magicboom.config.Balance.d("Zephyros.BOLT_SPEED", 1.0);
     private static final ResourceLocation PARTICLE = ResourceLocation.withDefaultNamespace("cloud");
 
     public Zephyros(EntityType<? extends Zephyros> type, Level level) {

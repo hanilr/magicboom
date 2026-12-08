@@ -15,7 +15,7 @@ import java.util.Optional;
  */
 public final class DisarmEffect implements SpellEffect {
     // Keeps the target from snatching the item straight back (two seconds).
-    private static final int PICKUP_DELAY_TICKS = 40;
+    private static final int PICKUP_DELAY_TICKS = com.magicboom.config.Balance.i("DisarmEffect.PICKUP_DELAY_TICKS", 40);
 
     @Override
     public boolean apply(SpellContext context) {

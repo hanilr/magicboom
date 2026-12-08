@@ -11,7 +11,7 @@ import java.util.List;
  * spell's damage and is lifted into the air. The caster is never hit; it rises even with nobody in range.
  */
 public final class WhirlwindEffect implements SpellEffect {
-    public static final double LIFT = 0.9;
+    public static final double LIFT = com.magicboom.config.Balance.d("WhirlwindEffect.LIFT", 0.9);
 
     @Override
     public boolean apply(SpellContext context) {

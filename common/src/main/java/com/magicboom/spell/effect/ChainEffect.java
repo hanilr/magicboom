@@ -18,9 +18,9 @@ import java.util.Set;
  */
 public final class ChainEffect implements SpellEffect {
     /** How far the bolt jumps from one target to the next, in blocks. */
-    public static final double JUMP_RANGE = 8.0;
+    public static final double JUMP_RANGE = com.magicboom.config.Balance.d("ChainEffect.JUMP_RANGE", 8.0);
     /** How many creatures one cast can hit, the first one included. */
-    public static final int MAX_TARGETS = 3;
+    public static final int MAX_TARGETS = com.magicboom.config.Balance.i("ChainEffect.MAX_TARGETS", 3);
 
     @Override
     public boolean apply(SpellContext context) {

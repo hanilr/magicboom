@@ -11,7 +11,7 @@ import java.util.List;
  * its target and runs away from the caster. With nobody in range it is still cast.
  */
 public final class FearEffect implements SpellEffect {
-    public static final double FLEE_DISTANCE = 14.0;
+    public static final double FLEE_DISTANCE = com.magicboom.config.Balance.d("FearEffect.FLEE_DISTANCE", 14.0);
 
     @Override
     public boolean apply(SpellContext context) {

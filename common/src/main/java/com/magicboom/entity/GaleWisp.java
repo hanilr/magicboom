@@ -31,10 +31,10 @@ import java.util.List;
  * (docs/world.md section 5.3, M8).
  */
 public class GaleWisp extends Monster implements RangedAttackMob {
-    public static final float GUST_DAMAGE = 3.0F;
-    private static final int ATTACK_INTERVAL = 40;
-    private static final float ATTACK_RANGE = 14.0F;
-    private static final double GUST_SPEED = 1.0;
+    public static final float GUST_DAMAGE = com.magicboom.config.Balance.f("GaleWisp.GUST_DAMAGE", 3.0F);
+    private static final int ATTACK_INTERVAL = com.magicboom.config.Balance.i("GaleWisp.ATTACK_INTERVAL", 40);
+    private static final float ATTACK_RANGE = com.magicboom.config.Balance.f("GaleWisp.ATTACK_RANGE", 14.0F);
+    private static final double GUST_SPEED = com.magicboom.config.Balance.d("GaleWisp.GUST_SPEED", 1.0);
     private static final ResourceLocation CLOUD = ResourceLocation.withDefaultNamespace("cloud");
 
     public GaleWisp(EntityType<? extends GaleWisp> type, Level level) {

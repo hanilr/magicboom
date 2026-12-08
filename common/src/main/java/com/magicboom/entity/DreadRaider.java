@@ -156,9 +156,9 @@ public abstract class DreadRaider extends Monster {
 
     /** A caster of the cult: stays back and hexes a target in sight, weakening and slowing it. */
     public static class Hexer extends DreadRaider {
-        public static final float HEX_DAMAGE = 4.0F;
-        public static final double HEX_RANGE = 14.0;
-        public static final int HEX_COOLDOWN = 50;
+        public static final float HEX_DAMAGE = com.magicboom.config.Balance.f("DreadRaider.HEX_DAMAGE", 4.0F);
+        public static final double HEX_RANGE = com.magicboom.config.Balance.d("DreadRaider.HEX_RANGE", 14.0);
+        public static final int HEX_COOLDOWN = com.magicboom.config.Balance.i("DreadRaider.HEX_COOLDOWN", 50);
         private int cooldown;
 
         public Hexer(EntityType<? extends Hexer> type, Level level) {
@@ -271,8 +271,8 @@ public abstract class DreadRaider extends Monster {
      * the dread omen, which calls a raid on the next village the killer enters.
      */
     public static class Warlord extends DreadRaider {
-        public static final int WAR_CRY_INTERVAL = 200;
-        public static final double WAR_CRY_RANGE = 12.0;
+        public static final int WAR_CRY_INTERVAL = com.magicboom.config.Balance.i("DreadRaider.WAR_CRY_INTERVAL", 200);
+        public static final double WAR_CRY_RANGE = com.magicboom.config.Balance.d("DreadRaider.WAR_CRY_RANGE", 12.0);
 
         public Warlord(EntityType<? extends Warlord> type, Level level) {
             super(type, level);

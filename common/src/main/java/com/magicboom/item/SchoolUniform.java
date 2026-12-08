@@ -34,9 +34,9 @@ public final class SchoolUniform {
     private static final int CHECK_INTERVAL = 20;
     // How long the full Ignis set's fire resistance is refreshed for; it wears off two seconds after
     // the last piece comes off.
-    private static final int SET_EFFECT_TICKS = 40;
+    private static final int SET_EFFECT_TICKS = com.magicboom.config.Balance.i("SchoolUniform.SET_EFFECT_TICKS", 40);
     // How long after the last blow a Lumen wearer counts as out of combat (10 s).
-    private static final int OUT_OF_COMBAT_TICKS = 200;
+    private static final int OUT_OF_COMBAT_TICKS = com.magicboom.config.Balance.i("SchoolUniform.OUT_OF_COMBAT_TICKS", 200);
 
     /**
      * One school's uniform: its four pieces, hood to boots.

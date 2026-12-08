@@ -25,10 +25,10 @@ import net.minecraft.world.level.Level;
  * that hurts (4) and drains 3 mana from every player within 5 blocks (docs/world.md section 5.3, M8).
  */
 public class HollowKnight extends Monster {
-    public static final int PULSE_INTERVAL = 160;
-    public static final double PULSE_RANGE = 5.0;
-    public static final float PULSE_DAMAGE = 4.0F;
-    public static final double PULSE_DRAIN_MANA = 3.0;
+    public static final int PULSE_INTERVAL = com.magicboom.config.Balance.i("HollowKnight.PULSE_INTERVAL", 160);
+    public static final double PULSE_RANGE = com.magicboom.config.Balance.d("HollowKnight.PULSE_RANGE", 5.0);
+    public static final float PULSE_DAMAGE = com.magicboom.config.Balance.f("HollowKnight.PULSE_DAMAGE", 4.0F);
+    public static final double PULSE_DRAIN_MANA = com.magicboom.config.Balance.d("HollowKnight.PULSE_DRAIN_MANA", 3.0);
     private int pulseTimer = PULSE_INTERVAL;
 
     public HollowKnight(EntityType<? extends HollowKnight> type, Level level) {

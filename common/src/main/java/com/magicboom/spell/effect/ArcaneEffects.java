@@ -54,10 +54,10 @@ public final class ArcaneEffects {
             });
 
     // How far a confused mob may stumble each time, horizontally and vertically.
-    private static final int STUMBLE_RANGE = 5;
-    private static final int STUMBLE_HEIGHT = 2;
+    private static final int STUMBLE_RANGE = com.magicboom.config.Balance.i("ArcaneEffects.STUMBLE_RANGE", 5);
+    private static final int STUMBLE_HEIGHT = com.magicboom.config.Balance.i("ArcaneEffects.STUMBLE_HEIGHT", 2);
     // A confused mob picks a new random spot this often, in ticks.
-    private static final int STUMBLE_INTERVAL = 20;
+    private static final int STUMBLE_INTERVAL = com.magicboom.config.Balance.i("ArcaneEffects.STUMBLE_INTERVAL", 20);
 
     private ArcaneEffects() {
     }
