@@ -102,7 +102,7 @@ the Regnum.
 - **Mobs:** school-aligned creatures, plus hostile rogue mages that use wands.
 - **Layout:** the six school islands and the arrival platforms are fixed structures; the space
   between them is void with smaller generated floating islands. The time stays at dusk (13000),
-  there is no weather, and beds and respawn anchors do not work (as in the Nether).
+  there is no weather, and respawn anchors do not work. Beds work (owner, 2026-12-08), with a long, dreaming sleep.
 - **The Island Guardian** stands on every arrival platform and teaches `Pervenire`, the glide spell,
   for leaping between islands and landing safely after a fall.
 ### 4.1 Floating Islands and the Wand Plants
@@ -332,7 +332,7 @@ bonus; wearing the full set unlocks the school's set bonus.
 |---|---|---|---|
 | Ignis | crimson | +2% Ignis spell power | Fire resistance |
 | Terra | green | +2% Terra spell power | Poison immunity |
-| Aer | yellow | +2% movement speed | Slow falling |
+| Aer | yellow | +2% movement speed | Slow falling (so no fall damage; owner kept this) |
 | Lumen | white | +2% healing | Regeneration out of combat |
 | Arcanum | purple | −2% Arcanum mana cost | +1 max mana |
 | Umbra | black | +2% forbidden spell power | −1 forbidden point at the daily check |

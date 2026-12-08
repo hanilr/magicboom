@@ -68,7 +68,7 @@ Sound keys are resolved in `docs/systems.md` (vanilla sound palette).
 | 43 | `lance` | Hasta | Raycast | 10 damage | 28 | instant | arcane_cast |
 | 44 | `chain` | Catena | Target | 7 damage to up to 3 targets | 20 | instant | lightning_cast |
 | 45 | `meteor` | Bothynus | Ground | 12 damage in an area | 30 | instant | fire_cast |
-| 46 | `whirlwind` | Turbo | Area | 5 damage per tick for 2 ticks | 4 radius | 1s | wind_cast |
+| 46 | `whirlwind` | Turbo | Area | 8 damage, one hit | 4 radius | 1s | wind_cast |
 | 47 | `ricochet` | Resilire | Projectile | 5 damage, 3 bounces | 20 | instant | arcane_cast |
 | 48 | `swarm` | Examen | Projectile volley | 3 damage × 5 projectiles | 16 | instant | arcane_cast |
 | 49 | `crush` | Contere | Target | 6 damage + pinned | 16 | 3s | earth_cast |

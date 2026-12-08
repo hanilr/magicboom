@@ -2,6 +2,8 @@
 blockstates are copied from vanilla oak, so the dev game's client jar must be in the Gradle cache.
 
     python tools/wood_assets.py
+
+Run it after plant_assets.py, which rewrites the planks recipes and tags this one adds to.
 """
 import json
 import os

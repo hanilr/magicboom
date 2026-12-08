@@ -32,7 +32,7 @@ public final class RegnumTravel {
     public static final int TRANSITION_TICKS = 20;
 
     /** Below this height a player in the Regnum has fallen through the ground (the ground reaches down to about y -10). */
-    public static final int VOID_Y = -48;
+    public static final int VOID_Y = com.magicboom.config.Balance.i("RegnumTravel.VOID_Y", -48);
 
     private RegnumTravel() {
     }

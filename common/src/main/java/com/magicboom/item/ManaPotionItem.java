@@ -29,7 +29,7 @@ public final class ManaPotionItem extends Item {
 
     // shortcut: the restore ratios are constants, move them to the server config if packs need to tune them.
     public enum Kind {
-        MINOR(0.5), MAIOR(1.0), ELIXIR(1.5), GROWTH(0.0);
+        MINOR(com.magicboom.config.Balance.d("ManaPotionItem.MINOR", 0.5)), MAIOR(com.magicboom.config.Balance.d("ManaPotionItem.MAIOR", 1.0)), ELIXIR(com.magicboom.config.Balance.d("ManaPotionItem.ELIXIR", 1.5)), GROWTH(0.0);
 
         private final double ratio;
 

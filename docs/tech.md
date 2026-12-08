@@ -455,3 +455,10 @@ percents of a gold or better book (`book/Tuning`). The client sends `magicboom:t
 - Menu `accessories`, item tag `magicboom:accessories`; the slots are saved under
   `magicboom:accessories` in the player's data.
 - `advancement_icon` is a hidden item, one custom model data per advancement.
+
+## Balance file and creature bodies
+
+`config/Balance` reads `config/magicboom-balance.json`, falling back to the default given at each
+use, and writes the file on server stop. Creature models are plain data (`client/CreatureDesigns`,
+generated) built into one `HierarchicalModel` (`client/CreatureBody`). `tools/wood_assets.py` writes
+the shaped and stripped wood assets.

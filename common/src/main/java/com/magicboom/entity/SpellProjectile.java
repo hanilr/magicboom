@@ -58,7 +58,7 @@ public class SpellProjectile extends Projectile {
     // How much of the turn toward its creature a homing projectile makes each tick (0 to 1).
     private static final double HOMING_TURN = com.magicboom.config.Balance.d("SpellProjectile.HOMING_TURN", 0.25);
     // A homing projectile only turns toward creatures within this cone ahead of it (cosine of 60°).
-    private static final double HOMING_MIN_COS = 0.5;
+    private static final double HOMING_MIN_COS = com.magicboom.config.Balance.d("SpellProjectile.HOMING_MIN_COS", 0.5);
 
     private double damage;
     private double range;

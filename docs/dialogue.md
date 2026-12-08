@@ -123,7 +123,7 @@ shared line below.
 - Trial of Knowledge: "Cast `Erumpere` fifteen times. Let the flame answer you."
 - Trial of Mastery: "Pyraxis guards the last lesson. Take it from him."
 - Mastered: "You burn cleanly now. The Ashen King has no more to teach."
-- Turned in (draft, M8): "Good. The flame holds. Take what you have earned."
+- Turned in (approved 2026-12-08, M8): "Good. The flame holds. Take what you have earned."
 
 ### `master_terra`
 
@@ -133,7 +133,7 @@ shared line below.
 - Trial of Mastery: "Terramach sleeps beneath the arena. Wake him."
 - Mastered: "The ground knows your name now."
 
-- Turned in (draft, M8): "Good. The roots hold. Take what you have earned."
+- Turned in (approved 2026-12-08, M8): "Good. The roots hold. Take what you have earned."
 ### `master_aer`
 
 - Greeting: "Stand still and you will be blown away."
@@ -142,7 +142,7 @@ shared line below.
 - Trial of Mastery: "Zephyros screams at the edge of the sky. Answer him."
 - Mastered: "You move like weather now."
 
-- Turned in (draft, M8): "Good. The wind carries you. Take what you have earned."
+- Turned in (approved 2026-12-08, M8): "Good. The wind carries you. Take what you have earned."
 
 ### `master_lumen`
 
@@ -152,9 +152,9 @@ shared line below.
 - Trial of Mastery: "Solara was the first light. She does not fade easily."
 - Mastered: "You carry dawn with you."
 
-(Turned in, draft, M8, Lumen: "Good. The dawn is on your side. Take what you have earned.")
+(Turned in, approved 2026-12-08, M8, Lumen: "Good. The dawn is on your side. Take what you have earned.")
 
-(Turned in, draft, M8, Umbra: "Good. The dark has noted you. Take what you have earned.")
+(Turned in, approved 2026-12-08, M8, Umbra: "Good. The dark has noted you. Take what you have earned.")
 
 ### `master_arcanum`
 
@@ -163,7 +163,7 @@ shared line below.
 - Trial of Knowledge: "Cast `Pessulus` twenty-five times. Speak clearly."
 - Trial of Mastery: "Aetheron wrote himself. Erase him."
 - Mastered: "The threads answer to you."
-- Turned in (draft, M7b): "Good. The threads hold. Take what you have earned."
+- Turned in (approved 2026-12-08, M7b): "Good. The threads hold. Take what you have earned."
 
 In game (M7b) the greeting is shown once, on the first meeting, with the player's name ("Every
 spell is a sentence, %1$s."); then the current trial's line, with "Turn in" once it is ready, and

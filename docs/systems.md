@@ -201,3 +201,85 @@ turns it into an item.
 ## Logo
 
 `icon.png` (mod list) and `logo.png` (NeoForge banner, README) are drawn by `tools/pixel_items.py`.
+
+## Beds in the Regnum
+
+Beds work there. Sleep takes 15 s (`Regnum.SLEEP_TICKS` in the balance file) and is spent dreaming:
+the screen darkens and glyph writing drifts across it from every side. A night slept through brings
+morning in the overworld.
+
+## Training dummy and Arcanum banner
+
+The `training_dummy` (hay block and sticks) is placed like a spawn egg, never dies of a hit and
+tells the attacking player the damage; a sneaking blow picks it up. The towers have no training room,
+so none is placed by worldgen. `banner_arcanum` (purple wool and a stick) hangs on a wall; new
+Arcanum towers use it.
+
+## Balance file
+
+Creature, arena, spell, item and quest numbers are read from `config/magicboom-balance.json`. The
+file is written when a server stops. The portal material counts are also spelled out in the
+dialogue lines, which do not follow the file.
+
+## Creature models
+
+The school creatures, bosses, dread enemy, Vigil turret and dummy are drawn from
+`tools/creature_models.py`, which writes `client/CreatureDesigns.java` and the textures. Zephyros and
+the other legless bodies are drawn hovering but still move along the ground.
+
+## Accepted behaviour
+
+Deliberate choices and small limits that are not planned to change.
+
+**Spells**
+- `silence` and `sleep` hold a non-boss mob by switching its AI off, so it cannot move either;
+  `silence` does not stop a player casting. `fear` sends mobs away once; they may turn back.
+- `siphon` takes mana from players only. `spectral_wolf` calls the same wolf as `familiar`.
+- `sanctuary` pushes hostile mobs out every 0.25 s, so a fast one can clip in for a moment.
+- `barrier` skips cells that hold an entity. `reflect` reuses the mirror ward, which sends back a
+  spell's damage but not its fire or knockback.
+- `whirlwind` hits once for 8. `aegis` costs 8 mana and `last_stand` 10 (owner kept these).
+- `water_walk` is applied by the server, so the client may rubber-band a little.
+- `unmake` does nothing when `spell_block_damage` is off.
+- Lumen healing bonuses apply to the `mend` heal only. The Lumen uniform's regeneration starts ten
+  seconds after joining or the last mob hit.
+- Porta links two spots in one dimension and closes when the other end's chunk is not loaded.
+- Reddo turns the warded player toward the attacker for the copy and back in the same tick.
+- A Mirror Wisp bolt counts for nobody's Trial of Knowledge and Reddo does not copy it.
+- A Capio item in a chest keeps its lent enchantment until a player picks it up.
+- `bind`, `levitate`, `reveal` and `veil` state their duration twice in the spell file; the one in
+  `status_effects` is the one applied.
+- A spell projectile has no lifetime in ticks, and its gravity is not sent to the client.
+
+**Fights and the Regnum**
+- A running arena fight is not saved. A boss removed by command counts as killed; Aetheron summoned
+  outside an arena gives no credit. A creature thrown more than six blocks past the walls in one tick
+  escapes the count. Thread bind aims at the Weaver's target.
+- School sites, the shrine and the forbidden district cannot be broken in survival, including blocks
+  a player placed there; pistons are not stopped. Worlds with islands where a school now stands get
+  the school placed over them.
+- Creatures can chase a player onto the hub plaza. The hub's launch pad sits on the bridge path.
+- The master returns whenever a player is near an empty tower. The Umbra tower is visible from the
+  start; only its master refuses to speak.
+- Upgrading an old hub places the hub template again over anything built in its blocks.
+- Changing the plant list or island layout changes islands saved but not yet generated. Far leaves
+  may decay. Islands have no way home but the void, building or gliding.
+- A collapsed shrine keeps its entry in the registry. A `/summon`ed Keeper talks but builds nothing.
+- Opening the portal with Lux does not ask claim mods. The block permission check fires the real
+  "use block" event, so other mods see it.
+
+**Interface, progression and config**
+- The client swings the arm even for a refused cast, and the held book re-equips behind its screen.
+- The book data packet has no size cap and may be sent twice to a player joining after a reload.
+- HUD: the XP line can touch the hotbar frame or a long action-bar message. A level above a shortened
+  table's cap shows until the next XP grant.
+- A forbidden spell counts double against a player. Each harmed creature carries one tag per caster.
+- A backward time jump gives a fresh day of cast XP.
+- One invalid `wizard_levels` row makes the server config fall back to its defaults.
+- On NeoForge a mod cancelling a death at normal priority still lets the kill XP through.
+- `wand_durability` applies to new wands only.
+- The quest board lists the school whose tower it stands in.
+
+**For developers**
+- NeoForge lists the menu screens again (`MagicBoomNeoForgeClient`); add a new table to both.
+- `tools/structures.py` writes the templates; edits made in game are lost if it runs again.
