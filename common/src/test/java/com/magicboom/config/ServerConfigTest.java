@@ -103,6 +103,16 @@ class ServerConfigTest {
     }
 
     @Test
+    void missingKeysAreAddedAndTunedOnesKept() {
+        com.google.gson.JsonObject json = new com.google.gson.JsonObject();
+        json.addProperty("xp_cast", 7);
+        List<String> added = ServerConfigLoader.addMissingKeys(json);
+        assertEquals(7, json.get("xp_cast").getAsInt());
+        assertEquals(250, json.get("daily_kill_xp_cap").getAsInt());
+        assertEquals(false, added.contains("xp_cast"));
+    }
+
+    @Test
     void emptyLevelTableIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new com.magicboom.progression.ProgressionConfig(
                 List.of(), 1, 5, 20, 30, 50, 100, 100, 250, List.of(1, 3, 5, 8), 2, 0.02, 1, 0.02));

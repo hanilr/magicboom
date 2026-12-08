@@ -132,6 +132,7 @@ Levels 1–20. XP is earned by playing, not by the vanilla experience bar.
   included; players do not. A burn or fall after a spell is not a spell kill.
 - An operator's `/magicboom learn` gives no learn XP.
 - The daily cap on cast XP stops idle farming with cheap spells such as `light`.
+- Spell kill XP has its own daily cap (`daily_kill_xp_cap`, 250), so a mob farm is not endless XP.
 - Total XP from level 1 to 20: **10,450**.
 
 ### Level table

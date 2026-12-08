@@ -344,6 +344,15 @@ public final class ForbiddenGameTests {
         ForbiddenPoints.set(player, 0);
         ForbiddenPoints.checkDawn(player, 51L, DreadFight::start);
         expect(helper, dread(helper, player).stream().noneMatch(DreadEnemy::isAlive), "no points, no fight");
+        // One sent yesterday leaves on its next tick; the day is rewritten, world time is shared.
+        DreadFight.start(player, 1);
+        DreadEnemy old = dread(helper, player).stream().filter(DreadEnemy::isAlive).findFirst().orElseThrow();
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        old.addAdditionalSaveData(tag);
+        tag.putLong("Day", tag.getLong("Day") - 1);
+        old.readAdditionalSaveData(tag);
+        old.tick();
+        expect(helper, old.isRemoved(), "yesterday's enemy leaves");
         leave(player);
         helper.succeed();
     }

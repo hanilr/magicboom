@@ -36,8 +36,8 @@ public class DreadEnemy extends Monster {
 
     private UUID owner;
     private int tier = 1;
-    // The in-game day it was sent on; -1 for one that was not sent (spawn egg), which never leaves.
-    private long day = -1;
+    // The in-game day it was sent on; the maximum for one that was not sent (spawn egg), which never leaves.
+    private long day = Long.MAX_VALUE;
 
     public DreadEnemy(EntityType<? extends DreadEnemy> type, Level level) {
         super(type, level);
@@ -66,7 +66,7 @@ public class DreadEnemy extends Monster {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (day >= 0 && getServer().overworld().getDayTime() / 24000L > day) {
+        if (getServer().overworld().getDayTime() / 24000L > day) {
             discard();
         }
     }
@@ -132,7 +132,7 @@ public class DreadEnemy extends Monster {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         tier = Math.max(1, Math.min(4, tag.getInt("Tier")));
-        day = tag.contains("Day") ? tag.getLong("Day") : -1;
+        day = tag.contains("Day") ? tag.getLong("Day") : Long.MAX_VALUE;
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
     }
 

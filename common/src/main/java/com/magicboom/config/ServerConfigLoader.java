@@ -3,6 +3,7 @@ package com.magicboom.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.magicboom.MagicBoom;
 import com.mojang.serialization.JsonOps;
@@ -14,6 +15,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Loads and stores the server config. The file is written with defaults the first time, so a
@@ -58,6 +61,14 @@ public final class ServerConfigLoader {
             }
 
             JsonElement json = JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8));
+            // A file from an older version lacks the newer keys; add them once instead of erroring on every start.
+            if (json.isJsonObject()) {
+                List<String> added = addMissingKeys(json.getAsJsonObject());
+                if (!added.isEmpty()) {
+                    Files.writeString(path, GSON.toJson(json), StandardCharsets.UTF_8);
+                    LOGGER.info("Added new keys to server config {}: {}", path, added);
+                }
+            }
             current = ServerConfig.CODEC.parse(JsonOps.INSTANCE, json)
                     .resultOrPartial(message -> LOGGER.error("Invalid server config {}: {}", path, message))
                     .orElse(ServerConfig.DEFAULTS);
@@ -66,6 +77,18 @@ public final class ServerConfigLoader {
             LOGGER.error("Could not read server config {}; using defaults.", path, exception);
             current = ServerConfig.DEFAULTS;
         }
+    }
+
+    static List<String> addMissingKeys(JsonObject json) {
+        JsonObject defaults = JsonParser.parseString(toJson(ServerConfig.DEFAULTS)).getAsJsonObject();
+        List<String> added = new ArrayList<>();
+        defaults.entrySet().forEach(entry -> {
+            if (!json.has(entry.getKey())) {
+                json.add(entry.getKey(), entry.getValue());
+                added.add(entry.getKey());
+            }
+        });
+        return added;
     }
 
     private static String toJson(ServerConfig config) {

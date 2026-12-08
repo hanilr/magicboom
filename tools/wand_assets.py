@@ -2,8 +2,8 @@
 (docs/roadmap.md section 3).
 
 Each wand model has two layers: a stick whose length shows the size and whose look shows the
-texture (16 PNGs, one per size and texture), and a white tip that the client tints with the wand's
-color (4 PNGs, one per size). Each table is a wooden tile with a border and a center rune, in the
+texture (16 PNGs, one per size and texture, drawn by pixel_items.py), and a white tip that the client tints with the wand's
+color (4 PNGs, one per size, also from pixel_items.py). Each table is a wooden tile with a border and a center rune, in the
 Arcanum color for crafting and the neutral color for repair. Standard library only.
 
     python tools/wand_assets.py          write every file

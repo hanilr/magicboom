@@ -53,6 +53,8 @@ public final class PlayerData {
     private static final String WIZARD_XP = "wizard_xp";
     private static final String DAILY_CAST_XP = "daily_cast_xp";
     private static final String DAILY_CAST_XP_DAY = "daily_cast_xp_day";
+    private static final String DAILY_KILL_XP = "daily_kill_xp";
+    private static final String DAILY_KILL_XP_DAY = "daily_kill_xp_day";
     private static final String FORBIDDEN_POINTS = "forbidden_points";
     private static final String LAST_FORBIDDEN_CHECK_DAY = "last_forbidden_check_day";
     private static final String JOINED_KEEPER = "joined_keeper";
@@ -391,8 +393,8 @@ public final class PlayerData {
         tag.putInt(WIZARD_XP, wizardXp);
         tag.putInt(DAILY_CAST_XP, dailyCastXp);
         tag.putLong(DAILY_CAST_XP_DAY, dailyCastXpDay);
-        tag.putInt("daily_kill_xp", dailyKillXp);
-        tag.putLong("daily_kill_xp_day", dailyKillXpDay);
+        tag.putInt(DAILY_KILL_XP, dailyKillXp);
+        tag.putLong(DAILY_KILL_XP_DAY, dailyKillXpDay);
         tag.putInt(FORBIDDEN_POINTS, forbiddenPoints);
         tag.putLong(LAST_FORBIDDEN_CHECK_DAY, lastForbiddenCheckDay);
 
@@ -464,8 +466,8 @@ public final class PlayerData {
         data.wizardXp = Math.max(0, tag.getInt(WIZARD_XP));
         data.dailyCastXp = Math.max(0, tag.getInt(DAILY_CAST_XP));
         data.dailyCastXpDay = tag.contains(DAILY_CAST_XP_DAY) ? tag.getLong(DAILY_CAST_XP_DAY) : -1;
-        data.dailyKillXp = Math.max(0, tag.getInt("daily_kill_xp"));
-        data.dailyKillXpDay = tag.contains("daily_kill_xp_day") ? tag.getLong("daily_kill_xp_day") : -1;
+        data.dailyKillXp = Math.max(0, tag.getInt(DAILY_KILL_XP));
+        data.dailyKillXpDay = tag.contains(DAILY_KILL_XP_DAY) ? tag.getLong(DAILY_KILL_XP_DAY) : -1;
         data.forbiddenPoints = Math.max(0, tag.getInt(FORBIDDEN_POINTS));
         data.lastForbiddenCheckDay = tag.contains(LAST_FORBIDDEN_CHECK_DAY) ? tag.getLong(LAST_FORBIDDEN_CHECK_DAY) : -1;
 

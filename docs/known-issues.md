@@ -240,8 +240,7 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - On NeoForge, Architectury forwards the death event at high priority, so a mod that cancels a
   death at normal priority still lets the kill XP and point through.
 - A new player's starting mana ignores a level-1 `max_mana_bonus` above 0 in a custom table.
-- An M4 config file logs one error per missing progression key and is not rewritten with them; a
-  tuned `mistype_damage` is dropped. Suggested: log missing keys at info and write them back.
+- A tuned `mistype_damage` in an M4 config file is ignored.
 - One invalid `wizard_levels` row makes the whole server config fall back to defaults.
 - A stored level above a shortened table's cap shows on the HUD until the next XP grant.
 - HUD: with `above_hotbar` the XP line touches the selected-slot frame; with `bottom_center` the

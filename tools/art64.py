@@ -1,4 +1,4 @@
-"""Hand-built 64x64 pixel art for every block and item of the mod (owner decision, 2026-12-06:
+"""Hand-built 64x64 pixel art for every block of the mod (the items moved to pixel_items.py) (owner decision, 2026-12-06:
 "draw them from zero, 64x64, in the plans' designs and pleasing to the eye").
 
     python tools/art64.py                 draws everything into the textures folder
