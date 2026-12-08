@@ -101,8 +101,8 @@ def files():
     out = {}
     for size, length in SIZES.items():
         for wood in WOODS:
-            out[os.path.join(TEXTURES, f'wand_{size}_{wood}.png')] = lambda p, l=length, w=wood: png(p, stick(l, w))
-        out[os.path.join(TEXTURES, f'wand_tip_{size}.png')] = lambda p, l=length: png(p, tip(l))
+            # The wand textures come from tools/pixel_items.py; this tool writes only their models.
+            pass
         for wood in WOODS:
             for color in COLORS:
                 model = {

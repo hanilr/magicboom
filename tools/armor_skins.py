@@ -190,6 +190,7 @@ def main(argv):
                 items.append((a.rgb, a.a))
         preview_sheet(items, argv[1], scale=1, cols=4)
         return
+    sys.exit('superseded: tools/pixel_items.py draws the uniform layers now')
     for sc in SCHOOLS:
         for layer in (1, 2):
             armor(sc, layer).save(os.path.join(out, 'uniform_%s_layer_%d.png' % (sc, layer)))

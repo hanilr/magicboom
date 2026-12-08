@@ -7,7 +7,7 @@
 
 Nothing is scaled from the old 16x16 files: every texture is built here from shapes, ramps of colour
 (dark to light, with a cool shadow and a warm light), a light from the top left and, for items, a dark
-outline. Blocks are tileable and kept low in contrast (easy on the eyes). The blocks live in
+outline. Items moved to pixel_items.py on 2026-12-08 (16x16, vanilla style). Blocks are tileable and kept low in contrast (easy on the eyes). The blocks live in
 art64_blocks.py, the items in art64_items.py. Needs numpy and scipy.
 """
 import colorsys
@@ -309,8 +309,8 @@ def main(argv):
         sheet(rest, out, scale)
         return
     import art64_blocks
-    import art64_items
-    jobs = [('block', n, f) for n, f in art64_blocks.all_blocks().items()] + [('item', n, f) for n, f in art64_items.all_items().items()]
+    # Items are no longer drawn here: tools/pixel_items.py owns them (vanilla style, 16x16).
+    jobs = [('block', n, f) for n, f in art64_blocks.all_blocks().items()]
     done = 0
     for kind, name, fn in jobs:
         if argv and name not in argv:
