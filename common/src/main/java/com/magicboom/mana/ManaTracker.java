@@ -22,6 +22,14 @@ public final class ManaTracker {
     // Set by spends and direct changes, which the player should see right away.
     private boolean forceSync = true;
     private boolean dirty;
+    // Ticks left before regeneration starts again after a spend.
+    private int resting;
+    private int delayTicks;
+
+    /** Sets how long regeneration waits after a spend, in ticks. */
+    public void regenDelay(int ticks) {
+        delayTicks = ticks;
+    }
 
     public ManaTracker(ManaPool start) {
         this.pool = start;
@@ -35,6 +43,13 @@ public final class ManaTracker {
      * Applies one tick of regeneration or overcharge drain.
      */
     public void tick(ManaRegen regen) {
+        // Overcharge still drains while resting; only refilling waits.
+        if (resting > 0) {
+            resting--;
+            if (pool.current() <= pool.max()) {
+                return;
+            }
+        }
         ManaPool next = regen.tick(pool);
         if (!next.equals(pool)) {
             pool = next;
@@ -61,6 +76,9 @@ public final class ManaTracker {
             return false;
         }
         pool = pool.spend(cost);
+        if (cost > 0) {
+            resting = delayTicks;
+        }
         dirty = true;
         forceSync = true;
         return true;

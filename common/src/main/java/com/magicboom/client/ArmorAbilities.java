@@ -195,12 +195,10 @@ public final class ArmorAbilities {
             if (costs == null) {
                 return;
             }
-            double net = total - costs.regen();
             int below = top() + SLIDER.length * ROW + 6;
-            graphics.drawCenteredString(font, Component.translatable("screen.magicboom.armor.total", format(total),
-                    format(costs.regen())), width / 2, below, 0xFFFFFFFF);
-            graphics.drawCenteredString(font, net > 0.0001
-                    ? Component.translatable("screen.magicboom.armor.lasts", (int) (ClientManaState.max() / net))
+            graphics.drawCenteredString(font, Component.translatable("screen.magicboom.armor.total", format(total)), width / 2, below, 0xFFFFFFFF);
+            graphics.drawCenteredString(font, total > 0.0001
+                    ? Component.translatable("screen.magicboom.armor.lasts", (int) (ClientManaState.max() / total))
                     : Component.translatable("screen.magicboom.armor.endless"), width / 2, below + 12, 0xFFD890F0);
         }
 

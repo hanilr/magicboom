@@ -320,6 +320,7 @@ public final class ForbiddenGameTests {
         ServerPlayer player = caster(helper);
         forbiddenArmorAbilities(helper, player);
         accessorySlots(helper);
+        regenerationWaits(helper);
         int[] health = {30, 60, 100, 160};
         int[] damage = {4, 6, 8, 11};
         for (int tier = 1; tier <= 4; tier++) {
@@ -333,6 +334,20 @@ public final class ForbiddenGameTests {
         }
         leave(player);
         helper.succeed();
+    }
+
+    /** Nothing comes back for a second after mana is spent. */
+    private static void regenerationWaits(GameTestHelper helper) {
+        var tracker = new com.magicboom.mana.ManaTracker(new com.magicboom.mana.ManaPool(10.0, 10.0));
+        var regen = new com.magicboom.mana.ManaRegen(1.0, 0.2);
+        tracker.regenDelay(20);
+        tracker.spend(5.0);
+        for (int tick = 0; tick < 20; tick++) {
+            tracker.tick(regen);
+        }
+        expect(helper, tracker.pool().current() == 5.0, "nothing comes back for a second");
+        tracker.tick(regen);
+        expect(helper, tracker.pool().current() > 5.0, "then it does");
     }
 
     /** The slots take only accessories, count as carried, survive a save and fall on death. */
@@ -385,8 +400,7 @@ public final class ForbiddenGameTests {
         com.magicboom.item.ForbiddenArmor.tick(taught, false);
         expect(helper, com.magicboom.item.ForbiddenArmor.isOn(taught, feet), "full mana wakes them again");
         var costs = com.magicboom.config.ForbiddenArmorConfig.DEFAULTS;
-        double drain = costs.sightMana() + costs.flightMana() + costs.leapMana() + costs.swiftMana()
-                - com.magicboom.config.ServerConfig.DEFAULTS.manaRegenPerSecond();
+        double drain = costs.sightMana() + costs.flightMana() + costs.leapMana() + costs.swiftMana() - 1.0;
         expect(helper, Math.abs(drain - 1.0) < 1.0E-9 && costs.flightMana() > costs.swiftMana() && costs.swiftMana() > costs.leapMana()
                 && costs.leapMana() > costs.sightMana(), "2 a second in all, flight dearest and sight cheapest");
         var flight = com.magicboom.item.ForbiddenArmor.Knob.FLIGHT;

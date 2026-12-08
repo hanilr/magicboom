@@ -170,6 +170,9 @@ jump height (1.5-10 blocks) and run speed (1.5-10x). The costs above are for 24 
 and 2x. Below that a cost moves in step with its setting; above it every setting rises logarithmically
 (twice the setting doubles the cost, four times triples it). Flight averages its two settings.
 
+Mana does not come back while it is being spent: regeneration starts 1 second after the last spend,
+by spells or by the armor (`mana_regen_delay_seconds`).
+
 Passive while worn, free and for anyone: hood Aqua Affinity, robe thorns (3 damage to a close
 attacker), leggings +0.5 knockback resistance, boots no fall damage.
 

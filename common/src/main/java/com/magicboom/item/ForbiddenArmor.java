@@ -276,7 +276,7 @@ public final class ForbiddenArmor {
                 // Measured, not worked out: surges and overcharge change what comes back.
                 double left = ManaService.get(player).current();
                 Double before = LAST_MANA.put(player, left);
-                double net = before != null ? before - left : paidTotal - ServerConfigLoader.get().manaRegenPerSecond();
+                double net = before != null ? before - left : paidTotal;
                 MagicBoomNetwork.sendToPlayer(player, new ArmorDrainPayload((float) net));
             } else {
                 LAST_MANA.remove(player);

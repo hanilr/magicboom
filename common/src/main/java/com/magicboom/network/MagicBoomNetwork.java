@@ -58,7 +58,7 @@ public final class MagicBoomNetwork {
                         var config = com.magicboom.config.ServerConfigLoader.get();
                         var costs = config.forbiddenArmor();
                         sendToPlayer(player, new ArmorCostsPayload((float) costs.sightMana(), (float) costs.flightMana(),
-                                (float) costs.leapMana(), (float) costs.swiftMana(), (float) config.manaRegenPerSecond()));
+                                (float) costs.leapMana(), (float) costs.swiftMana()));
                     }
                 }));
         NetworkManager.registerReceiver(NetworkManager.c2s(), TuneArmorPayload.TYPE, TuneArmorPayload.STREAM_CODEC,

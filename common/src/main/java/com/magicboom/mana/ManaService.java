@@ -65,7 +65,11 @@ public final class ManaService {
      * Spends mana if the player can afford it. Returns false and changes nothing otherwise.
      */
     public static boolean spend(ServerPlayer player, double cost) {
-        return tracker(player).spend(cost);
+        ManaTracker tracker = tracker(player);
+        // One tick over the delay, so something paid every second never lets a drop back in between.
+        double delay = ServerConfigLoader.get().manaRegenDelaySeconds();
+        tracker.regenDelay(delay > 0 ? (int) Math.round(delay * ManaRegen.TICKS_PER_SECOND) + 1 : 0);
+        return tracker.spend(cost);
     }
 
     /**
