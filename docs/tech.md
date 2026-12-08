@@ -445,3 +445,13 @@ classes that declare them.
 The `magicboom:book_tuning` item component keeps, per spell id, the power, range and duration
 percents of a gold or better book (`book/Tuning`). The client sends `magicboom:tune_book_spell`
 (hand, spell, settings); the server clamps the numbers and saves them.
+
+## Forbidden armor and accessories
+
+- Items `uniform_forbidden_hood|robe|leggings|boots` (material `uniform_forbidden`); components
+  `ability_on` (per piece) and `wings_open` (robe, while flying).
+- Payloads: `toggle_armor` (slot), `armor_drain` (mana lost over the last second, for the HUD),
+  `open_accessories`.
+- Menu `accessories`, item tag `magicboom:accessories`; the slots are saved under
+  `magicboom:accessories` in the player's data.
+- `advancement_icon` is a hidden item, one custom model data per advancement.

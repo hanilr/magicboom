@@ -264,3 +264,5 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - `unlock` on trapdoors and fence gates plays the wooden sound for every material.
 - The block permission check fires the loader's real "use block" event, so any mod listening to it
   sees a synthetic right-click, not only claim mods.
+- Accessory slots: which of the four an item sits in is not kept over a reload. The client does not
+  see them outside the open menu, so the book screen's cooldown misses an artifact worn there.

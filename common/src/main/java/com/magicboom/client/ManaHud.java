@@ -24,16 +24,14 @@ public final class ManaHud {
     // The font treats an alpha below 4 as opaque, so a nearly faded label is skipped instead.
     private static final float MIN_TEXT_ALPHA = 4.0F / 255.0F;
 
-    // What the forbidden armor takes and what comes back, per second, as the server last said.
-    private static float armorPaid;
-    private static float armorRegen;
+    // The mana an armor wearer lost over the last second, as the server last said.
+    private static float armorNet;
 
     private ManaHud() {
     }
 
-    static void drain(float paid, float regen) {
-        armorPaid = paid;
-        armorRegen = regen;
+    static void drain(float net) {
+        armorNet = net;
     }
 
     public static void init() {
@@ -99,7 +97,7 @@ public final class ManaHud {
         for (int i = 0; i < awake.size(); i++) {
             names.append(i == 0 ? "" : ", ").append(Component.translatable("screen.magicboom.armor." + awake.get(i).getName()));
         }
-        float net = armorPaid - armorRegen;
+        float net = armorNet;
         Component time = net > 0.0F
                 ? Component.translatable("hud.magicboom.armor.left", (int) Math.ceil(ClientManaState.current() / net))
                 : Component.translatable("hud.magicboom.armor.holding");

@@ -40,6 +40,9 @@ public final class ForbiddenArmor {
     private static final String FLIGHT_TAG = "magicboom.wing_flight";
     private static final double GLOW_RANGE = 24.0;
 
+    // Each wearer's mana a second ago, for the drain shown on the HUD.
+    private static final java.util.Map<ServerPlayer, Double> LAST_MANA = new java.util.WeakHashMap<>();
+
     private ForbiddenArmor() {
     }
 
@@ -121,8 +124,13 @@ public final class ForbiddenArmor {
             double paidTotal = (sight ? config.sightMana() : 0) + (leap ? config.leapMana() : 0) + (swift ? config.swiftMana() : 0)
                     + (fly && player.getAbilities().flying ? config.flightMana() : 0);
             if (SLOTS.stream().anyMatch(slot -> isOn(player, slot))) {
-                MagicBoomNetwork.sendToPlayer(player, new ArmorDrainPayload((float) paidTotal,
-                        (float) ServerConfigLoader.get().manaRegenPerSecond()));
+                // Measured, not worked out: surges and overcharge change what comes back.
+                double mana = ManaService.get(player).current();
+                Double before = LAST_MANA.put(player, mana);
+                double net = before != null ? before - mana : paidTotal - ServerConfigLoader.get().manaRegenPerSecond();
+                MagicBoomNetwork.sendToPlayer(player, new ArmorDrainPayload((float) net));
+            } else {
+                LAST_MANA.remove(player);
             }
         }
         ItemStack robe = player.getItemBySlot(EquipmentSlot.CHEST);

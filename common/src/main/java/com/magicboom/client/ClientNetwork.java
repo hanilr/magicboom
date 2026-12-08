@@ -30,7 +30,7 @@ public final class ClientNetwork {
                 (payload, context) -> context.queue(() -> ClientWandData.update(payload)));
         NetworkManager.registerReceiver(NetworkManager.s2c(), com.magicboom.network.ArmorDrainPayload.TYPE,
                 com.magicboom.network.ArmorDrainPayload.STREAM_CODEC,
-                (payload, context) -> context.queue(() -> ManaHud.drain(payload.paid(), payload.regen())));
+                (payload, context) -> context.queue(() -> ManaHud.drain(payload.net())));
         NetworkManager.registerReceiver(NetworkManager.s2c(), WizardLevelSyncPayload.TYPE, WizardLevelSyncPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> ClientWizardState.update(payload.level(), payload.xp(), payload.xpToNext())));
         NetworkManager.registerReceiver(NetworkManager.s2c(), com.magicboom.network.SpellFxPayload.TYPE, com.magicboom.network.SpellFxPayload.STREAM_CODEC,
