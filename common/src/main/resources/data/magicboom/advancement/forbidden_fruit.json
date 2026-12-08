@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:wither_rose"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 19
+      }
     },
     "title": {
       "translate": "advancements.magicboom.forbidden_fruit.title"

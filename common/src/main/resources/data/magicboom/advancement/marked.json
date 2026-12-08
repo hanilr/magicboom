@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:skeleton_skull"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 20
+      }
     },
     "title": {
       "translate": "advancements.magicboom.marked.title"

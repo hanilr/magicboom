@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:book"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 5
+      }
     },
     "title": {
       "translate": "advancements.magicboom.learned.title"

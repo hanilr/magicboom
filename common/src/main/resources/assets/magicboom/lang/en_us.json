@@ -113,6 +113,7 @@
   "message.magicboom.cast.unavailable": "%1$s cannot be cast from this item.",
   "message.magicboom.cast.wand_broken": "This wand is broken; repair it at a wand repair table.",
   "screen.magicboom.book.empty": "This book holds no spell you can cast yet.",
+  "item.magicboom.advancement_icon": "Advancement Icon",
   "screen.magicboom.book.tune.power": "Power: %s%%",
   "screen.magicboom.book.tune.range": "Range: %s%%",
   "screen.magicboom.book.tune.duration": "Duration: %s%%",

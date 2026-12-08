@@ -1,0 +1,128 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "magicboom:item/advancement/root"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "magicboom:item/advancement/root"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "magicboom:item/advancement/beyond_the_veil"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "magicboom:item/advancement/apprentice"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "magicboom:item/advancement/first_words"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "magicboom:item/advancement/learned"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "magicboom:item/advancement/adept"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "magicboom:item/advancement/archivist"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "magicboom:item/advancement/scholar"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "magicboom:item/advancement/cartographer"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "magicboom:item/advancement/master_arcanum"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "magicboom:item/advancement/master_terra"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "magicboom:item/advancement/master_aer"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "magicboom:item/advancement/master_lumen"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "magicboom:item/advancement/master_ignis"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "magicboom:item/advancement/master_umbra"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "magicboom:item/advancement/grandmaster"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "magicboom:item/advancement/giant_slayer"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "magicboom:item/advancement/archmage"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "magicboom:item/advancement/forbidden_fruit"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "magicboom:item/advancement/marked"
+    }
+  ]
+}

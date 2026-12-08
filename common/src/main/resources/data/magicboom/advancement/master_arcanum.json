@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:purple_banner"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 10
+      }
     },
     "title": {
       "translate": "advancements.magicboom.master_arcanum.title"

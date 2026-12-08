@@ -483,6 +483,112 @@ def mana_surge():
     png('mob_effect/mana_surge.png', 18, 18, px)
 
 
+# --- Advancement icons: shown by the hidden magicboom:advancement_icon item, one custom model data each ----
+
+ADVANCEMENTS = ('root', 'beyond_the_veil', 'apprentice', 'first_words', 'learned', 'adept', 'archivist', 'scholar', 'cartographer',
+                'master_arcanum', 'master_terra', 'master_aer', 'master_lumen', 'master_ignis', 'master_umbra', 'grandmaster',
+                'giant_slayer', 'archmage', 'forbidden_fruit', 'marked')
+
+
+def _open_book(i, cover):
+    i.part(poly((2, 9), (15, 12), (15, 29), (2, 26)), cover)
+    i.part(poly((30, 9), (17, 12), (17, 29), (30, 26)), cover)
+    i.part(poly((4, 8), (15, 11), (16, 27), (4, 24)), 'ecdfc0')
+    i.part(poly((28, 8), (17, 11), (16, 27), (28, 24)), 'ecdfc0')
+    for y in (13, 16, 19):
+        i.dots(line((6, y - 1), (13, y + 1), 0.6) | line((19, y + 1), (26, y - 1), 0.6), '9a7850', 2)
+
+
+def _star(cx, cy, r, points=5):
+    return poly(*[(cx + (r if n % 2 == 0 else r * 0.45) * math.sin(n * math.pi / points),
+                   cy - (r if n % 2 == 0 else r * 0.45) * math.cos(n * math.pi / points)) for n in range(points * 2)])
+
+
+def advancement(name):
+    i = Icon('adv' + name)
+    if name == 'root':  # a spell book coming alive
+        _open_book(i, '6a3a98')
+        i.part(_star(16, 7, 7, 4), 'f0c840')
+        i.spark(6, 4, 'f0c840')
+        i.spark(26, 3, 'f0c840')
+    elif name == 'beyond_the_veil':  # the portal
+        i.part(poly((5, 31), (5, 9), (10, 3), (22, 3), (27, 9), (27, 31)), '3a2c52', grain=0.35)
+        i.part(poly((9, 31), (9, 11), (13, 7), (19, 7), (23, 11), (23, 31)), '9040d8')
+        i.dots(path([(12, 27), (20, 22), (13, 16), (19, 11)], 1.2), 'c880f8', 4)
+        i.spark(14, 24, 'e0b0ff')
+    elif name == 'apprentice':  # the Keeper's hand held out: a hooded figure
+        i.part(poly((5, 31), (7, 14), (12, 4), (20, 4), (25, 14), (27, 31)), '33283f', grain=0.1)
+        i.part(disc(16, 13, 5.5, 6.5), '140e1c', flat=1)
+        i.dots([(13, 12), (14, 12), (18, 12), (19, 12)], 'c070f8', 4)
+        i.gem(16, 24, 3.6, 'b060f0')
+    elif name == 'first_words':  # a mouth's word: quill and a spark
+        i.part(poly((27, 2), (29, 10), (18, 21), (11, 24), (14, 15), (20, 6)), 'e8e8f0')
+        i.part(line((27, 3), (5, 29), 1.2, 1.8), 'c8b890')
+        i.part(_star(8, 8, 6, 4), 'f0c840')
+        i.part(line((4, 30), (16, 30), 2), '303048')
+    elif name in ('learned', 'adept', 'archivist'):  # one, two, three stacked tomes
+        count = {'learned': 1, 'adept': 2, 'archivist': 3}[name]
+        for n, cover in enumerate(('2c6ab0', '2f8a48', 'b0342c')[:count]):
+            y = 23 - n * 8 - (3 - count) * 4
+            i.part(poly((4, y), (28, y), (28, y + 8), (4, y + 8)), cover, grain=0.1)
+            i.part(poly((7, y + 2), (26, y + 2), (26, y + 6), (7, y + 6)), 'ecdfc0')
+            i.part(poly((9, y), (12, y), (12, y + 8), (9, y + 8)), 'd8b050')
+        i.spark(27, 4, 'f0e080')
+    elif name == 'scholar':  # a spyglass on a tower
+        i.part(poly((9, 31), (11, 13), (21, 13), (23, 31)), '8a8794', grain=0.3)
+        i.part(poly((7, 14), (16, 2), (25, 14)), '5a3a98')
+        i.part(disc(16, 20, 2.8, 3.6), 'f8d860')
+        i.part(poly((14, 31), (14, 26), (18, 26), (18, 31)), '5a3a24')
+    elif name == 'cartographer':  # a map with the six schools on it
+        i.part(poly((3, 6), (11, 3), (21, 7), (29, 4), (29, 26), (21, 29), (11, 25), (3, 28)), 'e0cc98', grain=0.15)
+        i.dots(path([(8, 11), (23, 11), (24, 20), (9, 21), (8, 11)], 0.8), '8a6a40', 2)
+        for (x, y), school in zip(((8, 10), (16, 11), (24, 10), (8, 21), (16, 20), (24, 21)), SCHOOLS):
+            i.gem(x, y, 2.6, SCHOOLS[school][0 if school not in ('lumen', 'umbra') else 2])
+    elif name.startswith('master_'):  # the school's banner with its sign
+        school = name[7:]
+        cloth, trim, gem = SCHOOLS[school]
+        i.part(line((4, 3), (28, 3), 2.6), '8a6234')
+        i.part(poly((6, 4), (26, 4), (26, 30), (16, 24), (6, 30)), cloth, grain=0.06)
+        i.part(poly((6, 4), (26, 4), (26, 7), (6, 7)), trim)
+        emblem(i, school, 16, 15, gem, 1.35)
+    elif name == 'grandmaster':  # a crown set with six stones
+        i.part(poly((3, 26), (3, 8), (9, 16), (16, 4), (23, 16), (29, 8), (29, 26)), 'e0a820')
+        i.part(poly((3, 22), (29, 22), (29, 28), (3, 28)), 'e0a820', grain=0.1)
+        for x, school in zip((6, 10, 14, 18, 22, 26), SCHOOLS):
+            i.gem(x, 25, 2.0, SCHOOLS[school][0 if school not in ('lumen', 'umbra') else 2])
+        i.gem(16, 15, 3, 'c040e0')
+    elif name == 'giant_slayer':  # a blade through a horned skull
+        i.part(disc(16, 19, 9, 8) | poly((11, 22), (21, 22), (20, 30), (12, 30)), 'd8d0b8')
+        for pts in (((9, 15), (2, 11), (3, 3), (6, 9), (12, 12)), ((23, 15), (30, 11), (29, 3), (26, 9), (20, 12))):
+            i.part(poly(*pts), '8a7a64')
+        for x in (12, 20):
+            i.part(disc(x, 19, 2.4), '301410', flat=0)
+            i.dots([(x, 19)], 'f05030', 3)
+        i.part(line((16, 1), (16, 14), 3.4, 3.4), 'b8c8d8')
+        i.part(line((11, 5), (21, 5), 2.4), 'e0a820')
+    elif name == 'archmage':  # a starry pointed hat
+        i.part(poly((8, 24), (15, 6), (24, 2), (21, 8), (24, 24)), '4a2c8a', grain=0.08)
+        i.part(disc(16, 25, 14, 4.5), '4a2c8a')
+        i.part(poly((8, 21), (24, 21), (24, 25), (8, 25)), 'e0a820')
+        for x, y in ((14, 15), (19, 10), (20, 18)):
+            i.part(_star(x, y, 2.8), 'f8e060', flat=3)
+        i.gem(16, 23, 2.4, '60e0e8')
+    elif name == 'forbidden_fruit':  # a dark apple
+        i.part(disc(11, 19, 8.5, 10) | disc(21, 19, 8.5, 10), '5a1470', grain=0.08)
+        i.part(line((16, 10), (19, 2), 2), '4a3020')
+        i.part(poly((19, 5), (27, 2), (25, 8)), '3c7a34')
+        i.dots(path([(9, 17), (13, 20), (11, 24)], 1), 'f040a0', 3)
+        i.dots([(8, 14), (9, 13), (10, 13)], 'd890f0', 4)
+    else:  # marked: a skull with the forbidden sign burning on its brow
+        i.part(disc(16, 14, 12, 11) | poly((9, 19), (23, 19), (21, 29), (11, 29)), 'cfc8bc', grain=0.1)
+        for x in (11, 21):
+            i.part(disc(x, 17, 3.2), '28102c', flat=0)
+            i.dots([(x, 17), (x - 1, 17)], 'd040f0', 3)
+        i.dots(poly((15, 21), (17, 21), (16, 19)) | line((13, 25), (13, 28), 0.8) | line((16, 25), (16, 28), 0.8) | line((19, 25), (19, 28), 0.8), '3a2c34', 1)
+        i.dots(path([(12, 6), (16, 12), (20, 6)], 1.4) | line((16, 4), (16, 13), 1.2), 'e03080', 3)
+    i.save(name, 'item/advancement')
+
+
 def icons():
     for school, (cloth, trim, gem) in SCHOOLS.items():
         crystal(school, {'lumen': 'd8dce8', 'umbra': '4a3a66', 'aer': 'e0c030'}.get(school, cloth))
@@ -507,6 +613,9 @@ def icons():
     sundries()
     plants()
     mana_surge()
+    os.makedirs(os.path.join(ROOT, 'item', 'advancement'), exist_ok=True)
+    for name in ADVANCEMENTS:
+        advancement(name)
 
 
 # --- Wands: the shaft is layer0, the white tip (tinted by the client with the wand's colour) layer1 ----

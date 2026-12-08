@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "magicboom:coal_spell_book"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 1
+      }
     },
     "title": {
       "translate": "advancements.magicboom.root.title"

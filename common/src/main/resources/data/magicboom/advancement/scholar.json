@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:compass"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 8
+      }
     },
     "title": {
       "translate": "advancements.magicboom.scholar.title"

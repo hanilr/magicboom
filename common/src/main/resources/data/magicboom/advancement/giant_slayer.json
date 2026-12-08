@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:netherite_sword"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 17
+      }
     },
     "title": {
       "translate": "advancements.magicboom.giant_slayer.title"

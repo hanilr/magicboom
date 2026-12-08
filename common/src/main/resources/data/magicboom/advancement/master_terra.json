@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:green_banner"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 11
+      }
     },
     "title": {
       "translate": "advancements.magicboom.master_terra.title"

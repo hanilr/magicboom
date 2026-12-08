@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:writable_book"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 4
+      }
     },
     "title": {
       "translate": "advancements.magicboom.first_words.title"

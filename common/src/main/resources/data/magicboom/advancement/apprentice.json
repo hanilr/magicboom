@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:amethyst_shard"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 3
+      }
     },
     "title": {
       "translate": "advancements.magicboom.apprentice.title"

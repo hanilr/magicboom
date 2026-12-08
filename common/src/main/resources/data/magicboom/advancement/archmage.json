@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:end_crystal"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 18
+      }
     },
     "title": {
       "translate": "advancements.magicboom.archmage.title"

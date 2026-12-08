@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:filled_map"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 9
+      }
     },
     "title": {
       "translate": "advancements.magicboom.cartographer.title"

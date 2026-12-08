@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:enchanted_book"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 6
+      }
     },
     "title": {
       "translate": "advancements.magicboom.adept.title"

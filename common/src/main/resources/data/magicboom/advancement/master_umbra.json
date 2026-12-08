@@ -1,7 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:black_banner"
+      "id": "magicboom:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": 15
+      }
     },
     "title": {
       "translate": "advancements.magicboom.master_umbra.title"

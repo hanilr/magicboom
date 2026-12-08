@@ -57,6 +57,10 @@ public final class ModItems {
     public static final RegistrySupplier<Item> NETHER_STAR_FRAGMENT =
             ITEMS.register("nether_star_fragment", () -> new Item(new Item.Properties()));
 
+    /** Only the icon of the advancements (one custom model data each); in no creative tab. */
+    public static final RegistrySupplier<Item> ADVANCEMENT_ICON =
+            ITEMS.register("advancement_icon", () -> new Item(new Item.Properties()));
+
     private static RegistrySupplier<Item> potion(String name, ManaPotionItem.Kind kind) {
         return ITEMS.register(name, () -> new ManaPotionItem(new Item.Properties().stacksTo(16), kind));
     }
