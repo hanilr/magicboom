@@ -32,6 +32,9 @@ import java.util.List;
  * <li>leggings: high jumps and no fall damage</li>
  * <li>boots: much faster sprinting, paid while sprinting</li>
  * </ul>
+ *
+ * <p>Each piece also works passively while worn, for anyone and for free: the hood mines under water
+ * at full speed, the robe pricks attackers, the leggings resist knockback and the boots stop fall damage.
  */
 public final class ForbiddenArmor {
     public static final List<EquipmentSlot> SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
@@ -51,11 +54,47 @@ public final class ForbiddenArmor {
     }
 
     public static void init() {
+        dev.architectury.event.events.common.EntityEvent.LIVING_HURT.register((victim, source, amount) -> hurt(victim, source));
         TickEvent.PLAYER_POST.register(player -> {
             if (player instanceof ServerPlayer server) {
                 tick(server, server.tickCount % 20 == 0);
             }
         });
+    }
+
+    private static final float THORNS_DAMAGE = 3.0F;
+    private static final double KNOCKBACK_RESISTANCE = 0.5;
+    // Aqua Affinity's own number: the base 0.2 under water becomes 1.
+    private static final double AQUA_AFFINITY = 4.0;
+    private static final net.minecraft.resources.ResourceLocation AQUA = MagicBoom.id("forbidden_aqua");
+    private static final net.minecraft.resources.ResourceLocation STEADY = MagicBoom.id("forbidden_steady");
+
+    /** The passives that answer damage: the boots take a fall, the robe's thorns prick a close attacker. */
+    public static dev.architectury.event.EventResult hurt(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source) {
+        if (!(victim instanceof ServerPlayer player)) {
+            return dev.architectury.event.EventResult.pass();
+        }
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) && isPiece(player.getItemBySlot(EquipmentSlot.FEET), EquipmentSlot.FEET)) {
+            return dev.architectury.event.EventResult.interruptFalse();
+        }
+        // Not while the last hit's protection lasts, and never in answer to thorns.
+        if (source.getDirectEntity() instanceof LivingEntity attacker && attacker != player && player.invulnerableTime <= 10
+                && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)
+                && isPiece(player.getItemBySlot(EquipmentSlot.CHEST), EquipmentSlot.CHEST)) {
+            attacker.hurt(player.damageSources().thorns(player), THORNS_DAMAGE);
+        }
+        return dev.architectury.event.EventResult.pass();
+    }
+
+    /** Puts the modifier at this amount, or takes it off at 0; touched only on a change, which is synced. */
+    private static void modifier(ServerPlayer player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                 net.minecraft.resources.ResourceLocation id, double amount, AttributeModifier.Operation operation) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        if (amount == 0) {
+            instance.removeModifier(id);
+        } else if (instance.getModifier(id) == null || instance.getModifier(id).amount() != amount) {
+            instance.addOrUpdateTransientModifier(new AttributeModifier(id, amount, operation));
+        }
     }
 
     public static boolean isPiece(ItemStack stack, EquipmentSlot slot) {
@@ -93,7 +132,7 @@ public final class ForbiddenArmor {
         FLIGHT(EquipmentSlot.CHEST, 50, 400, 100, 10),
         CLIMB(EquipmentSlot.CHEST, 50, 200, 100, 10),
         JUMP(EquipmentSlot.LEGS, 15, 100, 30, 5),
-        RUN(EquipmentSlot.FEET, 15, 50, 20, 5);
+        RUN(EquipmentSlot.FEET, 15, 100, 20, 5);
 
         public final EquipmentSlot slot;
         public final int min;
@@ -113,10 +152,10 @@ public final class ForbiddenArmor {
             return climb ? CLIMB : java.util.Arrays.stream(values()).filter(knob -> knob.slot == slot).findFirst().orElseThrow();
         }
 
-        /** What a setting multiplies the cost by; flight speed rises logarithmically past normal. */
+        /** What a setting multiplies the cost by: in step with it up to normal, logarithmically past it. */
         public double factor(int value) {
             double ratio = value / (double) normal;
-            return this == FLIGHT && ratio > 1.0 ? 1.0 + Math.log(ratio) / Math.log(2.0) : ratio;
+            return ratio > 1.0 ? 1.0 + Math.log(ratio) / Math.log(2.0) : ratio;
         }
     }
 
@@ -194,23 +233,24 @@ public final class ForbiddenArmor {
         }
 
         boolean leap = isOn(player, EquipmentSlot.LEGS) && paid(player, EquipmentSlot.LEGS, pay ? leapCost : 0);
-        AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
+        modifier(player, Attributes.JUMP_STRENGTH, LEAP,
+                leap ? jumpSpeed(height / 10.0) - player.getAttribute(Attributes.JUMP_STRENGTH).getBaseValue() : 0,
+                AttributeModifier.Operation.ADD_VALUE);
         if (leap) {
-            jump.addOrUpdateTransientModifier(new AttributeModifier(LEAP, jumpSpeed(height / 10.0) - jump.getBaseValue(), AttributeModifier.Operation.ADD_VALUE));
             player.fallDistance = 0.0F;
-        } else {
-            jump.removeModifier(LEAP);
         }
 
         boolean swift = isOn(player, EquipmentSlot.FEET) && player.isSprinting()
                 && paid(player, EquipmentSlot.FEET, pay ? swiftCost : 0);
-        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (swift) {
-            speed.addOrUpdateTransientModifier(new AttributeModifier(SPEED, sprint / 10.0 - 1.0,
-                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-        } else {
-            speed.removeModifier(SPEED);
-        }
+        modifier(player, Attributes.MOVEMENT_SPEED, SPEED, swift ? sprint / 10.0 - 1.0 : 0,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
+        modifier(player, Attributes.SUBMERGED_MINING_SPEED, AQUA,
+                isPiece(player.getItemBySlot(EquipmentSlot.HEAD), EquipmentSlot.HEAD) ? AQUA_AFFINITY : 0,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        modifier(player, Attributes.KNOCKBACK_RESISTANCE, STEADY,
+                isPiece(player.getItemBySlot(EquipmentSlot.LEGS), EquipmentSlot.LEGS) ? KNOCKBACK_RESISTANCE : 0,
+                AttributeModifier.Operation.ADD_VALUE);
 
         boolean fly = grantsFlight(isOn(player, EquipmentSlot.CHEST), player.isCreative(), player.isSpectator())
                 && paid(player, EquipmentSlot.CHEST, pay && player.getAbilities().flying ? flightCost : 0);

@@ -400,9 +400,31 @@ public final class ForbiddenGameTests {
                 "the jump reaches the set height, and vanilla's jump comes out as vanilla's");
         double fast = speed.getValue();
         com.magicboom.item.ForbiddenArmor.tune(taught, feet, false, 999);
-        expect(helper, com.magicboom.item.ForbiddenArmor.value(taught, com.magicboom.item.ForbiddenArmor.Knob.RUN) == 50
+        expect(helper, com.magicboom.item.ForbiddenArmor.value(taught, com.magicboom.item.ForbiddenArmor.Knob.RUN) == 100
                 && taught.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getValue() > fast
                 && com.magicboom.item.ForbiddenArmor.cost(costs.swiftMana(), 2.0) == costs.swiftMana() * 2, "stronger, clamped and dearer");
+        var run = com.magicboom.item.ForbiddenArmor.Knob.RUN;
+        expect(helper, Math.abs(run.factor(80) - 3.0) < 1.0E-9 && run.factor(15) == 0.75, "every setting is logarithmic past normal");
+        // The passives need no lesson: boots take falls, the robe's thorns prick.
+        var zombie = helper.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new net.minecraft.core.BlockPos(1, 2, 1));
+        var bite = player.damageSources().mobAttack(zombie);
+        player.invulnerableTime = 0;
+        com.magicboom.item.ForbiddenArmor.hurt(player, bite);
+        expect(helper, zombie.getHealth() == zombie.getMaxHealth()
+                && com.magicboom.item.ForbiddenArmor.hurt(player, player.damageSources().fall()).interruptsFurtherEvaluation(), "boots stop the fall, no robe no thorns");
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
+                new net.minecraft.world.item.ItemStack(com.magicboom.item.SchoolItems.FORBIDDEN_PIECES.get(1).get()));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS,
+                new net.minecraft.world.item.ItemStack(com.magicboom.item.SchoolItems.FORBIDDEN_PIECES.get(2).get()));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                new net.minecraft.world.item.ItemStack(com.magicboom.item.SchoolItems.FORBIDDEN_PIECES.get(0).get()));
+        com.magicboom.item.ForbiddenArmor.hurt(player, bite);
+        com.magicboom.item.ForbiddenArmor.tick(player, false);
+        expect(helper, zombie.getHealth() < zombie.getMaxHealth(), "thorns");
+        expect(helper, player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SUBMERGED_MINING_SPEED) >= 1.0 - 1.0E-6
+                && player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE) >= 0.5,
+                "aqua affinity and steady legs");
+        zombie.discard();
         expect(helper, com.magicboom.item.ForbiddenArmor.grantsFlight(true, false, false)
                 && !com.magicboom.item.ForbiddenArmor.grantsFlight(true, true, false), "flight only for survival wearers");
         leave(taught);

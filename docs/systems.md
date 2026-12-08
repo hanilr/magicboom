@@ -166,9 +166,12 @@ flyer falls.
 | Boots | faster sprint, paid while sprinting | 0.55 |
 
 The V screen also sets sight range (12-128 blocks), flight speed (50-400%), climb speed (50-200%),
-jump height (1.5-10 blocks) and run speed (1.5-5x). The costs above are for 24 blocks, 100%, 3 blocks
-and 2x; each cost scales with its setting, except that flight speed above 100% rises logarithmically
-(200% doubles, 400% triples). Flight averages its two settings.
+jump height (1.5-10 blocks) and run speed (1.5-10x). The costs above are for 24 blocks, 100%, 3 blocks
+and 2x. Below that a cost moves in step with its setting; above it every setting rises logarithmically
+(twice the setting doubles the cost, four times triples it). Flight averages its two settings.
+
+Passive while worn, free and for anyone: hood Aqua Affinity, robe thorns (3 damage to a close
+attacker), leggings +0.5 knockback resistance, boots no fall damage.
 
 ## Held books and advancement icons
 
