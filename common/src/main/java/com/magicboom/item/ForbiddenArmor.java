@@ -48,10 +48,13 @@ public final class ForbiddenArmor {
     private static final float FLY_SPEED = 0.05F;
     private static final net.minecraft.resources.ResourceLocation LEAP = MagicBoom.id("forbidden_leap");
 
-    // Where each flyer was a second ago.
+    // Mana is taken this often, so stopping in the air is felt at once.
+    private static final int PAY_TICKS = 5;
+    private static final double PAY_SECONDS = PAY_TICKS / 20.0;
+    // Where each flyer was at the last payment.
     private static final java.util.Map<ServerPlayer, net.minecraft.world.phys.Vec3> LAST_SPOT = new java.util.WeakHashMap<>();
 
-    /** Whether a flyer stayed put over the last second; a little drift still counts. */
+    /** Whether a flyer stayed put since the last payment; a little drift still counts. */
     public static boolean hovering(net.minecraft.world.phys.Vec3 before, net.minecraft.world.phys.Vec3 now) {
         return before.distanceToSqr(now) < 0.25;
     }
@@ -63,7 +66,7 @@ public final class ForbiddenArmor {
         dev.architectury.event.events.common.EntityEvent.LIVING_HURT.register((victim, source, amount) -> hurt(victim, source));
         TickEvent.PLAYER_POST.register(player -> {
             if (player instanceof ServerPlayer server) {
-                tick(server, server.tickCount % 20 == 0);
+                tick(server, server.tickCount % PAY_TICKS == 0);
             }
         });
     }
@@ -212,7 +215,7 @@ public final class ForbiddenArmor {
         return robeOn && !creative && !spectator;
     }
 
-    /** One tick of the abilities; {@code pay} is true once a second. */
+    /** One tick of the abilities; {@code pay} is true four times a second. */
     public static void tick(ServerPlayer player, boolean pay) {
         ForbiddenArmorConfig config = ServerConfigLoader.get().forbiddenArmor();
         var mana = ManaService.get(player);
@@ -231,7 +234,7 @@ public final class ForbiddenArmor {
         double swiftCost = cost(config.swiftMana(), Knob.RUN.factor(sprint));
 
         boolean sight = isOn(player, EquipmentSlot.HEAD) && paid(player, EquipmentSlot.HEAD, pay ? sightCost : 0);
-        if (sight && (pay || !player.hasEffect(MobEffects.NIGHT_VISION))) {
+        if (sight && (player.tickCount % 20 == 0 || !player.hasEffect(MobEffects.NIGHT_VISION))) {
             // Longer than vanilla's 10 s blink warning.
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 240, 0, false, false));
             player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range), other -> other != player)
@@ -292,7 +295,7 @@ public final class ForbiddenArmor {
                 // Measured, not worked out: surges and overcharge change what comes back.
                 double left = ManaService.get(player).current();
                 Double before = LAST_MANA.put(player, left);
-                double net = before != null ? before - left : paidTotal;
+                double net = before != null ? (before - left) / PAY_SECONDS : paidTotal;
                 MagicBoomNetwork.sendToPlayer(player, new ArmorDrainPayload((float) net));
             } else {
                 LAST_MANA.remove(player);
@@ -324,7 +327,7 @@ public final class ForbiddenArmor {
 
     /** Takes the mana; without enough of it the ability ends at once and rests until the mana is full. */
     private static boolean paid(ServerPlayer player, EquipmentSlot slot, double cost) {
-        if (cost <= 0 || ManaService.spend(player, cost)) {
+        if (cost <= 0 || ManaService.spend(player, cost * PAY_SECONDS)) {
             return true;
         }
         player.getItemBySlot(slot).set(ModDataComponents.ABILITY_RESTING.get(), true);
