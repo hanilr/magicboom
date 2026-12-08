@@ -402,6 +402,10 @@ public final class ForbiddenGameTests {
         double drain = costs.sightMana() + costs.flightMana() + costs.leapMana() + costs.swiftMana() - 1.0;
         expect(helper, Math.abs(drain - 1.0) < 1.0E-9 && costs.flightMana() > costs.swiftMana() && costs.swiftMana() > costs.leapMana()
                 && costs.leapMana() > costs.sightMana(), "2 a second in all, flight dearest and sight cheapest");
+        var still = new net.minecraft.world.phys.Vec3(0, 80, 0);
+        expect(helper, com.magicboom.item.ForbiddenArmor.hovering(still, still.add(0.1, 0, 0))
+                && !com.magicboom.item.ForbiddenArmor.hovering(still, still.add(0, 2, 0))
+                && costs.hoverMana() < costs.sightMana(), "hanging still is cheapest of all");
         var flight = com.magicboom.item.ForbiddenArmor.Knob.FLIGHT;
         expect(helper, Math.abs(flight.factor(400) - 3.0) < 1.0E-9 && Math.abs(flight.factor(200) - 2.0) < 1.0E-9, "flight cost is logarithmic");
         double jump = com.magicboom.item.ForbiddenArmor.jumpSpeed(10.0);

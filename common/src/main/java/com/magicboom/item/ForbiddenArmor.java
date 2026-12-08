@@ -48,6 +48,14 @@ public final class ForbiddenArmor {
     private static final float FLY_SPEED = 0.05F;
     private static final net.minecraft.resources.ResourceLocation LEAP = MagicBoom.id("forbidden_leap");
 
+    // Where each flyer was a second ago.
+    private static final java.util.Map<ServerPlayer, net.minecraft.world.phys.Vec3> LAST_SPOT = new java.util.WeakHashMap<>();
+
+    /** Whether a flyer stayed put over the last second; a little drift still counts. */
+    public static boolean hovering(net.minecraft.world.phys.Vec3 before, net.minecraft.world.phys.Vec3 now) {
+        return before.distanceToSqr(now) < 0.25;
+    }
+
     private ForbiddenArmor() {
     }
 
@@ -249,6 +257,16 @@ public final class ForbiddenArmor {
         modifier(player, Attributes.KNOCKBACK_RESISTANCE, STEADY,
                 isPiece(player.getItemBySlot(EquipmentSlot.LEGS), EquipmentSlot.LEGS) ? KNOCKBACK_RESISTANCE : 0,
                 AttributeModifier.Operation.ADD_VALUE);
+
+        // Hanging still in the air costs next to nothing, whatever the speeds are set to.
+        if (pay && player.getAbilities().flying) {
+            net.minecraft.world.phys.Vec3 before = LAST_SPOT.put(player, player.position());
+            if (before != null && hovering(before, player.position())) {
+                flightCost = config.hoverMana();
+            }
+        } else if (pay) {
+            LAST_SPOT.remove(player);
+        }
 
         boolean fly = grantsFlight(isOn(player, EquipmentSlot.CHEST), player.isCreative(), player.isSpectator())
                 && paid(player, EquipmentSlot.CHEST, pay && player.getAbilities().flying ? flightCost : 0);

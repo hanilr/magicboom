@@ -169,6 +169,7 @@ The V screen also sets sight range (12-128 blocks), flight speed (50-400%), clim
 jump height (1.5-10 blocks) and run speed (1.5-10x). The costs above are for 24 blocks, 100%, 3 blocks
 and 2x. Below that a cost moves in step with its setting; above it every setting rises logarithmically
 (twice the setting doubles the cost, four times triples it). Flight averages its two settings.
+Hovering still costs only 0.05 a second (`hover_mana`).
 
 Mana does not come back while it is being spent: regeneration starts 1 second after the last spend,
 by spells or by the armor (`mana_regen_delay_seconds`).
