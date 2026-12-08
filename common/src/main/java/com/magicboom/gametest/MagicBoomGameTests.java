@@ -541,6 +541,10 @@ public final class MagicBoomGameTests {
                 com.magicboom.world.ShrineRecord.fresh(helper.absolutePos(new net.minecraft.core.BlockPos(0, 40, 0)), net.minecraft.world.level.block.Rotation.NONE));
         expect(helper, com.magicboom.world.SchoolSites.inShrine(player.server, helper.absolutePos(new net.minecraft.core.BlockPos(0, 40, 0)).offset(4, 1, 3)),
                 "the shrine altar is protected");
+        // The registry is shared and saved: leave the fake shrine collapsed.
+        com.magicboom.world.ShrineRegistry.get(player.server).update(new com.magicboom.world.ShrineRecord(
+                helper.absolutePos(new net.minecraft.core.BlockPos(0, 40, 0)), net.minecraft.world.level.block.Rotation.NONE, true,
+                com.magicboom.npc.KeeperDialogue.Portal.NONE));
         leave(player);
         helper.succeed();
     }

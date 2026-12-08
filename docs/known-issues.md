@@ -191,7 +191,8 @@ what happens and, where one was suggested, the fix. Remove a line when it is fix
 - The GameTest server does not create datapack dimensions, so the trip into the Regnum (hub
   placement, arrival, `last_portal`) is only checked by hand.
 - A standing shrine cannot be broken in survival, nor can the forbidden district; explosions and
-  pistons are not stopped, and a broken gate frame still closes the gate.
+  pistons are not stopped, and a broken gate frame still closes the gate. The protected box reaches 3
+  blocks past the shrine, so blocks a survival player places there cannot be broken again.
 - Beds explode in the Regnum (`bed_works` false, as in the Nether); the docs do not say what beds
   should do there.
 - A collapsed shrine leaves its record in the registry for good (marked collapsed); harmless, but

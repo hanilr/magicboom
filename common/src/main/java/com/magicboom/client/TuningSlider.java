@@ -29,9 +29,22 @@ final class TuningSlider extends AbstractSliderButton {
     @Override
     protected void applyValue() {
         int next = value >= 1.0 ? 100 : Math.clamp(min + (int) Math.round(value * (100 - min) / 5.0) * 5, min, 100);
-        if (next != percent) {
-            percent = next;
-            changed.accept(next);
+        percent = next;
+    }
+
+    // One packet per drag: each change rewrites the held book, which makes it bob.
+    @Override
+    public void onRelease(double mouseX, double mouseY) {
+        super.onRelease(mouseX, mouseY);
+        changed.accept(percent);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        boolean handled = super.keyPressed(keyCode, scanCode, modifiers);
+        if (handled) {
+            changed.accept(percent);
         }
+        return handled;
     }
 }

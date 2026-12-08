@@ -439,3 +439,9 @@ classes that declare them.
 - Each school quest chain.
 - Each boss fight.
 - Multiplayer: two clients, PvP on and off.
+
+## Book tuning
+
+The `magicboom:book_tuning` item component keeps, per spell id, the power, range and duration
+percents of a gold or better book (`book/Tuning`). The client sends `magicboom:tune_book_spell`
+(hand, spell, settings); the server clamps the numbers and saves them.
