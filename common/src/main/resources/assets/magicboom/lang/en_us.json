@@ -992,7 +992,7 @@
   "subtitles.magicboom.entity.primordial_chimera.hurt": "Primordial Chimera hurts",
   "subtitles.magicboom.entity.primordial_chimera.death": "Primordial Chimera dies",
   "block.magicboom.chimera_egg": "Primordial Chimera Egg",
-  "block.magicboom.chimera_egg.tooltip": "Set an end crystal three blocks to each side to wake it.",
+  "block.magicboom.chimera_egg.tooltip": "Set an end crystal three blocks to each side to wake it. It cannot be mined: let it fall onto a torch.",
   "entity.magicboom.risen_dead": "Risen Dead",
   "entity.magicboom.demon_servant": "Demon Servant",
   "screen.magicboom.pact": "The Dark Pact: choose a spell",

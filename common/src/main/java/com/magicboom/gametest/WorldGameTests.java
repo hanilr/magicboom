@@ -911,7 +911,25 @@ public final class WorldGameTests {
         // Each lair's template loads its boss, with the size, health and loot written into it.
         // The chimera's egg between four end crystals brings the beast back.
         var eggAt = helper.absolutePos(new net.minecraft.core.BlockPos(4, 2, 4));
-        helper.getLevel().setBlockAndUpdate(eggAt, com.magicboom.block.ModBlocks.CHIMERA_EGG.get().defaultBlockState());
+        var egg = com.magicboom.block.ModBlocks.CHIMERA_EGG.get();
+        // Over a torch with air under it, the egg falls and comes loose as an item.
+        var perch = eggAt.above(3);
+        helper.getLevel().setBlockAndUpdate(eggAt.below(), Blocks.STONE.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(eggAt, Blocks.TORCH.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(perch, egg.defaultBlockState());
+        expect(helper, egg.defaultBlockState().getDestroySpeed(helper.getLevel(), perch) < 0, "the egg cannot be mined");
+        helper.getLevel().getBlockState(perch).tick(helper.getLevel(), perch, helper.getLevel().getRandom());
+        var falling = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.FallingBlockEntity.class,
+                new net.minecraft.world.phys.AABB(perch).inflate(1));
+        expect(helper, helper.getLevel().getBlockState(perch).isAir() && falling.size() == 1, "the egg falls");
+        for (int step = 0; step < 40 && falling.get(0).isAlive(); step++) {
+            falling.get(0).tick();
+        }
+        var dropped = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(eggAt).inflate(1), item -> item.getItem().is(com.magicboom.item.ModItems.CHIMERA_EGG.get()));
+        expect(helper, !dropped.isEmpty(), "the torch turns the falling egg into an item");
+        dropped.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.getLevel().setBlockAndUpdate(eggAt, egg.defaultBlockState());
         for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
             var at = eggAt.relative(side, 3);
             helper.getLevel().addFreshEntity(new net.minecraft.world.entity.boss.enderdragon.EndCrystal(

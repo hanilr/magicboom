@@ -36,7 +36,7 @@ import java.util.List;
  * The Primordial Chimera's egg. Like the Ender Dragon's return: set an end crystal three blocks to each
  * of its four sides, the crystals beam into the egg, and after ten seconds the chimera lives again.
  */
-public class ChimeraEggBlock extends Block {
+public class ChimeraEggBlock extends net.minecraft.world.level.block.FallingBlock {
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 20);
     private static final int STEP_TICKS = 10;
     private static final int REACH = 3;
@@ -45,6 +45,25 @@ public class ChimeraEggBlock extends Block {
     public ChimeraEggBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(STAGE, 0));
+    }
+
+    public static final com.mojang.serialization.MapCodec<ChimeraEggBlock> CODEC = simpleCodec(ChimeraEggBlock::new);
+
+    @Override
+    protected com.mojang.serialization.MapCodec<ChimeraEggBlock> codec() {
+        return CODEC;
+    }
+
+    /** Taking it by hand does not work, it only burns the hand. */
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        if (!level.isClientSide) {
+            player.igniteForSeconds(3.0F);
+            player.hurt(level.damageSources().hotFloor(), 2.0F);
+            level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.8F, 1.4F);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -64,6 +83,10 @@ public class ChimeraEggBlock extends Block {
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (isFree(level.getBlockState(pos.below())) && pos.getY() >= level.getMinBuildHeight()) {
+            net.minecraft.world.entity.item.FallingBlockEntity.fall(level, pos, state.setValue(STAGE, 0));
+            return;
+        }
         List<EndCrystal> crystals = crystals(level, pos);
         int stage = state.getValue(STAGE);
         if (crystals.size() < 4 || level.getDifficulty() == Difficulty.PEACEFUL) {
