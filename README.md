@@ -83,3 +83,7 @@ Start a development client or server:
 
 Magic Boom is licensed under the [Mozilla Public License 2.0](LICENSE).
 Copyright © Hakkı Anıl Ragıboğlu; see [`NOTICE`](NOTICE).
+
+## Sounds
+
+The sounds are generated with Stable Audio 3 (`tools/ai_sounds.py`). Powered by Stability AI.

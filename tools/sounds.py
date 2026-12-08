@@ -1,6 +1,7 @@
 """Synthesises the mod's own sounds (Ogg Vorbis, mono, 44.1 kHz) into assets/magicboom/sounds and
 registers them in sounds.json. Needs numpy and soundfile (pip install numpy soundfile).
-Seeded, so the files do not change between runs."""
+Seeded, so the files do not change between runs.
+Running it overwrites the generated sounds: run ai_sounds.py afterwards."""
 import json
 import os
 
