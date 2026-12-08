@@ -21,5 +21,6 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractC
     @Inject(method = "<init>", at = @At("TAIL"))
     private void magicboom$wings(EntityRendererProvider.Context context, boolean slim, CallbackInfo callback) {
         addLayer(new WingLayer(this));
+        addLayer(new com.magicboom.client.ForbiddenGlowLayer(this));
     }
 }

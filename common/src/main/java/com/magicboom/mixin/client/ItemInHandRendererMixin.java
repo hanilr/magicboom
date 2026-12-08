@@ -22,4 +22,10 @@ public class ItemInHandRendererMixin {
             callback.cancel();
         }
     }
+
+    @Inject(method = "renderItem", at = @At("TAIL"))
+    private void magicboom$wandGlow(LivingEntity holder, ItemStack stack, ItemDisplayContext context, boolean leftHand,
+                                    PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo callback) {
+        com.magicboom.client.WandInHand.render(holder, stack, context, leftHand, pose, buffers);
+    }
 }

@@ -4,6 +4,8 @@ import com.magicboom.MagicBoom;
 import com.magicboom.config.ForbiddenArmorConfig;
 import com.magicboom.config.ServerConfigLoader;
 import com.magicboom.mana.ManaService;
+import com.magicboom.network.ArmorDrainPayload;
+import com.magicboom.network.MagicBoomNetwork;
 import com.magicboom.progression.ForbiddenRitual;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.network.chat.Component;
@@ -115,6 +117,14 @@ public final class ForbiddenArmor {
             player.getAbilities().flying = false;
             player.onUpdateAbilities();
         }
+        if (pay) {
+            double paidTotal = (sight ? config.sightMana() : 0) + (leap ? config.leapMana() : 0) + (swift ? config.swiftMana() : 0)
+                    + (fly && player.getAbilities().flying ? config.flightMana() : 0);
+            if (SLOTS.stream().anyMatch(slot -> isOn(player, slot))) {
+                MagicBoomNetwork.sendToPlayer(player, new ArmorDrainPayload((float) paidTotal,
+                        (float) ServerConfigLoader.get().manaRegenPerSecond()));
+            }
+        }
         ItemStack robe = player.getItemBySlot(EquipmentSlot.CHEST);
         if (isPiece(robe, EquipmentSlot.CHEST)) {
             boolean airborne = fly && player.getAbilities().flying;
@@ -123,6 +133,20 @@ public final class ForbiddenArmor {
                 robe.set(ModDataComponents.WINGS_OPEN.get(), airborne);
             }
         }
+    }
+
+    /** The leggings' energy, let out under a jumping wearer for everyone to see. */
+    public static void burst(ServerPlayer player) {
+        net.minecraft.server.level.ServerLevel level = player.serverLevel();
+        for (int i = 0; i < 24; i++) {
+            double angle = i * Math.PI / 12;
+            // A count of 0 makes the offsets a velocity: an expanding ring.
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + 0.1, player.getZ(),
+                    0, Math.cos(angle), 0.02, Math.sin(angle), 0.28);
+        }
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 0.3, player.getZ(), 30, 0.3, 0.2, 0.3, 0.1);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.FLASH, player.getX(), player.getY() + 0.2, player.getZ(), 1, 0, 0, 0, 0);
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BREEZE_JUMP, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.8F);
     }
 
     /** Takes the mana; when there is not enough, the ability switches itself off. */

@@ -24,7 +24,16 @@ public final class ManaHud {
     // The font treats an alpha below 4 as opaque, so a nearly faded label is skipped instead.
     private static final float MIN_TEXT_ALPHA = 4.0F / 255.0F;
 
+    // What the forbidden armor takes and what comes back, per second, as the server last said.
+    private static float armorPaid;
+    private static float armorRegen;
+
     private ManaHud() {
+    }
+
+    static void drain(float paid, float regen) {
+        armorPaid = paid;
+        armorRegen = regen;
     }
 
     public static void init() {
@@ -36,7 +45,10 @@ public final class ManaHud {
         if (minecraft.player == null || minecraft.options.hideGui) {
             return;
         }
-        float alpha = ClientManaState.alpha(Util.getMillis());
+        // The bar stays up while any armor ability is awake.
+        java.util.List<net.minecraft.world.entity.EquipmentSlot> awake = com.magicboom.item.ForbiddenArmor.SLOTS.stream()
+                .filter(slot -> com.magicboom.item.ForbiddenArmor.isOn(minecraft.player, slot)).toList();
+        float alpha = awake.isEmpty() ? ClientManaState.alpha(Util.getMillis()) : 1.0F;
         if (alpha <= 0.0F) {
             return;
         }
@@ -56,6 +68,9 @@ public final class ManaHud {
             graphics.fill(x + width + 1, y, x + width + 1 + overcharge, y + height, argb(OVERCHARGE, 255 * alpha));
         }
         renderLevel(graphics, minecraft, bar, alpha);
+        if (!awake.isEmpty()) {
+            renderArmor(graphics, minecraft, awake);
+        }
     }
 
     /**
@@ -75,6 +90,24 @@ public final class ManaHud {
             graphics.drawString(minecraft.font, Component.translatable("hud.magicboom.level", level), label.x(), label.y(),
                     argb(LABEL, 255 * alpha), true);
         }
+    }
+
+    /** Top left: the awake abilities, the mana left, what it loses a second, and how long it lasts. */
+    private static void renderArmor(GuiGraphics graphics, Minecraft minecraft,
+                                    java.util.List<net.minecraft.world.entity.EquipmentSlot> awake) {
+        net.minecraft.network.chat.MutableComponent names = Component.empty();
+        for (int i = 0; i < awake.size(); i++) {
+            names.append(i == 0 ? "" : ", ").append(Component.translatable("screen.magicboom.armor." + awake.get(i).getName()));
+        }
+        float net = armorPaid - armorRegen;
+        Component time = net > 0.0F
+                ? Component.translatable("hud.magicboom.armor.left", (int) Math.ceil(ClientManaState.current() / net))
+                : Component.translatable("hud.magicboom.armor.holding");
+        Component mana = Component.translatable("hud.magicboom.armor.mana", (int) ClientManaState.current(), (int) ClientManaState.max(),
+                String.format(java.util.Locale.ROOT, "%+.1f", -net));
+        graphics.drawString(minecraft.font, names, 4, 4, 0xFFD890F0, true);
+        graphics.drawString(minecraft.font, mana, 4, 14, 0xFF80B0FF, true);
+        graphics.drawString(minecraft.font, time, 4, 24, net > 0.0F && ClientManaState.current() / net < 4 ? 0xFFFF5050 : 0xFFFFFFFF, true);
     }
 
     private static int argb(int rgb, float alpha) {

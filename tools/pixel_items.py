@@ -658,6 +658,20 @@ def forbidden_armor():
         png(name + '.png', 64, 32, px)
 
 
+def glow_sheet():
+    """Skins for the 2x2x2 gems (one per school, 8x4 each) and the eyes."""
+    px = {}
+    for n, color in enumerate(SIX):
+        c = ramp(color)
+        for y in range(4):
+            for x in range(8):
+                px[(n * 8 + x, y)] = c[4] if (x + y) % 3 == 0 else c[3] if y < 2 else c[2]
+    for y in range(2):
+        for x in range(48, 54):
+            px[(x, y)] = (255, 60, 140, 255)
+    png('entity/forbidden_glow.png', 64, 32, px)
+
+
 def wings():
     """A 24x20 membrane on a dark arm, its rim burning from one school colour into the next."""
     px = {}
@@ -847,4 +861,5 @@ if __name__ == '__main__':
         armor(name, *colors)
     forbidden_armor()
     wings()
+    glow_sheet()
     print('drew item icons and armor layers')
