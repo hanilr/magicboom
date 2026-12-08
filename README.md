@@ -10,7 +10,7 @@ have original Latin names and are defined as JSON data, so datapacks can tune or
 - **Loaders:** Fabric and NeoForge (requires [Architectury API](https://modrinth.com/mod/architectury-api);
   Fabric also requires Fabric API)
 - **Java:** 21
-- **Version:** 1.0.0
+- **Version:** 1.1.0
 
 | | |
 |---|---|

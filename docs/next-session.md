@@ -1,6 +1,6 @@
 # Next session
 
-State on 2026-12-08: everything the owner asked for is done and merged into `master` (version 1.0.0,
+State on 2026-12-08: everything the owner asked for is done and merged into `master` (version 1.1.0,
 local only, no remote). The 2026-12-07 list and the later boss, animation and release requests are in
 `git log`.
 
