@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "magicboom:block/vitex_sapling"
+    "layer0": "magicboom:item/vitex_sapling"
   }
 }

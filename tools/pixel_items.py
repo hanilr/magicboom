@@ -1,6 +1,7 @@
-"""Item icons and worn uniforms in the vanilla Minecraft style (owner decision, 2026-12-08: the 64x64
-art did not fit the game). Icons are 16x16, armor layers 64x32: hard pixels, a few shades per material,
-an outline in the material's own colour, light from the top left. Standard library only.
+"""Item icons and worn uniforms in a detailed vanilla Minecraft style (owner decisions, 2026-12-08: the
+smooth 64x64 art did not fit the game; then "more detail"). Icons are 32x32, armor layers 64x32: hard
+pixels, five shades per material, an outline in the material's own colour, light from the top left.
+Standard library only.
 
     python tools/pixel_items.py
 
@@ -8,11 +9,14 @@ This is the only tool that should write these files; the older *_assets.py tools
 hold earlier art and would overwrite it.
 """
 import colorsys
+import math
 import os
+import random
 import struct
 import zlib
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'common', 'src', 'main', 'resources', 'assets', 'magicboom', 'textures')
+N = 32
 
 
 def png(path, w, h, px):
@@ -31,7 +35,7 @@ def ramp(base):
     r, g, b = (int(base[i:i + 2], 16) / 255 for i in (0, 2, 4))
     h, l, s = colorsys.rgb_to_hls(r, g, b)
     out = []
-    for dl, ds, dh in ((0.32, 1.1, 1.0), (0.62, 1.1, 0.5), (1.0, 1.0, 0.0), (1.28, 0.95, -0.2), (1.62, 0.9, -0.4)):
+    for dl, ds, dh in ((0.32, 1.1, 1.0), (0.66, 1.1, 0.5), (1.0, 1.0, 0.0), (1.26, 0.95, -0.2), (1.62, 0.9, -0.4)):
         light = l * dl if dl <= 1 else l + (1 - l) * (dl - 1)
         toward = 0.66 if dh > 0 else 0.14
         hue = h + ((toward - h + 0.5) % 1 - 0.5) * abs(dh) * 0.12
@@ -40,15 +44,92 @@ def ramp(base):
     return out
 
 
-def draw(name, grid, a='888888', b='888888', c='888888', folder='item', size=16):
-    """Grid letters: 01234 are material a (outline to highlight), abcde material b, vwxyz material c."""
-    pal = {'W': (255, 255, 255, 255)}
-    for keys, base in (('01234', a), ('abcde', b), ('vwxyz', c)):
-        pal.update(zip(keys, ramp(base)))
-    rows = grid.split()
-    assert len(rows) <= size and all(len(r) == size for r in rows), name
-    top = size - len(rows)  # short grids sit on the bottom edge, as vanilla items do
-    png(f'{folder}/{name}.png', size, size, {(x, y + top): pal[ch] for y, r in enumerate(rows) for x, ch in enumerate(r) if ch != '.'})
+# --- Shapes: sets of pixels ------------------------------------------------------------------------
+
+def where(test):
+    return {(x, y) for y in range(N) for x in range(N) if test(x + 0.5, y + 0.5)}
+
+
+def disc(cx, cy, r, ry=None):
+    ry = ry or r
+    return where(lambda x, y: ((x - cx) / r) ** 2 + ((y - cy) / ry) ** 2 <= 1)
+
+
+def poly(*pts):
+    pts = list(pts)
+
+    def inside(x, y):
+        hit = False
+        for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+            if (ay > y) != (by > y) and x < ax + (y - ay) / (by - ay) * (bx - ax):
+                hit = not hit
+        return hit
+    return where(inside)
+
+
+def line(a, b, w=1.0, w2=None):
+    """A stroke from a to b, w wide at a and w2 wide at b."""
+    (ax, ay), (bx, by) = a, b
+    dx, dy = bx - ax, by - ay
+    w2 = w if w2 is None else w2
+
+    def inside(x, y):
+        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy or 1)))
+        return math.hypot(x - ax - t * dx, y - ay - t * dy) <= (w + (w2 - w) * t) / 2 + 0.2
+    return where(inside)
+
+
+def path(pts, w):
+    return set().union(*(line(a, b, w) for a, b in zip(pts, pts[1:])))
+
+
+class Icon:
+    def __init__(self, name):
+        self.px, self.rng = {}, random.Random(name)
+
+    def part(self, mask, base, grain=0.0, flat=None):
+        """Paints a shape: outline, a lit top-left rim, a shaded bottom-right rim and a diagonal fall of light."""
+        c = ramp(base)
+        if not mask:
+            return mask
+        if flat is not None:
+            self.px.update({p: c[flat] for p in mask})
+            return mask
+        lo = min(x + y for x, y in mask)
+        span = max(1, max(x + y for x, y in mask) - lo)
+        for x, y in sorted(mask):
+            def out(dx, dy):
+                return (x + dx, y + dy) not in mask
+            if out(1, 0) or out(0, 1):
+                i = 0
+            elif out(-1, 0) or out(0, -1):
+                i = 1
+            elif out(-2, 0) or out(0, -2) or out(-1, -1):
+                i = 4 if (x + y - lo) / span < 0.35 else 3
+            elif out(2, 0) or out(0, 2) or out(1, 1):
+                i = 1
+            else:
+                t = (x + y - lo) / span + ((x + y) % 2) * 0.06  # dithered band edges
+                i = 3 if t < 0.36 else 2 if t < 0.74 else 1
+                if grain and self.rng.random() < grain:
+                    i = max(1, min(3, i + self.rng.choice((-1, 1))))
+            self.px[(x, y)] = c[i]
+        return mask
+
+    def dots(self, pts, base, i):
+        c = ramp(base)
+        self.px.update({p: c[i] for p in pts if 0 <= p[0] < N and 0 <= p[1] < N})
+
+    def spark(self, x, y, base):
+        self.dots([(x, y)], base, 4)
+        self.dots([(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)], base, 3)
+
+    def gem(self, cx, cy, r, base):
+        self.part(disc(cx, cy, r), base)
+        self.px[(int(cx - r * 0.4), int(cy - r * 0.4))] = (255, 255, 255, 255)
+
+    def save(self, name, folder='item'):
+        png(f'{folder}/{name}.png', N, N, self.px)
 
 
 SCHOOLS = {  # cloth, trim, gem
@@ -60,517 +141,417 @@ SCHOOLS = {  # cloth, trim, gem
     'umbra': ('3a3450', '7a55b0', '58d8cc'),
 }
 
-# --- Icons shared by several items -----------------------------------------------------------------
 
-CRYSTAL = """
-................
-.......00.......
-......0430......
-.....043210.....
-.....042210.....
-....04322110....
-....04322110....
-....03322110....
-....03322110....
-....03221110....
-....03221110....
-.....032110.....
-.....022110.....
-......0210......
-.......00.......
-................
-"""
+def emblem(i, school, cx, cy, base, k=1.0):
+    """The school's sign, about 9k pixels across."""
+    def p(x, y):
+        return cx + x * k, cy + y * k
+    if school == 'arcanum':
+        m = poly(p(0, -5), p(1.4, -1.4), p(5, 0), p(1.4, 1.4), p(0, 5), p(-1.4, 1.4), p(-5, 0), p(-1.4, -1.4))
+    elif school == 'ignis':
+        m = poly(p(0.5, -5), p(3.5, -0.5), p(3, 3), p(0, 5), p(-3, 3), p(-3.5, 0), p(-1.5, -1.5), p(-1, -0.5))
+    elif school == 'terra':
+        m = poly(p(0, -5), p(3.5, -1.5), p(3, 2), p(0, 4), p(-3, 2), p(-3.5, -1.5)) | line(p(0, 2), p(0, 5), 1.0)
+    elif school == 'aer':
+        m = path([p(-4.5, -2), p(2, -2.5), p(3, -4), p(1, -4.5)], 1.0) | path([p(-4, 0.8), p(4, 0.5), p(4.5, 2.5), p(2.5, 3)], 1.0) | line(p(-3, 3.5), p(0, 3.5), 1.0)
+    elif school == 'lumen':
+        m = disc(cx, cy, 2.6 * k) | set().union(*(line(p(0, 0), p(5 * math.cos(a), 5 * math.sin(a)), 0.8) for a in (n * math.pi / 4 for n in range(8))))
+    else:
+        m = disc(cx, cy, 4.5 * k) - disc(cx + 2.4 * k, cy - 1.4 * k, 3.8 * k)
+    i.dots([(x + 1, y + 1) for x, y in m], base, 0)
+    i.dots(m, base, 3)
+    i.dots([q for q in m if (q[0] - 1, q[1]) not in m or (q[0], q[1] - 1) not in m], base, 4)
 
-MEDALLION = """
-......0000......
-.....03..30.....
-.....02..20.....
-......0220......
-....00233200....
-...0243333210...
-..043aaaaaa210..
-..04aabccbaa20..
-.032abcdecba210.
-.032abceecba210.
-.032abcddcba210..
-..03aabccbaa10..
-..022aaaaaa210..
-...0212222110...
-....00111100....
-......0000......
-""".replace('210..\n..03a', '210.\n..03a')
 
-BRANCH = """
-................
-..........abb...
-...abb...abccb..
-..abccb..abdcb..
-..abdcb.0.abb...
-...abb.0320.....
-....0..030......
-....0320320.abb.
-.....032320abccb
-.abb..03200abdcb
-abccb.0320...abb
-abdcb0320.......
-.abb0320........
-...0320.........
-..0320..........
-..000...........
-"""
+# --- Icons ------------------------------------------------------------------------------------------
 
-BOOK = """
-................
-....000000000...
-...0433333332a0.
-..04333333332e0.
-..032222222210a.
-..032223d22210e.
-..03223dcd2210a.
-..0323dcbcd210e.
-..03223dcd2210a.
-..032223d22210e.
-..032222222210a.
-..032222222210e.
-..021111111100a.
-..00eeeeeeeeed0.
-..0aaaaaaaaaaa0.
-...00000000000..
-"""
+def crystal(school, base):
+    i = Icon(school)
+    for pts in (((6, 17), (10, 15), (13, 20), (12, 28), (8, 27)), ((21, 14), (26, 17), (24, 27), (19, 28), (19, 19))):
+        i.part(poly(*pts), base)
+    body = i.part(poly((16, 2), (22, 8), (21, 26), (16, 30), (11, 26), (10, 8)), base)
+    i.part(poly((11, 9), (15, 11), (15, 28), (12, 25)) & body, base, flat=3)
+    i.part(poly((17, 11), (21, 9), (20, 25), (17, 28)) & body, base, flat=1)
+    i.part(poly((16, 3), (21, 8), (16, 10), (11, 8)), base, flat=3)
+    i.dots(line((16, 10), (16, 29), 0.6) & body, base, 4)
+    i.dots([(13, 11), (13, 12), (13, 13), (14, 7), (15, 6)], base, 4)
+    i.spark(25, 7, base)
+    i.spark(6, 10, base)
+    i.save(f'{school}_crystal')
 
-POTION = """
-................
-......0000......
-.....0vwwv0.....
-......0xv0......
-.....043320.....
-......0420......
-......0320......
-....00432200....
-...04bcccccb0...
-..04bddccccbb0..
-..03cdcccccbb0..
-..03ccccccbbb0..
-..02bccccbbba0..
-...02bbbbbaa0...
-....00aaaa00....
-......0000......
-"""
 
-KEY = """
-................
-.........0000...
-........043320..
-.......0430.320.
-.......030ab.20.
-.......032.b320.
-........0322210.
-.......0320000..
-......0320......
-.....0320.......
-....0320........
-...0320.0.......
-..0320.040......
-.03204032.......
-.032032020......
-..000.000.......
-"""
+def medallion(school, metal, gem):
+    i = Icon(school)
+    i.part(disc(16, 5, 4.5) - disc(16, 5, 2.0), metal)
+    i.part(disc(16, 19, 12), metal, grain=0.08)
+    for n in range(12):
+        a = n * math.pi / 6
+        i.dots([(int(16 + 10 * math.cos(a)), int(19 + 10 * math.sin(a)))], metal, 4)
+        i.dots([(int(16 + 10 * math.cos(a)) + 1, int(19 + 10 * math.sin(a)) + 1)], metal, 0)
+    dark = {'lumen': '8a6a20', 'aer': '3c6488', 'umbra': '241c3c', 'ignis': '5a1414', 'terra': '1c4424', 'arcanum': '34185a'}[school]
+    i.part(disc(16, 19, 8.2), dark)
+    emblem(i, school, 16, 19, gem, 1.25)
+    i.save(f'artifact_{school}')
 
-RUNE = """
-................
-................
-....000000......
-...04433320.....
-..0443333320....
-.044333333320...
-.04333333332200.
-.04333333332210.
-.03333333322210.
-.03333333222110.
-.02333322222110.
-..022222222110..
-...0222221110...
-....00111100....
-......0000......
-................
-"""
 
-# Marks carved into the rune stones, as (x, y) of the glowing pixels.
-MARKS = {
-    'rune_chain': ((5, 6), (6, 6), (7, 6), (5, 7), (7, 7), (5, 8), (6, 8), (7, 8), (8, 8), (9, 8), (7, 9), (9, 9), (7, 10), (8, 10), (9, 10)),
-    'rune_haste': ((9, 4), (8, 5), (7, 6), (6, 7), (7, 7), (8, 7), (9, 7), (8, 8), (7, 9), (6, 10), (5, 11)),
-    'rune_power': ((7, 4), (6, 5), (7, 5), (8, 5), (5, 6), (7, 6), (9, 6), (7, 7), (7, 8), (7, 9), (7, 10), (7, 11)),
-    'rune_reach': ((6, 5), (7, 5), (8, 5), (5, 6), (9, 6), (5, 7), (7, 7), (9, 7), (5, 8), (9, 8), (6, 9), (7, 9), (8, 9)),
-    'rune_thrift': ((7, 4), (7, 5), (7, 6), (5, 6), (9, 6), (4, 7), (10, 7), (4, 8), (10, 8), (5, 9), (9, 9), (6, 10), (7, 10), (8, 10)),
-    'rune_fragment': ((7, 5), (5, 6), (7, 6), (9, 6), (6, 7), (7, 7), (8, 7), (7, 8), (7, 9), (7, 10)),
+def key(school, metal, gem):
+    i = Icon(school)
+    i.part(line((17, 15), (5, 27), 3.6), metal)
+    for a, b in (((6, 25), (11, 30)), ((10, 21), (14, 25))):
+        i.part(line(a, b, 3.0), metal)
+    i.part(line((16, 13), (19, 16), 4.4), metal)
+    i.part(disc(22, 10, 8) - disc(22, 10, 3.4), metal, grain=0.06)
+    for x, y in ((22, 2.5), (29.5, 10), (27.5, 4.5)):
+        i.part(disc(x, y, 2.0), metal)
+    i.gem(22, 10, 3.6, gem)
+    i.save(f'school_key_{school}')
+
+
+def branch(name, leaf, bloom):
+    i = Icon(name)
+    wood = '7a5230'
+    i.part(line((3, 30), (18, 14), 3.6, 2.4), wood, grain=0.15)
+    for a, b in (((10, 22), (8, 11)), ((15, 17), (25, 17)), ((18, 14), (21, 6))):
+        i.part(line(a, b, 2.4, 1.6), wood)
+
+    def blade(cx, cy, dx, dy):
+        n = math.hypot(dx, dy)
+        ux, uy = dx / n, dy / n
+        m = poly((cx, cy), (cx + ux * 4 - uy * 2.8, cy + uy * 4 + ux * 2.8), (cx + ux * 9, cy + uy * 9),
+                 (cx + ux * 4 + uy * 2.8, cy + uy * 4 - ux * 2.8))
+        i.part(m, leaf)
+        i.dots(line((cx + ux, cy + uy), (cx + ux * 7, cy + uy * 7), 0.6) & m, leaf, 1)
+
+    for args in ((8, 12, -1, -0.3), (8, 11, 0, -1), (24, 17, 1, 0.5), (24, 17, 0.4, -1), (21, 7, 1, -0.4), (20, 7, -0.7, -0.8), (13, 20, 0.3, 1)):
+        blade(*args)
+    for x, y in ((9, 10), (22, 6), (25, 17)):
+        for n in range(5):
+            a = n * 2 * math.pi / 5 - 1.5
+            i.part(disc(x + 2.1 * math.cos(a), y + 2.1 * math.sin(a), 1.7), bloom)
+        i.part(disc(x, y, 1.3), 'f0d040', flat=3)
+    i.save(f'{name}_branch')
+
+
+def book(name, cover, jewel):
+    i = Icon(name)
+    i.part(poly((5, 6), (9, 2), (29, 2), (29, 26), (25, 30), (5, 30)), cover)
+    pages = poly((25, 6), (28, 3), (28, 25), (25, 29))
+    i.part(pages, 'e8dcc0', flat=3)
+    i.dots([q for q in pages if q[1] % 3 == 0], 'e8dcc0', 1)
+    i.part(poly((4, 6), (26, 6), (26, 30), (4, 30)), cover, grain=0.12)
+    i.part(poly((4, 6), (9, 6), (9, 30), (4, 30)), cover)
+    for y in (9, 18, 25):
+        i.part(poly((4, y), (9, y), (9, y + 3), (4, y + 3)), 'c8a040')
+    for x, y, sx, sy in ((11, 8, 1, 1), (23, 8, -1, 1), (11, 27, 1, -1), (23, 27, -1, -1)):
+        i.dots([(x + sx * d, y) for d in range(4)] + [(x, y + sy * d) for d in range(4)], 'd8b050', 3)
+        i.dots([(x, y)], 'd8b050', 4)
+    i.part(disc(17, 18, 6), 'd8b050')
+    i.part(disc(17, 18, 4.2), cover, flat=1)
+    if name == 'forbidden':  # an eye instead of the set stone
+        i.part(poly((12, 18), (17, 14), (22, 18), (17, 22)), jewel)
+        i.dots([(x, y) for x in (16, 17) for y in range(16, 20)], '200808', 0)
+    else:
+        i.gem(17, 18, 3.4, jewel)
+    i.part(poly((19, 29), (22, 29), (22, 32), (20.5, 30), (19, 32)), 'b02828', flat=2)
+    i.save(f'{name}_spell_book')
+
+
+def potion(name, liquid):
+    i = Icon(name)
+    i.part(disc(16, 21, 10.5, 10) | poly((13, 7), (19, 7), (19, 14), (13, 14)), 'a8cce4')
+    fill = disc(16, 21, 8.6, 8.2) & where(lambda x, y: y > 17 + math.sin(x * 0.7))
+    i.part(fill, liquid)
+    i.dots([q for q in fill if (q[0], q[1] - 1) not in fill], liquid, 4)
+    i.dots([(14, 23), (19, 20), (17, 26), (21, 24)], liquid, 4)
+    i.dots([(9, 19), (9, 20), (9, 21), (10, 17), (10, 18), (10, 23), (11, 25), (14, 10), (14, 11), (14, 12)], 'e8f6ff', 4)
+    i.part(poly((11, 6), (21, 6), (21, 9), (11, 9)), 'a8cce4')
+    i.part(poly((13, 1), (19, 1), (19, 7), (13, 7)), '9a6434', grain=0.3)
+    i.part(line((13, 11), (19, 11), 2), 'c8a040')
+    i.save(name)
+
+
+def rune(name, glow, strokes):
+    i = Icon(name)
+    stone = '84808a'
+    body = poly((9, 5), (21, 3), (28, 9), (30, 20), (24, 28), (11, 30), (3, 23), (3, 12))
+    i.part(body, stone, grain=0.22)
+    for a, b in (((5, 20), (9, 22)), ((23, 6), (25, 11)), ((20, 27), (24, 24))):
+        i.dots(line(a, b, 0.6), stone, 1)
+    mark = set().union(*(path(s, 1.8) for s in strokes)) & body
+    i.dots([(x + 1, y + 1) for x, y in mark], stone, 0)
+    i.dots([(x - 1, y) for x, y in mark if (x - 1, y) not in mark], glow, 1)
+    i.dots(mark, glow, 3)
+    i.dots([q for q in mark if (q[0] + q[1]) % 3 == 0], glow, 4)
+    i.save(name)
+
+
+RUNES = {
+    'rune_chain': ('40e8d0', [[(9, 10), (16, 10), (16, 17), (9, 17), (9, 10)], [(15, 15), (23, 15), (23, 23), (15, 23), (15, 15)]]),
+    'rune_haste': ('f8d838', [[(20, 7), (11, 17), (20, 16), (11, 26)]]),
+    'rune_power': ('f05040', [[(16, 26), (16, 8)], [(10, 14), (16, 7), (22, 14)], [(11, 21), (16, 17), (21, 21)]]),
+    'rune_reach': ('48c0f0', [[(16, 9), (23, 16), (16, 23), (9, 16), (16, 9)], [(16, 15), (16, 17)], [(6, 16), (8, 16)], [(24, 16), (26, 16)]]),
+    'rune_thrift': ('60e070', [[(11, 11), (9, 16), (11, 22), (16, 24), (21, 22), (23, 16), (21, 11)], [(16, 6), (16, 17)]]),
+    'rune_fragment': ('70d8f8', [[(16, 8), (16, 25)], [(9, 10), (16, 17), (23, 10)], [(12, 24), (16, 20)]]),
 }
 
-TALISMAN = """
-.......00.......
-......0..0......
-......0..0......
-.....003300.....
-....04333320....
-...0433aa3320...
-..0433abba3210..
-..043abcdba210..
-..033abddba210..
-..033abccba210..
-..0233abba2110..
-...02332a2110...
-....02222110....
-.....021110.....
-......0110......
-.......00.......
-"""
 
-# --- One-off icons ---------------------------------------------------------------------------------
-
-EMBER = """
-................
-.......c........
-......cdc.......
-......cddc......
-.....cdeedc.....
-...c.cdeedc.....
-....bcdWedcb.c..
-....0bcdddcb0...
-...0220bcb0220..
-..043222b232210.
-..03b221222b110.
-.032bc22bc221110
-.0222b2bdb222100
-..022222b221100.
-...001111111000.
-.....0000000....
-"""
-
-HELPER_CHARM = """
-......0000......
-.....0....0.....
-......0..0......
-.......00.......
-.....003300.....
-....04333320....
-...0433333220...
-..043aaaaaa210..
-..043abddba210..
-..033adWcda210..
-..033abccba210..
-..023aaaaaa110..
-...0222222110...
-....02221110....
-.....000000.....
-................
-"""
-
-LIGHT_SHARD = """
-................
-..........00....
-.........0440...
-........04420...
-..e....044320...
-.......04321....
-......043320..e.
-.....044320.....
-.....04320......
-....044320......
-...044320.......
-...04320........
-..0420.....e....
-..020...........
-..00............
-................
-"""
-
-LIVING_ROOT = """
-................
-...........abb..
-..........abccb.
-.....0....0abcb.
-....030..030bb..
-....0320.0320...
-.....03203320...
-......0333200...
-.....033220.....
-....03220320....
-...03320..0320..
-..03220....020..
-.0320.......00..
-.020............
-.00.............
-................
-"""
-
-STAR_FRAGMENT = """
-................
-.......00.......
-.......040......
-......0440......
-......04320.....
-..000044320.....
-..0444433200000.
-...0443W3222210.
-....043332211000
-.....04322100...
-.....043221.....
-....04320210....
-....0430.0210...
-...0430...010...
-...000.....00...
-................
-"""
-
-FEATHER = """
-................
-...........000..
-.........004440.
-........0443ee0.
-.......0433ee30.
-......043ee3320.
-.....0433ee320..
-.....043ee3320..
-....043ee33210..
-....03ee33210...
-....0ee33210....
-...0bb32210.....
-...0bb0000......
-..0bb0..........
-.0bb0...........
-.000............
-"""
-
-ASH = """
-................
-................
-................
-................
-................
-..........b.....
-....b...........
-.......00.......
-......0430..b...
-.....04b320.....
-....0433321.....
-...04332b2210...
-..0433b3322210..
-.043322222b2110.
-0322b22222221110
-.00000000000000.
-"""
-
-FORBIDDEN_WAND = """
-...........000..
-..........0deb0.
-.........0cdccb0
-.........0bccbb0
-..........0bbb0.
-.........032000.
-........0320....
-.......0b20.....
-......0320......
-.....0320.......
-....0b20........
-...0320.........
-..0320..........
-.0b20...........
-0320............
-000.............
-"""
-
-MANA_SURGE = """
-..................
-........00........
-........040.......
-.......0430.......
-.......04320......
-......043320......
-.....04433210.....
-.....04332210.....
-....0443322210....
-....043W322210....
-....03WW322110....
-....033W222110....
-.....03322110.....
-.....02222110.....
-......021110......
-.......0000.......
-..................
-..................
-"""
-
-# --- Uniforms --------------------------------------------------------------------------------------
-
-HOOD = """
-................
-..........000...
-........004320..
-......0044332...
-.....0433332....
-....04333332....
-....043333320...
-...0433333320...
-...04322222320..
-..043200000230..
-..0320.....0220.
-..0320.....0210.
-..032a.....a210.
-.0bddddddddddcb0
-.0abbbbbccbbbba0
-..000000000000..
-"""
-
-ROBE = """
-................
-....000..000....
-...04320043320..
-..0433b00b33210.
-.043323bb3332110
-.0432032d3320210
-.0432032b3320210
-.032003ede320010
-.0db003bd33200b0
-.000.0432332000.
-.....0ccdccb0...
-.....0abbbba0...
-.....04323210...
-....043323210...
-....032322110...
-....000000000...
-""".replace('.....0ccdccb0...\n.....0abbbba0...\n.....04323210...', '....0ccddccb0...\n....0abbbbba0...\n....043323210...')
-
-LEGGINGS = """
-................
-...0000000000...
-...0cddeeddcb0..
-...0abbbbbbba0..
-...04333332210..
-...04322222110..
-...0432..02210..
-...0432..02210..
-...0432..02210..
-...0432..02210..
-...0332..02210..
-...0332..02110..
-...0ddc..0dcb0..
-...0bba..0bba0..
-...0000..00000..
-................
-""".replace('...0000000000...', '...000000000....').replace('..0ddc..0dcb0..', '..0ddc..0dcb0..')
-
-BOOTS = """
-................
-................
-................
-................
-..0000....0000..
-..0dcb0..0dcb0..
-..0cbb0..0cbb0..
-..0430....0430..
-..0430....0430..
-..0430....0430..
-..0430....0430..
-.04320....04320.
-043320....043320
-032210....032210
-000000....000000
-................
-"""
+def talisman(name, metal, core, school):
+    i = Icon(name)
+    i.dots(path([(13, 3), (7, 1)], 0.8) | path([(19, 3), (25, 1)], 0.8), '9a7040', 2)
+    i.part(disc(16, 4, 3.6) - disc(16, 4, 1.4), metal)
+    i.part(poly((16, 6), (25, 11), (27, 20), (16, 31), (5, 20), (7, 11)), metal, grain=0.1)
+    i.part(poly((16, 10), (22, 13), (23, 19), (16, 27), (9, 19), (10, 13)), metal, flat=1)
+    i.dots([(8, 13), (24, 13), (16, 8), (16, 29)], core, 4)
+    emblem(i, school, 16, 18, core, 1.15)
+    i.save(name)
 
 
-def fix(grid):
-    """Pads or trims every row to 16 so a stray column in a grid cannot shift the icon."""
-    return '\n'.join((r + '.' * 16)[:16] for r in grid.split())
+def uniform(school, cloth, trim, gem):
+    i = Icon(school + 'hood')
+    i.part(poly((6, 29), (7, 14), (12, 7), (22, 2), (28, 3), (24, 6), (23, 9), (26, 15), (27, 29)), cloth, grain=0.07)
+    i.part(poly((9, 29), (10, 17), (13, 13), (20, 13), (23, 17), (24, 29)), trim)
+    face = poly((12, 31), (12, 18), (14, 15), (19, 15), (21, 18), (21, 31))
+    for q in face:
+        i.px.pop(q, None)
+    i.dots(line((13, 9), (22, 4), 0.6) | line((8, 18), (8, 24), 0.6), cloth, 4)
+    i.dots(line((18, 8), (24, 15), 0.6), cloth, 1)
+    i.part(poly((5, 26), (12, 26), (12, 30), (5, 30)), trim)
+    i.part(poly((21, 26), (28, 26), (28, 30), (21, 30)), trim)
+    i.gem(16.5, 11, 2.2, gem)
+    i.save(f'uniform_{school}_hood')
+
+    i = Icon(school + 'robe')
+    for pts in (((9, 4), (3, 9), (1, 21), (8, 23), (11, 11)), ((23, 4), (29, 9), (31, 21), (24, 23), (21, 11))):
+        i.part(poly(*pts), cloth, grain=0.06)
+    i.part(poly((1, 19), (9, 21), (8, 24), (1, 22)), trim)
+    i.part(poly((23, 21), (31, 19), (31, 22), (24, 24)), trim)
+    i.part(poly((9, 3), (23, 3), (23, 18), (26, 30), (6, 30), (9, 18)), cloth, grain=0.08)
+    i.part(poly((11, 3), (21, 3), (16, 11)), trim)
+    i.part(poly((13, 3), (19, 3), (16, 8)), cloth, flat=0)
+    for a, b in (((11, 22), (9, 29)), ((21, 22), (23, 29)), ((16, 22), (16, 29))):
+        i.dots(line(a, b, 0.6), cloth, 1)
+        i.dots(line((a[0] - 1, a[1]), (b[0] - 1, b[1]), 0.6), cloth, 3)
+    i.part(poly((8, 18), (24, 18), (24, 21), (8, 21)), trim)
+    i.gem(16, 19.5, 2.3, gem)
+    i.part(poly((6, 28), (26, 28), (26, 31), (6, 31)), trim)
+    emblem(i, school, 16, 14, gem, 0.62)
+    i.save(f'uniform_{school}_robe')
+
+    i = Icon(school + 'leggings')
+    i.part(poly((7, 3), (25, 3), (27, 30), (18, 30), (17, 13), (15, 13), (14, 30), (5, 30)), cloth, grain=0.08)
+    i.part(poly((7, 3), (25, 3), (25, 8), (7, 8)), trim)
+    i.gem(16, 6, 2.2, gem)
+    for a, b in (((10, 10), (9, 23)), ((22, 10), (23, 23))):
+        i.dots(line(a, b, 0.6), cloth, 1)
+        i.dots(line((a[0] - 1, a[1]), (b[0] - 1, b[1]), 0.6), cloth, 3)
+    for pts in (((5, 24), (15, 24), (14, 28), (5, 28)), ((17, 24), (27, 24), (27, 28), (18, 28))):
+        i.part(poly(*pts), trim)
+    i.save(f'uniform_{school}_leggings')
+
+    i = Icon(school + 'boots')
+    for x in (4, 19):
+        i.part(poly((x, 10), (x + 9, 10), (x + 9, 30), (x - 3, 30), (x - 3, 24), (x, 22)), cloth, grain=0.08)
+        i.part(poly((x - 1, 8), (x + 10, 8), (x + 10, 13), (x - 1, 13)), trim)
+        i.part(poly((x - 3, 27), (x + 9, 27), (x + 9, 30), (x - 3, 30)), '4a3828')
+        i.dots([(x + 2 + d, y) for y in (16, 19, 22) for d in (0, 4)], trim, 3)
+        i.dots([(x + 3 + d, y) for y in (16, 19, 22) for d in (0, 1, 2)], trim, 1)
+        i.gem(x + 4.5, 10.5, 1.9, gem)
+    i.save(f'uniform_{school}_boots')
+
+
+# --- One-off icons ----------------------------------------------------------------------------------
+
+def sundries():
+    i = Icon('ember')
+    coal = poly((4, 24), (9, 17), (17, 15), (25, 19), (29, 26), (23, 30), (9, 30))
+    i.part(coal, '4a3430', grain=0.3)
+    for s in ([(9, 24), (13, 21), (16, 25), (21, 22), (25, 26)], [(13, 21), (15, 17)], [(16, 25), (15, 29)]):
+        i.dots(path(s, 1.0) & coal, 'f87818', 3)
+    for pts, base in ((((15, 2), (21, 10), (21, 17), (16, 21), (11, 17), (10, 11), (14, 9)), 'e84818'),
+                      (((16, 9), (19, 14), (18, 18), (14, 18), (13, 15)), 'f8a020'), (((16, 13), (18, 16), (16, 19), (14, 16)), 'fce060')):
+        i.part(poly(*pts), base)
+    for x, y in ((6, 11), (24, 7), (26, 15), (9, 5)):
+        i.spark(x, y, 'f89020')
+    i.save('ember')
+
+    i = Icon('helper_charm')
+    i.part(disc(16, 5, 4.4) - disc(16, 5, 2.0), 'c8a040')
+    i.part(disc(16, 19, 11.5, 11), '6a4c93', grain=0.1)
+    i.part(poly((11, 7), (21, 7), (21, 11), (11, 11)), 'c8a040')
+    i.part(disc(16, 20, 7.5), 'c8a040')
+    i.part(disc(16, 20, 5.8), '3a2458', flat=1)
+    for x in (13, 18):  # the helper's eyes
+        i.part(poly((x, 17), (x + 2, 17), (x + 2, 21), (x, 21)), 'f8d848', flat=4)
+    i.dots(path([(13, 23), (16, 24), (19, 23)], 0.8), 'f8d848', 2)
+    i.save('helper_charm')
+
+    i = Icon('light_shard')
+    body = i.part(poly((27, 2), (29, 8), (19, 22), (7, 30), (4, 27), (12, 13)), 'f0d478')
+    i.part(poly((26, 3), (14, 14), (6, 27), (11, 20), (22, 11)) & body, 'f0d478', flat=4)
+    i.dots(line((26, 4), (8, 28), 0.6) & body, 'f0d478', 2)
+    for x, y in ((8, 8), (25, 20), (20, 27)):
+        i.spark(x, y, 'f8e070')
+    i.save('light_shard')
+
+    i = Icon('living_root')
+    for s, w in (([(4, 30), (10, 23), (9, 18), (17, 14), (19, 8), (24, 5)], 3.8), ([(10, 23), (18, 24), (22, 19), (28, 20)], 2.8),
+                 ([(17, 14), (23, 15), (26, 11)], 2.4), ([(9, 18), (4, 13), (6, 7)], 2.4)):
+        i.part(path(s, w), '8a5c30', grain=0.2)
+    for x, y in ((25, 5), (28, 10), (7, 6), (28, 20)):
+        i.part(disc(x, y, 3.2, 2.4), '58a838')
+        i.dots([(x - 1, y - 1)], '58a838', 4)
+    i.save('living_root')
+
+    i = Icon('nether_star_fragment')
+    star = poly((16, 1), (20, 11), (31, 13), (22, 19), (25, 31), (16, 23), (6, 29), (10, 19), (1, 12), (12, 11))
+    i.part(star, 'd8d8c4')
+    for tip in ((16, 2), (30, 13), (24, 29), (7, 28), (2, 12)):
+        i.dots(line((16, 16), tip, 0.6) & star, 'd8d8c4', 1)
+    i.gem(16, 16, 3.6, 'f4f4d0')
+    i.spark(26, 5, 'f4f4d0')
+    i.save('nether_star_fragment')
+
+    i = Icon('storm_feather')
+    vane = poly((29, 1), (30, 9), (24, 20), (14, 26), (7, 25), (9, 16), (18, 6))
+    i.part(vane, 'a8c4ec')
+    for k in range(5, 25, 3):
+        i.dots(line((28 - k, 3 + k), (28 - k + 7, 3 + k - 1), 0.6) & vane, 'a8c4ec', 1)
+        i.dots(line((28 - k, 3 + k), (28 - k - 1, 3 + k - 7), 0.6) & vane, 'a8c4ec', 4)
+    i.part(line((28, 3), (3, 30), 1.2, 2.0), 'e8e0c8', flat=3)
+    i.part(poly((23, 5), (16, 15), (19, 15), (15, 23), (25, 12), (21, 12), (26, 5)), 'f0c828')
+    i.save('storm_feather')
+
+    i = Icon('umbral_ash')
+    i.part(poly((2, 29), (7, 22), (12, 20), (16, 13), (21, 19), (26, 22), (30, 29), (24, 31), (8, 31)), '4c4262', grain=0.45)
+    i.dots(path([(16, 14), (14, 9), (17, 6), (15, 2)], 1.0), '4c4262', 2)
+    for x, y in ((9, 15), (23, 13), (20, 6), (10, 8), (14, 24), (21, 26)):
+        i.spark(x, y, 'a878f0')
+    i.save('umbral_ash')
+
+    i = Icon('forbidden_wand')
+    shaft = i.part(line((3, 29), (21, 11), 3.6, 3.0), '3c2430', grain=0.15)
+    i.dots(path([(4, 28), (9, 25), (9, 21), (14, 20), (14, 16), (19, 15)], 0.8) & shaft, 'c02848', 3)
+    for k in (5, 17):
+        i.part(line((k, 29 - k), (k + 2, 31 - k), 2.4), 'b0a8a0')
+    i.part(path([(19, 13), (17, 7), (21, 2)], 2.2), '3c2430')
+    i.part(path([(21, 13), (28, 15), (30, 9)], 2.2), '3c2430')
+    i.gem(24, 8, 5.6, '9828d0')
+    i.dots([(24, y) for y in range(5, 12)], '200830', 0)
+    i.spark(29, 3, 'c060f0')
+    i.save('forbidden_wand')
+
+
+# --- Plants: the inventory icons of the saplings and the echinacea flower ----------------------------
+
+def plants():
+    for name, leaf, wood in (('atriplex', '9fb8a8', '7a6a58'), ('blackwood', '4a4456', '241c1c'), ('bloodwood', 'a8242c', '5a2420'),
+                             ('celtis', '4f8a32', '6a4a2c'), ('fraxinus', '74963c', '7a6244'), ('genista', 'c8b028', '6a5430'),
+                             ('ghostwood', 'c8d8dc', '8a94a0'), ('photinia', 'c04828', '6a3a28'), ('stevia', '58a848', '5a7034'),
+                             ('vitex', '8a68b8', '6a5440')):
+        i = Icon(name)
+        i.part(line((16, 31), (15, 15), 3.4, 2.2), wood, grain=0.2)
+        for a, b in (((16, 26), (7, 19)), ((16, 23), (25, 16))):
+            i.part(line(a, b, 2.0, 1.4), wood)
+        for x, y, r in ((7, 17, 5), (25, 15, 5), (11, 11, 5.5), (21, 9, 5.5), (15, 6, 5), (16, 15, 4.5)):
+            i.part(disc(x, y, r, r * 0.85), leaf, grain=0.3)
+            i.dots([(x - 2, y - 1), (x - 1, y - 2)], leaf, 4)
+            i.dots([(x + 1, y + 1), (x, y + 2)], leaf, 1)
+        i.save(f'{name}_sapling')
+
+    i = Icon('echinacea')
+    i.part(line((16, 31), (16, 13), 2.2), '4c8a34')
+    for pts in (((16, 28), (8, 26), (4, 19), (12, 22)), ((16, 25), (23, 23), (28, 17), (20, 19))):
+        i.part(poly(*pts), '4c8a34')
+    for n in range(9):  # drooping petals
+        a = math.pi * (n / 8) * 1.3 - 0.15 * math.pi
+        i.part(line((16, 10), (16 + 12 * math.cos(a), 10 + 9 * math.sin(a)), 3.0, 2.0), 'd862a4')
+    i.part(disc(16, 9, 5.5, 5), 'b85818', grain=0.5)
+    i.dots([(14, 6), (16, 7), (13, 8), (18, 8), (15, 9)], 'f0a030', 3)
+    i.save('echinacea')
+
+
+def mana_surge():
+    px = {}
+    drop = {(x, y) for y in range(18) for x in range(18)
+            if (x - 8.5) ** 2 + (y - 11) ** 2 <= 30 or (1 <= y < 9 and abs(x - 8.5) <= (y - 1) * 0.55)}
+    c = ramp('3070e0')
+    for x, y in drop:
+        edge = any((x + dx, y + dy) not in drop for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        px[(x, y)] = c[0] if edge else c[3] if x + y < 16 else c[1] if x + y > 23 else c[2]
+    for q in ((6, 10), (6, 11), (7, 9)):
+        px[q] = (255, 255, 255, 255)
+    png('mob_effect/mana_surge.png', 18, 18, px)
 
 
 def icons():
     for school, (cloth, trim, gem) in SCHOOLS.items():
-        draw(f'{school}_crystal', CRYSTAL, {'lumen': 'd8dce8', 'umbra': '4a3a66', 'aer': 'e0c030'}.get(school, cloth))
-        draw(f'artifact_{school}', fix(MEDALLION), 'e0a820' if school != 'umbra' else '7ab8b4', gem)
-        draw(f'school_key_{school}', fix(KEY), trim if school != 'terra' else 'b08a30', gem)
-        for piece, grid in (('hood', HOOD), ('robe', ROBE), ('leggings', LEGGINGS), ('boots', BOOTS)):
-            draw(f'uniform_{school}_{piece}', fix(grid), cloth, trim)
-
-    wood = '7a5230'
-    for name, leaf, bloom in (('atriplex', '9fb8a8', 'd8e0d0'), ('celtis', '4f8a32', '6aa844'), ('echinacea', '4f8a32', 'd86aa8'),
-                              ('fraxinus', '74963c', '9ab858'), ('genista', '6a8a30', 'e8c828'), ('photinia', 'a83a28', 'e06838'),
+        crystal(school, {'lumen': 'd8dce8', 'umbra': '4a3a66', 'aer': 'e0c030'}.get(school, cloth))
+        medallion(school, '7ab8b4' if school == 'umbra' else 'e0a820', gem)
+        key(school, 'b08a30' if school == 'terra' else trim, gem)
+        uniform(school, cloth, trim, gem)
+    for name, leaf, bloom in (('atriplex', '9fb8a8', 'd8e0d0'), ('celtis', '4f8a32', 'a8c860'), ('echinacea', '4f8a32', 'd86aa8'),
+                              ('fraxinus', '74963c', 'c8d888'), ('genista', '6a8a30', 'e8c828'), ('photinia', 'a83a28', 'f0d8c8'),
                               ('stevia', '58a040', 'e8f0d8'), ('vitex', '5a7a50', '9a70c8')):
-        # The two upper leaf clusters carry the blossom colour.
-        draw(f'{name}_branch', fix(BRANCH).replace('dc', 'cc'), wood, leaf)
-        rows = fix(BRANCH).split()
-        rows = [r.translate(str.maketrans('abcd', 'vwxy')) if i < 6 else r for i, r in enumerate(rows)]
-        draw(f'{name}_branch', '\n'.join(rows), wood, leaf, bloom)
-
+        branch(name, leaf, bloom)
     for name, cover, jewel in (('coal', '4a4a50', '9a9aa4'), ('iron', 'a8aeb8', 'e8eef8'), ('gold', 'e0a820', 'e04838'),
                                ('diamond', '34b8c0', 'c8fcff'), ('netherite', '4c3c40', 'e86030'), ('forbidden', '3a1850', 'e02850')):
-        draw(f'{name}_spell_book', fix(BOOK), cover, jewel)
-
+        book(name, cover, jewel)
     for name, liquid in (('potio_minor', '4a9ae8'), ('potio_maior', '2a48d0'), ('potio_growth', '3cb850'),
                          ('elixir', 'd848b0'), ('dread_essence', '6a1e90')):
-        draw(name, fix(POTION), '9ec4e0', liquid, '9a6434')
-
-    for name, marks in MARKS.items():
-        glow = {'rune_chain': '40e8d0', 'rune_haste': 'f8d838', 'rune_power': 'f05040', 'rune_reach': '48c0f0',
-                'rune_thrift': '60e070', 'rune_fragment': '70d8f8'}[name]
-        rows = [list(r) for r in fix(RUNE).split()]
-        for x, y in marks:
-            rows[y][x] = 'c'
-            if rows[y + 1][x] in '1234':
-                rows[y + 1][x] = '1'  # the carved edge below the mark
-        draw(name, '\n'.join(''.join(r) for r in rows), '807c84', glow)
-
-    for name, stone, core in (('ember_talisman', '8a3a2a', 'ff8020'), ('light_talisman', 'c8b060', 'fff080'), ('root_talisman', '6a5030', '60d848')):
-        draw(name, fix(TALISMAN), stone, core)
-
-    draw('ember', fix(EMBER), '4a3430', 'f87818')
-    draw('helper_charm', fix(HELPER_CHARM), '6a4c93', 'f0c840')
-    draw('light_shard', fix(LIGHT_SHARD), 'f0d888', 'fff4b0')
-    draw('living_root', fix(LIVING_ROOT), '8a5c30', '58a838')
-    draw('nether_star_fragment', fix(STAR_FRAGMENT), 'd8d8c0')
-    draw('storm_feather', fix(FEATHER), 'b8ccec', 'e8c030')
-    draw('umbral_ash', fix(ASH), '48405c', 'b890f0')
-    draw('forbidden_wand', fix(FORBIDDEN_WAND), '3c2430', 'a030d0')
-    draw('mana_surge', MANA_SURGE, '3070e0', folder='mob_effect', size=18)
+        potion(name, liquid)
+    for name, (glow, strokes) in RUNES.items():
+        rune(name, glow, strokes)
+    talisman('ember_talisman', '8a3a2a', 'ff9020', 'ignis')
+    talisman('light_talisman', 'c8a850', 'fff080', 'lumen')
+    talisman('root_talisman', '6a5030', '70d850', 'terra')
+    sundries()
+    plants()
+    mana_surge()
 
 
 # --- Wands: the shaft is layer0, the white tip (tinted by the client with the wand's colour) layer1 ----
 
-LENGTHS = {'mini': 8, 'small': 10, 'medium': 12, 'large': 14}
+LENGTHS = {'mini': 16, 'small': 20, 'medium': 24, 'large': 28}
 
 
 def wands():
     for size, length in LENGTHS.items():
-        end = length - 3  # last shaft pixel along the diagonal; the tip sits above it
+        end = (length - 5, 34 - length)  # where the shaft meets the tip
         for kind in ('thin', 'thick', 'branchy', 'smooth'):
-            w = ramp({'thin': '8a6234', 'thick': '6a4424', 'branchy': '76502c', 'smooth': 'c8a470'}[kind])
-            px = {}
-            for i in range(end + 1):
-                x, y = 1 + i, 14 - i
-                px[(x, y)] = w[3] if i % 4 == 1 else w[2]
-                px[(x + 1, y)] = w[0]
-                px[(x, y - 1)] = w[1] if kind != 'thick' else w[3]
-                if kind == 'thick':
-                    px[(x - 1, y - 1)] = w[0]
-                    px[(x, y - 2)] = w[0]
-            px[(1, 15)] = px[(2, 15)] = w[0]
+            wood = {'thin': '8a6234', 'thick': '6a4424', 'branchy': '76502c', 'smooth': 'c8a470'}[kind]
+            width = {'thin': 2.4, 'thick': 4.2, 'branchy': 3.0, 'smooth': 3.0}[kind]
+            i = Icon(size + kind)
+            shaft = i.part(line((3, 29), end, width, width * 0.85), wood, grain=0.3 if kind != 'smooth' else 0.0)
+            i.part(disc(3, 29, width * 0.65), wood)
+            run = end[0] - 3
+            if kind == 'thick':  # a leather grip
+                for k in range(2, max(3, run // 2), 2):
+                    i.dots(line((3 + k - 2, 29 - k - 2), (3 + k + 2, 29 - k + 2), 0.6) & shaft, '4a2a1c', 1)
             if kind == 'branchy':
-                leaf = ramp('5c9a38')
-                for i in range(2, end - 1, 3):
-                    px[(i, 13 - i)] = w[1]
-                    px[(i, 12 - i)] = leaf[3]
-                    px[(i - 1, 12 - i)] = leaf[2]
+                for n, k in enumerate(range(4, run - 2, 5)):
+                    x, y = 3 + k, 29 - k
+                    tx, ty = (x - 4, y - 2) if n % 2 == 0 else (x + 2, y + 4)
+                    i.part(line((x, y), (tx, ty), 1.6), wood)
+                    i.part(disc(tx, ty, 2.1, 1.8), '5c9a38')
             if kind == 'smooth':
-                gold = ramp('e0a820')
-                for i in (1, end):
-                    px[(1 + i, 14 - i)], px[(1 + i, 13 - i)], px[(2 + i, 14 - i)] = gold[3], gold[4], gold[1]
-            png(f'item/wand_{size}_{kind}.png', 16, 16, {p: c for p, c in px.items() if 0 <= p[0] < 16 and 0 <= p[1] < 16})
+                for k in (3, 6, run - 2):
+                    i.part(line((3 + k - 1.2, 29 - k - 1.2), (3 + k + 1.2, 29 - k + 1.2), 1.6), 'e0a820')
+            i.part(line((end[0] - 1, end[1] + 1), (end[0] + 0.5, end[1] - 0.5), width + 1.4), 'b8a060')
+            i.save(f'wand_{size}_{kind}')
 
         # Greyscale, so the tint keeps its shading.
-        shade = {c: (v, v, v, 255) for c, v in zip('0123W', (96, 160, 208, 240, 255))}
-        rows = ('.00.', '0W30', '0320', '.01.') if size != 'mini' else ('.0.', '0W0', '.0.')
-        x0, y0 = end + 1, 14 - end - len(rows) + 1
-        png(f'item/wand_tip_{size}.png', 16, 16, {(x0 + x, y0 + y): shade[c] for y, r in enumerate(rows)
-                                                for x, c in enumerate(r) if c != '.' and 0 <= x0 + x < 16 and 0 <= y0 + y < 16})
+        r = {'mini': 2.8, 'small': 3.4, 'medium': 3.8, 'large': 4.2}[size]
+        cx, cy = end[0] + r * 0.7, end[1] - r * 0.7
+        shade = [(v, v, v, 255) for v in (90, 150, 200, 235, 255)]
+        gem = disc(cx, cy, r)
+        px = {}
+        for x, y in gem:
+            d = (x - cx) + (y - cy)
+            edge = (x + 1, y) not in gem or (x, y + 1) not in gem
+            px[(x, y)] = shade[0 if edge else 3 if d < -1.5 else 2 if d < 1 else 1]
+        px[(int(cx - r * 0.4), int(cy - r * 0.4))] = shade[4]
+        px[(int(cx - r * 0.4) + 1, int(cy - r * 0.4))] = shade[4]
+        png(f'item/wand_tip_{size}.png', N, N, px)
 
 
 # --- Worn uniforms, in the vanilla 64x32 armor layout ------------------------------------------------
@@ -578,6 +559,7 @@ def wands():
 def armor(school, cloth, trim, gem):
     c, t, g = ramp(cloth), ramp(trim), ramp(gem)
     boot = ramp({'arcanum': '3a2450', 'ignis': '2e1c18', 'terra': '4a3420', 'aer': '5a6a84', 'lumen': '9a8650', 'umbra': '1e1828'}[school])
+    rng = random.Random(school)
     px = {}
 
     def rect(x, y, w, h, col):
@@ -586,69 +568,92 @@ def armor(school, cloth, trim, gem):
                 px[(i, j)] = col
 
     def cloth_face(x, y, w, h, base=2):
-        """Flat cloth with a lit left edge, a shaded right edge and a few folds."""
-        rect(x, y, w, h, c[base])
+        """Woven cloth with a lit left edge, a shaded right edge and a few folds."""
+        for j in range(y, y + h):
+            for i in range(x, x + w):
+                roll = rng.random()
+                px[(i, j)] = c[base - 1] if roll < 0.1 else c[base + 1] if roll > 0.93 else c[base]
         rect(x, y, 1, h, c[base + 1])
         rect(x + w - 1, y, 1, h, c[base - 1])
         for i in range(2, w - 1, 3):
-            rect(x + i, y + 2, 1, max(h - 3, 0), c[base - 1])
+            rect(x + i, y + h // 2, 1, h - h // 2, c[base - 1])
+
+    def band(x, y, w, studs=True):
+        """A two pixel trim: lit above, shaded below, with studs."""
+        rect(x, y, w, 1, t[3])
+        rect(x, y + 1, w, 1, t[1])
+        if studs:
+            for i in range(x + 1, x + w, 3):
+                px[(i, y)] = t[4]
 
     # layer 1: hood, robe, sleeves, boots
     cloth_face(8, 0, 8, 8, 3)                              # head top
+    rect(11, 0, 2, 8, t[2])
     for x in (0, 8, 16, 24):
         cloth_face(x, 8, 8, 8, 2 if x != 24 else 1)
-        rect(x, 15, 8, 1, t[2])
-    for x, y, w, h in ((10, 11, 4, 5),):                   # the face opening and its hem
-        rect(x - 1, y - 1, w + 2, h + 1, t[3])
-        rect(x - 1, y, 1, h, t[2])
-        rect(x + w, y, 1, h, t[1])
-        for j in range(y, y + h):
-            for i in range(x, x + w):
-                del px[(i, j)]
-    rect(11, 8, 2, 1, g[3])
+        band(x, 14, 8)
+    rect(9, 10, 6, 6, t[3])                                # the face opening and its hem
+    rect(9, 11, 1, 5, t[2])
+    rect(14, 11, 1, 5, t[1])
+    for j in range(11, 16):
+        for i in range(10, 14):
+            del px[(i, j)]
+    rect(11, 8, 2, 2, g[2])
+    px[(11, 8)] = g[4]
+    for x, y in ((3, 10), (19, 10)):                       # side clasps
+        rect(x, y, 2, 2, t[2])
+        px[(x, y)] = t[4]
 
     cloth_face(20, 16, 8, 4, 3)                            # shoulders
+    rect(20, 16, 8, 1, t[2])
     for x, w, base in ((16, 4, 1), (20, 8, 2), (28, 4, 1), (32, 8, 2)):
         cloth_face(x, 20, w, 12, base)
-        rect(x, 28, w, 1, t[2])                            # belt
-        rect(x, 31, w, 1, t[1])                            # hem
-    for i in range(3):                                     # collar
-        px[(21 + i, 20 + i)] = t[3]
-        px[(26 - i, 20 + i)] = t[2]
-    rect(23, 23, 1, 5, c[1])                               # front seam
-    rect(23, 28, 2, 1, g[3])
-    for x, y, col in ((36, 22, 3), (35, 23, 2), (36, 23, 4), (37, 23, 2), (36, 24, 2)):  # mark on the back
-        px[(x, y)] = g[col]
+        band(x, 28, w)                                     # belt
+        band(x, 30, w, False)                              # hem
+    for i in range(4):                                     # collar
+        px[(20 + i, 20 + i)] = px[(27 - i, 20 + i)] = t[3]
+        px[(21 + i, 20 + i)] = px[(26 - i, 20 + i)] = t[1]
+    for y in (24, 26):                                     # buttons
+        px[(23, y)], px[(24, y)] = t[4], t[1]
+    rect(23, 28, 2, 2, g[2])
+    px[(23, 28)] = g[4]
+    for dx, dy, s in ((0, -2, 3), (0, -1, 3), (-2, 0, 3), (-1, 0, 4), (0, 0, 4), (1, 0, 3), (2, 0, 2), (0, 1, 3), (0, 2, 2),
+                      (-1, -1, 2), (1, 1, 2), (1, -1, 2), (-1, 1, 2)):  # mark on the back
+        px[(36 + dx, 24 + dy)] = g[s]
 
     cloth_face(44, 16, 4, 4, 3)                            # sleeves; hands stay bare
+    rect(44, 16, 4, 1, t[3])
     for x, base in ((40, 1), (44, 2), (48, 1), (52, 1)):
         cloth_face(x, 20, 4, 10, base)
-        rect(x, 20, 4, 1, t[3])
-        rect(x, 28, 4, 1, t[3])
-        rect(x, 29, 4, 1, t[1])
+        band(x, 20, 4)
+        band(x, 28, 4)
+    rect(45, 23, 2, 2, g[2])
+    px[(45, 23)] = g[4]
 
     for x in (0, 4, 8, 12):                                # boots
-        rect(x, 27, 4, 1, t[3])
+        band(x, 26, 4)
         rect(x, 28, 4, 3, boot[2])
         rect(x, 28, 1, 3, boot[3])
         rect(x + 3, 28, 1, 3, boot[1])
         rect(x, 31, 4, 1, boot[0])
     rect(8, 16, 4, 4, boot[0])                             # soles
-    rect(5, 28, 2, 1, g[3])
+    for y in (28, 30):                                     # laces
+        px[(5, y)], px[(6, y)] = t[3], t[2]
     png(f'models/armor/uniform_{school}_layer_1.png', 64, 32, px)
 
     # layer 2: waist and legs
     px = {}
     for x, w in ((16, 4), (20, 8), (28, 4), (32, 8)):
-        rect(x, 27, w, 1, t[3])
-        rect(x, 28, w, 3, c[1])
-        rect(x, 31, w, 1, c[0])
-    rect(23, 27, 2, 2, g[3])
+        cloth_face(x, 29, w, 3, 1)
+        band(x, 27, w)
+    rect(23, 27, 2, 2, g[2])
+    px[(23, 27)] = g[4]
     cloth_face(4, 16, 4, 4, 2)
     for x, base in ((0, 1), (4, 2), (8, 1), (12, 1)):
         cloth_face(x, 20, 4, 12, base)
-        rect(x, 29, 4, 1, t[3])
-        rect(x, 30, 4, 1, t[1])
+        band(x, 29, 4)
+    rect(5, 24, 2, 2, t[2])                                # knee patch
+    px[(5, 24)] = t[4]
     png(f'models/armor/uniform_{school}_layer_2.png', 64, 32, px)
 
 

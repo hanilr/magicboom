@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "magicboom:block/stevia_sapling"
+    "layer0": "magicboom:item/stevia_sapling"
   }
 }

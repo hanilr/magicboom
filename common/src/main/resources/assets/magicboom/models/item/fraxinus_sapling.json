@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "magicboom:block/fraxinus_sapling"
+    "layer0": "magicboom:item/fraxinus_sapling"
   }
 }

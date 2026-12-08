@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "magicboom:block/ghostwood_sapling"
+    "layer0": "magicboom:item/ghostwood_sapling"
   }
 }
