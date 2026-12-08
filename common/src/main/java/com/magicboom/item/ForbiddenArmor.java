@@ -128,7 +128,7 @@ public final class ForbiddenArmor {
     public enum Knob {
         SIGHT(EquipmentSlot.HEAD, 12, 128, 24, 4),
         FLIGHT(EquipmentSlot.CHEST, 50, 400, 100, 10),
-        CLIMB(EquipmentSlot.CHEST, 50, 200, 100, 10),
+        CLIMB(EquipmentSlot.CHEST, 50, 400, 100, 10),
         JUMP(EquipmentSlot.LEGS, 15, 100, 30, 5),
         RUN(EquipmentSlot.FEET, 15, 100, 20, 5);
 

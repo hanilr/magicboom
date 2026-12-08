@@ -165,7 +165,7 @@ flyer falls.
 | Leggings | high jump, no fall damage | 0.4 |
 | Boots | faster sprint, paid while sprinting | 0.55 |
 
-The V screen also sets sight range (12-128 blocks), flight speed (50-400%), climb speed (50-200%),
+The V screen also sets sight range (12-128 blocks), flight speed (50-400%), climb speed (50-400%),
 jump height (1.5-10 blocks) and run speed (1.5-10x). The costs above are for 24 blocks, 100%, 3 blocks
 and 2x. Below that a cost moves in step with its setting; above it every setting rises logarithmically
 (twice the setting doubles the cost, four times triples it). Flight averages its two settings.
