@@ -44,6 +44,11 @@ public final class ForbiddenArmor {
     private static final java.util.Map<ServerPlayer, Double> LAST_MANA = new java.util.WeakHashMap<>();
 
     private static final int GRACE_PAYMENTS = 3;
+    public static final int MIN_PERCENT = 50;
+    public static final int MAX_PERCENT = 200;
+    private static final float FLY_SPEED = 0.05F;
+    private static final double LEAP_STRENGTH = 0.3;
+    private static final net.minecraft.resources.ResourceLocation LEAP = MagicBoom.id("forbidden_leap");
     private static final java.util.Map<ServerPlayer, int[]> SHORTFALLS = new java.util.WeakHashMap<>();
 
     private ForbiddenArmor() {
@@ -86,6 +91,27 @@ public final class ForbiddenArmor {
         return true;
     }
 
+    /** The strength set on the worn piece, 100 when never set; {@code climb} reads the robe's second one. */
+    public static int percent(LivingEntity wearer, EquipmentSlot slot, boolean climb) {
+        return Math.clamp(wearer.getItemBySlot(slot).getOrDefault(
+                (climb ? ModDataComponents.ABILITY_CLIMB : ModDataComponents.ABILITY_POWER).get(), 100), MIN_PERCENT, MAX_PERCENT);
+    }
+
+    /** Mana per second of an ability at a strength; flight averages its two. */
+    public static double cost(double base, int... percents) {
+        return base * java.util.Arrays.stream(percents).average().orElse(100) / 100.0;
+    }
+
+    /** Sets a worn piece's strength, as the player asked. */
+    public static void tune(ServerPlayer player, EquipmentSlot slot, boolean climb, int percent) {
+        if (!isPiece(player.getItemBySlot(slot), slot) || climb && slot != EquipmentSlot.CHEST) {
+            return;
+        }
+        player.getItemBySlot(slot).set((climb ? ModDataComponents.ABILITY_CLIMB : ModDataComponents.ABILITY_POWER).get(),
+                Math.clamp(percent, MIN_PERCENT, MAX_PERCENT));
+        tick(player, false);
+    }
+
     /** Whether the armor may hand out or take back flight: creative and spectator keep their own. */
     public static boolean grantsFlight(boolean robeOn, boolean creative, boolean spectator) {
         return robeOn && !creative && !spectator;
@@ -99,43 +125,63 @@ public final class ForbiddenArmor {
             SLOTS.forEach(slot -> player.getItemBySlot(slot).remove(ModDataComponents.ABILITY_RESTING.get()));
         }
 
-        boolean sight = isOn(player, EquipmentSlot.HEAD) && paid(player, EquipmentSlot.HEAD, pay ? config.sightMana() : 0);
+        int range = percent(player, EquipmentSlot.HEAD, false);
+        int forward = percent(player, EquipmentSlot.CHEST, false);
+        int climb = percent(player, EquipmentSlot.CHEST, true);
+        int height = percent(player, EquipmentSlot.LEGS, false);
+        int sprint = percent(player, EquipmentSlot.FEET, false);
+        double sightCost = cost(config.sightMana(), range);
+        double flightCost = cost(config.flightMana(), forward, climb);
+        double leapCost = cost(config.leapMana(), height);
+        double swiftCost = cost(config.swiftMana(), sprint);
+
+        boolean sight = isOn(player, EquipmentSlot.HEAD) && paid(player, EquipmentSlot.HEAD, pay ? sightCost : 0);
         if (sight && (pay || !player.hasEffect(MobEffects.NIGHT_VISION))) {
             // Longer than vanilla's 10 s blink warning.
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 240, 0, false, false));
-            player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(GLOW_RANGE), other -> other != player)
+            player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(GLOW_RANGE * range / 100.0), other -> other != player)
                     .forEach(other -> other.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0, false, false)));
         }
 
-        boolean leap = isOn(player, EquipmentSlot.LEGS) && paid(player, EquipmentSlot.LEGS, pay ? config.leapMana() : 0);
+        boolean leap = isOn(player, EquipmentSlot.LEGS) && paid(player, EquipmentSlot.LEGS, pay ? leapCost : 0);
+        AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
         if (leap) {
-            player.addEffect(new MobEffectInstance(MobEffects.JUMP, 10, 2, false, false));
+            jump.addOrUpdateTransientModifier(new AttributeModifier(LEAP, LEAP_STRENGTH * height / 100.0, AttributeModifier.Operation.ADD_VALUE));
             player.fallDistance = 0.0F;
+        } else {
+            jump.removeModifier(LEAP);
         }
 
         boolean swift = isOn(player, EquipmentSlot.FEET) && player.isSprinting()
-                && paid(player, EquipmentSlot.FEET, pay ? config.swiftMana() : 0);
+                && paid(player, EquipmentSlot.FEET, pay ? swiftCost : 0);
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (swift && !speed.hasModifier(SPEED)) {
-            speed.addTransientModifier(new AttributeModifier(SPEED, config.swiftSpeed(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-        } else if (!swift) {
+        if (swift) {
+            speed.addOrUpdateTransientModifier(new AttributeModifier(SPEED, config.swiftSpeed() * sprint / 100.0,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        } else {
             speed.removeModifier(SPEED);
         }
 
         boolean fly = grantsFlight(isOn(player, EquipmentSlot.CHEST), player.isCreative(), player.isSpectator())
-                && paid(player, EquipmentSlot.CHEST, pay && player.getAbilities().flying ? config.flightMana() : 0);
-        if (fly && !player.getAbilities().mayfly) {
+                && paid(player, EquipmentSlot.CHEST, pay && player.getAbilities().flying ? flightCost : 0);
+        float flySpeed = FLY_SPEED * forward / 100.0F;
+        if (fly && (!player.getAbilities().mayfly || player.getAbilities().getFlyingSpeed() != flySpeed)) {
             player.addTag(FLIGHT_TAG);
             player.getAbilities().mayfly = true;
+            player.getAbilities().setFlyingSpeed(flySpeed);
             player.onUpdateAbilities();
-        } else if (!fly && player.removeTag(FLIGHT_TAG) && !player.isCreative() && !player.isSpectator()) {
-            player.getAbilities().mayfly = false;
-            player.getAbilities().flying = false;
+        } else if (!fly && player.removeTag(FLIGHT_TAG)) {
+            // The speed is saved with the player, so it goes back even for someone now in creative.
+            player.getAbilities().setFlyingSpeed(FLY_SPEED);
+            if (!player.isCreative() && !player.isSpectator()) {
+                player.getAbilities().mayfly = false;
+                player.getAbilities().flying = false;
+            }
             player.onUpdateAbilities();
         }
         if (pay) {
-            double paidTotal = (sight ? config.sightMana() : 0) + (leap ? config.leapMana() : 0) + (swift ? config.swiftMana() : 0)
-                    + (fly && player.getAbilities().flying ? config.flightMana() : 0);
+            double paidTotal = (sight ? sightCost : 0) + (leap ? leapCost : 0) + (swift ? swiftCost : 0)
+                    + (fly && player.getAbilities().flying ? flightCost : 0);
             if (SLOTS.stream().anyMatch(slot -> isOn(player, slot))) {
                 // Measured, not worked out: surges and overcharge change what comes back.
                 double left = ManaService.get(player).current();

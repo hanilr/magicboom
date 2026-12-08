@@ -451,7 +451,7 @@ percents of a gold or better book (`book/Tuning`). The client sends `magicboom:t
 - Items `uniform_forbidden_hood|robe|leggings|boots` (material `uniform_forbidden`); components
   `ability_on` (per piece), `ability_resting` (out of mana until full) and `wings_open` (robe, while flying).
 - Payloads: `toggle_armor` (slot), `armor_drain` (mana lost over the last second, for the HUD),
-  `open_accessories`.
+  `open_accessories`, `tune_armor`, `armor_costs`; components `ability_power`, `ability_climb`.
 - Menu `accessories`, item tag `magicboom:accessories`; the slots are saved under
   `magicboom:accessories` in the player's data.
 - `advancement_icon` is a hidden item, one custom model data per advancement.

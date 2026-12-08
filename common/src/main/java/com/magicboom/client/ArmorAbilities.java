@@ -28,7 +28,14 @@ public final class ArmorAbilities {
     // The six schools' colours.
     private static final int[] COLORS = {0x9B4FD0, 0xE8602A, 0x5CC840, 0xE8C040, 0xFFF4B0, 0x40D8C8};
 
+    // The server's costs, asked for each time the screen opens.
+    private static com.magicboom.network.ArmorCostsPayload costs;
+
     private ArmorAbilities() {
+    }
+
+    static void costs(com.magicboom.network.ArmorCostsPayload payload) {
+        costs = payload;
     }
 
     public static void init() {
@@ -39,18 +46,38 @@ public final class ArmorAbilities {
     private static void tick(Minecraft minecraft) {
         while (KEY.consumeClick()) {
             if (minecraft.screen == null && minecraft.player != null) {
+                NetworkManager.sendToServer(new ToggleArmorPayload(-1));
                 minecraft.setScreen(new Switches());
             }
         }
         if (minecraft.level == null || minecraft.isPaused()) {
             return;
         }
+        climb(minecraft);
         for (Player player : minecraft.level.players()) {
             // Own sparks would only be in the way in first person.
             if (player.isInvisible() || player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()) {
                 continue;
             }
             sparks(minecraft, player);
+        }
+    }
+
+    /**
+     * The robe's climbing speed. Movement is the client's: vanilla has just added its own push of
+     * three times the flying speed, damped to 0.6 each tick, so adding the difference scales it.
+     */
+    private static void climb(Minecraft minecraft) {
+        net.minecraft.client.player.LocalPlayer player = minecraft.player;
+        if (player == null || player.isCreative() || player.isSpectator() || !player.getAbilities().flying
+                || !ForbiddenArmor.isOn(player, EquipmentSlot.CHEST)) {
+            return;
+        }
+        int direction = (player.input.jumping ? 1 : 0) - (player.input.shiftKeyDown ? 1 : 0);
+        if (direction != 0) {
+            double extra = (ForbiddenArmor.percent(player, EquipmentSlot.CHEST, true) / 100.0 - 1.0)
+                    * direction * player.getAbilities().getFlyingSpeed() * 3.0 * 0.6;
+            player.setDeltaMovement(player.getDeltaMovement().add(0, extra, 0));
         }
     }
 
@@ -82,18 +109,38 @@ public final class ArmorAbilities {
         }
     }
 
-    /** Four switches, one per piece. */
+    /** Four switches, each with its strength sliders and what that strength costs. */
     private static final class Switches extends Screen {
+        private static final int ROW = 24;
+        // One row per slider: the piece, whether it is the climb slider, and its name.
+        private static final int[] PIECE = {0, 1, 1, 2, 3};
+        private static final String[] SLIDER = {"range", "forward", "climb", "height", "speed"};
+        private final Button[] toggles = new Button[4];
+        private final Strength[] sliders = new Strength[SLIDER.length];
+
         Switches() {
             super(Component.translatable("screen.magicboom.armor"));
         }
 
+        private int left() {
+            return width / 2 - 160;
+        }
+
+        private int top() {
+            return height / 2 - 70;
+        }
+
         @Override
         protected void init() {
-            for (int i = 0; i < ForbiddenArmor.SLOTS.size(); i++) {
-                int slot = i;
-                addRenderableWidget(Button.builder(label(slot), button -> NetworkManager.sendToServer(new ToggleArmorPayload(slot)))
-                        .bounds(width / 2 - 80, height / 2 - 44 + i * 24, 160, 20).build());
+            for (int row = 0; row < SLIDER.length; row++) {
+                int slot = PIECE[row];
+                boolean climb = "climb".equals(SLIDER[row]);
+                if (!climb) {
+                    toggles[slot] = addRenderableWidget(Button.builder(label(slot),
+                                    button -> NetworkManager.sendToServer(new ToggleArmorPayload(slot)))
+                            .bounds(left(), top() + row * ROW, 130, 20).build());
+                }
+                sliders[row] = addRenderableWidget(new Strength(left() + 134, top() + row * ROW, slot, climb, SLIDER[row]));
             }
         }
 
@@ -107,18 +154,56 @@ public final class ArmorAbilities {
             return Component.translatable("screen.magicboom.armor." + state, name);
         }
 
+        /** Mana per second of one piece at what its sliders show now. */
+        private double cost(int slot) {
+            if (costs == null) {
+                return 0;
+            }
+            return switch (slot) {
+                case 0 -> ForbiddenArmor.cost(costs.sight(), sliders[0].percent());
+                case 1 -> ForbiddenArmor.cost(costs.flight(), sliders[1].percent(), sliders[2].percent());
+                case 2 -> ForbiddenArmor.cost(costs.leap(), sliders[3].percent());
+                default -> ForbiddenArmor.cost(costs.swift(), sliders[4].percent());
+            };
+        }
+
         @Override
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            Player player = Minecraft.getInstance().player;
             // The labels follow what the server accepted.
-            for (int i = 0; i < children().size(); i++) {
-                if (children().get(i) instanceof Button button) {
-                    button.setMessage(label(i));
-                    button.active = ForbiddenArmor.isPiece(Minecraft.getInstance().player.getItemBySlot(ForbiddenArmor.SLOTS.get(i)),
-                            ForbiddenArmor.SLOTS.get(i));
-                }
+            for (int slot = 0; slot < toggles.length; slot++) {
+                toggles[slot].setMessage(label(slot));
+                toggles[slot].active = ForbiddenArmor.isPiece(player.getItemBySlot(ForbiddenArmor.SLOTS.get(slot)),
+                        ForbiddenArmor.SLOTS.get(slot));
+            }
+            for (int row = 0; row < sliders.length; row++) {
+                sliders[row].active = toggles[PIECE[row]].active;
             }
             super.render(graphics, mouseX, mouseY, partialTick);
-            graphics.drawCenteredString(font, title, width / 2, height / 2 - 60, GuiStyle.GOLD);
+            graphics.drawCenteredString(font, title, width / 2, top() - 16, GuiStyle.GOLD);
+            double total = 0;
+            for (int row = 0; row < SLIDER.length; row++) {
+                int slot = PIECE[row];
+                if (!"climb".equals(SLIDER[row])) {
+                    graphics.drawString(font, Component.translatable("screen.magicboom.armor.cost", format(cost(slot))),
+                            left() + 268, top() + row * ROW + 6, 0xFF80B0FF, true);
+                    total += ForbiddenArmor.isSwitchedOn(player, ForbiddenArmor.SLOTS.get(slot)) ? cost(slot) : 0;
+                }
+            }
+            if (costs == null) {
+                return;
+            }
+            double net = total - costs.regen();
+            int below = top() + SLIDER.length * ROW + 6;
+            graphics.drawCenteredString(font, Component.translatable("screen.magicboom.armor.total", format(total),
+                    format(costs.regen())), width / 2, below, 0xFFFFFFFF);
+            graphics.drawCenteredString(font, net > 0.0001
+                    ? Component.translatable("screen.magicboom.armor.lasts", (int) (ClientManaState.max() / net))
+                    : Component.translatable("screen.magicboom.armor.endless"), width / 2, below + 12, 0xFFD890F0);
+        }
+
+        private static String format(double mana) {
+            return String.format(Locale.ROOT, "%.2f", mana);
         }
 
         @Override
@@ -133,6 +218,56 @@ public final class ArmorAbilities {
         @Override
         public boolean isPauseScreen() {
             return false;
+        }
+    }
+
+    /** A strength from 50% to 200% in steps of 10, sent when let go. */
+    private static final class Strength extends net.minecraft.client.gui.components.AbstractSliderButton {
+        private static final int SPAN = ForbiddenArmor.MAX_PERCENT - ForbiddenArmor.MIN_PERCENT;
+        private final int slot;
+        private final boolean climb;
+        private final String name;
+
+        Strength(int x, int y, int slot, boolean climb, String name) {
+            super(x, y, 130, 20, Component.empty(),
+                    (ForbiddenArmor.percent(Minecraft.getInstance().player, ForbiddenArmor.SLOTS.get(slot), climb)
+                            - ForbiddenArmor.MIN_PERCENT) / (double) SPAN);
+            this.slot = slot;
+            this.climb = climb;
+            this.name = name;
+            updateMessage();
+        }
+
+        int percent() {
+            return ForbiddenArmor.MIN_PERCENT + (int) Math.round(value * SPAN / 10.0) * 10;
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(Component.translatable("screen.magicboom.armor.slider." + name, percent()));
+        }
+
+        @Override
+        protected void applyValue() {
+        }
+
+        private void send() {
+            NetworkManager.sendToServer(new com.magicboom.network.TuneArmorPayload(slot, climb, percent()));
+        }
+
+        @Override
+        public void onRelease(double mouseX, double mouseY) {
+            super.onRelease(mouseX, mouseY);
+            send();
+        }
+
+        @Override
+        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+            boolean used = super.keyPressed(keyCode, scanCode, modifiers);
+            if (used && (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT)) {
+                send();
+            }
+            return used;
         }
     }
 }

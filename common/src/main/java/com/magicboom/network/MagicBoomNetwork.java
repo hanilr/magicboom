@@ -54,6 +54,18 @@ public final class MagicBoomNetwork {
                 (payload, context) -> context.queue(() -> {
                     if (context.getPlayer() instanceof ServerPlayer player && payload.slot() >= 0 && payload.slot() < 4) {
                         com.magicboom.item.ForbiddenArmor.toggle(player, com.magicboom.item.ForbiddenArmor.SLOTS.get(payload.slot()));
+                    } else if (context.getPlayer() instanceof ServerPlayer player && payload.slot() == -1) {
+                        var config = com.magicboom.config.ServerConfigLoader.get();
+                        var costs = config.forbiddenArmor();
+                        sendToPlayer(player, new ArmorCostsPayload((float) costs.sightMana(), (float) costs.flightMana(),
+                                (float) costs.leapMana(), (float) costs.swiftMana(), (float) config.manaRegenPerSecond()));
+                    }
+                }));
+        NetworkManager.registerReceiver(NetworkManager.c2s(), TuneArmorPayload.TYPE, TuneArmorPayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> {
+                    if (context.getPlayer() instanceof ServerPlayer player && payload.slot() >= 0 && payload.slot() < 4) {
+                        com.magicboom.item.ForbiddenArmor.tune(player, com.magicboom.item.ForbiddenArmor.SLOTS.get(payload.slot()),
+                                payload.climb(), payload.percent());
                     }
                 }));
 
@@ -89,6 +101,7 @@ public final class MagicBoomNetwork {
             NetworkManager.registerS2CPayloadType(PactPayload.TYPE, PactPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(RuneTablePayload.TYPE, RuneTablePayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(ArmorDrainPayload.TYPE, ArmorDrainPayload.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(ArmorCostsPayload.TYPE, ArmorCostsPayload.STREAM_CODEC);
         }
     }
 

@@ -385,8 +385,14 @@ public final class ForbiddenGameTests {
         com.magicboom.item.ForbiddenArmor.tick(taught, false);
         expect(helper, com.magicboom.item.ForbiddenArmor.isOn(taught, feet), "full mana wakes them again");
         var costs = com.magicboom.config.ForbiddenArmorConfig.DEFAULTS;
-        expect(helper, costs.sightMana() + costs.flightMana() + costs.leapMana() + costs.swiftMana()
-                < com.magicboom.config.ServerConfig.DEFAULTS.manaRegenPerSecond() / 2, "all four leave most of the regeneration");
+        double drain = costs.sightMana() + costs.flightMana() + costs.leapMana() + costs.swiftMana()
+                - com.magicboom.config.ServerConfig.DEFAULTS.manaRegenPerSecond();
+        expect(helper, drain > 0 && drain * 60 <= com.magicboom.config.ServerConfig.DEFAULTS.baseMaxMana(), "limited, yet over a minute");
+        double fast = speed.getValue();
+        com.magicboom.item.ForbiddenArmor.tune(taught, feet, false, 999);
+        expect(helper, com.magicboom.item.ForbiddenArmor.percent(taught, feet, false) == 200
+                && taught.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getValue() > fast
+                && com.magicboom.item.ForbiddenArmor.cost(costs.swiftMana(), 200) == costs.swiftMana() * 2, "stronger, clamped and dearer");
         expect(helper, com.magicboom.item.ForbiddenArmor.grantsFlight(true, false, false)
                 && !com.magicboom.item.ForbiddenArmor.grantsFlight(true, true, false), "flight only for survival wearers");
         leave(taught);

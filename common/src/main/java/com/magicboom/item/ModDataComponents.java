@@ -80,6 +80,16 @@ public final class ModDataComponents {
             () -> DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL)
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
 
+    /** The strength a wearer set on a forbidden piece, in percent (the robe's is its forward speed). */
+    public static final RegistrySupplier<DataComponentType<Integer>> ABILITY_POWER = COMPONENTS.register("ability_power",
+            () -> DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.INT)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
+    /** The robe's climbing speed, in percent. */
+    public static final RegistrySupplier<DataComponentType<Integer>> ABILITY_CLIMB = COMPONENTS.register("ability_climb",
+            () -> DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.INT)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
     private ModDataComponents() {
     }
 

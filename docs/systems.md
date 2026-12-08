@@ -160,10 +160,13 @@ flyer falls.
 
 | Piece | Ability | Mana/s |
 |---|---|---|
-| Hood | night sight; creatures within 24 blocks glow (everyone sees the glow) | 0.05 |
-| Robe | flight, paid while in the air; wings unfold | 0.2 |
-| Leggings | high jump, no fall damage | 0.05 |
-| Boots | faster sprint, paid while sprinting | 0.1 |
+| Hood | night sight; creatures within 24 blocks glow (everyone sees the glow) | 0.25 |
+| Robe | flight, paid while in the air; wings unfold | 0.5 |
+| Leggings | high jump, no fall damage | 0.15 |
+| Boots | faster sprint, paid while sprinting | 0.2 |
+
+The V screen also sets sight range, flight speed, climb speed, jump height and run speed (50-200%);
+each cost scales with its setting (flight with the average of its two) and is shown there.
 
 ## Held books and advancement icons
 

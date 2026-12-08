@@ -6,7 +6,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Client to server: switch the ability of the forbidden armor piece in this slot (0 hood to 3 boots). */
+/** Client to server: switch the ability of the forbidden armor piece in this slot (0 hood to 3 boots); -1 only asks for the costs. */
 public record ToggleArmorPayload(int slot) implements CustomPacketPayload {
     public static final Type<ToggleArmorPayload> TYPE = new Type<>(MagicBoom.id("toggle_armor"));
 
