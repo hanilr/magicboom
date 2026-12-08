@@ -6,6 +6,7 @@ Needs https://github.com/Stability-AI/stable-audio-3 in its own environment, and
 small-sfx and small-music models accepted on Hugging Face.
 
     python tools/ai_sounds.py [key prefix ...]
+    python tools/ai_sounds.py --soften     only soften and level the files already there, once
 """
 import json
 import os
@@ -214,7 +215,51 @@ def trim(data, rate, seconds):
     fade_in, fade_out = min(len(data), int(0.005 * rate)), min(len(data), int(0.12 * rate))
     data[:fade_in] *= np.linspace(0, 1, fade_in)
     data[-fade_out:] *= np.linspace(1, 0, fade_out)
-    return data / (np.max(np.abs(data)) + 1e-9) * 0.8
+    return soften(data, rate)
+
+
+def a_weight(f):
+    """How strongly the ear hears each frequency (A weighting)."""
+    f2 = f ** 2
+    return 1.2589 * 12194 ** 2 * f2 ** 2 / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2))
+
+
+def average(x, width):
+    """The mean of the width samples around each one."""
+    left = width // 2
+    total = np.concatenate(([0.0], np.cumsum(np.pad(x, (left, width - left - 1), mode='edge'))))
+    return (total[width:] - total[:-width]) / width
+
+
+def soften(data, rate, loudness=-18.0):
+    """Takes the sting out and makes every sound as loud as the others: piercing tones are pulled down
+    to their surroundings, the highs are turned down, and the loudest tenth of a second is set to one
+    level as the ear hears it."""
+    size = len(data) + rate // 10  # padding, so the filter does not wrap the end around to the start
+    spectrum = np.fft.rfft(data, size)
+    f = np.fft.rfftfreq(size, 1 / rate)
+    magnitude = np.abs(spectrum)
+    width = max(3, int(300 * size / rate))
+    around = average(magnitude, width)
+    ceiling = np.where(f > 1500, 3.0 * around, np.inf)
+    spectrum *= np.minimum(1.0, ceiling / (magnitude + 1e-12))
+    gain = np.interp(f, [0, 40, 80, 2000, 3500, 5500, 8000, 11000, 16000, rate / 2],
+                     [-30, -12, 0, 0, -6, -8, -11, -18, -36, -40])
+    spectrum *= 10 ** (gain / 20)
+    # A sound that is mostly hiss still stings: keep the sharp band to a third of its energy.
+    sharp = (f > 2500) & (f < 9000)
+    energy = np.abs(spectrum) ** 2
+    band, rest = energy[sharp].sum(), energy[~sharp].sum()
+    if band > 0.5 * rest:
+        spectrum[sharp] *= max(0.3, np.sqrt(0.5 * rest / band))
+    out = np.fft.irfft(spectrum, size)[:len(data)]
+    heard = np.fft.irfft(np.fft.rfft(out) * a_weight(np.fft.rfftfreq(len(out), 1 / rate)), len(out))
+    window = max(1, min(len(out), rate // 10))
+    level = np.sqrt(max(average(heard ** 2, window).max(), 0.0))
+    out = out * min(10 ** (loudness / 20) / (level + 1e-9), 0.7 / (np.max(np.abs(out)) + 1e-9))
+    fade = min(len(out), int(0.005 * rate))
+    out[-fade:] *= np.linspace(1, 0, fade)
+    return out
 
 
 def write(path, data, rate):
@@ -225,6 +270,13 @@ def write(path, data, rate):
 
 
 def main(prefixes):
+    if prefixes == ['--soften']:
+        registry = json.load(open(os.path.join(ROOT, 'sounds.json'), encoding='utf8'))
+        for key, entry in registry.items():
+            path = os.path.join(ROOT, 'sounds', entry['sounds'][0]['name'].split(':')[1] + '.ogg')
+            data, rate = sf.read(path)
+            write(path, soften(data, rate, -24.0 if key.startswith('music.') else -18.0).astype(np.float32), rate)
+        return
     from stable_audio_3 import StableAudioModel
 
     registry = json.load(open(os.path.join(ROOT, 'sounds.json'), encoding='utf8'))
@@ -244,7 +296,10 @@ def main(prefixes):
                                seed=zlib.crc32(key.encode()) & 0x7FFFFFFF)
         data = audio[0].float().cpu().numpy().mean(axis=0)  # mono, so the game can place it in the world
         rate = model.model.sample_rate
-        write(paths[key], trim(data, rate, seconds).astype(np.float32), rate)
+        data = trim(data, rate, seconds)
+        if music:
+            data = data * 0.5  # music sits under the effects
+        write(paths[key], data.astype(np.float32), rate)
         print('%d/%d %s' % (number, len(keys), key), flush=True)
 
 
