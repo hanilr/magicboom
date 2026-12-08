@@ -157,7 +157,7 @@ CREATURES = {
     'gale_wisp': 'aer', 'storm_falcon': 'aer', 'tempest_herald': 'aer', 'zephyros': 'aer',
     'radiant_moth': 'lumen', 'dawn_sentinel': 'lumen', 'light_warden': 'lumen', 'solara': 'lumen',
     'shade': 'umbra', 'grave_wisp': 'umbra', 'hollow_knight': 'umbra', 'tenebris': 'umbra', 'dread_enemy': 'umbra',
-    'keeper': 'arcanum', 'island_guardian': 'arcanum', 'wizard_villager': 'terra', 'sentry': 'arcanum', 'polymorph_chicken': 'aer',
+    'keeper': 'arcanum', 'island_guardian': 'arcanum', 'wizard_villager': 'terra', 'sentry': 'arcanum', 'training_dummy': 'terra', 'polymorph_chicken': 'aer',
     'master_arcanum': 'arcanum', 'master_ignis': 'ignis', 'master_terra': 'terra', 'master_aer': 'aer',
     'master_lumen': 'lumen', 'master_umbra': 'umbra',
     'mooncalf': 'lumen', 'ember_boar': 'ignis', 'glimmerfowl': 'aer', 'magic_golem': 'arcanum',

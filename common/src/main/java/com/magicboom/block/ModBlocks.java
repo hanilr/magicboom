@@ -149,6 +149,13 @@ public final class ModBlocks {
                     .sound(ModSoundTypes.PAD)
                     .lightLevel(state -> 13)));
     // One cell of Obex's wall: solid, no item, no drops, and gone after its scheduled tick.
+    /** The school's banner: a long cloth hung on a wall, shaped and supported like a ladder but not climbable. */
+    public static final RegistrySupplier<Block> BANNER_ARCANUM = BLOCKS.register("banner_arcanum",
+            () -> new net.minecraft.world.level.block.LadderBlock(
+                    net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(1.0F).noCollission().noOcclusion()
+                            .sound(net.minecraft.world.level.block.SoundType.WOOL)) {
+            });
+
     public static final RegistrySupplier<Block> FORCE_WALL = BLOCKS.register("force_wall",
             () -> new ForceWallBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)
                     .strength(0.5F)

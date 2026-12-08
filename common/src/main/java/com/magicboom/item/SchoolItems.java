@@ -272,6 +272,14 @@ public final class SchoolItems {
         }
     }
 
+    private static final RegistrySupplier<Item> BANNER_ARCANUM = ITEMS.register("banner_arcanum",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.BANNER_ARCANUM.get(), new Item.Properties()));
+
+    /** Placed like a spawn egg; punched while sneaking, it comes back. */
+    private static final RegistrySupplier<Item> TRAINING_DUMMY = ITEMS.register("training_dummy",
+            () -> new dev.architectury.core.item.ArchitecturySpawnEggItem(com.magicboom.entity.ModEntities.TRAINING_DUMMY,
+                    0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+
     private static final List<RegistrySupplier<Item>> EXTRA_EGGS = List.of(
             egg("keeper", com.magicboom.entity.ModEntities.KEEPER, 0x1B1030, 0xB070E0),
             egg("island_guardian", com.magicboom.entity.ModEntities.ISLAND_GUARDIAN, 0x3A6A4A, 0xE0D080),
@@ -330,6 +338,8 @@ public final class SchoolItems {
     public static void init() {
         MATERIALS.register();
         ITEMS.register();
+        CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, TRAINING_DUMMY);
+        CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, BANNER_ARCANUM);
         EXTRA_EGGS.forEach(egg -> CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, egg));
         FORBIDDEN_PIECES.forEach(piece -> CreativeTabRegistry.append(CreativeModeTabs.COMBAT, piece));
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS, RUNE_FRAGMENT);

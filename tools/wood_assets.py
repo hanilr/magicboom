@@ -45,8 +45,8 @@ def main():
     for name, (kind, bark, wood, _) in PLANTS.items():
         t, planks = title(name), f'magicboom:block/{name}_planks'
         faces = {'bottom': planks, 'top': planks, 'side': planks}
-        for part in ('stairs', 'inner_stairs', 'outer_stairs'):
-            full = name + '_' + part
+        for part, suffix in (('stairs', 'stairs'), ('inner_stairs', 'stairs_inner'), ('outer_stairs', 'stairs_outer')):
+            full = name + '_' + suffix
             put(f'{ASSETS}/models/block/{full}.json', {'parent': 'minecraft:block/' + part, 'textures': faces})
         state = vanilla('stairs').replace('minecraft:block/oak_', f'magicboom:block/{name}_')
         block(name + '_stairs', None, json.loads(state))

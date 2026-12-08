@@ -606,8 +606,8 @@ def school_arcanum():
     g = fy + 1
     t.set((cx + 3, g, cz - 3), 'soul_campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
     t.set((cx + 3, g, cz + 3), 'soul_campfire', {'facing': 'south', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
-    t.set((cx - TOWER_HALF + 1, g + 2, cz - 1), 'purple_wall_banner', {'facing': 'east'})
-    t.set((cx - TOWER_HALF + 1, g + 2, cz + 1), 'purple_wall_banner', {'facing': 'east'})
+    t.set((cx - TOWER_HALF + 1, g + 2, cz - 1), 'magicboom:banner_arcanum', {'facing': 'east'})
+    t.set((cx - TOWER_HALF + 1, g + 2, cz + 1), 'magicboom:banner_arcanum', {'facing': 'east'})
     # Floor 1: the study hall, with bookshelves along the south wall and two lecterns.
     s = fy + LEVEL_HEIGHT + 1
     for dx in range(-3, 4):

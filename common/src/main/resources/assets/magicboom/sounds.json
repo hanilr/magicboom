@@ -1577,6 +1577,30 @@
     ],
     "subtitle": "subtitles.magicboom.entity.sentry.death"
   },
+  "entity.training_dummy.ambient": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/training_dummy/ambient"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.training_dummy.ambient"
+  },
+  "entity.training_dummy.hurt": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/training_dummy/hurt"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.training_dummy.hurt"
+  },
+  "entity.training_dummy.death": {
+    "sounds": [
+      {
+        "name": "magicboom:entity/training_dummy/death"
+      }
+    ],
+    "subtitle": "subtitles.magicboom.entity.training_dummy.death"
+  },
   "entity.polymorph_chicken.ambient": {
     "sounds": [
       {

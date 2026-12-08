@@ -53,3 +53,4 @@ AGENTS.md
 CLAUDE.md
 agents.md
 claude.md
+tools/__pycache__/

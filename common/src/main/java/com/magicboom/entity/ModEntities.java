@@ -56,6 +56,13 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("island_guardian"));
 
+    public static final RegistrySupplier<EntityType<TrainingDummy>> TRAINING_DUMMY = ENTITIES.register(
+            "training_dummy",
+            () -> EntityType.Builder.<TrainingDummy>of(TrainingDummy::new, MobCategory.MISC)
+                    .sized(0.6F, 1.9F)
+                    .clientTrackingRange(10)
+                    .build("training_dummy"));
+
     // Pullus' stand-in, a chicken's size.
     public static final RegistrySupplier<EntityType<PolymorphChicken>> POLYMORPH_CHICKEN = ENTITIES.register(
             "polymorph_chicken",
@@ -481,6 +488,7 @@ public final class ModEntities {
         EntityAttributeRegistry.register(WIZARD_VILLAGER, com.magicboom.npc.WizardVillagerEntity::createAttributes);
         EntityAttributeRegistry.register(POLYMORPH_CHICKEN, net.minecraft.world.entity.animal.Chicken::createAttributes);
         EntityAttributeRegistry.register(SENTRY, Sentry::createAttributes);
+        EntityAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy::createAttributes);
         EntityAttributeRegistry.register(FAMILIAR, Familiar::createAttributes);
         EntityAttributeRegistry.register(RISEN_DEAD, Familiar::createAttributes);
         EntityAttributeRegistry.register(DEMON_SERVANT, Familiar::createAttributes);

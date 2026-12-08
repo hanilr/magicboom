@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "magicboom:block/banner_arcanum"
+    },
+    "facing=east": {
+      "model": "magicboom:block/banner_arcanum",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "magicboom:block/banner_arcanum",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "magicboom:block/banner_arcanum",
+      "y": 270
+    }
+  }
+}
