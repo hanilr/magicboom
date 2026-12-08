@@ -751,6 +751,42 @@ def logo():
     scaled('../logo.png', 212, 64, banner, 3)
 
 
+def wand_eye():
+    """The Forbidden Wand's eye, 16x16 a frame: five glances, half shut, shut, and the halo."""
+    px = {}
+    glances = ((0, 0), (-2, 0), (2, 0), (0, -2), (0, 2))
+    for frame in range(8):
+        dx, dy = glances[frame] if frame < 5 else (0, 0)
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 7.5)
+                if frame == 7:
+                    if d < 8:
+                        a = int(210 * (1 - d / 8) ** 0.8)
+                        px[(frame * 16 + x, y)] = (235, 70 + int(120 * max(0.0, 1 - d / 5)), 255, a)
+                    continue
+                if d > 6.2:
+                    continue
+                open_ = 6.2 if frame < 5 else 2.2 if frame == 5 else 0.0
+                lid = open_ * math.sqrt(max(0.0, 1 - ((x - 7.5) / 6.4) ** 2))
+                if abs(y - 7.5) > lid:
+                    color = (74, 14, 96, 255) if abs(y - 7.5) > 1 else (255, 90, 200, 255) if frame == 6 else (140, 30, 150, 255)
+                else:
+                    iris = math.hypot(x - 7.5 - dx, y - 7.5 - dy)
+                    if abs(x - 7.5 - dx) < 1.0 and abs(y - 7.5 - dy) < 3.6:
+                        color = (16, 0, 24, 255)                       # the slit
+                    elif iris < 2.2:
+                        color = (255, 246, 190, 255)
+                    elif iris < 3.8:
+                        color = (255, 150, 40, 255) if iris < 3.0 else (240, 40, 90, 255)
+                    else:
+                        color = (255, 170, 255, 255) if d < 5.2 else (200, 60, 240, 255)
+                px[(frame * 16 + x, y)] = color
+        if frame < 5:
+            px[(frame * 16 + 6 + dx, 5 + dy)] = (255, 255, 255, 255)  # the glint
+    png('entity/forbidden_eye.png', 128, 16, px)
+
+
 def wings():
     """A 24x20 membrane on a dark arm, its rim burning from one school colour into the next."""
     px = {}
@@ -941,5 +977,6 @@ if __name__ == '__main__':
     forbidden_armor()
     wings()
     glow_sheet()
+    wand_eye()
     logo()
     print('drew item icons and armor layers')

@@ -184,7 +184,7 @@ Advancements use the hidden `advancement_icon` item, one custom model data each.
 
 While an ability is awake the HUD shows the mana left, the net change per second and the seconds
 until it runs out. Sight adds burning eyes and a ring of six gems over the hood, swiftness a shimmer
-over the boots, and a jump in the leggings lets out a ring of energy. The held Forbidden Wand pulses.
+over the boots, and a jump in the leggings lets out a ring of energy. The held Forbidden Wand's gem is a living eye that glances around, blinks and flares.
 
 ## Accessory slots
 
