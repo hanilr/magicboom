@@ -57,6 +57,15 @@ public final class MagicBoomNetwork {
                     }
                 }));
 
+        NetworkManager.registerReceiver(NetworkManager.c2s(), OpenAccessoriesPayload.TYPE, OpenAccessoriesPayload.STREAM_CODEC,
+                (payload, context) -> context.queue(() -> {
+                    if (context.getPlayer() instanceof ServerPlayer player && !player.isSpectator()) {
+                        player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, opener) ->
+                                new com.magicboom.menu.AccessoryMenu(id, inventory, com.magicboom.item.Accessories.of(opener)),
+                                net.minecraft.network.chat.Component.translatable("container.magicboom.accessories")));
+                    }
+                }));
+
         // Picking a spell in the wand's radial menu: the server re-checks the hand and the slot.
         NetworkManager.registerReceiver(NetworkManager.c2s(), SelectWandSpellPayload.TYPE, SelectWandSpellPayload.STREAM_CODEC,
                 (payload, context) -> context.queue(() -> {

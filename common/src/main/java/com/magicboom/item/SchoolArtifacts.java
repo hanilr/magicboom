@@ -117,7 +117,7 @@ public final class SchoolArtifacts {
     }
 
     static boolean carries(net.minecraft.world.entity.player.Player player, net.minecraft.world.item.Item artifact) {
-        if (player.getOffhandItem().is(artifact) || player instanceof ServerPlayer server && accessorySlots.test(server, artifact)) { // shortcut: the book screen misses accessory slots
+        if (player.getOffhandItem().is(artifact) || Accessories.worn(player, artifact) || player instanceof ServerPlayer server && accessorySlots.test(server, artifact)) { // shortcut: the book screen misses accessory slots
             return true;
         }
         for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {

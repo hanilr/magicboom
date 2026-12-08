@@ -57,6 +57,7 @@ public final class MagicBoomClient {
         GlideMotion.init();
         CastKeys.init();
         com.magicboom.client.ArmorAbilities.init();
+        com.magicboom.client.AccessoryButton.init();
         ManaHud.init();
         // Sneak + right-click with a spell book opens its selection screen, from the raw click
         // (works while the book is on cooldown) and from item use (a keyboard-bound use key).
@@ -182,5 +183,6 @@ public final class MagicBoomClient {
     public static void registerMenuScreens() {
         MenuRegistry.registerScreenFactory(ModMenus.WAND_CRAFTING.get(), WandCraftingScreen::new);
         MenuRegistry.registerScreenFactory(ModMenus.WAND_REPAIR.get(), WandRepairScreen::new);
+        MenuRegistry.registerScreenFactory(ModMenus.ACCESSORIES.get(), com.magicboom.client.AccessoryScreen::new);
     }
 }

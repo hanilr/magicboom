@@ -8,13 +8,16 @@
     "CarvedPumpkinMixin",
     "EnchantmentMenuMixin",
     "GrindstoneMenuMixin",
-    "LivingEntityMixin"
+    "LivingEntityMixin",
+    "PlayerAccessoriesMixin",
+    "ServerPlayerAccessoriesMixin"
   ],
   "client": [
     "client.ItemInHandRendererMixin",
     "client.KeyboardInputMixin",
     "client.PlayerRendererMixin",
-    "client.PurpleSunMixin"
+    "client.PurpleSunMixin",
+    "client.ContainerScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

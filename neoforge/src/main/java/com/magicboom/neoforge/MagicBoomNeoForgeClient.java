@@ -19,6 +19,7 @@ final class MagicBoomNeoForgeClient {
         modEventBus.addListener((RegisterMenuScreensEvent event) -> {
             event.register(ModMenus.WAND_CRAFTING.get(), WandCraftingScreen::new);
             event.register(ModMenus.WAND_REPAIR.get(), WandRepairScreen::new);
+            event.register(ModMenus.ACCESSORIES.get(), com.magicboom.client.AccessoryScreen::new);
         });
     }
 }

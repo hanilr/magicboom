@@ -124,6 +124,7 @@
   "hud.magicboom.armor.left": "Runs out in %s s",
   "hud.magicboom.armor.holding": "Mana is holding",
   "hud.magicboom.armor.mana": "Mana %s / %s  (%s/s)",
+  "container.magicboom.accessories": "Accessories",
   "screen.magicboom.armor": "Forbidden Armor",
   "screen.magicboom.armor.on": "%s: On",
   "screen.magicboom.armor.off": "%s: Off",

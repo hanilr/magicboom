@@ -319,6 +319,7 @@ public final class ForbiddenGameTests {
     public static void dreadEnemiesScaleWithTheTier(GameTestHelper helper) {
         ServerPlayer player = caster(helper);
         forbiddenArmorAbilities(helper, player);
+        accessorySlots(helper);
         int[] health = {30, 60, 100, 160};
         int[] damage = {4, 6, 8, 11};
         for (int tier = 1; tier <= 4; tier++) {
@@ -332,6 +333,30 @@ public final class ForbiddenGameTests {
         }
         leave(player);
         helper.succeed();
+    }
+
+    /** The slots take only accessories, count as carried, survive a save and fall on death. */
+    private static void accessorySlots(GameTestHelper helper) {
+        var item = com.magicboom.item.SchoolItems.ARTIFACT_ARCANUM.get();
+        ServerPlayer player = caster(helper);
+        var menu = new com.magicboom.menu.AccessoryMenu(1, player.getInventory(), com.magicboom.item.Accessories.of(player));
+        expect(helper, !menu.slots.get(0).mayPlace(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE)), "no stones");
+        player.getInventory().setItem(20, new net.minecraft.world.item.ItemStack(item));
+        menu.quickMoveStack(player, java.util.stream.IntStream.range(4, menu.slots.size())
+                .filter(i -> menu.slots.get(i).getItem().is(item)).findFirst().orElseThrow());
+        expect(helper, com.magicboom.item.Accessories.worn(player, item) && player.getInventory().countItem(item) == 0
+                && com.magicboom.item.SchoolArtifacts.cooldownMultiplier(player) < 1.0, "the worn artifact works");
+        var saved = player.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        ServerPlayer other = caster(helper);
+        other.load(saved);
+        expect(helper, com.magicboom.item.Accessories.worn(other, item), "saved with the player");
+        com.magicboom.item.Accessories.drop(player);
+        var dropped = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                player.getBoundingBox().inflate(3), entity -> entity.getItem().is(item));
+        expect(helper, !com.magicboom.item.Accessories.worn(player, item) && !dropped.isEmpty(), "dropped on death");
+        dropped.forEach(net.minecraft.world.entity.Entity::discard);
+        leave(other);
+        leave(player);
     }
 
     /** Asleep for the untaught; for the taught, sprinting boots run faster, cost mana, and stop when it is gone. */

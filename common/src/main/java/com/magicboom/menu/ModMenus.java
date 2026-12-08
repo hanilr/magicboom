@@ -21,6 +21,9 @@ public final class ModMenus {
     private ModMenus() {
     }
 
+    public static final RegistrySupplier<MenuType<AccessoryMenu>> ACCESSORIES =
+            MENUS.register("accessories", () -> MenuRegistry.of(AccessoryMenu::new));
+
     public static void init() {
         MENUS.register();
     }
